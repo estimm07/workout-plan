@@ -205,6 +205,43 @@ select::-ms-expand{display:none;}
 .rdc-btn{width:100%;padding:15px;border-radius:var(--r-md);background:var(--bg3);border:1px solid var(--border2);color:var(--text);font-family:'Inter Tight',sans-serif;font-size:15px;font-weight:600;letter-spacing:0.02em;cursor:pointer;margin-bottom:var(--sp-4);transition:border-color 0.15s,color 0.15s;}
 .rdc-btn:hover{border-color:var(--done-border);color:var(--done-text);transform:translateY(-1px);}
 .rdc-btn.rdc-done{background:var(--done-bg);border-color:var(--done-border);color:var(--done-text);}
+.hips-card{display:flex;align-items:center;gap:var(--sp-3);width:100%;text-align:left;font:inherit;color:var(--text);background:var(--card);border:1px solid var(--border2);border-left:3px solid var(--warning);border-radius:var(--r-md);padding:var(--sp-4);margin-bottom:var(--sp-5);cursor:pointer;transition:border-color 0.15s;}
+.hips-card:hover{border-color:var(--warning-border);}
+.hips-card.done{border-left-color:var(--done-text);}
+.hips-card-main{flex:1;min-width:0;}
+.hips-card-kicker{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--warning);}
+.hips-card.done .hips-card-kicker{color:var(--done-text);}
+.hips-card-title{font-size:16px;font-weight:600;margin-top:2px;}
+.hips-card-sub{font-size:12px;color:var(--text2);margin-top:2px;}
+.hips-card-arrow{font-size:18px;color:var(--text2);}
+.hips-chip{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.08em;text-transform:uppercase;padding:4px 8px;border-radius:999px;background:var(--warning-dim);border:1px solid var(--warning-border);color:var(--warning);white-space:nowrap;}
+.hips-panel{background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);padding:var(--sp-2) var(--sp-4);}
+#hipsChecks{padding:var(--sp-4);}
+.hips-done-banner{margin-top:var(--sp-3);padding:var(--sp-3) var(--sp-4);border-radius:var(--r-md);background:var(--done-bg);border:1px solid var(--done-border);color:var(--done-text);font-size:14px;font-weight:500;}
+.hip-links{display:flex;gap:var(--sp-3);align-items:center;margin-top:6px;flex-wrap:wrap;}
+.hip-vid{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.04em;color:var(--accent-text);text-decoration:none;padding:3px 8px;border:1px solid var(--accent-border);border-radius:var(--r-sm);background:var(--accent-dim);}
+.hip-info{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.04em;color:var(--text2);background:none;border:none;padding:3px 0;cursor:pointer;text-decoration:underline;}
+.pt-display{display:flex;align-items:baseline;gap:var(--sp-3);margin-top:6px;min-height:0;}
+.pt-display:empty{display:none;}
+.pt-label{white-space:nowrap;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--done-text);}
+.pt-label.pt-switch{color:var(--warning);}
+.pt-clock{font-family:'DM Mono',monospace;font-size:24px;color:var(--text);font-variant-numeric:tabular-nums;line-height:1;}
+.wu-row.pt-running{opacity:1;}
+.wu-row.pt-running .pt-btn{border-color:var(--warning-border);background:var(--warning-dim);color:var(--warning);}
+.hips-p{font-size:13px;color:var(--text2);line-height:1.6;margin:0 0 var(--sp-3);}
+.hips-p:empty{display:none;}
+.hips-form{display:flex;flex-wrap:wrap;gap:var(--sp-3);align-items:flex-end;margin-bottom:var(--sp-3);}
+.hips-field{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--text2);flex:1 1 150px;min-width:0;}
+.hips-field input{font:inherit;font-size:15px;color:var(--text);background:var(--bg);border:1px solid var(--border2);border-radius:var(--r-sm);padding:8px 10px;width:100%;}
+.hips-save{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;padding:10px 14px;border-radius:var(--r-sm);border:1px solid var(--done-border);background:var(--done-bg);color:var(--done-text);cursor:pointer;}
+.hips-table-wrap{overflow-x:auto;}
+.hips-table{width:100%;border-collapse:collapse;font-size:13px;}
+.hips-table th{font-family:'DM Mono',monospace;font-size:10px;font-weight:400;letter-spacing:0.08em;text-transform:uppercase;color:var(--text2);text-align:left;padding:6px 4px;border-bottom:1px solid var(--border2);}
+.hips-table td{padding:8px 4px;border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums;}
+.hips-muted{color:var(--text3);font-size:11px;}
+.hips-delta{font-family:'DM Mono',monospace;font-size:11px;color:var(--text2);}
+.hips-delta.good{color:var(--done-text);}
+.hips-delta.bad{color:var(--danger);}
 .wu-list{padding:4px 0;}
 .wu-row{display:flex;align-items:flex-start;gap:var(--sp-3);padding:var(--sp-3) 0;border-bottom:1px solid var(--border);}
 .wu-row:last-child{border-bottom:none;}
@@ -743,7 +780,7 @@ ul.info-section-body,.info-section-body ul{list-style:none;padding:0;margin:0;}
   <div data-plan-only="full-body" class="section-title">Split Structure</div>
   <div data-plan-only="full-body" class="note-box"><strong>Full Body 3x / Week</strong> — Every muscle trained three times a week in short sessions, built for a busy schedule. Each day has 5 main slots plus a 5-minute core finisher, and every workout stays under 50 minutes.<br><br><strong>Week:</strong> Full Body A (Mon) → Walk / Mobility (Tue) → Full Body B (Wed) → Walk / Mobility (Thu) → Full Body C (Fri) → Optional (Sat) → Rest (Sun)<br><br><strong>Equipment:</strong> pick <strong>Home</strong>, <strong>Home + KB</strong> or <strong>Gym</strong> above Start Workout each time you train.</div>
   <div data-plan-only="full-body" class="section-title">Lower-Back Care</div>
-  <div data-plan-only="full-body" class="note-box">Only one hinge a week (Day B), kept light and controlled: stop at mid-shin with a neutral spine. No conventional deadlifts and no kettlebell swings. Shoulder press is seated with back support. Stop any exercise that causes back discomfort; swap to the Home version or skip the set.</div>
+  <div data-plan-only="full-body" class="note-box"><strong>What the hip self-check (Nov 2026) found:</strong> tight hip flexors and front thighs on both sides, and a stiffer right hip. Your back mainly complains when you arch (standing, leaning back, after long sitting). Bending forward is pain-free. 7 minutes of hip stretching dropped back-bend pain from 3 to 1, so the hips are the main driver.<br><br><strong>So:</strong> the hip routine is your warm-up every training day, plus <strong>Daily Hips</strong> (card at the top of Workouts) on the other days. Think <em>ribs down, squeeze glutes</em> on hip thrusts, lunges, split squats, presses and carries. Don't let the low back arch to finish a rep.<br><br><strong>Hinges:</strong> one a week (Day B). Weeks 1–3 keep it light and focus on form. From week 4, progress it normally. Stop at mid-shin with a neutral spine.<br><br><strong>Kettlebell swings and squat cleans</strong> come back once your back-bend pain has stayed at 0–1 for 4 weeks (check it in the Daily Hips recheck). Until then, no conventional deadlifts or swings. Stop any exercise that causes back discomfort; swap to the Home version or skip the set.</div>
   <div class="section-title">Equipment Used</div>
   <div class="summary-grid" style="margin-top:16px;">
     <div class="stat-card"><div class="stat-label">Primary</div><div style="font-size:13px;color:var(--text2);margin-top:6px;line-height:1.8;">Dumbbells 5–55 lbs<br>Pull-up bar<br>Bench / box</div></div>
@@ -801,6 +838,7 @@ ul.info-section-body,.info-section-body ul{list-style:none;padding:0;margin:0;}
       <button class="recovery-mode-deactivate-btn" onclick="deactivateRecoveryMode()">Clear</button>
     </div>
   </div>
+  <button type="button" id="hipsCard" class="hips-card" onclick="openHips()" aria-label="Open Daily Hips"></button>
   <div class="week-selector-bar">
     <label>Logging for:</label>
     <div class="week-selector-row">
@@ -902,6 +940,17 @@ ul.info-section-body,.info-section-body ul{list-style:none;padding:0;margin:0;}
   </div>
 </div>
 
+
+<!-- ===== DAILY HIPS ===== -->
+<div id="hips" class="section">
+  <button class="section-back-btn" onclick="closeHips()">Workouts</button>
+  <div class="section-title">Daily Hips</div>
+  <p class="section-intro">About 6 minutes. Best first thing in the morning on days you don't train. On training days the same stretches are in your warm-up. Extra time goes to the right hip, your stiffer side. Tap START on a stretch: it times each side, beeps when it's time to switch, and checks itself off at the end.</p>
+  <div class="hips-panel"><div class="wu-list" id="hipsList"></div></div>
+  <div id="hipsDoneNote"></div>
+  <div class="section-title" style="margin-top:var(--sp-8);">Recheck</div>
+  <div class="hips-panel" id="hipsChecks"></div>
+</div>
 
 <!-- ===== RECOVERY MODE ===== -->
 <div id="recoverymode" class="section">
@@ -1246,9 +1295,139 @@ function allBWKeys(){var keys=[];try{for(var i=0;i<localStorage.length;i++){var 
 var VIDEOS_KEY='forge_exercise_videos';
 function loadVideos(){try{var r=localStorage.getItem(VIDEOS_KEY);return r?JSON.parse(r):{};}catch(e){return {};}}
 function saveVideos(obj){try{localStorage.setItem(VIDEOS_KEY,JSON.stringify(obj||{}));}catch(e){}}
-function getVideo(name){if(!name)return null;var all=loadVideos();return all[name]||null;}
+// Built-in videos the user picked; a saved link (or a removal) overrides them.
+var DEFAULT_VIDEOS={'90/90 Hip Switches':'https://youtu.be/HUZimFZJZWU','Windshield Wipers':'https://youtu.be/Fp10ZKML8WM'};
+function getVideo(name){if(!name)return null;var all=loadVideos();if(all[name])return all[name].url?all[name]:null;return DEFAULT_VIDEOS[name]?{url:DEFAULT_VIDEOS[name]}:null;}
 function setVideo(name,url){if(!name)return null;var all=loadVideos();var rec={url:url,updated_at:new Date().toISOString()};all[name]=rec;saveVideos(all);pushVideoToSupabase(name,rec.url,rec.updated_at);return rec;}
-function removeVideo(name){if(!name)return;var all=loadVideos();if(all[name]){delete all[name];saveVideos(all);}deleteVideoFromSupabase(name);}
+function removeVideo(name){if(!name)return;if(DEFAULT_VIDEOS[name]){setVideo(name,'');return;}var all=loadVideos();if(all[name]){delete all[name];saveVideos(all);}deleteVideoFromSupabase(name);}
+// ===== DAILY HIPS =====
+// From the Nov 2026 hip vs. back self-check: tight hip flexors and front thighs on both sides,
+// right hip stiffer (figure-4 and internal rotation). Back-bend pain dropped 3 -> 1 after this routine,
+// so the hips are the main driver. The same moves are the Full Body warm-up on training days.
+// Timer spec: list of [side, secs]; side 'L' / 'R' / 'H' (hold). A 5 s switch runs between entries.
+var HIP_SWITCH_SECS=5;
+var HIP_MOVES={
+  'windshield-wipers':{name:'Windshield Wipers',video:'Windshield Wipers',cue:'On your back, knees bent, feet wide. Let both knees fall in toward the floor, then switch sides.',duration:'15 reps'},
+  'couch-stretch':{name:'Couch Stretch',video:'Couch Stretch',cue:'Back knee bent, foot up against a couch or wall. Squeeze your butt, ribs down.',duration:'2 × 45s/side + 45s R',timer:[['L',45],['R',45],['L',45],['R',45],['R',45]]},
+  'hip-90-90':{name:'90/90 Hip Switches',video:'90/90 Hip Switches',cue:'Sit tall, both knees at 90°. Rotate both knees to the other side without using your hands.',duration:'10 reps'},
+  'hip-90-90-hold':{name:'90/90 Hold — Right',video:'90/90 Hip Switches',cue:'Right leg in front. Sit tall and lean gently over the front shin.',duration:'30 sec',timer:[['H',30]]},
+  'figure-4':{name:'Figure-4 Stretch',video:'Figure-4 Stretch',cue:'On your back, ankle on the opposite knee, pull the bottom thigh toward you.',duration:'45s/side + 45s R',timer:[['L',45],['R',45],['R',45]]}
+};
+var HIP_DAILY=['windshield-wipers','couch-stretch','figure-4','hip-90-90-hold'];
+var HIP_WARMUP=['couch-stretch','hip-90-90','hip-90-90-hold','figure-4'];
+// Baseline from the self-check (before stretching), shown first in the recheck history.
+var HIP_BASELINE={date:'2026-11-29',bend:3,faber:2,note:'Baseline'};
+var HIP_RECHECK_DAYS=14;
+function hipMove(id){var m=HIP_MOVES[id];return {name:m.name,cue:m.cue,duration:m.duration,video:m.video,info:id,hip:true,phases:m.timer?hipPhases(m.timer):null,secs:null};}
+function hipPhases(spec){var out=[];spec.forEach(function(p,i){if(i>0)out.push({label:'Switch',secs:HIP_SWITCH_SECS,sw:true});out.push({label:p[0]==='L'?'Left':p[0]==='R'?'Right':'Hold',secs:p[1]});});return out;}
+function hipPhasesTotal(ph){return ph.reduce(function(a,p){return a+p.secs;},0);}
+
+// ----- Phase timer shared by the warm-up and Daily Hips -----
+var phaseTimer=null; // {key, phases, idx, remaining, interval, onDone}
+var _hipAudio=null;
+function hipBeep(freq,ms){try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!_hipAudio)_hipAudio=new AC();var ctx=_hipAudio;if(ctx.state==='suspended')ctx.resume();var o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=freq||880;g.gain.value=0.15;o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+(ms||180)/1000);}catch(e){}try{if(navigator.vibrate)navigator.vibrate(150);}catch(e){}}
+function fmtSecs(s){return Math.floor(s/60)+':'+(s%60<10?'0':'')+s%60;}
+function phaseTimerRunning(key){return !!(phaseTimer&&phaseTimer.key===key);}
+function stopPhaseTimer(){if(phaseTimer){clearInterval(phaseTimer.interval);var k=phaseTimer.key;phaseTimer=null;paintPhaseTimer(k);}}
+function startPhaseTimer(key,phases,onDone){
+  if(phaseTimerRunning(key)){stopPhaseTimer();return;}
+  stopPhaseTimer();hipBeep(660,80);
+  phaseTimer={key:key,phases:phases,idx:0,remaining:phases[0].secs,onDone:onDone};
+  phaseTimer.interval=setInterval(function(){
+    var t=phaseTimer;if(!t)return;t.remaining--;
+    if(t.remaining<=0){
+      t.idx++;
+      if(t.idx>=t.phases.length){clearInterval(t.interval);phaseTimer=null;hipBeep(988,400);paintPhaseTimer(key,'Done!');if(onDone)onDone();return;}
+      t.remaining=t.phases[t.idx].secs;hipBeep(t.phases[t.idx].sw?520:880,t.phases[t.idx].sw?250:150);
+    }
+    paintPhaseTimer(key);
+  },1000);
+  paintPhaseTimer(key);
+}
+// Timer rows carry data-timer-key; their display and button are found by class inside the row.
+function paintPhaseTimer(key,doneText){
+  var row=document.querySelector('[data-timer-key="'+key+'"]');if(!row)return;
+  var disp=row.querySelector('.pt-display'),btn=row.querySelector('.pt-btn');
+  var t=phaseTimerRunning(key)?phaseTimer:null;
+  if(btn)btn.textContent=t?'STOP':'START';
+  row.classList.toggle('pt-running',!!t);
+  if(!disp)return;
+  if(t){var p=t.phases[t.idx];var parts=t.phases.filter(function(x){return !x.sw;}).length;var n=t.phases.slice(0,t.idx+1).filter(function(x){return !x.sw;}).length;
+    disp.innerHTML='<span class="pt-label'+(p.sw?' pt-switch':'')+'">'+(p.sw?'Switch sides':p.label+(parts>1?' · '+n+'/'+parts:''))+'</span><span class="pt-clock">'+fmtSecs(t.remaining)+'</span>';}
+  else disp.innerHTML=doneText?'<span class="pt-clock">'+doneText+'</span>':'';
+}
+function hipRowHTML(act,key,done,onToggle,onStart){
+  var vid=getVideo(act.video||act.name);var vname=_exVidEscAttr(act.video||act.name);
+  var right='<div class="wu-duration">'+act.duration+'</div>';
+  if(act.phases)right+='<button class="wu-timer-btn pt-btn" onclick="'+onStart+'">'+(phaseTimerRunning(key)?'STOP':'START')+'</button>';
+  var links='<div class="hip-links">'+(vid&&vid.url?'<a class="hip-vid" href="'+_exVidEscAttr(vid.url)+'" target="_blank" rel="noopener noreferrer">▶ Video</a>':'')+
+    '<button class="hip-info" onclick="showExInfo(\''+(act.info||'')+'\',\''+vname+'\')">'+(vid&&vid.url?'Edit video':'+ Add video')+'</button></div>';
+  return '<div class="wu-row'+(done?' wu-done':'')+'" data-timer-key="'+key+'"><button class="wu-check'+(done?' done':'')+'" onclick="'+onToggle+'" aria-label="Mark '+act.name+' done">✓</button>'+
+    '<div class="wu-content"><div class="wu-name">'+act.name+'</div><div class="wu-cue">'+act.cue+'</div>'+(act.video?links:'')+(act.phases?'<div class="pt-display"></div>':'')+'</div>'+
+    '<div class="wu-right">'+right+'</div></div>';
+}
+
+// ----- Daily Hips storage: 'hips:YYYY-MM-DD' = {d:[bool...], c:1 when complete} -----
+function hipDateStr(d){d=d||new Date();return d.getFullYear()+'-'+(d.getMonth()<9?'0':'')+(d.getMonth()+1)+'-'+(d.getDate()<10?'0':'')+d.getDate();}
+function loadHipDay(ds){try{var v=localStorage.getItem('hips:'+ds);return v?JSON.parse(v):{d:[]};}catch(e){return {d:[]};}}
+function saveHipDay(ds,obj){var v=JSON.stringify(obj);try{localStorage.setItem('hips:'+ds,v);}catch(e){}pushPrefToSupabase('hips:'+ds,v);}
+function hipsDoneOn(ds){return !!loadHipDay(ds).c;}
+function markHipsDoneToday(){var ds=hipDateStr();var o=loadHipDay(ds);if(o.c)return;o.c=1;saveHipDay(ds,o);try{renderHipsCard();}catch(e){}}
+function hipStreak(){var d=new Date();if(!hipsDoneOn(hipDateStr(d)))d.setDate(d.getDate()-1);var n=0;while(hipsDoneOn(hipDateStr(d))&&n<3650){n++;d.setDate(d.getDate()-1);}return n;}
+function loadHipChecks(){try{var v=localStorage.getItem('hipChecks');var a=v?JSON.parse(v):[];return Array.isArray(a)?a:[];}catch(e){return [];}}
+function saveHipChecks(a){var v=JSON.stringify(a);try{localStorage.setItem('hipChecks',v);}catch(e){}pushPrefToSupabase('hipChecks',v);}
+function hipChecksAll(){return [HIP_BASELINE].concat(loadHipChecks());}
+function hipRecheckDue(){var all=hipChecksAll();var last=new Date(all[all.length-1].date+'T12:00:00');var due=new Date(last);due.setDate(due.getDate()+HIP_RECHECK_DAYS);return {due:due,isDue:new Date()>=due};}
+
+// ----- Workouts-tab card -----
+function renderHipsCard(){
+  var el=document.getElementById('hipsCard');if(!el)return;
+  var done=hipsDoneOn(hipDateStr()),streak=hipStreak(),rc=hipRecheckDue();
+  el.classList.toggle('done',done);
+  el.innerHTML='<div class="hips-card-main"><div class="hips-card-kicker">Daily Hips · 6 min</div>'+
+    '<div class="hips-card-title">'+(done?'✓ Done today':'Not done yet today')+'</div>'+
+    '<div class="hips-card-sub">'+(streak?streak+' day'+(streak===1?'':'s')+' in a row · ':'')+'On training days it\'s built into the warm-up</div></div>'+
+    (rc.isDue?'<span class="hips-chip">Recheck due</span>':'')+'<span class="hips-card-arrow">→</span>';
+}
+function openHips(){showSection('hips',null);document.querySelectorAll('.nav-btn').forEach(function(b){b.classList.toggle('active',b.textContent.trim()==='Workouts');});renderHips();window.scrollTo(0,0);}
+function closeHips(){stopPhaseTimer();showSection('workouts',document.querySelector('.nav-btn'));renderHipsCard();}
+
+// ----- Daily Hips page -----
+function renderHips(){
+  var list=document.getElementById('hipsList');if(!list)return;
+  var ds=hipDateStr(),st=loadHipDay(ds);var rows='';
+  HIP_DAILY.forEach(function(id,i){var act=hipMove(id);rows+=hipRowHTML(act,'hips-'+i,!!st.d[i],'toggleHipItem('+i+')','startHipTimer('+i+')');});
+  list.innerHTML=rows;
+  HIP_DAILY.forEach(function(id,i){paintPhaseTimer('hips-'+i);});
+  var note=document.getElementById('hipsDoneNote');
+  if(note){var streak=hipStreak();note.innerHTML=st.c?'<div class="hips-done-banner">✓ Done for today'+(streak>1?' · '+streak+' days in a row':'')+'</div>':'';}
+  renderHipChecks();
+}
+function toggleHipItem(i){var ds=hipDateStr(),st=loadHipDay(ds);st.d[i]=!st.d[i];
+  var all=HIP_DAILY.every(function(_,j){return st.d[j];});if(all)st.c=1;
+  saveHipDay(ds,st);renderHips();renderHipsCard();}
+function startHipTimer(i){var act=hipMove(HIP_DAILY[i]);if(!act.phases)return;
+  startPhaseTimer('hips-'+i,act.phases,function(){var ds=hipDateStr(),st=loadHipDay(ds);if(!st.d[i]){st.d[i]=true;if(HIP_DAILY.every(function(_,j){return st.d[j];}))st.c=1;saveHipDay(ds,st);}renderHips();renderHipsCard();});}
+function renderHipChecks(){
+  var box=document.getElementById('hipsChecks');if(!box)return;
+  var all=hipChecksAll(),rc=hipRecheckDue(),base=all[0];
+  var dueTxt=rc.isDue?'<strong>Recheck is due.</strong> Do it before stretching.':'Next recheck: '+rc.due.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})+'.';
+  var rows=all.map(function(c){var db=c.bend-base.bend,df=c.faber-base.faber;
+    return '<tr><td>'+new Date(c.date+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'})+(c.note?' <span class="hips-muted">'+c.note+'</span>':'')+'</td><td>'+c.bend+(c===base?'':' <span class="hips-delta'+(db<0?' good':db>0?' bad':'')+'">'+(db>0?'+':'')+db+'</span>')+'</td><td>'+c.faber+(c===base?'':' <span class="hips-delta'+(df<0?' good':df>0?' bad':'')+'">'+(df>0?'+':'')+df+'</span>')+'</td></tr>';}).join('');
+  box.innerHTML='<p class="hips-p">Every 2 weeks, before stretching, measure the two numbers that changed in your self-check. Lower is better for both.</p>'+
+    '<p class="hips-p">'+dueTxt+'</p>'+
+    '<div class="hips-form"><label class="hips-field"><span>Back-bend pain (0–10)</span><input type="number" id="hipBendIn" min="0" max="10" step="0.5" inputmode="decimal"></label>'+
+    '<label class="hips-field"><span>Right figure-4: hand-widths knee to floor</span><input type="number" id="hipFaberIn" min="0" max="6" step="0.5" inputmode="decimal"></label>'+
+    '<button class="hips-save" onclick="saveHipCheck()">Save recheck</button></div><div id="hipCheckMsg" class="hips-p"></div>'+
+    '<div class="hips-table-wrap"><table class="hips-table"><thead><tr><th>Date</th><th>Back-bend</th><th>Right fig-4</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+function saveHipCheck(){
+  var b=parseFloat((document.getElementById('hipBendIn')||{}).value),f=parseFloat((document.getElementById('hipFaberIn')||{}).value);
+  var msg=document.getElementById('hipCheckMsg');
+  if(isNaN(b)||isNaN(f)||b<0||b>10||f<0){if(msg)msg.textContent='Enter both numbers: back-bend pain from 0 to 10, and hand-widths (0 or more).';return;}
+  var a=loadHipChecks();var ds=hipDateStr();a=a.filter(function(c){return c.date!==ds;});a.push({date:ds,bend:b,faber:f});saveHipChecks(a);
+  renderHipChecks();renderHipsCard();var m=document.getElementById('hipCheckMsg');if(m)m.textContent='Saved.';
+}
 function saveRestDayComplete(week,day,value){
   var complete=(value===undefined)?true:!!value;
   try{if(complete)localStorage.setItem('rdc:w'+week+':'+day,'1');else localStorage.removeItem('rdc:w'+week+':'+day);}catch(e){}
@@ -1265,6 +1444,7 @@ function showSection(id,btn){
   var sec=document.getElementById(id);if(sec)sec.classList.add('active');
   if(btn)btn.classList.add('active');
   if(id==='progress')loadAndRenderProgress();
+  if(id==='workouts'){try{renderHipsCard();}catch(e){}}
 }
 function showSubSection(id){
   document.querySelectorAll('.section').forEach(function(s){s.classList.remove('active');});
@@ -1633,6 +1813,7 @@ function togglePauseSession(){
 }
 function startSession(day){
   try{
+    stopPhaseTimer();
     session.day=day;session.week=getActiveWeek();session.exercises=EXERCISES[day]||[];session.currentExIdx=0;session.startTime=Date.now();session.paused=false;session.pausedAt=null;session.restActive=false;session.warmupStates={};session.cardioStates={};clearInterval(session.cardioInterval);session.cardioInterval=null;
     lockWorkoutSetup(session.week,day);var stl=setupLabelFor(session.week,day);
     var nameEl=document.getElementById('sessionDayName');if(nameEl)nameEl.textContent=(DAY_TITLES[day]||day)+(stl?' · '+stl.toUpperCase():'');
@@ -1656,12 +1837,16 @@ function isWarmupComplete(){var activities=WARMUP_DATA[session.day]||[];if(!acti
 function renderWarmup(){
   try{
     var activities=WARMUP_DATA[session.day]||[];var body=document.getElementById('sessionBody');if(!body)return;var rows='';
-    activities.forEach(function(act,i){var done=session.warmupStates[i]?true:false;var timerId='wu-timer-'+i;var rowId='wu-row-'+i;var timerBtn=act.secs?'<button class="wu-timer-btn" id="wubtn-'+i+'" onclick="startWarmupTimer('+i+','+act.secs+')">START</button>':'';rows+='<div class="wu-row'+(done?' wu-done':'')+'" id="'+rowId+'"><button class="wu-check'+(done?' done':'')+'" onclick="toggleWarmupItem('+i+')">✓</button><div class="wu-content"><div class="wu-name">'+act.name+'</div><div class="wu-cue">'+act.cue+'</div></div><div class="wu-right"><div class="wu-duration">'+act.duration+'</div>'+timerBtn+(act.secs?'<div class="wu-countdown" id="'+timerId+'"></div>':'')+'</div></div>';});
+    activities.forEach(function(act,i){var done=session.warmupStates[i]?true:false;if(act.hip){rows+=hipRowHTML(act,'wu-'+i,done,'toggleWarmupItem('+i+')','startWarmupPhases('+i+')');return;}var timerId='wu-timer-'+i;var rowId='wu-row-'+i;var timerBtn=act.secs?'<button class="wu-timer-btn" id="wubtn-'+i+'" onclick="startWarmupTimer('+i+','+act.secs+')">START</button>':'';rows+='<div class="wu-row'+(done?' wu-done':'')+'" id="'+rowId+'"><button class="wu-check'+(done?' done':'')+'" onclick="toggleWarmupItem('+i+')">✓</button><div class="wu-content"><div class="wu-name">'+act.name+'</div><div class="wu-cue">'+act.cue+'</div></div><div class="wu-right"><div class="wu-duration">'+act.duration+'</div>'+timerBtn+(act.secs?'<div class="wu-countdown" id="'+timerId+'"></div>':'')+'</div></div>';});
     var allDone=isWarmupComplete();
     body.innerHTML='<div class="session-ex-card"><div class="session-ex-header"><div class="session-ex-nav-row"><button class="session-ex-arrow disabled" disabled>←</button><div class="session-ex-count">Warm-Up</div><button class="session-ex-arrow" onclick="renderSessionNav(1)">→</button></div><div class="session-context-kicker">Focused session</div><div class="session-ex-name">WARM-UP</div><div class="session-ex-prescription">Complete each activity before training</div></div><div class="wu-list">'+rows+'</div></div>'+(allDone?'<div class="session-next-preview" style="cursor:pointer;" onclick="renderSessionNav(1)"><div class="session-next-label">Up next</div><div class="session-next-name">'+session.exercises[0].label+'</div></div>':'');
+    activities.forEach(function(act,i){if(act.hip)paintPhaseTimer('wu-'+i);});
+    if(allDone&&activities.some(function(a){return a.hip;}))markHipsDoneToday();
   }catch(e){console.error('renderWarmup error:',e);}
 }
 function toggleWarmupItem(idx){session.warmupStates[idx]=!session.warmupStates[idx];buildSessionNav();renderWarmup();if(isWarmupComplete())setTimeout(function(){renderSessionNav(1);},400);}
+function startWarmupPhases(idx){var act=(WARMUP_DATA[session.day]||[])[idx];if(!act||!act.phases)return;
+  startPhaseTimer('wu-'+idx,act.phases,function(){session.warmupStates[idx]=true;buildSessionNav();renderWarmup();if(isWarmupComplete())setTimeout(function(){renderSessionNav(1);},400);});}
 function startWarmupTimer(idx,totalSecs){
   var display=document.getElementById('wu-timer-'+idx);var btn=document.getElementById('wubtn-'+idx);if(!display)return;
   if(btn&&btn.dataset.running==='1'){clearInterval(btn._interval);btn.dataset.running='0';btn.textContent='START';return;}
@@ -1688,6 +1873,12 @@ function startCardioChain(idx){
 }
 function isExerciseDone(ex){for(var s=0;s<setsFor(ex,session.week);s++){var d=loadSet(session.week,session.day,ex.id,s);if(!d.done)return false;}return setsFor(ex,session.week)>0;}
 var EX_INFO={'bench-press':{cues:['Plant feet flat on floor throughout','Retract and depress shoulder blades into bench','Lower to lower chest — bar path slightly diagonal','Press in a slight arc back toward the rack','Keep wrists stacked over elbows'],notes:'Dumbbells allow a more natural arc than barbell. Squeeze the chest at the top — don\'t just lock the elbows.',back:null},'incline-press':{cues:['Set bench at 30° — no higher or you shift load to shoulders','Shoulder blades pinched and pulled down before you unrack','Lower to upper chest, elbows at roughly 45° from torso','You should feel this in your upper chest, NOT your front delts','If shoulders are taking over — drop the weight and reset your setup'],notes:'⚠️ Shoulder check: if you feel it in the front of your shoulder rather than upper chest, your bench angle is too steep.',back:null},'pullups':{cues:['Dead hang to start — full shoulder elevation','Initiate by depressing the shoulder blades, then pull','Drive elbows down and back toward your hips','Chin clears bar at top — no neck craning','Lower with control — 2–3 second descent'],notes:'Think "elbows to back pockets" rather than pulling with your hands.',back:'Keep your core slightly braced — don\'t hyperextend the lower back at the bottom.'},'chinups':{cues:['Supinated grip (palms toward you), shoulder-width','Initiate from shoulder blades, not biceps curl','Drive elbows down to your sides','Full range — dead hang to chin over bar','Control the descent — resist gravity'],notes:'Chin-ups bias the biceps more than pull-ups.',back:'Brace your core at the bottom to prevent lower back arching.'},'bent-row':{cues:['Hip hinge to about 45° torso angle — not a squat','Neutral spine throughout — no rounding','Pull elbows back and up toward hips','Row to lower ribcage, not upper chest','Squeeze shoulder blades together at top'],notes:'The weight should travel in a straight vertical line.',back:'This is a hinge pattern — keep your lower back in neutral. Brace core before each rep.'},'chest-row':{cues:['Chest firmly on the bench — take lower back out','Let arms hang fully at the bottom','Pull elbows back past the torso','Squeeze shoulder blades hard at the top','Lower slowly — 2–3 seconds down'],notes:'One of the safest rowing variations for your back. Use it to go heavy.',back:null},'db-curl':{cues:['Start with palms facing each other, rotate to supinated as you curl','Keep upper arm pinned to your side','Full extension at the bottom','Slow lowering phase is where the growth happens','Alternate arms with control'],notes:'The supination during the curl increases bicep peak activation.',back:null},'shoulder-press':{cues:['Start at ear height, palms forward','Press in a slight inward arc — not straight up','Lock out at top without shrugging','Lower slowly to ear height — full range','Keep core braced'],notes:'Seated is safer for your back than standing.',back:'Do not hyperextend the lower back to get the weight up. Drop the weight if you\'re leaning back significantly.'},'lat-raise':{cues:['Slight forward lean from the hips','Lead with your elbows — not your hands','Raise to shoulder height only','Pinky slightly higher than thumb at the top','Lower with control — 2–3 seconds'],notes:'Go lighter than you think. Most people use too much weight and hit traps instead of lateral deltoids.',back:null},'skull-crusher':{cues:['Upper arms vertical and stationary throughout','Hinge only at the elbow','Lower to just above forehead','Press back up keeping upper arms locked','Keep wrists neutral'],notes:'If you feel elbow pain, angle your upper arms very slightly back (5–10°).',back:null},'face-pull':{cues:['Anchor band at face height or above','Pull to your face — not your neck or chest','Elbows high and out to the sides','External rotate at the end — hands finish by your ears','Control the return — resist the band'],notes:'This is a health exercise as much as a strength exercise.',back:null},'oh-tricep':{cues:['Upper arms stay vertical and close to your head','Hinge only at the elbows','Full stretch at the bottom','Press until arms are fully extended overhead','Keep core braced'],notes:'Overhead position puts the long head of the tricep in a stretched position.',back:'Don\'t arch the lower back to get the elbows higher.'},'hip-thrust':{cues:['Upper back against bench — shoulder blades on the edge','Drive through heels — not the balls of your feet','Squeeze glutes hard at the top','Hips fully extended at top — body forms a straight line','Chin tucked — don\'t hyperextend the neck'],notes:'This is your deadlift replacement. Own the glute squeeze at the top — hold for 1 second.',back:'No spinal loading. If you feel it in your lower back, you\'re using lumbar extensors instead of glutes.'},'sl-hip-thrust':{cues:['Non-working leg either bent or straight — your preference','Drive through the heel of the working leg only','Keep hips level — don\'t let one side drop','Full extension at the top, then controlled descent','Use a lighter weight than bilateral'],notes:'Exposes left-right imbalances. Always start with the weaker side.',back:null},'goblet-squat':{cues:['Hold DB vertically at chest height','Feet shoulder-width, toes slightly out','Sit between your knees — not behind them','Keep chest tall throughout','Drive through the full foot to stand'],notes:'The goblet position acts as a counterbalance.',back:'Keep the torso upright.'},'rdl':{cues:['Soft bend in the knees throughout','Push hips back — hip hinge not a squat','Lower until you feel a hamstring stretch (usually shin level)','Keep the dumbbells close to your legs','Drive hips forward to return to standing'],notes:'THIS IS PROGRAMMED LIGHT FOR A REASON. Keep it controlled.',back:'⚠️ Back safety priority. Neutral spine is non-negotiable. If you feel any discomfort, stop and substitute.'},'rev-lunge':{cues:['Step back — not forward — reduces knee stress','Front shin stays vertical','Back knee tracks to just above the floor','Drive through the front heel to return','Keep torso upright throughout'],notes:'Safer for the knees than forward lunges.',back:null},'calf-raise':{cues:['Full range — heel below the step at the bottom','Rise to the very top','Pause briefly at the top','Control the descent','Both legs equally weighted'],notes:'Calves adapt quickly. If these feel easy, slow the tempo.',back:null},'bss':{cues:['Rear foot elevated on bench — top of the foot down','Front foot far enough forward that your shin stays vertical','Lower until rear knee nearly touches floor','Drive through front heel to stand','Keep torso upright'],notes:'One of the hardest exercises. Start light.',back:'Bracing your core protects the lower back from rotational stress.'},'nordic':{cues:['Anchor feet firmly under bench or DB','Start kneeling upright — core braced','Lower your body toward the floor as slowly as possible','Catch yourself with hands before you hit the floor','Use arms to push back to start'],notes:'5–6 slow reps is genuinely hard. One of the best hamstring injury prevention exercises.',back:null},'clamshell':{cues:['Side-lying, hips stacked, knees bent at 90°','Keep feet together throughout','Rotate the top knee up like a clamshell opening','Don\'t let your hips roll back','Pause at the top'],notes:'Glute medius and hip external rotator exercise.',back:null},'dead-bug':{cues:['Lower back pressed flat into the floor — non-negotiable','Opposite arm and leg extend simultaneously','Move slowly — 3 seconds out, 3 seconds back','Never let your lower back lift off the floor','Breathe out as you extend'],notes:'If your lower back lifts, reduce the range of motion.',back:'Specifically designed to protect the lower back by training deep spinal stabilisers.'},'plank':{cues:['Forearms on floor, elbows under shoulders','Body in a straight line from head to heels','Squeeze glutes and quads','Breathe steadily','If hips drop or pike, stop the set'],notes:'A quality 30-second plank beats a sagging 60-second one.',back:'Keep the spine neutral.'}};
+Object.assign(EX_INFO,{
+  'windshield-wipers':{cues:['Lie on your back, knees bent, feet wider than your hips','Let both knees fall in toward the floor on one side','Keep your shoulders and upper back flat','Move slowly, don\'t force the end range'],notes:'The easy, passive way to work hip internal rotation. Good first thing in the morning, even in bed.'},
+  'couch-stretch':{cues:['Back knee on a pad, back foot up against a couch or wall','Squeeze the glute on the back leg before you lean in','Ribs down: don\'t let your low back arch to fake the stretch','Feel it in the front of the thigh and hip, not the low back'],notes:'Targets the front-thigh tightness your Thomas test and prone knee bend found. Extra round on the right.',back:'If your low back arches or feels it, move the front foot further forward and squeeze the glute harder.'},
+  'hip-90-90':{cues:['Sit tall with both knees bent to 90°, one leg in front, one to the side','Rotate both knees to the other side without using your hands if you can','Lead with the hips, keep your chest up','Lean back on your hands if needed while you learn it'],notes:'The active version of windshield wipers: your own hip muscles rotate the legs, so it builds control as well as range.'},
+  'figure-4':{cues:['Lie on your back, ankle on the opposite knee','Pull the bottom thigh toward your chest','Keep your low back and head on the floor','Feel it in the outer hip and glute'],notes:'Your right side was the stiff one in the self-check, so it gets an extra 45 seconds.'}
+});
 function _exVidEscAttr(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'&#39;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 function _exVidIsValidUrl(s){if(!s)return false;try{var u=new URL(s);return u.protocol==='http:'||u.protocol==='https:';}catch(e){return false;}}
 function _exVidIsYouTube(hostname){if(!hostname)return false;var h=hostname.toLowerCase();return h==='youtube.com'||h==='www.youtube.com'||h==='m.youtube.com'||h==='youtu.be';}
@@ -1753,7 +1944,7 @@ function showExInfo(exId,label){
   bodyEl.innerHTML=html;
   overlay.classList.add('open');
 }
-function closeExInfo(e){if(e&&e.target!==document.getElementById('exInfoOverlay'))return;var overlay=document.getElementById('exInfoOverlay');if(overlay)overlay.classList.remove('open');}
+function closeExInfo(e){if(e&&e.target!==document.getElementById('exInfoOverlay'))return;var overlay=document.getElementById('exInfoOverlay');if(overlay)overlay.classList.remove('open');try{var hp=document.getElementById('hips');if(hp&&hp.classList.contains('active'))renderHips();var sm=document.getElementById('sessionModal');if(sm&&sm.classList.contains('open')&&isWarmupIdx(session.currentExIdx))renderWarmup();}catch(err){}}
 function dKey(w,day){return 'wdur:w'+w+':'+day;}
 function saveDuration(w,day,mins){var key=dKey(w,day);try{localStorage.setItem(key,String(mins));}catch(e){}pushPrefToSupabase(key,String(mins));}
 function loadDuration(w,day){try{var v=localStorage.getItem(dKey(w,day));return v?parseInt(v,10):null;}catch(e){return null;}}
@@ -1853,11 +2044,12 @@ Object.assign(MUSCLE_MAP,{'hack-squat':'Quads','machine-row':'Back','pallof-pres
   var PRE={icon:'pre-rec',emoji:'🔴',title:'Pre-Workout (optional)',meta:'5 min · only if your back wants it',items:[
     {rec:{icon:'🌡️',name:'Heating Pad — Lower Back',detail:'5–8 min before you start to loosen the lower back.',tags:[['heat','Heat']]}},
     {rec:{icon:'🧱',name:'Foam Roller',detail:'Upper back, glutes and quads, 30–45 sec each. Skip the lower back itself.',tags:[['roll','Roll']]}}]};
-  var WARM={icon:'warm',emoji:'🔥',title:'Warm-Up — 5 min',meta:'Same every training day',items:[{table:{head:['Movement','Amount','Cue'],rows:[
-    [{name:'Cat-Cow'},'8 slow reps','Move one segment of the spine at a time'],
-    [{name:'Glute Bridges'},'12 reps','Squeeze glutes at the top, ribs down'],
+  var WARM={icon:'warm',emoji:'🔥',title:'Warm-Up — 10 min',meta:'Hip routine + activation · same every training day',items:[
+    {note:'<strong>Hips first.</strong> Your self-check showed tight hip flexors on both sides and a stiffer right hip, which is what makes arching bother your back. Extra time goes to the right side. In workout mode each stretch has a timer and a video link.'},
+    {table:{head:['Movement','Amount','Cue'],rows:HIP_WARMUP.map(function(id){var m=HIP_MOVES[id];return [{name:m.name},m.duration,m.cue];}).concat([
+    [{name:'Glute Bridges'},'10 reps','Squeeze glutes at the top, ribs down'],
     [{name:'Band Pull-Aparts'},'15 reps','Straight arms, squeeze shoulder blades'],
-    [{name:'Bodyweight Box Squats'},'10 reps','Sit back to the box, stand tall']]}}]};
+    [{name:'Bodyweight Box Squats'},'10 reps','Sit back to the box, stand tall']])}}]};
   var POST={icon:'post-rec',emoji:'🔵',title:'Post-Workout',meta:'5 min',items:[
     {rec:{icon:'🧱',name:'Foam Roller',detail:'Quads, glutes, upper back and lats, 30–45 sec each.',tags:[['roll','Roll']]}},
     {rec:{icon:'🧊',name:'Ice (if needed)',detail:'10–15 min on the lower back only if it feels irritated.',tags:[['ice','Ice']]}},
@@ -1870,7 +2062,8 @@ Object.assign(MUSCLE_MAP,{'hack-squat':'Quads','machine-row':'Back','pallof-pres
   function restDay(id,tab,blocks){return {id:id,tab:tab,start:null,blocks:blocks};}
   var RECOVERY=[{icon:'cardio',emoji:'🚶',title:'Active Recovery',meta:'20–25 min · pick one',items:[
     {note:'<strong>Incline walk:</strong> 20–25 min at 3–5% grade, easy pace. This replaces the finisher on training days so those stay under 50 minutes.'},
-    {note:'<strong>Or mobility:</strong> 15 min of cat-cow, hip flexor stretch, thoracic rotations and child\'s pose.'}]}];
+    {note:'<strong>Or mobility:</strong> 15 min of cat-cow, hip flexor stretch, thoracic rotations and child\'s pose.'},
+    {note:'<strong>Daily Hips (6 min):</strong> open the card at the top of Workouts. Best first thing in the morning.',tone:'done'}]}];
 
   var plan={id:'full-body',name:'Full Body 3x / Week',weeks:8,setups:['home','kb','gym'],
     title:'FULL BODY — 8 Week Program',
@@ -1885,7 +2078,7 @@ Object.assign(MUSCLE_MAP,{'hack-squat':'Quads','machine-row':'Back','pallof-pres
         row('incline-press','Incline DB Press','Bench at 30°, shoulder blades pinned','main','3-1-1'),
         row('chest-row','Chest-Supported DB Row','Chest on the incline bench, pull to the hips','main','2-1-2',null,
           {ex:'machine-row',name:'Machine Row',cue:'Chest on the pad, squeeze shoulder blades'}),
-        row('hip-thrust','DB Hip Thrust','Upper back on the bench, chin tucked, squeeze at the top','acc','2-1-2'),
+        row('hip-thrust','DB Hip Thrust','Upper back on the bench, chin tucked, ribs down. Finish with the glutes, don\'t arch the low back','acc','2-1-2'),
         row('lat-raise','Lateral Raise','Lead with the elbows, stop at shoulder height','acc','2-0-2')],
         row('pallof-press','Pallof Press (Band)','Press out and hold 2 sec, don\'t let the band turn you',['2 × 10/side','3 × 10/side','3 × 12/side'],'—',null,
           {name:'Pallof Press (Cable)',cue:'Cable at chest height, press out and hold 2 sec'})),
@@ -1897,14 +2090,14 @@ Object.assign(MUSCLE_MAP,{'hack-squat':'Quads','machine-row':'Back','pallof-pres
           {name:'Shoulder Press (Seated)',cue:'Back supported, press straight up'}),
         row('pullups','Pull-Ups (band-assisted if needed)','Full hang to chin over bar','main','2-1-2',
           {name:'Pull-Ups'},{ex:'lat-pulldown',name:'Lat Pulldown',cue:'Pull to the upper chest, or do pull-ups instead'}),
-        row('walking-lunge','Walking Lunges (DB)','Long steps, back knee just above the floor','acc','—',
+        row('walking-lunge','Walking Lunges (DB)','Long steps, back knee just above the floor. Ribs down, squeeze the back glute','acc','—',
           {name:'Walking Lunges (KB)',cue:'Bells at your sides or in the rack position'},{name:'Walking Lunges',cue:'Dumbbells at your sides, long steps'}),
         row('oh-tricep','Overhead DB Tricep Extension','Elbows pointed forward, full stretch','acc','2-1-2',null,
           {name:'Tricep Extensions (Cable)',cue:'Elbows pinned, full lockout'})],
         row('dead-bug','Dead Bug','Lower back flat on the floor, slow and controlled',['2 × 8/side','3 × 8/side','3 × 10/side'],'—')),
       restDay('d4','Day 4 · Recovery',RECOVERY),
       trainingDay('d5','Day 5 · Full Body C','DAY 5 · FULL BODY C','Main Workout — Full Body C','Single Leg · Push · Pull · Arms · Rear Delts',[
-        row('bss','Bulgarian Split Squat','Rear foot on the bench, torso tall','main','3-1-1',null,
+        row('bss','Bulgarian Split Squat','Rear foot on the bench, torso tall. Squeeze the back glute, don\'t arch','main','3-1-1',null,
           {ex:'split-squat',name:'Split Squat',cue:'Both feet on the floor, drop straight down'}),
         row('db-fly','DB Chest Fly (Bench)','Slight elbow bend, stretch without pain','main','3-1-1',
           {name:'DB Chest Fly'},{ex:'machine-fly',name:'Chest Fly (Machine or Cable)',cue:'Hug a big tree, squeeze in the middle'}),
@@ -1914,19 +2107,21 @@ Object.assign(MUSCLE_MAP,{'hack-squat':'Quads','machine-row':'Back','pallof-pres
           {name:'Incline Bicep Curls'}),
         row('band-rev-fly','Band Reverse Fly','Straight arms, pull the band apart at chest height','acc','2-1-2',null,
           {ex:'rev-pec-deck',name:'Reverse Pec Deck',cue:'Handles at shoulder height, squeeze the rear delts'})],
-        row('suitcase-carry','Suitcase Carry (DB)','Walk tall with one weight, don\'t lean',['2 × 30 m/side','3 × 30 m/side','3 × 40 m/side'],'—',
+        row('suitcase-carry','Suitcase Carry (DB)','Walk tall with one weight, ribs down, don\'t lean',['2 × 30 m/side','3 × 30 m/side','3 × 40 m/side'],'—',
           {name:'Suitcase Carry (KB)'},{name:'Suitcase Carry'})),
       restDay('d6','Day 6 · Optional',[{icon:'cardio',emoji:'🚶',title:'Saturday — Optional',meta:'Only if you feel recovered',items:[
         {note:'<strong>Option A:</strong> 20–30 min incline walk at 3–5% grade.'},
-        {note:'<strong>Option B:</strong> 15 min mobility, or a family walk / bike ride. Nothing hard.'}]}]),
+        {note:'<strong>Option B:</strong> 15 min mobility, or a family walk / bike ride. Nothing hard.'},
+        {note:'<strong>Daily Hips (6 min):</strong> open the card at the top of Workouts.',tone:'done'}]}]),
       restDay('d7','Day 7 · Rest',[{icon:'cool',emoji:'😴',title:'Sunday — Full Rest',meta:'Recovery day',items:[
-        {note:'<strong>Rest day priorities:</strong> 7–9 hrs sleep, plenty of water, high-protein meals, light walking if you like. No structured exercise.'}]}])
+        {note:'<strong>Rest day priorities:</strong> 7–9 hrs sleep, plenty of water, high-protein meals, light walking if you like. No structured exercise.'},
+        {note:'<strong>Daily Hips (6 min)</strong> still counts on rest days. It\'s gentle and keeps the streak going.',tone:'done'}]}])
     ]};
   // Workout mode: same warm-up every training day, post-workout foam roll, no cardio finisher.
-  var wu=[{name:'Cat-Cow',cue:'One segment of the spine at a time',duration:'8 reps',secs:null},
-    {name:'Glute Bridges',cue:'Squeeze glutes at the top',duration:'12 reps',secs:null},
+  var wu=HIP_WARMUP.map(hipMove).concat([
+    {name:'Glute Bridges',cue:'Squeeze glutes at the top, ribs down',duration:'10 reps',secs:null},
     {name:'Band Pull-Aparts',cue:'Straight arms, squeeze shoulder blades',duration:'15 reps',secs:null},
-    {name:'Bodyweight Box Squats',cue:'Sit back to the box, stand tall',duration:'10 reps',secs:null}];
+    {name:'Bodyweight Box Squats',cue:'Sit back to the box, stand tall',duration:'10 reps',secs:null}]);
   var cd=[{name:'Foam Roll — Quads & Glutes',duration:'60 sec each',cue:'Slow passes, pause on tight spots'},
     {name:'Foam Roll — Upper Back & Lats',duration:'60 sec',cue:'Skip the lower back itself'},
     {name:'Child\'s Pose',duration:'60 sec',cue:'Reach long, breathe into the back'}];
@@ -2206,7 +2401,7 @@ function renderStreakBanner(){
   try{renderPlanEndBanner();}catch(e){}
 }
 function endSession(){
-  clearInterval(session.elapsedInterval);clearInterval(session.restInterval);clearInterval(session.cardioInterval);
+  stopPhaseTimer();clearInterval(session.elapsedInterval);clearInterval(session.restInterval);clearInterval(session.cardioInterval);
   var secs=Math.floor((Date.now()-session.startTime)/1000);var mins=Math.round(secs/60)||1;saveDuration(session.week,session.day,mins);
   var totalVol=0,setsDone=0,newPRs=[];
   session.exercises.forEach(function(ex){for(var s=0;s<ex.sets+2;s++){var d=loadSet(session.week,session.day,ex.id,s);if(!d.done)continue;setsDone++;if(!BW_EXERCISES.has(ex.id)&&d.weight){var w=parseFloat(d.weight)||0;totalVol+=w;var isNewPR=true;var priorWeeks=[];for(var pw=1;pw<session.week;pw++)priorWeeks.push(pw);forEachSetOf(ex.id,function(pw2,pday,pd){if(pd.done&&pd.weight&&parseFloat(pd.weight)>=w)isNewPR=false;},priorWeeks);if(isNewPR&&w>0&&!newPRs.filter(function(p){return p.id===ex.id;}).length)newPRs.push({id:ex.id,label:ex.label,val:w});}}});
@@ -2277,7 +2472,7 @@ function forceSyncNow(){
   setSyncStatus('⏳','Syncing...','Pushing all your data to the cloud. This may take a moment.');localStorage.removeItem('supa_migrated');
   var sets=[];allLogKeys().forEach(function(k){try{var val=JSON.parse(localStorage.getItem(k)||'{}');var p=k.replace('wlog:','').split(':');if(p.length<4)return;sets.push({user_id:currentUser.id,week:parseInt(p[0].replace('w',''),10),day:p[1],exercise_id:p[2],set_index:parseInt(p[3].replace('s',''),10),weight:val.weight||'',reps:val.reps||'',done:val.done||false,rpe:val.rpe||'',ts:val.ts||Date.now()});}catch(e){}});
   var bwEntries=[];allBWKeys().forEach(function(k){var val=loadBW(k.replace('bw:',''));if(val)bwEntries.push({user_id:currentUser.id,date:k.replace('bw:',''),value:val});});
-  var prefKeys=['appTheme','appThemeCustom','planTimeline','hasKettlebells','lastSetup'];try{for(var ki=0;ki<localStorage.length;ki++){var kk=localStorage.key(ki);if(kk&&(kk.indexOf('wdur:')==0||kk.indexOf('wsetup:')==0))prefKeys.push(kk);}}catch(e){}
+  var prefKeys=['appTheme','appThemeCustom','planTimeline','hasKettlebells','lastSetup','hipChecks'];try{for(var ki=0;ki<localStorage.length;ki++){var kk=localStorage.key(ki);if(kk&&(kk.indexOf('wdur:')==0||kk.indexOf('wsetup:')==0||kk.indexOf('hips:')==0))prefKeys.push(kk);}}catch(e){}
   var prefs=[];prefKeys.forEach(function(k){var v=localStorage.getItem(k);if(v)prefs.push({user_id:currentUser.id,key:k,value:v});});
   var videoMap=loadVideos();var videos=[];Object.keys(videoMap).forEach(function(name){var rec=videoMap[name];if(rec&&rec.url)videos.push({user_id:currentUser.id,exercise_name:name,video_url:rec.url,updated_at:rec.updated_at||new Date().toISOString()});});
   var done=0;var total=(sets.length?1:0)+(bwEntries.length?1:0)+(prefs.length?1:0)+(videos.length?1:0)||1;var hadError=false;
@@ -2294,8 +2489,8 @@ function forcePullNow(){
 }
 // ===== BACKUP / RESTORE =====
 // Only FORGE's own keys are exported or restored (never Supabase login tokens).
-var BACKUP_PREFIXES=['wlog:','wdur:','wsetup:','rdc:','bw:'];
-var BACKUP_EXACT_KEYS=['appTheme','appThemeCustom','recoveryMode','planTimeline','hasKettlebells','lastSetup',VIDEOS_KEY];
+var BACKUP_PREFIXES=['wlog:','wdur:','wsetup:','rdc:','bw:','hips:'];
+var BACKUP_EXACT_KEYS=['appTheme','appThemeCustom','recoveryMode','planTimeline','hasKettlebells','lastSetup','hipChecks',VIDEOS_KEY];
 function isBackupKey(k){
   if(typeof k!=='string')return false;
   if(BACKUP_EXACT_KEYS.indexOf(k)!==-1)return true;
@@ -2454,7 +2649,7 @@ function migrateLocalToSupabase(cb){
   if(!currentUser)return cb&&cb();var migrated=localStorage.getItem('supa_migrated');if(migrated){return cb&&cb();}showSyncIndicator('↑ migrating data...');
   var sets=[];allLogKeys().forEach(function(k){try{var val=JSON.parse(localStorage.getItem(k)||'{}');var p=k.replace('wlog:','').split(':');if(p.length<4)return;sets.push({user_id:currentUser.id,week:parseInt(p[0].replace('w',''),10),day:p[1],exercise_id:p[2],set_index:parseInt(p[3].replace('s',''),10),weight:val.weight||'',reps:val.reps||'',done:val.done||false,rpe:val.rpe||'',ts:val.ts||Date.now()});}catch(e){}});
   var bwEntries=[];allBWKeys().forEach(function(k){var val=loadBW(k.replace('bw:',''));if(val)bwEntries.push({user_id:currentUser.id,date:k.replace('bw:',''),value:val});});
-  var prefKeys=['appTheme','appThemeCustom','planTimeline','hasKettlebells','lastSetup'];try{for(var ki=0;ki<localStorage.length;ki++){var kk=localStorage.key(ki);if(kk&&(kk.indexOf('wdur:')==0||kk.indexOf('wsetup:')==0))prefKeys.push(kk);}}catch(e){}
+  var prefKeys=['appTheme','appThemeCustom','planTimeline','hasKettlebells','lastSetup','hipChecks'];try{for(var ki=0;ki<localStorage.length;ki++){var kk=localStorage.key(ki);if(kk&&(kk.indexOf('wdur:')==0||kk.indexOf('wsetup:')==0||kk.indexOf('hips:')==0))prefKeys.push(kk);}}catch(e){}
   var prefs=[];prefKeys.forEach(function(k){var v=localStorage.getItem(k);if(v)prefs.push({user_id:currentUser.id,key:k,value:v});});
   var videoMap=loadVideos();var videos=[];Object.keys(videoMap).forEach(function(name){var rec=videoMap[name];if(rec&&rec.url)videos.push({user_id:currentUser.id,exercise_name:name,video_url:rec.url,updated_at:rec.updated_at||new Date().toISOString()});});
   var done=0;var total=(sets.length?1:0)+(bwEntries.length?1:0)+(prefs.length?1:0)+(videos.length?1:0)||1;
@@ -2494,7 +2689,7 @@ function pushVideoToSupabase(name,url,updatedAt){if(!supaClient||!currentUser)re
 function deleteVideoFromSupabase(name){if(!supaClient||!currentUser)return;supaClient.from('exercise_videos').delete().eq('user_id',currentUser.id).eq('exercise_name',name).then(function(){});}
 function initApp(){buildSchedule();document.querySelectorAll('.block-body').forEach(function(b){if(b.style.display!=='block')b.style.display='none';});loadSavedTheme();initUI();}
 initSupabase();
-supaClient.auth.getSession().then(function(res){if(res.data&&res.data.session&&res.data.session.user){currentUser=res.data.session.user;hideLoginScreen();initApp();pullFromSupabase(function(){try{autoSelectNextDay();}catch(e){}buildTrackers();try{renderStreakBanner();}catch(e){}try{renderCycle2Banner();}catch(e){}renderDay();});}else{showLoginScreen();}});
+supaClient.auth.getSession().then(function(res){if(res.data&&res.data.session&&res.data.session.user){currentUser=res.data.session.user;hideLoginScreen();initApp();pullFromSupabase(function(){try{autoSelectNextDay();}catch(e){}buildTrackers();try{renderStreakBanner();}catch(e){}try{renderCycle2Banner();}catch(e){}try{renderHipsCard();}catch(e){}renderDay();});}else{showLoginScreen();}});
 </script>
 </body>
 </html>

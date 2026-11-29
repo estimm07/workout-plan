@@ -72,15 +72,49 @@ Same-movement swaps share one history (e.g. DB Row and KB Row).
 
 ## Every training day
 
-- Warm-up (5 min): cat-cow, glute bridges, band pull-aparts, bodyweight box squats.
+- Warm-up (~10 min): the hip routine (couch stretch, 90/90 switches, 90/90 hold on the right,
+  figure-4), then glute bridges, band pull-aparts, bodyweight box squats. See *Hip mobility* below.
 - Main work: the 5 slots above.
 - Core finisher (5 min): the day's core slot.
 - Optional: pre-workout heating pad / foam roller, post-workout foam roller (and ice if the back is irritated).
 
+## Hip mobility (from the Nov 2026 hip vs. back self-check)
+
+Results: tight hip flexors and front thighs on both sides (Thomas test, prone knee bend), right hip
+stiffer (figure-4 stays high, very limited internal rotation, straight leg raise under 70°). Glutes fire
+fine and there are no nerve signs. Back pain shows up with arching, long standing, long sitting and
+mornings; bending forward is pain-free. After ~7 min of hip stretching, back-bend pain went 3 → 1 and
+the right figure-4 went from 2 to about 1.5 hand-widths. Conclusion: the hips are the main driver.
+
+**Training-day warm-up** (workout mode has a timer per stretch and video links):
+
+| Move | Dose |
+|---|---|
+| Couch stretch | 2 × 45 s per side + 1 extra 45 s on the right |
+| 90/90 hip switches | 10 reps |
+| 90/90 hold, right | 30 s |
+| Figure-4 stretch | 45 s per side + 45 s extra on the right |
+| Glute bridges | 10 reps |
+| Band pull-aparts | 15 reps |
+| Bodyweight box squats | 10 reps |
+
+**Daily Hips** (~6 min, other days, ideally in the morning): windshield wipers 15 reps, couch stretch,
+figure-4, 90/90 hold on the right. Lives behind a card at the top of the Workouts tab, with a daily
+streak. Completing a hip warm-up in workout mode also counts as that day's Daily Hips.
+
+**Recheck every 2 weeks** (before stretching): standing back-bend pain (0–10) and right figure-4
+hand-widths from knee to floor. Baseline 2026-11-29: 3 and 2.
+
+Built-in videos: 90/90 Hip Switches https://youtu.be/HUZimFZJZWU · Windshield Wipers
+https://youtu.be/Fp10ZKML8WM. Couch stretch and figure-4 videos are added by the user in the app.
+
 ## Lower-back care
 
-- Only one hinge a week (Day B), kept light and controlled; stop at mid-shin, neutral spine.
-- No conventional deadlifts, no kettlebell swings.
+- Cue *ribs down, squeeze glutes* on hip thrusts, lunges, split squats, presses and carries.
+- One hinge a week (Day B): light and form-focused in weeks 1–3, normal progression from week 4;
+  stop at mid-shin, neutral spine.
+- No conventional deadlifts. Kettlebell swings and squat cleans come back once back-bend pain has
+  stayed at 0–1 for 4 weeks.
 - Shoulder press seated with back support.
 - Stop any exercise that causes back discomfort; swap to the Home version or skip the set.
 
