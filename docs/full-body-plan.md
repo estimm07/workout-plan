@@ -12,7 +12,8 @@ Based on our earlier Full Body draft merged with a reel by @darrenliufitness ("B
 | **Full Body A** | Active recovery + incline walk | **Full Body B** | Active recovery + incline walk | **Full Body C** | Optional | Full rest |
 
 The 10-minute incline-walk finisher moves to Tue/Thu so training days stay under 50 minutes.
-Active recovery: 20–25 min walk at 3–5% grade, or 15 min mobility.
+Active recovery: 20–25 min walk at 3–5% grade, or 15 min mobility. The daily 30–60 min walks with
+the dogs and family already cover easy cardio; make one or two a week brisk or hilly.
 
 ## Phases
 
@@ -47,6 +48,7 @@ Same-movement swaps share one history (e.g. DB Row and KB Row).
 | Glutes | DB Hip Thrust | DB Hip Thrust | DB Hip Thrust (not in reel; kept for glutes) |
 | Shoulders | Lateral Raise | Lateral Raise | Lateral Raise |
 | Core finisher | Pallof Press (band) | Pallof Press (band) | Pallof Press (cable or band) |
+| Core finisher 2 | Plank (forearm) | Plank (forearm) | Plank (forearm) |
 
 ### Day B
 
@@ -58,6 +60,7 @@ Same-movement swaps share one history (e.g. DB Row and KB Row).
 | Legs | Walking Lunges (DB) | Walking Lunges (KB) | Walking Lunges |
 | Arms | Overhead DB Tricep Extension | Overhead DB Tricep Extension | Tricep Extensions |
 | Core finisher | Dead Bug | Dead Bug | Dead Bug |
+| Core finisher 2 | Side Plank | Side Plank | Side Plank |
 
 ### Day C
 
@@ -69,13 +72,15 @@ Same-movement swaps share one history (e.g. DB Row and KB Row).
 | Arms | Incline DB Curl | Incline DB Curl | Incline Bicep Curls |
 | Rear delts | Band Reverse Fly | Band Reverse Fly | Reverse Pec Deck |
 | Core finisher | Suitcase Carry (DB) | Suitcase Carry (KB) | Suitcase Carry |
+| Core finisher 2 | Bird Dog | Bird Dog | Bird Dog |
 
 ## Every training day
 
 - Warm-up (~10 min): the hip routine (couch stretch, 90/90 switches, 90/90 hold on the right,
   figure-4), then glute bridges, band pull-aparts, bodyweight box squats. See *Hip mobility* below.
 - Main work: the 5 slots above.
-- Core finisher (5 min): the day's core slot.
+- Core finisher (8–10 min): the day's two core slots. Plank 2×30 s → 3×45 s; side plank 2×20 s/side →
+  3×30 s/side; bird dog 2×6/side → 3×8/side (5 s holds).
 - Optional: pre-workout heating pad / foam roller, post-workout foam roller (and ice if the back is irritated).
 
 ## Hip mobility (from the Nov 2026 hip vs. back self-check)
