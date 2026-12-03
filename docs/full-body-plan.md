@@ -74,6 +74,14 @@ Same-movement swaps share one history (e.g. DB Row and KB Row).
 | Core finisher | Suitcase Carry (DB) | Suitcase Carry (KB) | Suitcase Carry |
 | Core finisher 2 | Bird Dog | Bird Dog | Bird Dog |
 
+## Swaps
+
+Every slot (5 main + 2 core per day) has 2–3 alternatives, matched to the movement and kept
+back-friendly. Tap ⇄ next to the exercise in the plan view or during a workout to swap. A swap is
+remembered per equipment setup (Home / Home + KB / Gym) until you swap back, and each workout records
+the swap it used, so past workouts keep showing what was done. Alternatives keep their own history.
+The full list is in `docs/superpowers/specs/2026-12-03-lift-swaps-and-hold-timers-design.md`.
+
 ## Every training day
 
 - Warm-up (~10 min): the hip routine (couch stretch, 90/90 switches, 90/90 hold on the right,
@@ -81,6 +89,8 @@ Same-movement swaps share one history (e.g. DB Row and KB Row).
 - Main work: the 5 slots above.
 - Core finisher (8–10 min): the day's two core slots. Plank 2×30 s → 3×45 s; side plank 2×20 s/side →
   3×30 s/side; bird dog 2×6/side → 3×8/side (5 s holds).
+  In workout mode every timed hold has a per-set timer (left → 5 s switch → right for per-side holds;
+  ranges use the top number). Finishing checks the set off and starts rest; seconds held are logged.
 - Optional: pre-workout heating pad / foam roller, post-workout foam roller (and ice if the back is irritated).
 
 ## Hip mobility (from the Nov 2026 hip vs. back self-check)
