@@ -1692,12 +1692,12 @@ function buildTrackers(){
           var bubble=document.createElement('div');bubble.className='set-bubble'+(data.done?' done':'');
           var lbl=document.createElement('span');lbl.className='set-label';lbl.textContent='S'+(setIdx+1);
           var inp=document.createElement('input');inp.type='number';inp.className='set-weight-input';inp.placeholder='—';inp.min=0;inp.step=2.5;inp.value=data.weight||'';inp.title='Weight used (lbs)';
-          inp.addEventListener('input',function(){var cur=loadSet(getActiveWeek(),day,ex.id,setIdx);saveSet(getActiveWeek(),day,ex.id,setIdx,inp.value,bubble.classList.contains('done'),cur.reps||'',cur.rpe||'');});
+          inp.addEventListener('input',function(){lockWorkoutSwaps(getActiveWeek(),day);var cur=loadSet(getActiveWeek(),day,ex.id,setIdx);saveSet(getActiveWeek(),day,ex.id,setIdx,inp.value,bubble.classList.contains('done'),cur.reps||'',cur.rpe||'');});
           inp.addEventListener('click',function(e){e.stopPropagation();});
           var unit=document.createElement('span');unit.className='set-unit';unit.textContent='lb';
           var doneBtn=document.createElement('button');doneBtn.className='set-done-btn';doneBtn.title='Mark complete';doneBtn.textContent='✓';
           doneBtn.addEventListener('click',function(e){
-            e.stopPropagation();var done=!bubble.classList.contains('done');bubble.classList.toggle('done',done);
+            e.stopPropagation();lockWorkoutSwaps(getActiveWeek(),day);var done=!bubble.classList.contains('done');bubble.classList.toggle('done',done);
             var cur=loadSet(getActiveWeek(),day,ex.id,setIdx);saveSet(getActiveWeek(),day,ex.id,setIdx,inp.value,done,cur.reps||'',cur.rpe||'');
             updateDayPillStates();renderStreakBanner();
             if(done&&setIdx<setsFor(ex,week)-1){var timerEl=bubble.nextElementSibling;if(timerEl){var startBtn=timerEl.querySelector('.rest-timer-btn');if(startBtn&&startBtn.textContent==='START')startBtn.click();}}
@@ -2327,33 +2327,30 @@ function swapKey(planId,setup,day,slotEx){return 'swap:'+planId+':'+setup+':'+da
 function wswapKey(w,day,slotEx){return 'wswap:w'+w+':'+day+':'+slotEx;}
 function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
 function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}pushPrefToSupabase(k,v);}
-// Exercise ids with a logged (done or weighted) set in one workout.
-function loggedIdsFor(w,day){var ids={},pre='wlog:w'+w+':'+day+':';
-  allLogKeys().forEach(function(k){if(k.indexOf(pre)!==0)return;var v=null;try{v=JSON.parse(localStorage.getItem(k));}catch(e){}if(v&&(v.done||v.weight))ids[k.slice(pre.length).split(':')[0]]=1;});
-  return ids;}
+// True if the workout has a logged (done or weighted) set of this exercise.
+function hasLoggedSet(w,day,ex){for(var s=0;s<6;s++){var d=loadSet(w,day,ex,s);if(d.done||d.weight)return true;}return false;}
 // The alternative with this ex id that fits the workout's setup and isn't the setup version itself.
 function fittingAlt(r,w,day,ex){if(!ex||!r.alts)return null;var st=setupFor(w,day),verEx=resolveVersion(r,w,day).ex;
   return r.alts.filter(function(a){return a.ex===ex&&a.ex!==verEx&&a.setups.indexOf(st)>=0;})[0]||null;}
-// Swap in effect for a slot: the workout's own record (stored as 'setup|ex', used only under that setup), else what its logs show was done,
-// else the standing swap for its setup. null = the setup version.
-function slotSwap(r,w,day,logged){
+// Swap in effect for a slot: the workout's own record (stored as 'setup|ex', used only under that
+// setup); else the setup version if it was logged (workouts from before swaps existed); else the
+// standing swap for its setup. null = the setup version. Logging a set records the workout's swaps.
+function slotSwap(r,w,day){
   if(!r.alts)return null;
   var rec=lsGet(wswapKey(w,day,r.ex)),st=setupFor(w,day);
   if(rec!==null){var p=rec.split('|');if(p.length===2&&p[0]===st)return fittingAlt(r,w,day,p[1]);}
-  logged=logged||loggedIdsFor(w,day);
-  if(Object.keys(logged).length){if(logged[resolveVersion(r,w,day).ex])return null;
-    var hit=r.alts.filter(function(a){return logged[a.ex]&&fittingAlt(r,w,day,a.ex);})[0];if(hit)return hit;}
-  return fittingAlt(r,w,day,lsGet(swapKey(planForWeek(w).id,setupFor(w,day),day,r.ex)));
+  if(hasLoggedSet(w,day,resolveVersion(r,w,day).ex))return null;
+  return fittingAlt(r,w,day,lsGet(swapKey(planForWeek(w).id,st,day,r.ex)));
 }
-function resolveRow(r,w,day,logged){var v=resolveVersion(r,w,day),a=slotSwap(r,w,day,logged);if(!a)return v;
+function resolveRow(r,w,day){var v=resolveVersion(r,w,day),a=slotSwap(r,w,day);if(!a)return v;
   var o=Object.assign({},v,{ex:a.ex,label:a.name,name:a.name,cue:a.cue,slot:r.ex});
   if(a.targets){o.targets=a.targets;o.sets=a.targets[0];}return o;}
 function findSlot(w,day,slotEx){var f=null;planRows(planForWeek(w),function(d,r){if(d.id===day&&r.ex===slotEx)f=r;});return f;}
 // Alternatives to offer for a slot: fit the setup, aren't the setup version, and aren't already
 // used by another slot that day (two slots on one exercise would share a log).
 function swapAltsFor(r,w,day){
-  if(!r||!r.alts)return [];var st=setupFor(w,day),verEx=resolveVersion(r,w,day).ex,used={},logged=loggedIdsFor(w,day);
-  planRows(planForWeek(w),function(d,o){if(d.id===day&&o.ex!==r.ex)used[resolveRow(o,w,day,logged).ex]=1;});
+  if(!r||!r.alts)return [];var st=setupFor(w,day),verEx=resolveVersion(r,w,day).ex,used={};
+  planRows(planForWeek(w),function(d,o){if(d.id===day&&o.ex!==r.ex)used[resolveRow(o,w,day).ex]=1;});
   return r.alts.filter(function(a){return a.ex!==verEx&&a.setups.indexOf(st)>=0&&!used[a.ex];});
 }
 // Swap a slot ('' or null = back to the setup version): remembered for this setup and recorded for this workout.
@@ -2361,8 +2358,8 @@ function setSlotSwap(w,day,slotEx,altEx){var v=altEx||'';
   var st=setupFor(w,day);
   lsSet(swapKey(planForWeek(w).id,st,day,slotEx),v);lsSet(wswapKey(w,day,slotEx),st+'|'+v);_exCache={};}
 // Records every slot's swap when a workout starts, so it stays put if the standing swap changes later.
-function lockWorkoutSwaps(w,day){var plan=planForWeek(w);if(!plan.fromRows)return;var logged=loggedIdsFor(w,day);
-  planRows(plan,function(d,r){if(d.id!==day||!r.alts||(lsGet(wswapKey(w,day,r.ex))||'').split('|')[0]===setupFor(w,day))return;var a=slotSwap(r,w,day,logged);lsSet(wswapKey(w,day,r.ex),setupFor(w,day)+'|'+(a?a.ex:''));});}
+function lockWorkoutSwaps(w,day){var plan=planForWeek(w);if(!plan.fromRows)return;
+  planRows(plan,function(d,r){if(d.id!==day||!r.alts||(lsGet(wswapKey(w,day,r.ex))||'').split('|')[0]===setupFor(w,day))return;var a=slotSwap(r,w,day);lsSet(wswapKey(w,day,r.ex),setupFor(w,day)+'|'+(a?a.ex:''));});}
 // ----- Swap sheet (plan view and workout mode) -----
 var _swapCtx=null;
 function swapBtnHTML(day,slotEx,ctx,label){return '<button type="button" class="swap-btn" onclick="event.stopPropagation();openSwapSheet(\''+day+'\',\''+slotEx+'\',\''+ctx+'\')" aria-label="Swap '+String(label).replace(/"/g,'&quot;')+'" title="Swap exercise">⇄</button>';}
@@ -2435,8 +2432,8 @@ function finalizeRowPlan(plan){
 // Cache/redraw signature for week w: plan, plan week and each training day's setup.
 function weekSig(w){
   var plan=planForWeek(w);if(!plan.fromRows)return plan.id;
-  return plan.id+'|'+localWeek(w)+'|'+plan.days.filter(function(d){return d.start;}).map(function(d){var logged=loggedIdsFor(w,d.id),sw=[];
-    d.blocks.forEach(function(b){b.items.forEach(function(it){if(it.table)it.table.rows.forEach(function(r){var a=r.ex&&slotSwap(r,w,d.id,logged);if(a)sw.push(r.ex+'>'+a.ex);});});});
+  return plan.id+'|'+localWeek(w)+'|'+plan.days.filter(function(d){return d.start;}).map(function(d){var sw=[];
+    d.blocks.forEach(function(b){b.items.forEach(function(it){if(it.table)it.table.rows.forEach(function(r){var a=r.ex&&slotSwap(r,w,d.id);if(a)sw.push(r.ex+'>'+a.ex);});});});
     return setupFor(w,d.id)+(sw.length?'['+sw.join(';')+']':'');}).join(',');
 }
 var _exCache={};
@@ -2446,8 +2443,7 @@ function exercisesForWeek(w,all){
   var plan=planForWeek(w);if(!plan.fromRows||all)return plan.session.exercises;
   var key=weekSig(w);if(_exCache[key])return _exCache[key];
   var out={};plan.days.forEach(function(d){out[d.id]=[];});
-  var logged={};plan.days.forEach(function(d){logged[d.id]=loggedIdsFor(w,d.id);});
-  planRows(plan,function(day,r){var o=resolveRow(r,w,day.id,logged[day.id]);out[day.id].push(rowExercise(r,{ex:o.ex,name:o.label,targets:o.targets}));});
+  planRows(plan,function(day,r){var o=resolveRow(r,w,day.id);out[day.id].push(rowExercise(r,{ex:o.ex,name:o.label,targets:o.targets}));});
   return (_exCache[key]=out);
 }
 function exerciseById(w,id){var exs=exercisesForWeek(w,true),found=null;Object.keys(exs).forEach(function(d){exs[d].forEach(function(e){if(e.id===id&&!found)found=e;});});return found;}
