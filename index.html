@@ -415,6 +415,17 @@ select::-ms-expand{display:none;}
 .rpe-btn{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r-md);padding:13px var(--sp-4);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;color:var(--text);cursor:pointer;text-align:left;transition:border-color 0.15s,background 0.15s;}
 .rpe-btn:hover{border-color:var(--accent);background:var(--accent-dim);}
 .rpe-skip{width:100%;padding:10px;background:none;border:none;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.06em;color:var(--text2);cursor:pointer;text-transform:uppercase;}
+.swap-btn{width:28px;height:28px;border-radius:50%;border:1px solid var(--border2);background:var(--bg3);color:var(--text2);font-size:13px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;font-family:'DM Mono',monospace;vertical-align:middle;margin-left:6px;padding:0;}
+.swap-btn:hover,.swap-btn:focus-visible{border-color:var(--accent);color:var(--accent);}
+.session-ex-name-row .swap-btn{margin-top:4px;margin-left:0;}
+.swap-list{display:flex;flex-direction:column;gap:var(--sp-2);margin-top:var(--sp-3);}
+.swap-opt{display:flex;flex-direction:column;gap:2px;text-align:left;padding:10px 12px;border-radius:var(--r-md);background:var(--card);border:1px solid var(--border2);color:var(--text);cursor:pointer;font-family:'Inter Tight',sans-serif;min-height:44px;width:100%;}
+.swap-opt:hover,.swap-opt:focus-visible{border-color:var(--accent);}
+.swap-opt.current{border-color:var(--accent);background:var(--bg3);}
+.swap-opt-name{font-weight:600;font-size:14px;}
+.swap-opt-tag{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.08em;text-transform:uppercase;color:var(--text2);margin-left:6px;}
+.swap-opt.current .swap-opt-tag{color:var(--accent);}
+.swap-opt-cue{font-size:12px;color:var(--text2);line-height:1.4;}
 .info-modal-overlay{position:fixed;inset:0;z-index:1100;background:rgba(0,0,0,0.65);display:flex;align-items:flex-end;opacity:0;pointer-events:none;transition:opacity 0.2s;}
 .info-modal-overlay.open{opacity:1;pointer-events:all;}
 .info-modal{position:relative;background:var(--bg2);border:1px solid var(--border2);border-top:none;border-radius:var(--r-xl) var(--r-xl) 0 0;padding:var(--sp-5) var(--sp-5) 40px;width:100%;max-height:75vh;overflow-y:auto;transform:translateY(100%);transition:transform 0.3s var(--ease);}
@@ -1156,6 +1167,14 @@ ul.info-section-body,.info-section-body ul{list-style:none;padding:0;margin:0;}
 </div>
 
 <!-- ===== EXERCISE INFO MODAL ===== -->
+<div class="info-modal-overlay swap-sheet" id="swapSheet" onclick="if(event.target===this)closeSwapSheet()">
+  <div class="info-modal" role="dialog" aria-modal="true" aria-labelledby="swapTitle">
+    <div class="info-modal-handle"></div>
+    <button class="info-modal-close" onclick="closeSwapSheet()" aria-label="Close">✕</button>
+    <div class="info-modal-title" id="swapTitle"></div>
+    <div class="swap-list" id="swapList"></div>
+  </div>
+</div>
 <div class="info-modal-overlay" id="exInfoOverlay" onclick="closeExInfo(event)">
   <div class="info-modal" id="exInfoModal">
     <div class="info-modal-handle"></div>
@@ -1186,7 +1205,7 @@ PLANS["forge-ul"]={id:"forge-ul",name:"FORGE Upper / Lower",weeks:8,days:[
 // ===== PLAN RENDERER =====
 var NOTE_TONES={done:'margin-top:12px;border-color:var(--done-border);background:rgba(52,211,153,0.05);',warning:'margin-top:12px;border-color:var(--warning);background:var(--warning-dim);'};
 function planCellHTML(c){
-  if(c&&typeof c==='object')return '<td><div class="ex-name">'+c.name+'</div>'+(c.cue!=null?'<div class="ex-cue">'+c.cue+'</div>':'')+'</td>';
+  if(c&&typeof c==='object')return '<td><div class="ex-name">'+c.name+(c.swap?swapBtnHTML(c.swap.day,c.swap.slot,'plan',c.name):'')+'</div>'+(c.cue!=null?'<div class="ex-cue">'+c.cue+'</div>':'')+'</td>';
   return '<td>'+c+'</td>';
 }
 function planItemHTML(day,it){
@@ -1194,8 +1213,9 @@ function planItemHTML(day,it){
     var t=it.table,h='<table class="exercise-table"><thead><tr>'+t.head.map(function(x){return '<th>'+x+'</th>';}).join('')+'</tr></thead><tbody>';
     t.rows.forEach(function(r){
       if(r.ex){
+        var slotEx=r.ex,canSwap=!!(r.alts&&PLAN_RENDER_WEEK);
         if(PLAN_RENDER_WEEK)r=resolveRow(r,PLAN_RENDER_WEEK,day.id);
-        h+='<tr class="exercise-main-row">'+planCellHTML({name:r.name,cue:r.cue})+'<td class="ex-sets">'+r.sets+'</td><td class="ex-rest">'+r.rest+'</td><td class="ex-tempo">'+r.tempo+'</td></tr>';
+        h+='<tr class="exercise-main-row">'+planCellHTML({name:r.name,cue:r.cue,swap:canSwap?{day:day.id,slot:slotEx}:null})+'<td class="ex-sets">'+r.sets+'</td><td class="ex-rest">'+r.rest+'</td><td class="ex-tempo">'+r.tempo+'</td></tr>';
         h+='<tr class="set-tracker-row"><td colspan="'+t.head.length+'"><div class="set-tracker" id="trk-'+day.id+'-'+r.ex+'"></div></td></tr>';
       }else{h+='<tr class="exercise-main-row">'+r.map(planCellHTML).join('')+'</tr>';}
     });
@@ -1831,7 +1851,7 @@ function startSession(day){
   try{
     stopPhaseTimer();
     session.day=day;session.week=getActiveWeek();session.exercises=EXERCISES[day]||[];session.currentExIdx=0;session.startTime=Date.now();session.paused=false;session.pausedAt=null;session.restActive=false;session.warmupStates={};session.cardioStates={};clearInterval(session.cardioInterval);session.cardioInterval=null;
-    lockWorkoutSetup(session.week,day);var stl=setupLabelFor(session.week,day);
+    lockWorkoutSetup(session.week,day);lockWorkoutSwaps(session.week,day);applyPlanForWeek(getActiveWeek());session.exercises=exercisesForWeek(session.week)[day]||session.exercises;var stl=setupLabelFor(session.week,day);
     var nameEl=document.getElementById('sessionDayName');if(nameEl)nameEl.textContent=(DAY_TITLES[day]||day)+(stl?' · '+stl.toUpperCase():'');
     clearInterval(session.elapsedInterval);session.elapsedInterval=setInterval(function(){var secs=Math.floor((Date.now()-session.startTime)/1000);var m=Math.floor(secs/60),s=secs%60;var el=document.getElementById('sessionElapsed');if(el)el.textContent=m+':'+(s<10?'0':'')+s;updateSessionVolume();},1000);
     buildSessionNav();renderSessionNav(0);var modal=document.getElementById('sessionModal');if(modal)modal.classList.add('open');document.body.style.overflow='hidden';
@@ -1984,7 +2004,7 @@ function renderSessionExercise(idx){
     var isFirst=navIdx===1;var isLast=navIdx===session.exercises.length;var prevNav=navIdx-1;var nextNav=navIdx+1;
     var nextHTML=!isLast?'<div class="session-next-preview" style="cursor:pointer;" onclick="renderSessionNav('+(navIdx+1)+')"><div class="session-next-label">Up next</div><div class="session-next-name">'+session.exercises[idx+1].label+' · '+targetText(EX_PRESCRIPTIONS[session.exercises[idx+1].id],session.exercises[idx+1],session.week)+'</div></div>':!hasCardio()?'<div class="session-next-preview" style="cursor:pointer;" onclick="endSession()"><div class="session-next-label">Up next</div><div class="session-next-name" style="color:var(--done-text)">✓ Finish workout</div></div>':'<div class="session-next-preview" style="cursor:pointer;" onclick="renderSessionNav('+(session.exercises.length+1)+')"><div class="session-next-label">Up next</div><div class="session-next-name" style="color:var(--done-text)">🚶 Cardio Finisher</div></div>';
     var navRow='<div class="session-ex-nav-row"><button class="session-ex-arrow" onclick="renderSessionNav('+prevNav+')">←</button><div class="session-ex-count">Exercise '+(idx+1)+' of '+session.exercises.length+'</div><button class="session-ex-arrow" onclick="renderSessionNav('+nextNav+')">→</button></div>';
-    var exNameRow='<div class="session-context-kicker">Current exercise</div><div class="session-ex-name-row"><div class="session-ex-name">'+ex.label+'</div><button class="session-ex-info-btn" onclick="showExInfo(\''+ex.id+'\',\''+ex.label+'\')">ℹ</button></div>';
+    var exNameRow='<div class="session-context-kicker">Current exercise</div><div class="session-ex-name-row"><div class="session-ex-name">'+ex.label+'</div><button class="session-ex-info-btn" onclick="showExInfo(\''+ex.id+'\',\''+ex.label+'\')">ℹ</button>'+(ex.slot&&(findSlot(week,day,ex.slot)||{}).alts?swapBtnHTML(day,ex.slot,'session',ex.label):'')+'</div>';
     var body=document.getElementById('sessionBody');if(body)body.innerHTML='<div class="session-ex-card"><div class="session-ex-header">'+navRow+exNameRow+'<div class="session-ex-prescription">'+targetText(EX_PRESCRIPTIONS[ex.id],ex,session.week)+' · Rest '+(ex.rest||60)+'s</div></div>'+suggHTML+setsHTML+'</div><div id="sessionRestZone"></div>'+nextHTML;
     if(session.restRemaining>0||session.restActive){_renderRestZone();}
   }catch(e){console.error('renderSessionExercise error:',e);}
@@ -2331,6 +2351,34 @@ function setSlotSwap(w,day,slotEx,altEx){var v=altEx||'';
 // Records every slot's swap when a workout starts, so it stays put if the standing swap changes later.
 function lockWorkoutSwaps(w,day){var plan=planForWeek(w);if(!plan.fromRows)return;var logged=loggedIdsFor(w,day);
   planRows(plan,function(d,r){if(d.id!==day||!r.alts||(lsGet(wswapKey(w,day,r.ex))||'').split('|')[0]===setupFor(w,day))return;var a=slotSwap(r,w,day,logged);lsSet(wswapKey(w,day,r.ex),setupFor(w,day)+'|'+(a?a.ex:''));});}
+// ----- Swap sheet (plan view and workout mode) -----
+var _swapCtx=null;
+function swapBtnHTML(day,slotEx,ctx,label){return '<button type="button" class="swap-btn" onclick="event.stopPropagation();openSwapSheet(\''+day+'\',\''+slotEx+'\',\''+ctx+'\')" aria-label="Swap '+String(label).replace(/"/g,'&quot;')+'" title="Swap exercise">⇄</button>';}
+function swapWeek(ctx){return ctx==='session'&&session.week?session.week:getActiveWeek();}
+function openSwapSheet(day,slotEx,ctx){
+  var w=swapWeek(ctx),r=findSlot(w,day,slotEx);if(!r||!r.alts)return;
+  _swapCtx={day:day,slot:slotEx,ctx:ctx};
+  var ver=resolveVersion(r,w,day),cur=resolveRow(r,w,day).ex;
+  var opts=[{ex:'',name:ver.name,cue:ver.cue,tag:'Original',on:cur===ver.ex}].concat(swapAltsFor(r,w,day).map(function(a){return {ex:a.ex,name:a.name,cue:a.cue,on:cur===a.ex};}));
+  document.getElementById('swapTitle').textContent='Swap: '+ver.name;
+  document.getElementById('swapList').innerHTML=opts.map(function(o){return '<button type="button" class="swap-opt'+(o.on?' current':'')+'" data-ex="'+o.ex+'" aria-pressed="'+o.on+'" onclick="chooseSwap(\''+o.ex+'\')"><span class="swap-opt-name">'+o.name+(o.tag||o.on?'<span class="swap-opt-tag">'+[o.tag,o.on?'Current':''].filter(Boolean).join(' · ')+'</span>':'')+'</span>'+(o.cue?'<span class="swap-opt-cue">'+o.cue+'</span>':'')+'</button>';}).join('');
+  var sh=document.getElementById('swapSheet');sh.classList.add('open');
+  var first=sh.querySelector('.swap-opt.current')||sh.querySelector('.swap-opt');if(first)first.focus();
+}
+function closeSwapSheet(){var sh=document.getElementById('swapSheet');if(sh)sh.classList.remove('open');_swapCtx=null;}
+// Swap the open slot. Sets already logged stay saved under their exercise. Mid-workout the
+// exercise is replaced in place; the session (and any running rest timer) carries on.
+function chooseSwap(altEx){
+  var c=_swapCtx;if(!c)return;closeSwapSheet();
+  var w=swapWeek(c.ctx);setSlotSwap(w,c.day,c.slot,altEx);
+  if(applyPlanForWeek(getActiveWeek())){buildTrackers();updatePhaseTargets();}
+  if(c.ctx==='session'){
+    session.exercises=exercisesForWeek(session.week)[c.day]||session.exercises;
+    var i=-1;session.exercises.forEach(function(e,j){if(e.slot===c.slot)i=j;});
+    buildSessionNav();if(i>=0)renderSessionNav(i+1);
+  }else{var btn=document.querySelector('.week-tab[data-day="'+c.day+'"]');if(btn)showDay(c.day,btn);renderDay();}
+}
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&_swapCtx)closeSwapSheet();});
 // Fill a row-based plan's session data: every exercise and setup version (for history),
 // day titles, and prescriptions for workout mode.
 function finalizeRowPlan(plan){
