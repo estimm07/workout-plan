@@ -1,0 +1,139 @@
+// Usage: node tests/swaps-timers.js t1 t2 t3   (Playwright checks for lift swaps + hold timers)
+const { chromium } = require('playwright');
+const path = require('path');
+const URL = 'file://' + path.resolve(__dirname, '../index.html');
+const which = process.argv.slice(2);
+let fails = 0;
+function ok(cond, msg) { if (cond) console.log('  ok  ' + msg); else { fails++; console.log('  FAIL ' + msg); } }
+async function fresh(browser, prep) {
+  const ctx = await browser.newContext();
+  const page = await ctx.newPage();
+  const errs = [];
+  page.on('pageerror', e => { if (!/reading 'auth'/.test(String(e))) errs.push(String(e)); });
+  await page.route(/jsdelivr/, r => r.fulfill({ contentType: 'text/javascript', body: 'window.supabase={createClient:function(){return {auth:{getSession:function(){return Promise.resolve({data:{session:null}});}}};}};' }));
+  await page.addInitScript(p => { if (!sessionStorage.getItem('init')) { localStorage.clear(); localStorage.setItem('planTimeline', JSON.stringify([{ plan: 'full-body', start: 1 }])); localStorage.setItem('lastSetup', 'home'); (p || []).forEach(([k, v]) => localStorage.setItem(k, v)); sessionStorage.setItem('init', '1'); } }, prep);
+  await page.goto(URL);
+  await page.waitForTimeout(200);
+  await page.evaluate(() => { hideLoginScreen(); initApp(); buildTrackers(); renderDay(); });
+  return { page, ctx, errs };
+}
+const tests = {
+  async t1(b) {
+    console.log('t1 swap data + resolution');
+    const { page, ctx, errs } = await fresh(b);
+    const r = await page.evaluate(() => {
+      const plan = PLANS['full-body'];
+      const slot = (d, ex) => { let f; planRows(plan, (day, r) => { if (day.id === d && r.ex === ex) f = r; }); return f; };
+      const out = {};
+      const pr = slot('d3', 'pullups');
+      out.home = swapAltsFor(pr, 1, 'd3').map(a => a.name);
+      localStorage.setItem(setupKey(1, 'd3'), 'gym'); _exCache = {};
+      out.gym = swapAltsFor(pr, 1, 'd3').map(a => a.name);
+      localStorage.setItem(setupKey(1, 'd3'), 'home'); _exCache = {};
+      setSlotSwap(1, 'd3', 'pullups', 'one-arm-row'); applyPlanForWeek(1);
+      out.homeEx = EXERCISES.d3.map(e => e.id);
+      localStorage.setItem(setupKey(1, 'd3'), 'gym'); _exCache = {}; applyPlanForWeek(1);
+      out.gymEx = EXERCISES.d3.map(e => e.id);
+      // week 2: logged pullups set, no wswap -> stays original under home
+      localStorage.setItem(setupKey(2, 'd3'), 'home'); saveSet(2, 'd3', 'pullups', 0, '', true, '8', '');
+      out.w2 = exercisesForWeek(2).d3.map(e => e.id);
+      out.w3 = exercisesForWeek(3).d3.map(e => e.id);
+      // duplicate guard: d3 core slots
+      localStorage.setItem(setupKey(1, 'd3'), 'home'); _exCache = {};
+      setSlotSwap(1, 'd3', 'dead-bug', 'plank');
+      out.sideAlts = swapAltsFor(slot('d3', 'side-plank'), 1, 'd3').map(a => a.ex);
+      out.plankTargets = exercisesForWeek(1).d3.filter(e => e.id === 'plank')[0];
+      // plan-view logging of a swapped core lift must not pull a second slot onto it
+      localStorage.setItem(setupKey(5, 'd3'), 'home');
+      localStorage.setItem(swapKey('full-body', 'home', 'd3', 'side-plank'), 'plank');
+      localStorage.setItem(swapKey('full-body', 'home', 'd3', 'dead-bug'), '');
+      saveSet(5, 'd3', 'plank', 0, '', true, '30', ''); _exCache = {};
+      out.w5 = exercisesForWeek(5).d3.map(e => e.id);
+      out.info = ['band-pulldown', 'assisted-pullup', 'bear-hold', 'suitcase-hold'].every(id => EX_INFO[id] && MUSCLE_MAP[id]);
+      out.allHas = plan.session.exercises.d3.some(e => e.id === 'band-pulldown');
+      return out;
+    });
+    ok(JSON.stringify(r.home) === JSON.stringify(['One-Arm DB Row', 'Band Lat Pulldown', 'Chest-Supported Row']), 'home alts ' + r.home);
+    ok(r.gym.includes('Assisted Pull-Up Machine') && r.gym.includes('Pull-Ups') && !r.gym.includes('Lat Pulldown'), 'gym alts ' + r.gym);
+    ok(r.homeEx.includes('one-arm-row') && !r.homeEx.includes('pullups'), 'home swap applied');
+    ok(r.gymEx.includes('lat-pulldown') && !r.gymEx.includes('one-arm-row'), 'gym unaffected');
+    ok(r.w2.includes('pullups'), 'logged week keeps original');
+    ok(r.w3.includes('one-arm-row'), 'future week uses standing swap');
+    ok(!r.sideAlts.includes('plank'), 'alt used by another slot hidden');
+    ok(r.plankTargets && r.plankTargets.targets && /sec/.test(r.plankTargets.targets[0]), 'core alt has own targets');
+    ok(r.w5.filter(x => x === 'plank').length === 1 && r.w5.includes('dead-bug'), 'no duplicate after plan-view log ' + r.w5);
+    ok(r.info, 'EX_INFO + MUSCLE_MAP for new ids');
+    ok(r.allHas, 'alts in all-exercises list');
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
+  async t2(b) {
+    console.log('t2 swap sheet');
+    const { page, ctx, errs } = await fresh(b);
+    await page.evaluate(() => { showDay('d3', document.querySelector('.week-tab[data-day="d3"]')); document.querySelectorAll('#trk-d3-pullups').forEach(t => { const b = t.closest('.block-body'); if (b) b.style.display = 'block'; }); });
+    await page.click('#trk-d3-pullups >> xpath=ancestor::tr/preceding-sibling::tr[1] >> .swap-btn');
+    await page.waitForSelector('.swap-sheet.open');
+    await page.click('.swap-opt[data-ex="one-arm-row"]');
+    ok(await page.evaluate(() => !!document.getElementById('trk-d3-one-arm-row') && !document.getElementById('trk-d3-pullups')), 'plan row swapped');
+    ok(!(await page.isVisible('.swap-sheet.open')), 'sheet closed');
+    await page.evaluate(() => startSession('d3'));
+    const idx = await page.evaluate(() => session.exercises.findIndex(e => e.id === 'one-arm-row'));
+    ok(idx === 2, 'session uses swap, idx ' + idx);
+    await page.evaluate(i => renderSessionNav(i + 1), idx);
+    ok((await page.textContent('.session-ex-name')).includes('One-Arm DB Row'), 'session name');
+    await page.evaluate(() => { saveSet(session.week, 'd3', 'one-arm-row', 0, '30', true, '10', ''); startSessionRest(90); });
+    await page.click('.session-ex-card .swap-btn');
+    await page.click('.swap-opt[data-ex="chest-row"]');
+    const st = await page.evaluate(() => ({ rest: session.restActive && session.restRemaining > 0, name: document.querySelector('.session-ex-name').textContent, pill: document.querySelector('.session-ex-pill.active').textContent, logged: loadSet(session.week, 'd3', 'one-arm-row', 0).done, open: document.getElementById('sessionModal').classList.contains('open') }));
+    ok(st.rest, 'rest still running');
+    ok(st.name.includes('Chest-Supported Row') && st.pill.includes('Chest-Supported'), 'name + pill updated ' + st.pill);
+    ok(st.logged, 'earlier logged set kept');
+    ok(st.open, 'session still open');
+    await page.click('.session-ex-card .swap-btn');
+    await page.click('.swap-opt[data-ex=""]');
+    ok((await page.textContent('.session-ex-name')).includes('Pull-Ups'), 'back to original');
+    await page.click('.session-ex-card .swap-btn');
+    await page.keyboard.press('Escape');
+    ok(!(await page.isVisible('.swap-sheet.open')), 'escape closes');
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
+  async t3(b) {
+    console.log('t3 hold timers');
+    const { page, ctx, errs } = await fresh(b);
+    const h = await page.evaluate(() => [holdPhases('2 × 20 sec/side'), holdPhases('3 × 30–40 sec'), holdPhases('3 × 10/side')]);
+    ok(JSON.stringify(h[0]) === JSON.stringify([{ side: 'L', secs: 20 }, { side: 'switch', secs: 5 }, { side: 'R', secs: 20 }]) || (h[0] && h[0].length >= 2 && h[0][0].secs === 20), 'side phases ' + JSON.stringify(h[0]));
+    ok(h[1] && h[1].length === 1 && h[1][0].secs === 40, 'range uses top ' + JSON.stringify(h[1]));
+    ok(h[2] === null, 'reps -> null');
+    await page.clock.install();
+    await page.evaluate(() => { startSession('d3'); const i = session.exercises.findIndex(e => e.id === 'side-plank'); renderSessionNav(i + 1); });
+    ok(await page.isVisible('[data-timer-key="hold-side-plank-0"] .pt-btn'), 'start button shown');
+    ok(!(await page.isVisible('#sinp-side-plank-0')), 'no lbs input');
+    await page.click('[data-timer-key="hold-side-plank-0"] .pt-btn');
+    await page.clock.runFor(47000);
+    const s = await page.evaluate(() => loadSet(session.week, 'd3', 'side-plank', 0));
+    ok(s.done && String(s.reps) === '40', 'set done with 40s ' + JSON.stringify(s));
+    // stop early
+    await page.evaluate(() => { const r = document.getElementById('rpePopup'); if (r) skipRpePopup('d3','side-plank',0,45,true); });
+    await page.click('[data-timer-key="hold-side-plank-1"] .pt-btn');
+    await page.clock.runFor(8000);
+    await page.click('[data-timer-key="hold-side-plank-1"] .pt-btn');
+    const s1 = await page.evaluate(() => loadSet(session.week, 'd3', 'side-plank', 1));
+    ok(!s1.done && +s1.reps >= 7 && +s1.reps <= 9, 'stop early saves secs ' + JSON.stringify(s1));
+    await page.click('[data-timer-key="hold-side-plank-1"] .pt-btn');
+    await page.clock.runFor(3000);
+    await page.evaluate(() => renderSessionNav(1));
+    ok(await page.evaluate(() => !phaseTimer), 'nav stops timer');
+    await page.evaluate(() => { endSession(); closeSession(); renderLogHistory(); });
+    ok(await page.evaluate(() => /40s/.test(document.body.innerHTML)), 'history shows seconds');
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  }
+};
+(async () => {
+  const b = await chromium.launch();
+  for (const t of which) { try { await tests[t](b); } catch (e) { fails++; console.log('  FAIL ' + t + ' threw: ' + e.message.split('\n')[0]); } }
+  await b.close();
+  console.log(fails ? 'FAILED ' + fails : 'ALL PASS');
+  process.exit(fails ? 1 : 0);
+})();

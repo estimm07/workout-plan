@@ -415,6 +415,22 @@ select::-ms-expand{display:none;}
 .rpe-btn{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r-md);padding:13px var(--sp-4);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;color:var(--text);cursor:pointer;text-align:left;transition:border-color 0.15s,background 0.15s;}
 .rpe-btn:hover{border-color:var(--accent);background:var(--accent-dim);}
 .rpe-skip{width:100%;padding:10px;background:none;border:none;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.06em;color:var(--text2);cursor:pointer;text-transform:uppercase;}
+.swap-btn{width:28px;height:28px;border-radius:50%;border:1px solid var(--border2);background:var(--bg3);color:var(--text2);font-size:13px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;font-family:'DM Mono',monospace;vertical-align:middle;margin-left:6px;padding:0;}
+.swap-btn:hover,.swap-btn:focus-visible{border-color:var(--accent);color:var(--accent);}
+.session-ex-name-row .swap-btn{margin-top:4px;margin-left:0;}
+.hold-display{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:40px;font-family:'DM Mono',monospace;font-size:13px;color:var(--text2);text-align:center;line-height:1.2;}
+.hold-display .pt-clock{font-size:20px;color:var(--text);}
+.hold-display .pt-label{font-size:9px;letter-spacing:0.08em;text-transform:uppercase;}
+.hold-row.pt-running .hold-display .pt-clock{color:var(--warning);}
+.hold-row .pt-btn{min-height:40px;font-size:11px;width:100%;}
+.swap-list{display:flex;flex-direction:column;gap:var(--sp-2);margin-top:var(--sp-3);}
+.swap-opt{display:flex;flex-direction:column;gap:2px;text-align:left;padding:10px 12px;border-radius:var(--r-md);background:var(--card);border:1px solid var(--border2);color:var(--text);cursor:pointer;font-family:'Inter Tight',sans-serif;min-height:44px;width:100%;}
+.swap-opt:hover,.swap-opt:focus-visible{border-color:var(--accent);}
+.swap-opt.current{border-color:var(--accent);background:var(--bg3);}
+.swap-opt-name{font-weight:600;font-size:14px;}
+.swap-opt-tag{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.08em;text-transform:uppercase;color:var(--text2);margin-left:6px;}
+.swap-opt.current .swap-opt-tag{color:var(--accent);}
+.swap-opt-cue{font-size:12px;color:var(--text2);line-height:1.4;}
 .info-modal-overlay{position:fixed;inset:0;z-index:1100;background:rgba(0,0,0,0.65);display:flex;align-items:flex-end;opacity:0;pointer-events:none;transition:opacity 0.2s;}
 .info-modal-overlay.open{opacity:1;pointer-events:all;}
 .info-modal{position:relative;background:var(--bg2);border:1px solid var(--border2);border-top:none;border-radius:var(--r-xl) var(--r-xl) 0 0;padding:var(--sp-5) var(--sp-5) 40px;width:100%;max-height:75vh;overflow-y:auto;transform:translateY(100%);transition:transform 0.3s var(--ease);}
@@ -1156,6 +1172,14 @@ ul.info-section-body,.info-section-body ul{list-style:none;padding:0;margin:0;}
 </div>
 
 <!-- ===== EXERCISE INFO MODAL ===== -->
+<div class="info-modal-overlay swap-sheet" id="swapSheet" onclick="if(event.target===this)closeSwapSheet()">
+  <div class="info-modal" role="dialog" aria-modal="true" aria-labelledby="swapTitle">
+    <div class="info-modal-handle"></div>
+    <button class="info-modal-close" onclick="closeSwapSheet()" aria-label="Close">✕</button>
+    <div class="info-modal-title" id="swapTitle"></div>
+    <div class="swap-list" id="swapList"></div>
+  </div>
+</div>
 <div class="info-modal-overlay" id="exInfoOverlay" onclick="closeExInfo(event)">
   <div class="info-modal" id="exInfoModal">
     <div class="info-modal-handle"></div>
@@ -1186,7 +1210,7 @@ PLANS["forge-ul"]={id:"forge-ul",name:"FORGE Upper / Lower",weeks:8,days:[
 // ===== PLAN RENDERER =====
 var NOTE_TONES={done:'margin-top:12px;border-color:var(--done-border);background:rgba(52,211,153,0.05);',warning:'margin-top:12px;border-color:var(--warning);background:var(--warning-dim);'};
 function planCellHTML(c){
-  if(c&&typeof c==='object')return '<td><div class="ex-name">'+c.name+'</div>'+(c.cue!=null?'<div class="ex-cue">'+c.cue+'</div>':'')+'</td>';
+  if(c&&typeof c==='object')return '<td><div class="ex-name">'+c.name+(c.swap?swapBtnHTML(c.swap.day,c.swap.slot,'plan',c.name):'')+'</div>'+(c.cue!=null?'<div class="ex-cue">'+c.cue+'</div>':'')+'</td>';
   return '<td>'+c+'</td>';
 }
 function planItemHTML(day,it){
@@ -1194,8 +1218,9 @@ function planItemHTML(day,it){
     var t=it.table,h='<table class="exercise-table"><thead><tr>'+t.head.map(function(x){return '<th>'+x+'</th>';}).join('')+'</tr></thead><tbody>';
     t.rows.forEach(function(r){
       if(r.ex){
+        var slotEx=r.ex,canSwap=!!(r.alts&&PLAN_RENDER_WEEK);
         if(PLAN_RENDER_WEEK)r=resolveRow(r,PLAN_RENDER_WEEK,day.id);
-        h+='<tr class="exercise-main-row">'+planCellHTML({name:r.name,cue:r.cue})+'<td class="ex-sets">'+r.sets+'</td><td class="ex-rest">'+r.rest+'</td><td class="ex-tempo">'+r.tempo+'</td></tr>';
+        h+='<tr class="exercise-main-row">'+planCellHTML({name:r.name,cue:r.cue,swap:canSwap?{day:day.id,slot:slotEx}:null})+'<td class="ex-sets">'+r.sets+'</td><td class="ex-rest">'+r.rest+'</td><td class="ex-tempo">'+r.tempo+'</td></tr>';
         h+='<tr class="set-tracker-row"><td colspan="'+t.head.length+'"><div class="set-tracker" id="trk-'+day.id+'-'+r.ex+'"></div></td></tr>';
       }else{h+='<tr class="exercise-main-row">'+r.map(planCellHTML).join('')+'</tr>';}
     });
@@ -1282,6 +1307,8 @@ const PHASE_MAP = {1:'Foundation',2:'Foundation',3:'Foundation',4:'Hypertrophy',
 const PHASE_CLS = {Foundation:'p1',Hypertrophy:'p2',Intensification:'p3'};
 var DAY_LABELS = {'d1':'Day 1 · Upper A','d2':'Day 2 · Lower A','d3':'Day 3 · Rest','d4':'Day 4 · Upper B','d5':'Day 5 · Lower B','d6':'Day 6 · Optional','d7':'Day 7 · Rest'};
 const BW_EXERCISES = new Set(['pullups','chinups','nordic']);
+// Holds logged in seconds (the set's reps field holds the seconds).
+const TIMED_EXERCISES = new Set(['plank','side-plank','bear-hold','suitcase-hold']);
 
 function sKey(w,day,ex,s){return 'wlog:w'+w+':'+day+':'+ex+':s'+s;}
 function saveSet(w,day,ex,s,weight,done,reps,rpe){
@@ -1665,12 +1692,12 @@ function buildTrackers(){
           var bubble=document.createElement('div');bubble.className='set-bubble'+(data.done?' done':'');
           var lbl=document.createElement('span');lbl.className='set-label';lbl.textContent='S'+(setIdx+1);
           var inp=document.createElement('input');inp.type='number';inp.className='set-weight-input';inp.placeholder='—';inp.min=0;inp.step=2.5;inp.value=data.weight||'';inp.title='Weight used (lbs)';
-          inp.addEventListener('input',function(){var cur=loadSet(getActiveWeek(),day,ex.id,setIdx);saveSet(getActiveWeek(),day,ex.id,setIdx,inp.value,bubble.classList.contains('done'),cur.reps||'',cur.rpe||'');});
+          inp.addEventListener('input',function(){lockWorkoutSwaps(getActiveWeek(),day);var cur=loadSet(getActiveWeek(),day,ex.id,setIdx);saveSet(getActiveWeek(),day,ex.id,setIdx,inp.value,bubble.classList.contains('done'),cur.reps||'',cur.rpe||'');});
           inp.addEventListener('click',function(e){e.stopPropagation();});
           var unit=document.createElement('span');unit.className='set-unit';unit.textContent='lb';
           var doneBtn=document.createElement('button');doneBtn.className='set-done-btn';doneBtn.title='Mark complete';doneBtn.textContent='✓';
           doneBtn.addEventListener('click',function(e){
-            e.stopPropagation();var done=!bubble.classList.contains('done');bubble.classList.toggle('done',done);
+            e.stopPropagation();lockWorkoutSwaps(getActiveWeek(),day);var done=!bubble.classList.contains('done');bubble.classList.toggle('done',done);
             var cur=loadSet(getActiveWeek(),day,ex.id,setIdx);saveSet(getActiveWeek(),day,ex.id,setIdx,inp.value,done,cur.reps||'',cur.rpe||'');
             updateDayPillStates();renderStreakBanner();
             if(done&&setIdx<setsFor(ex,week)-1){var timerEl=bubble.nextElementSibling;if(timerEl){var startBtn=timerEl.querySelector('.rest-timer-btn');if(startBtn&&startBtn.textContent==='START')startBtn.click();}}
@@ -1749,7 +1776,7 @@ function renderLogHistory(){
   var df=document.getElementById('logDayFilter');var dfv=df?df.value:'';var grouped=buildLogGroups('',dfv);var weeks=Object.keys(grouped).sort(function(a,b){return +b-+a;});
   if(!weeks.length){container.innerHTML='<div class="log-empty"><div class="log-empty-icon">📋</div><div>No workout data logged yet.<br>Head to <strong>Workouts</strong>, enter your weights, and mark sets complete!</div></div>';return;}
   var html='';
-  weeks.forEach(function(week){Object.keys(grouped[week]).sort().forEach(function(day){var exMap=grouped[week][day];var allSets=[];Object.values(exMap).forEach(function(sets){sets.forEach(function(s){if(s)allSets.push(s);});});var done=allSets.filter(function(s){return s.done;}).length;var total=allSets.length;var ts=allSets.map(function(s){return s.ts;}).filter(Boolean);var dateStr=ts.length?new Date(Math.max.apply(null,ts)).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'—';var phase=phaseForWeek(+week).label;var savedDur=loadDuration(+week,day);var durDisplay=savedDur?savedDur+' min':'—';var selKey=week+'|'+day;var isSelected=logSelectedKeys[selKey]?true:false;var cardClass='log-session-card'+(logSelectMode?' log-selectable':'')+(isSelected?' log-selected':'');var checkHtml=logSelectMode?'<div class="log-select-check">'+(isSelected?'✓':'')+'</div>':'';var cardOnclick=logSelectMode?' onclick="toggleLogSelect(\''+week+'\',\''+day+'\')"':'';html+='<div class="'+cardClass+'" id="logcard-'+week+'-'+day+'"'+cardOnclick+'>';html+='<div class="log-session-header"'+(logSelectMode?'':' onclick="toggleLogCard(\''+week+'\',\''+day+'\')"')+'>';html+='<div class="log-session-header-top">'+checkHtml+'<div class="log-session-header-left">'+weekName(+week).toUpperCase()+' &nbsp;·&nbsp; '+dateStr+'</div><span class="phase-badge '+phaseForWeek(+week).cls+'" style="display:inline-block;">'+phase+'</span></div><div class="log-session-title">'+dayLabelForWeek(+week,day)+(setupLabelFor(+week,day)?' <span class="log-setup-tag">'+setupLabelFor(+week,day)+'</span>':'')+'</div></div>';html+='<div class="log-session-stats"><div class="log-stat"><div class="log-stat-val">'+done+'</div><div class="log-stat-lbl">Sets Done</div></div><div class="log-stat"><div class="log-stat-val">'+total+'</div><div class="log-stat-lbl">Logged</div></div><div class="log-stat"><div class="log-stat-val">'+(total>0?Math.round(done/total*100):0)+'%</div><div class="log-stat-lbl">Completion</div></div><div class="log-stat" style="cursor:pointer;" onclick="editLogDuration(\''+week+'\',\''+day+'\',this)"><div class="log-stat-val" id="logdur-'+week+'-'+day+'">'+durDisplay+'</div><div class="log-stat-lbl">Duration <span style="font-size:8px;color:var(--text3);">✎</span></div></div></div>';html+='<div class="log-expand-btn" id="logexpandbtn-'+week+'-'+day+'" onclick="toggleLogCard(\''+week+'\',\''+day+'\')"><span>SHOW DETAILS</span><span>▾</span></div>';html+='<div class="log-exercise-list" id="logdetail-'+week+'-'+day+'">';var order=(exercisesForWeek(+week,true)[day]||[]).map(function(e){return e.id;});Object.keys(exMap).sort(function(a,b){var ia=order.indexOf(a),ib=order.indexOf(b);return (ia<0?999:ia)-(ib<0?999:ib);}).forEach(function(exId){var def=exerciseById(+week,exId);var lbl=def?def.label:exId;html+='<div class="log-exercise-row"><div class="log-ex-name">'+lbl+'</div><div class="log-sets-line">';exMap[exId].forEach(function(s,si){if(!s)return;var chipId='chip-'+week+'-'+day+'-'+exId+'-'+si;var wDisplay=s.weight?s.weight+' lbs':'BW';var rDisplay=' · '+(s.reps?s.reps+' reps':'— reps');var rpeDisplay=s.rpe?(' · RPE '+s.rpe):'';var chipLabel='S'+(si+1)+': '+wDisplay+rDisplay+rpeDisplay;var completedClass=s.done?'completed':'';html+='<span class="log-set-chip '+completedClass+'" id="'+chipId+'" onclick="openChipEdit(\''+week+'\',\''+day+'\',\''+exId+'\','+si+')">'+chipLabel+'</span>';});html+='</div></div>';});html+='</div></div>';});});
+  weeks.forEach(function(week){Object.keys(grouped[week]).sort().forEach(function(day){var exMap=grouped[week][day];var allSets=[];Object.values(exMap).forEach(function(sets){sets.forEach(function(s){if(s)allSets.push(s);});});var done=allSets.filter(function(s){return s.done;}).length;var total=allSets.length;var ts=allSets.map(function(s){return s.ts;}).filter(Boolean);var dateStr=ts.length?new Date(Math.max.apply(null,ts)).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'—';var phase=phaseForWeek(+week).label;var savedDur=loadDuration(+week,day);var durDisplay=savedDur?savedDur+' min':'—';var selKey=week+'|'+day;var isSelected=logSelectedKeys[selKey]?true:false;var cardClass='log-session-card'+(logSelectMode?' log-selectable':'')+(isSelected?' log-selected':'');var checkHtml=logSelectMode?'<div class="log-select-check">'+(isSelected?'✓':'')+'</div>':'';var cardOnclick=logSelectMode?' onclick="toggleLogSelect(\''+week+'\',\''+day+'\')"':'';html+='<div class="'+cardClass+'" id="logcard-'+week+'-'+day+'"'+cardOnclick+'>';html+='<div class="log-session-header"'+(logSelectMode?'':' onclick="toggleLogCard(\''+week+'\',\''+day+'\')"')+'>';html+='<div class="log-session-header-top">'+checkHtml+'<div class="log-session-header-left">'+weekName(+week).toUpperCase()+' &nbsp;·&nbsp; '+dateStr+'</div><span class="phase-badge '+phaseForWeek(+week).cls+'" style="display:inline-block;">'+phase+'</span></div><div class="log-session-title">'+dayLabelForWeek(+week,day)+(setupLabelFor(+week,day)?' <span class="log-setup-tag">'+setupLabelFor(+week,day)+'</span>':'')+'</div></div>';html+='<div class="log-session-stats"><div class="log-stat"><div class="log-stat-val">'+done+'</div><div class="log-stat-lbl">Sets Done</div></div><div class="log-stat"><div class="log-stat-val">'+total+'</div><div class="log-stat-lbl">Logged</div></div><div class="log-stat"><div class="log-stat-val">'+(total>0?Math.round(done/total*100):0)+'%</div><div class="log-stat-lbl">Completion</div></div><div class="log-stat" style="cursor:pointer;" onclick="editLogDuration(\''+week+'\',\''+day+'\',this)"><div class="log-stat-val" id="logdur-'+week+'-'+day+'">'+durDisplay+'</div><div class="log-stat-lbl">Duration <span style="font-size:8px;color:var(--text3);">✎</span></div></div></div>';html+='<div class="log-expand-btn" id="logexpandbtn-'+week+'-'+day+'" onclick="toggleLogCard(\''+week+'\',\''+day+'\')"><span>SHOW DETAILS</span><span>▾</span></div>';html+='<div class="log-exercise-list" id="logdetail-'+week+'-'+day+'">';var order=(exercisesForWeek(+week,true)[day]||[]).map(function(e){return e.id;});Object.keys(exMap).sort(function(a,b){var ia=order.indexOf(a),ib=order.indexOf(b);return (ia<0?999:ia)-(ib<0?999:ib);}).forEach(function(exId){var def=exerciseById(+week,exId);var lbl=def?def.label:exId;html+='<div class="log-exercise-row"><div class="log-ex-name">'+lbl+'</div><div class="log-sets-line">';exMap[exId].forEach(function(s,si){if(!s)return;var chipId='chip-'+week+'-'+day+'-'+exId+'-'+si;var wDisplay=s.weight?s.weight+' lbs':'BW';var rDisplay=' · '+(s.reps?s.reps+(TIMED_EXERCISES.has(exId)?'s':' reps'):'— reps');var rpeDisplay=s.rpe?(' · RPE '+s.rpe):'';var chipLabel='S'+(si+1)+': '+wDisplay+rDisplay+rpeDisplay;var completedClass=s.done?'completed':'';html+='<span class="log-set-chip '+completedClass+'" id="'+chipId+'" onclick="openChipEdit(\''+week+'\',\''+day+'\',\''+exId+'\','+si+')">'+chipLabel+'</span>';});html+='</div></div>';});html+='</div></div>';});});
   container.innerHTML=html;updateDeleteBtn();
 }
 function showProgTab(id,btn){
@@ -1831,7 +1858,7 @@ function startSession(day){
   try{
     stopPhaseTimer();
     session.day=day;session.week=getActiveWeek();session.exercises=EXERCISES[day]||[];session.currentExIdx=0;session.startTime=Date.now();session.paused=false;session.pausedAt=null;session.restActive=false;session.warmupStates={};session.cardioStates={};clearInterval(session.cardioInterval);session.cardioInterval=null;
-    lockWorkoutSetup(session.week,day);var stl=setupLabelFor(session.week,day);
+    lockWorkoutSetup(session.week,day);lockWorkoutSwaps(session.week,day);applyPlanForWeek(getActiveWeek());session.exercises=exercisesForWeek(session.week)[day]||session.exercises;var stl=setupLabelFor(session.week,day);
     var nameEl=document.getElementById('sessionDayName');if(nameEl)nameEl.textContent=(DAY_TITLES[day]||day)+(stl?' · '+stl.toUpperCase():'');
     clearInterval(session.elapsedInterval);session.elapsedInterval=setInterval(function(){var secs=Math.floor((Date.now()-session.startTime)/1000);var m=Math.floor(secs/60),s=secs%60;var el=document.getElementById('sessionElapsed');if(el)el.textContent=m+':'+(s<10?'0':'')+s;updateSessionVolume();},1000);
     buildSessionNav();renderSessionNav(0);var modal=document.getElementById('sessionModal');if(modal)modal.classList.add('open');document.body.style.overflow='hidden';
@@ -1845,7 +1872,7 @@ function buildSessionNav(){
   nav.innerHTML=pills;
 }
 function renderSessionNav(navIdx){
-  session.currentExIdx=navIdx;var pills=document.querySelectorAll('.session-ex-pill');pills.forEach(function(p,i){p.classList.toggle('active',i===navIdx);});
+  stopHoldTimer();session.currentExIdx=navIdx;var pills=document.querySelectorAll('.session-ex-pill');pills.forEach(function(p,i){p.classList.toggle('active',i===navIdx);});
   if(isCardioIdx(navIdx)&&!hasCardio()){renderSessionNav(session.exercises.length);return;}
   if(isWarmupIdx(navIdx))renderWarmup();else if(isCardioIdx(navIdx))renderCardio();else renderSessionExercise(exIdx(navIdx));
 }
@@ -1980,13 +2007,18 @@ function renderSessionExercise(idx){
     var ex=session.exercises[idx];if(!ex)return;var week=session.week,day=session.day;var prevWeek=Math.max(1,week-1);var navIdx=idx+1;
     var suggestion=getSuggestedWeight(day,ex.id,setsFor(ex,week),week);var suggHTML=suggestion?'<div class="session-suggestion">'+suggestion.label+'</div>':'';
     var setsHTML='<div class="session-set-cols"><div class="session-col-label">Set</div><div class="session-col-label">Last Wk</div><div class="session-col-label">Reps</div><div class="session-col-label">Weight</div><div class="session-col-label"></div></div>';
-    for(var s=0;s<setsFor(ex,week);s++){var cur=loadSet(week,day,ex.id,s);var prev=loadSet(prevWeek,day,ex.id,s);var prevDisplay=prev.weight?prev.weight+'lb':'—';setsHTML+='<div class="session-set-row'+(cur.done?' done-row':'')+'" id="srow-'+ex.id+'-'+s+'"><div class="session-set-num">'+(s+1)+'</div><div class="session-prev-val'+(prev.weight?' has-val':'')+'">'+prevDisplay+'</div><input type="number" class="session-weight-input" id="sreps-'+ex.id+'-'+s+'" placeholder="reps" min="0" step="1" value="'+(cur.reps||'')+'" oninput="saveSessionReps(\''+day+'\',\''+ex.id+'\','+s+',this.value)"/><input type="number" class="session-weight-input" id="sinp-'+ex.id+'-'+s+'" placeholder="lbs" min="0" step="2.5" value="'+(cur.weight||'')+'" oninput="saveSessionSet(\''+day+'\',\''+ex.id+'\','+s+',this.value,document.getElementById(\'sdone-'+ex.id+'-'+s+'\').classList.contains(\'done\'))"/><button class="session-done-btn'+(cur.done?' done':'')+'" id="sdone-'+ex.id+'-'+s+'" onclick="toggleSessionSet(\''+day+'\',\''+ex.id+'\','+s+','+(ex.rest||60)+','+(s<setsFor(ex,week)-1)+')">✓</button></div>';}
+    var holdPh=holdPhases(targetText(EX_PRESCRIPTIONS[ex.id],ex,week));
+    if(holdPh)setsHTML='<div class="session-set-cols"><div class="session-col-label">Set</div><div class="session-col-label">Last Wk</div><div class="session-col-label">Hold</div><div class="session-col-label">Timer</div><div class="session-col-label"></div></div>';
+    for(var s=0;holdPh&&s<setsFor(ex,week);s++){var cur=loadSet(week,day,ex.id,s),prev=loadSet(prevWeek,day,ex.id,s),key='hold-'+ex.id+'-'+s;
+      setsHTML+='<div class="session-set-row hold-row'+(cur.done?' done-row':'')+'" id="srow-'+ex.id+'-'+s+'" data-timer-key="'+key+'"><div class="session-set-num">'+(s+1)+'</div><div class="session-prev-val'+(prev.reps?' has-val':'')+'">'+(prev.reps?prev.reps+'s':'—')+'</div><div class="pt-display hold-display">'+holdIdleHTML(holdPh,cur)+'</div><button class="wu-timer-btn pt-btn" onclick="startHoldTimer(\''+ex.id+'\','+s+')">'+(phaseTimerRunning(key)?'STOP':'START')+'</button><button class="session-done-btn'+(cur.done?' done':'')+'" id="sdone-'+ex.id+'-'+s+'" onclick="toggleSessionSet(\''+day+'\',\''+ex.id+'\','+s+','+(ex.rest||60)+','+(s<setsFor(ex,week)-1)+')">✓</button></div>';}
+    for(var s=0;!holdPh&&s<setsFor(ex,week);s++){var cur=loadSet(week,day,ex.id,s);var prev=loadSet(prevWeek,day,ex.id,s);var prevDisplay=prev.weight?prev.weight+'lb':'—';setsHTML+='<div class="session-set-row'+(cur.done?' done-row':'')+'" id="srow-'+ex.id+'-'+s+'"><div class="session-set-num">'+(s+1)+'</div><div class="session-prev-val'+(prev.weight?' has-val':'')+'">'+prevDisplay+'</div><input type="number" class="session-weight-input" id="sreps-'+ex.id+'-'+s+'" placeholder="reps" min="0" step="1" value="'+(cur.reps||'')+'" oninput="saveSessionReps(\''+day+'\',\''+ex.id+'\','+s+',this.value)"/><input type="number" class="session-weight-input" id="sinp-'+ex.id+'-'+s+'" placeholder="lbs" min="0" step="2.5" value="'+(cur.weight||'')+'" oninput="saveSessionSet(\''+day+'\',\''+ex.id+'\','+s+',this.value,document.getElementById(\'sdone-'+ex.id+'-'+s+'\').classList.contains(\'done\'))"/><button class="session-done-btn'+(cur.done?' done':'')+'" id="sdone-'+ex.id+'-'+s+'" onclick="toggleSessionSet(\''+day+'\',\''+ex.id+'\','+s+','+(ex.rest||60)+','+(s<setsFor(ex,week)-1)+')">✓</button></div>';}
     var isFirst=navIdx===1;var isLast=navIdx===session.exercises.length;var prevNav=navIdx-1;var nextNav=navIdx+1;
     var nextHTML=!isLast?'<div class="session-next-preview" style="cursor:pointer;" onclick="renderSessionNav('+(navIdx+1)+')"><div class="session-next-label">Up next</div><div class="session-next-name">'+session.exercises[idx+1].label+' · '+targetText(EX_PRESCRIPTIONS[session.exercises[idx+1].id],session.exercises[idx+1],session.week)+'</div></div>':!hasCardio()?'<div class="session-next-preview" style="cursor:pointer;" onclick="endSession()"><div class="session-next-label">Up next</div><div class="session-next-name" style="color:var(--done-text)">✓ Finish workout</div></div>':'<div class="session-next-preview" style="cursor:pointer;" onclick="renderSessionNav('+(session.exercises.length+1)+')"><div class="session-next-label">Up next</div><div class="session-next-name" style="color:var(--done-text)">🚶 Cardio Finisher</div></div>';
     var navRow='<div class="session-ex-nav-row"><button class="session-ex-arrow" onclick="renderSessionNav('+prevNav+')">←</button><div class="session-ex-count">Exercise '+(idx+1)+' of '+session.exercises.length+'</div><button class="session-ex-arrow" onclick="renderSessionNav('+nextNav+')">→</button></div>';
-    var exNameRow='<div class="session-context-kicker">Current exercise</div><div class="session-ex-name-row"><div class="session-ex-name">'+ex.label+'</div><button class="session-ex-info-btn" onclick="showExInfo(\''+ex.id+'\',\''+ex.label+'\')">ℹ</button></div>';
+    var exNameRow='<div class="session-context-kicker">Current exercise</div><div class="session-ex-name-row"><div class="session-ex-name">'+ex.label+'</div><button class="session-ex-info-btn" onclick="showExInfo(\''+ex.id+'\',\''+ex.label+'\')">ℹ</button>'+(ex.slot&&(findSlot(week,day,ex.slot)||{}).alts?swapBtnHTML(day,ex.slot,'session',ex.label):'')+'</div>';
     var body=document.getElementById('sessionBody');if(body)body.innerHTML='<div class="session-ex-card"><div class="session-ex-header">'+navRow+exNameRow+'<div class="session-ex-prescription">'+targetText(EX_PRESCRIPTIONS[ex.id],ex,session.week)+' · Rest '+(ex.rest||60)+'s</div></div>'+suggHTML+setsHTML+'</div><div id="sessionRestZone"></div>'+nextHTML;
     if(session.restRemaining>0||session.restActive){_renderRestZone();}
+    if(holdPh)for(var hs=0;hs<setsFor(ex,week);hs++)if(phaseTimerRunning('hold-'+ex.id+'-'+hs))paintPhaseTimer('hold-'+ex.id+'-'+hs);
   }catch(e){console.error('renderSessionExercise error:',e);}
 }
 function saveSessionReps(day,exId,setIdx,reps){var cur=loadSet(session.week,day,exId,setIdx);saveSet(session.week,day,exId,setIdx,cur.weight,cur.done,reps,cur.rpe||'');}
@@ -1994,7 +2026,7 @@ function saveSessionSet(day,exId,setIdx,weight,done){var cur=loadSet(session.wee
 function toggleSessionSet(day,exId,setIdx,restSecs,hasNextSet){
   var inp=document.getElementById('sinp-'+exId+'-'+setIdx);var repsInp=document.getElementById('sreps-'+exId+'-'+setIdx);var btn=document.getElementById('sdone-'+exId+'-'+setIdx);var row=document.getElementById('srow-'+exId+'-'+setIdx);if(!btn)return;
   var done=!btn.classList.contains('done');btn.classList.toggle('done',done);if(row)row.classList.toggle('done-row',done);
-  var curRpe=loadSet(session.week,day,exId,setIdx).rpe||'';saveSet(session.week,day,exId,setIdx,inp?inp.value:'',done,repsInp?repsInp.value:'',curRpe);
+  var curSet=loadSet(session.week,day,exId,setIdx),curRpe=curSet.rpe||'';saveSet(session.week,day,exId,setIdx,inp?inp.value:(curSet.weight||''),done,repsInp?repsInp.value:(curSet.reps||''),curRpe);
   updateSessionVolume();buildSessionNav();var pills=document.querySelectorAll('.session-ex-pill');if(pills[session.currentExIdx])pills[session.currentExIdx].classList.add('active');
   if(done){showRpePopup(day,exId,setIdx,restSecs,hasNextSet);}
 }
@@ -2048,6 +2080,38 @@ Object.assign(EX_INFO,{
 Object.assign(MUSCLE_MAP,{'hack-squat':'Quads','machine-row':'Back','pallof-press':'Core','kb-deadlift':'Hamstrings','lat-pulldown':'Back','walking-lunge':'Quads','split-squat':'Quads','db-fly':'Chest','machine-fly':'Chest','one-arm-row':'Back','incline-curl':'Arms','band-rev-fly':'Shoulders','rev-pec-deck':'Shoulders','suitcase-carry':'Core'});
 ['pallof-press','band-rev-fly','side-plank','bird-dog'].forEach(function(id){BW_EXERCISES.add(id);});
 Object.assign(MUSCLE_MAP,{'side-plank':'Core','bird-dog':'Core'});
+// ----- Swap alternatives: form cues and muscle groups for new exercises -----
+Object.assign(EX_INFO,{
+  'db-box-squat':{cues:['Hold a dumbbell at your chest, box or bench behind you','Sit back until you lightly touch the box','Knees track over the toes','Stand tall and squeeze the glutes at the top'],notes:'The box sets your depth every rep, which makes it a steady, back-friendly squat.',back:'Touch, don\'t plop. Keep the ribs down as you stand.'},
+  'leg-press':{cues:['Feet shoulder-width, mid-platform','Lower until the knees reach about 90°','Low back stays flat on the pad','Press through the whole foot, don\'t lock the knees hard'],notes:'Lets you load the legs without loading the spine.',back:'Stop the descent before your hips curl off the pad.'},
+  'push-up':{cues:['Hands a bit wider than shoulders','Body in one straight line, glutes squeezed','Lower the chest to just above the floor','Press the floor away'],notes:'Log reps. Hands on a bench makes it easier; feet on the bench makes it harder.',back:'Don\'t let the hips sag. Ribs down, glutes tight.'},
+  'machine-press':{cues:['Handles at mid-chest height','Shoulder blades back against the pad','Press out without shrugging','Return slowly to a full stretch'],notes:'A fixed path makes it easy to push close to failure safely.',back:null},
+  'band-row':{cues:['Band anchored at chest height','Sit or stand tall, arms straight','Pull the handles to your ribs','Squeeze the shoulder blades, return slowly'],notes:'Log reps. Step back or use a heavier band to progress.',back:null},
+  'cable-row':{cues:['Sit tall, slight knee bend','Pull the handle to your belly button','Elbows close, squeeze the shoulder blades','Let the arms go long without rounding'],notes:'Keep the torso still. The arms and back do the work.',back:'No rocking back and forth to move the weight.'},
+  'glute-bridge':{cues:['On your back, feet flat, dumbbell on the hips','Drive through the heels','Squeeze the glutes at the top, ribs down','Lower slowly'],notes:'The floor version of the hip thrust. Same job, no bench needed.',back:'Finish with the glutes, not by arching the low back.'},
+  'machine-hip-thrust':{cues:['Upper back on the pad, belt across the hips','Feet flat, shins vertical at the top','Drive the hips up and squeeze','Lower under control'],notes:'Easier to set up and load than a barbell hip thrust.',back:'Chin tucked, ribs down. Stop at a straight line.'},
+  'band-lat-raise':{cues:['Stand on the band, handles at your sides','Raise out to the sides, elbows slightly bent','Stop at shoulder height','Lower slowly'],notes:'Log reps. The band gets harder at the top, where dumbbells get easier.',back:null},
+  'seated-lat-raise':{cues:['Sit tall on the bench, dumbbells at your sides','Lead with the elbows','Stop at shoulder height','Lower slowly'],notes:'Sitting removes any swing, so go a little lighter.',back:'Sitting takes the low back out of it.'},
+  'cable-lat-raise':{cues:['Stand side-on to the cable, handle in the far hand','Raise out to the side to shoulder height','Keep a slight elbow bend','Control it down'],notes:'Constant tension through the whole range.',back:null},
+  'bear-hold':{cues:['On all fours, hands under shoulders, knees under hips','Lift the knees an inch off the floor','Back flat, breathe slowly','Hold without letting the hips rise'],notes:'A short, intense core hold that stays easy on the back.',back:'Keep the back flat. Set the knees down if it starts to round or arch.'},
+  'band-pull-through':{cues:['Band anchored low behind you, between the legs','Hinge back with soft knees','Drive the hips forward and squeeze the glutes','Stand tall without leaning back'],notes:'A hinge that loads the hips, not the spine. Log reps.',back:'Stand tall at the top. Don\'t lean back.'},
+  'cable-pull-through':{cues:['Rope on a low cable, face away from it','Hinge back with soft knees, rope between the legs','Drive the hips forward and squeeze','Stand tall at the top'],notes:'Back-friendly hinge: the load pulls behind you, not down the spine.',back:'Stand tall at the top. Don\'t lean back.'},
+  'arnold-press':{cues:['Seated, back against the bench','Start with palms facing you at chin height','Rotate the palms out as you press up','Reverse on the way down'],notes:'More shoulder range than a plain press. Go a little lighter.',back:'Keep your back on the pad and the ribs down.'},
+  'landmine-press':{cues:['Half-kneeling, bar end at your shoulder','Squeeze the glute of the down knee','Press up and forward','Lower under control'],notes:'The angled path is easy on shoulders and the low back.',back:'Squeeze the down-side glute so you don\'t arch.'},
+  'machine-shoulder-press':{cues:['Seat set so the handles start at shoulder height','Back against the pad','Press straight up without shrugging','Lower to shoulder height'],notes:'Back-supported, fixed path. Easy to load safely.',back:null},
+  'band-pulldown':{cues:['Band anchored high (door anchor or bar)','Kneel, arms reaching up','Pull the elbows down to your sides','Squeeze the lats, return slowly'],notes:'Log reps. The closest home match for pull-ups without a bar.',back:'Kneel tall. Don\'t lean back to finish the rep.'},
+  'assisted-pullup':{cues:['Set the assistance so you get the target reps','Knees on the pad, full hang','Pull the chest toward the bar','Lower all the way down'],notes:'Less assistance over time means you\'re getting stronger.',back:null},
+  'step-up':{cues:['Whole foot on a box or bench','Drive through the top foot to stand','Don\'t push off the bottom foot','Step down slowly'],notes:'Log the weight held. Lower box first, higher box later.',back:'Torso tall. Ribs down, squeeze the top glute.'},
+  'band-pushdown':{cues:['Band anchored high','Elbows pinned to your sides','Push down to full lockout','Control it back up'],notes:'Log reps. Step back for more tension.',back:null},
+  'cable-pushdown':{cues:['Rope or bar on a high cable','Elbows pinned to your sides','Push down to full lockout','Control it back up'],notes:'Keep the elbows still. Only the forearms move.',back:null},
+  'suitcase-hold':{cues:['Heavy weight in one hand at your side','Stand tall, shoulders level','Hold without leaning toward the weight','Switch hands'],notes:'A standing carry without the walking. Good when space is tight.',back:'Stand tall. Stop if you start leaning.'},
+  'hammer-curl':{cues:['Palms facing each other','Elbows pinned at your sides','Curl up without swinging','Lower slowly'],notes:'Hits the forearms and the outer biceps.',back:null},
+  'cable-curl':{cues:['Bar on a low cable','Elbows pinned at your sides','Curl up and squeeze','Lower to a full stretch'],notes:'Constant tension all the way up.',back:null},
+  'cs-rev-fly':{cues:['Chest on an incline bench, arms hanging','Slight elbow bend','Sweep the arms out to the sides','Squeeze the rear shoulders, lower slowly'],notes:'Go light. The rear delts are small.',back:'The bench supports you, so the low back stays out of it.'},
+  'farmer-carry':{cues:['A heavy weight in each hand','Stand tall, shoulders down and back','Walk slowly with short steps','Breathe and keep the ribs down'],notes:'Log the weight per hand. Go heavier, then longer.',back:'Stand tall. Set them down if your posture slips.'}
+});
+Object.assign(MUSCLE_MAP,{'db-box-squat':'Quads','leg-press':'Quads','push-up':'Chest','machine-press':'Chest','band-row':'Back','cable-row':'Back','glute-bridge':'Glutes','machine-hip-thrust':'Glutes','band-lat-raise':'Shoulders','seated-lat-raise':'Shoulders','cable-lat-raise':'Shoulders','bear-hold':'Core','band-pull-through':'Glutes','cable-pull-through':'Glutes','arnold-press':'Shoulders','landmine-press':'Shoulders','machine-shoulder-press':'Shoulders','band-pulldown':'Back','assisted-pullup':'Back','step-up':'Quads','band-pushdown':'Arms','cable-pushdown':'Arms','suitcase-hold':'Core','hammer-curl':'Arms','cable-curl':'Arms','cs-rev-fly':'Shoulders','farmer-carry':'Core'});
+['push-up','band-row','band-lat-raise','bear-hold','band-pull-through','band-pulldown','band-pushdown','plank','dead-bug'].forEach(function(id){BW_EXERCISES.add(id);});
 // ----- FULL BODY 3x/WEEK (spec: docs/full-body-plan.md) -----
 // Row-based plan with Home / Home + KB / Gym versions of each slot.
 (function(){
@@ -2140,6 +2204,53 @@ Object.assign(MUSCLE_MAP,{'side-plank':'Core','bird-dog':'Core'});
         {note:'<strong>Rest day priorities:</strong> 7–9 hrs sleep, plenty of water, high-protein meals, light walking if you like. No structured exercise.'},
         {note:'<strong>Daily Hips (6 min)</strong> still counts on rest days. It\'s gentle and keeps the streak going.',tone:'done'}]}])
     ]};
+  // Swap alternatives per slot (spec: docs/superpowers/specs/2026-12-03-lift-swaps-and-hold-timers-design.md).
+  // setups: which equipment setups the alternative fits. Core alternatives carry their own targets.
+  var ALL=['home','kb','gym'],HK=['home','kb'],G=['gym'],KG=['kb','gym'];
+  function alt(ex,name,cue,setups,targets){var a={ex:ex,name:name,cue:cue,setups:setups};if(targets)a.targets=targets;return a;}
+  var T={plank:['2 × 30 sec','3 × 30–40 sec','3 × 45 sec'],side:['2 × 20 sec/side','3 × 25 sec/side','3 × 30 sec/side'],
+    bug:['2 × 8/side','3 × 8/side','3 × 10/side'],bird:['2 × 6/side','3 × 8/side','3 × 8/side'],pallof:['2 × 10/side','3 × 10/side','3 × 12/side'],
+    bear:['2 × 20 sec','3 × 25 sec','3 × 30 sec'],shold:['2 × 30 sec/side','3 × 30 sec/side','3 × 40 sec/side'],farmer:['2 × 30 m','3 × 30 m','3 × 40 m']};
+  var A={
+    plank:alt('plank','Plank (Forearm)','Elbows under shoulders, ribs down, squeeze glutes',ALL,T.plank),
+    side:alt('side-plank','Side Plank','Elbow under shoulder, hips high. Knees down to make it easier',ALL,T.side),
+    bug:alt('dead-bug','Dead Bug','Lower back flat on the floor, slow and controlled',ALL,T.bug),
+    bird:alt('bird-dog','Bird Dog','Opposite arm and leg long, hold 5 sec, back flat',ALL,T.bird),
+    pallof:alt('pallof-press','Pallof Press','Press out and hold 2 sec, don\'t let it turn you',ALL,T.pallof),
+    shold:alt('suitcase-hold','Suitcase Hold','Heavy weight in one hand, stand tall, don\'t lean',ALL,T.shold),
+    bench:alt('bench-press','Flat DB Bench Press','Shoulder blades pinned, lower to mid-chest',ALL),
+    pushup:alt('push-up','Push-Ups','Straight line head to heels, hands on a bench to make it easier',ALL),
+    oneArm:alt('one-arm-row','One-Arm DB Row','Hand and knee on the bench, pull to the hip',ALL),
+    csRow:alt('chest-row','Chest-Supported Row','Chest on the incline bench, pull to the hips',ALL),
+    bandRow:alt('band-row','Band Row','Band at chest height, pull to the ribs',HK),
+    cableRow:alt('cable-row','Seated Cable Row','Sit tall, pull to the belly button',G),
+    bridge:alt('glute-bridge','DB Glute Bridge (Floor)','Dumbbell on the hips, drive through the heels, ribs down',ALL),
+    legPress:alt('leg-press','Leg Press','Feet mid-platform, low back stays on the pad',G),
+    revLunge:alt('rev-lunge','Reverse Lunge','Step back, back knee just above the floor, torso tall',ALL),
+    stepUp:alt('step-up','Step-Ups','Whole foot on the box, drive through the top leg',ALL)};
+  var ALTS={
+    d1:{'goblet-squat':[alt('db-box-squat','DB Box Squat','Dumbbell at the chest, sit back to the box',ALL),alt('split-squat','Split Squat','Both feet on the floor, drop straight down',ALL),A.legPress,alt('goblet-squat','Goblet Squat','Dumbbell at the chest, elbows inside the knees',G)],
+      'incline-press':[A.bench,A.pushup,alt('machine-press','Machine Chest Press','Handles at mid-chest, shoulder blades back',G)],
+      'chest-row':[A.oneArm,A.bandRow,A.cableRow],
+      'hip-thrust':[A.bridge,alt('sl-hip-thrust','Single-Leg Hip Thrust','Upper back on the bench, one foot down, ribs down',ALL),alt('machine-hip-thrust','Hip Thrust Machine','Belt across the hips, squeeze at the top',G)],
+      'lat-raise':[alt('band-lat-raise','Band Lateral Raise','Stand on the band, raise to shoulder height',HK),alt('seated-lat-raise','Seated DB Lateral Raise','Sit tall, lead with the elbows',ALL),alt('cable-lat-raise','Cable Lateral Raise','Side-on to the cable, raise to shoulder height',G)],
+      'pallof-press':[A.bug,A.bird,A.side],
+      'plank':[A.bug,alt('bear-hold','Bear Plank Hold','On all fours, knees an inch off the floor, back flat',ALL,T.bear),A.side]},
+    d3:{'rdl':[alt('band-pull-through','Band Pull-Through','Band anchored low behind you, hinge and squeeze the glutes',HK),alt('cable-pull-through','Cable Pull-Through','Rope on a low cable, hinge and drive the hips forward',G),alt('kb-deadlift','KB Deadlift','Bell between the feet, hinge and stand tall',KG),A.bridge],
+      'shoulder-press':[alt('arnold-press','Seated Arnold Press','Back on the bench, rotate the palms out as you press',ALL),alt('landmine-press','Half-Kneeling Landmine Press','Squeeze the down-side glute, press up and forward',G),alt('machine-shoulder-press','Machine Shoulder Press','Back on the pad, press straight up',G)],
+      'pullups':[A.oneArm,alt('band-pulldown','Band Lat Pulldown','Band anchored high, kneel and pull the elbows down',HK),A.csRow,alt('lat-pulldown','Lat Pulldown','Pull to the upper chest',G),alt('assisted-pullup','Assisted Pull-Up Machine','Knees on the pad, full hang to chest up',G),alt('pullups','Pull-Ups','Full hang to chin over bar',G)],
+      'walking-lunge':[A.revLunge,A.stepUp,A.legPress],
+      'oh-tricep':[alt('skull-crusher','DB Skull Crusher','Lying on the bench, elbows pointed up, lower to the forehead',ALL),alt('band-pushdown','Band Pushdown','Band anchored high, elbows pinned',HK),alt('cable-pushdown','Cable Pushdown','Elbows pinned, full lockout',G)],
+      'dead-bug':[A.bird,A.pallof,A.plank],
+      'side-plank':[A.plank,A.pallof,A.shold]},
+    d5:{'bss':[A.revLunge,A.stepUp,A.legPress],
+      'db-fly':[A.bench,A.pushup,alt('machine-fly','Cable Fly','Hug a big tree, squeeze in the middle',G)],
+      'one-arm-row':[A.csRow,A.bandRow,A.cableRow],
+      'incline-curl':[alt('db-curl','DB Curl','Elbows pinned, no swinging',ALL),alt('hammer-curl','Hammer Curl','Palms facing in, elbows pinned',ALL),alt('cable-curl','Cable Curl','Elbows pinned, full stretch at the bottom',G)],
+      'band-rev-fly':[alt('cs-rev-fly','Chest-Supported DB Reverse Fly','Chest on the incline bench, sweep the arms out',ALL),alt('face-pull','Face Pull','Band or rope at face height, pull to the eyes',ALL),alt('rev-pec-deck','Reverse Pec Deck','Handles at shoulder height, squeeze the rear delts',G)],
+      'suitcase-carry':[alt('farmer-carry','Farmer Carry','A weight in each hand, walk tall',ALL,T.farmer),A.shold,A.pallof],
+      'bird-dog':[A.bug,A.plank]}};
+  planRows(plan,function(day,r){var a=ALTS[day.id]&&ALTS[day.id][r.ex];if(a)r.alts=a;});
   // Workout mode: same warm-up every training day, post-workout foam roll, no cardio finisher.
   var wu=HIP_WARMUP.map(hipMove).concat([
     {name:'Glute Bridges',cue:'Squeeze glutes at the top, ribs down',duration:'10 reps',secs:null},
@@ -2190,7 +2301,7 @@ function dayLabelForWeek(w,day){var d=planForWeek(w).days.filter(function(x){ret
 var SETUPS={home:{label:'Home',desc:'Dumbbells, bench, pull-up bar, bands'},kb:{label:'Home + KB',desc:'Home, with kettlebell versions'},gym:{label:'Gym',desc:'Machines and cables'}};
 function planRows(plan,cb){plan.days.forEach(function(day){day.blocks.forEach(function(b){b.items.forEach(function(it){
   if(it.table)it.table.rows.forEach(function(r){if(r.ex)cb(day,r);});});});});}
-function rowExercise(r,v){v=v||{};return {id:v.ex||r.ex,label:v.label||v.name||r.label||r.name,sets:r.n,rest:r.secs,main:r.main,targets:r.targets};}
+function rowExercise(r,v){v=v||{};return {id:v.ex||r.ex,label:v.label||v.name||r.label||r.name,sets:r.n,rest:r.secs,main:r.main,targets:v.targets||r.targets,slot:r.ex};}
 function setupKey(w,day){return 'wsetup:w'+w+':'+day;}
 // Setup for one workout: the one saved for it, else the last one used, else Home + KB if the
 // old "I have kettlebells" switch was on, else Home. Plans without setups always use Home.
@@ -2207,7 +2318,103 @@ function rowVersion(r,w,day){
   if(st==='kb'&&r.kb&&(!r.kbWeeks||r.kbWeeks.indexOf(localWeek(w))>=0))return r.kb;
   return null;
 }
-function resolveRow(r,w,day){var v=rowVersion(r,w,day);if(!v)return r;return Object.assign({},r,{ex:v.ex||r.ex,label:v.label||v.name,name:v.name,cue:v.cue||r.cue});}
+function resolveVersion(r,w,day){var v=rowVersion(r,w,day);if(!v)return r;return Object.assign({},r,{ex:v.ex||r.ex,label:v.label||v.name,name:v.name,cue:v.cue||r.cue});}
+// ----- Lift swaps -----
+// A slot (row) can be swapped for one of its r.alts. The standing swap is remembered per plan, setup, day
+// and slot until swapped back; each workout also records the swap it actually used, so past workouts
+// keep showing what was done. Swaps apply on top of the setup version.
+function swapKey(planId,setup,day,slotEx){return 'swap:'+planId+':'+setup+':'+day+':'+slotEx;}
+function wswapKey(w,day,slotEx){return 'wswap:w'+w+':'+day+':'+slotEx;}
+function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}pushPrefToSupabase(k,v);}
+// True if the workout has a logged (done or weighted) set of this exercise.
+function hasLoggedSet(w,day,ex){for(var s=0;s<6;s++){var d=loadSet(w,day,ex,s);if(d.done||d.weight)return true;}return false;}
+// The alternative with this ex id that fits the workout's setup and isn't the setup version itself.
+function fittingAlt(r,w,day,ex){if(!ex||!r.alts)return null;var st=setupFor(w,day),verEx=resolveVersion(r,w,day).ex;
+  return r.alts.filter(function(a){return a.ex===ex&&a.ex!==verEx&&a.setups.indexOf(st)>=0;})[0]||null;}
+// Swap in effect for a slot: the workout's own record (stored as 'setup|ex', used only under that
+// setup); else the setup version if it was logged (workouts from before swaps existed); else the
+// standing swap for its setup. null = the setup version. Logging a set records the workout's swaps.
+function slotSwap(r,w,day){
+  if(!r.alts)return null;
+  var rec=lsGet(wswapKey(w,day,r.ex)),st=setupFor(w,day);
+  if(rec!==null){var p=rec.split('|');if(p.length===2&&p[0]===st)return fittingAlt(r,w,day,p[1]);}
+  if(hasLoggedSet(w,day,resolveVersion(r,w,day).ex))return null;
+  return fittingAlt(r,w,day,lsGet(swapKey(planForWeek(w).id,st,day,r.ex)));
+}
+function resolveRow(r,w,day){var v=resolveVersion(r,w,day),a=slotSwap(r,w,day);if(!a)return v;
+  var o=Object.assign({},v,{ex:a.ex,label:a.name,name:a.name,cue:a.cue,slot:r.ex});
+  if(a.targets){o.targets=a.targets;o.sets=a.targets[0];}return o;}
+function findSlot(w,day,slotEx){var f=null;planRows(planForWeek(w),function(d,r){if(d.id===day&&r.ex===slotEx)f=r;});return f;}
+// Alternatives to offer for a slot: fit the setup, aren't the setup version, and aren't already
+// used by another slot that day (two slots on one exercise would share a log).
+function swapAltsFor(r,w,day){
+  if(!r||!r.alts)return [];var st=setupFor(w,day),verEx=resolveVersion(r,w,day).ex,used={};
+  planRows(planForWeek(w),function(d,o){if(d.id===day&&o.ex!==r.ex)used[resolveRow(o,w,day).ex]=1;});
+  return r.alts.filter(function(a){return a.ex!==verEx&&a.setups.indexOf(st)>=0&&!used[a.ex];});
+}
+// Swap a slot ('' or null = back to the setup version): remembered for this setup and recorded for this workout.
+function setSlotSwap(w,day,slotEx,altEx){var v=altEx||'';
+  var st=setupFor(w,day);
+  lsSet(swapKey(planForWeek(w).id,st,day,slotEx),v);lsSet(wswapKey(w,day,slotEx),st+'|'+v);_exCache={};}
+// Records every slot's swap when a workout starts, so it stays put if the standing swap changes later.
+function lockWorkoutSwaps(w,day){var plan=planForWeek(w);if(!plan.fromRows)return;
+  planRows(plan,function(d,r){if(d.id!==day||!r.alts||(lsGet(wswapKey(w,day,r.ex))||'').split('|')[0]===setupFor(w,day))return;var a=slotSwap(r,w,day);lsSet(wswapKey(w,day,r.ex),setupFor(w,day)+'|'+(a?a.ex:''));});}
+// ----- Swap sheet (plan view and workout mode) -----
+var _swapCtx=null;
+function swapBtnHTML(day,slotEx,ctx,label){return '<button type="button" class="swap-btn" onclick="event.stopPropagation();openSwapSheet(\''+day+'\',\''+slotEx+'\',\''+ctx+'\')" aria-label="Swap '+String(label).replace(/"/g,'&quot;')+'" title="Swap exercise">⇄</button>';}
+function swapWeek(ctx){return ctx==='session'&&session.week?session.week:getActiveWeek();}
+function openSwapSheet(day,slotEx,ctx){
+  var w=swapWeek(ctx),r=findSlot(w,day,slotEx);if(!r||!r.alts)return;
+  _swapCtx={day:day,slot:slotEx,ctx:ctx};
+  var ver=resolveVersion(r,w,day),cur=resolveRow(r,w,day).ex;
+  var opts=[{ex:'',name:ver.name,cue:ver.cue,tag:'Original',on:cur===ver.ex}].concat(swapAltsFor(r,w,day).map(function(a){return {ex:a.ex,name:a.name,cue:a.cue,on:cur===a.ex};}));
+  document.getElementById('swapTitle').textContent='Swap: '+ver.name;
+  document.getElementById('swapList').innerHTML=opts.map(function(o){return '<button type="button" class="swap-opt'+(o.on?' current':'')+'" data-ex="'+o.ex+'" aria-pressed="'+o.on+'" onclick="chooseSwap(\''+o.ex+'\')"><span class="swap-opt-name">'+o.name+(o.tag||o.on?'<span class="swap-opt-tag">'+[o.tag,o.on?'Current':''].filter(Boolean).join(' · ')+'</span>':'')+'</span>'+(o.cue?'<span class="swap-opt-cue">'+o.cue+'</span>':'')+'</button>';}).join('');
+  var sh=document.getElementById('swapSheet');sh.classList.add('open');
+  var first=sh.querySelector('.swap-opt.current')||sh.querySelector('.swap-opt');if(first)first.focus();
+}
+function closeSwapSheet(){var sh=document.getElementById('swapSheet');if(sh)sh.classList.remove('open');_swapCtx=null;}
+// Swap the open slot. Sets already logged stay saved under their exercise. Mid-workout the
+// exercise is replaced in place; the session (and any running rest timer) carries on.
+function chooseSwap(altEx){
+  var c=_swapCtx;if(!c)return;closeSwapSheet();
+  var w=swapWeek(c.ctx);setSlotSwap(w,c.day,c.slot,altEx);
+  if(applyPlanForWeek(getActiveWeek())){buildTrackers();updatePhaseTargets();}
+  if(c.ctx==='session'){
+    session.exercises=exercisesForWeek(session.week)[c.day]||session.exercises;
+    var i=-1;session.exercises.forEach(function(e,j){if(e.slot===c.slot)i=j;});
+    buildSessionNav();if(i>=0)renderSessionNav(i+1);
+  }else{var btn=document.querySelector('.week-tab[data-day="'+c.day+'"]');if(btn)showDay(c.day,btn);renderDay();}
+}
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&_swapCtx)closeSwapSheet();});
+// ----- Hold timers (timed core exercises in workout mode) -----
+// '2 × 20 sec/side' -> Left 20, switch, Right 20 · '3 × 30–40 sec' -> Hold 40 (top of range) · reps -> null.
+function holdPhases(text){var m=/(\d+)(?:\s*[–-]\s*(\d+))?\s*sec/.exec(text||'');if(!m)return null;
+  var secs=parseInt(m[2]||m[1],10);return hipPhases(/sec\s*\/\s*side/.test(text)?[['L',secs],['R',secs]]:[['H',secs]]);}
+function holdTotal(ph){return ph.reduce(function(a,p){return a+(p.sw?0:p.secs);},0);}
+function holdIdleHTML(ph,cur){var sides=ph.filter(function(p){return !p.sw;}).length;
+  return cur&&cur.reps?'<span class="pt-label">Held</span><span class="pt-clock">'+cur.reps+'s</span>':'<span class="pt-clock">'+ph[0].secs+'s</span>'+(sides>1?'<span class="pt-label">per side</span>':'');}
+// Seconds held so far in the running hold timer (switch time excluded).
+function holdElapsed(t){var n=0;for(var i=0;i<t.idx;i++)if(!t.phases[i].sw)n+=t.phases[i].secs;var p=t.phases[t.idx];if(p&&!p.sw)n+=p.secs-t.remaining;return n;}
+function sessionExById(id){var f=null;(session.exercises||[]).forEach(function(e){if(e.id===id)f=e;});return f;}
+// Saves the seconds held. done=true completes the set (RPE prompt, then rest) as tapping ✓ does.
+function saveHold(exId,setIdx,secs,done){
+  var day=session.day,w=session.week,cur=loadSet(w,day,exId,setIdx),ex=sessionExById(exId);
+  saveSet(w,day,exId,setIdx,cur.weight||'',done||cur.done,String(secs),cur.rpe||'');
+  var vis=session.exercises[session.currentExIdx-1];if(vis&&vis.id===exId)renderSessionExercise(session.currentExIdx-1);
+  buildSessionNav();var pills=document.querySelectorAll('.session-ex-pill');if(pills[session.currentExIdx])pills[session.currentExIdx].classList.add('active');
+  if(done&&!cur.done&&ex)showRpePopup(day,exId,setIdx,ex.rest||60,setIdx<setsFor(ex,w)-1);
+}
+// Stops a running hold timer and keeps the seconds held so far (the set stays open).
+function stopHoldTimer(){var t=phaseTimer;if(!t||String(t.key).indexOf('hold-')!==0)return;
+  var m=/^hold-(.+)-(\d+)$/.exec(t.key),secs=holdElapsed(t);stopPhaseTimer();if(m&&secs>0)saveHold(m[1],+m[2],secs,false);}
+function startHoldTimer(exId,setIdx){
+  var key='hold-'+exId+'-'+setIdx;if(phaseTimerRunning(key)){stopHoldTimer();return;}
+  stopHoldTimer();var ex=sessionExById(exId);if(!ex)return;
+  var ph=holdPhases(targetText(EX_PRESCRIPTIONS[exId],ex,session.week));if(!ph)return;
+  startPhaseTimer(key,ph,function(){saveHold(exId,setIdx,holdTotal(ph),true);});
+}
 // Fill a row-based plan's session data: every exercise and setup version (for history),
 // day titles, and prescriptions for workout mode.
 function finalizeRowPlan(plan){
@@ -2216,6 +2423,8 @@ function finalizeRowPlan(plan){
   planRows(plan,function(day,r){
     all[day.id].push(rowExercise(r));pres[r.ex]=r.sets+(r.tempo&&r.tempo!=='—'?' · Tempo '+r.tempo:'');
     [r.kb,r.gym].forEach(function(v){if(v&&v.ex&&v.ex!==r.ex&&!all[day.id].some(function(e){return e.id===v.ex;})){all[day.id].push(rowExercise(r,v));pres[v.ex]=pres[r.ex];}});
+    (r.alts||[]).forEach(function(a){if(!all[day.id].some(function(e){return e.id===a.ex;}))all[day.id].push(rowExercise(r,{ex:a.ex,name:a.name,targets:a.targets}));
+      if(!pres[a.ex])pres[a.ex]=a.targets?a.targets[0]:pres[r.ex];});
   });
   s.exercises=all;s.prescriptions=pres;s.titles=titles;s.warmup=s.warmup||{};s.cardio=s.cardio||{};s.cooldown=s.cooldown||{};
   plan.fromRows=true;
@@ -2223,7 +2432,9 @@ function finalizeRowPlan(plan){
 // Cache/redraw signature for week w: plan, plan week and each training day's setup.
 function weekSig(w){
   var plan=planForWeek(w);if(!plan.fromRows)return plan.id;
-  return plan.id+'|'+localWeek(w)+'|'+plan.days.filter(function(d){return d.start;}).map(function(d){return setupFor(w,d.id);}).join(',');
+  return plan.id+'|'+localWeek(w)+'|'+plan.days.filter(function(d){return d.start;}).map(function(d){var sw=[];
+    d.blocks.forEach(function(b){b.items.forEach(function(it){if(it.table)it.table.rows.forEach(function(r){var a=r.ex&&slotSwap(r,w,d.id);if(a)sw.push(r.ex+'>'+a.ex);});});});
+    return setupFor(w,d.id)+(sw.length?'['+sw.join(';')+']':'');}).join(',');
 }
 var _exCache={};
 // Exercises to show and log in week w (each workout's setup applied).
@@ -2232,7 +2443,7 @@ function exercisesForWeek(w,all){
   var plan=planForWeek(w);if(!plan.fromRows||all)return plan.session.exercises;
   var key=weekSig(w);if(_exCache[key])return _exCache[key];
   var out={};plan.days.forEach(function(d){out[d.id]=[];});
-  planRows(plan,function(day,r){out[day.id].push(rowExercise(r,rowVersion(r,w,day.id)));});
+  planRows(plan,function(day,r){var o=resolveRow(r,w,day.id);out[day.id].push(rowExercise(r,{ex:o.ex,name:o.label,targets:o.targets}));});
   return (_exCache[key]=out);
 }
 function exerciseById(w,id){var exs=exercisesForWeek(w,true),found=null;Object.keys(exs).forEach(function(d){exs[d].forEach(function(e){if(e.id===id&&!found)found=e;});});return found;}
@@ -2455,7 +2666,7 @@ function closeSession(){
 }
 function toggleLogCard(week,day){var detail=document.getElementById('logdetail-'+week+'-'+day);var btn=document.getElementById('logexpandbtn-'+week+'-'+day);if(!detail)return;var expanded=detail.classList.contains('expanded');detail.classList.toggle('expanded',!expanded);if(btn)btn.innerHTML=(expanded?'<span>SHOW DETAILS</span><span>▾</span>':'<span>HIDE DETAILS</span><span>▴</span>');}
 function openChipEdit(week,day,exId,setIdx){var chipId='chip-'+week+'-'+day+'-'+exId+'-'+setIdx;var chip=document.getElementById(chipId);if(!chip)return;var d=loadSet(+week,day,exId,setIdx);var wVal=d.weight||'';var rVal=d.reps||'';chip.outerHTML='<span class="log-chip-edit" id="'+chipId+'"><input class="log-chip-inp" id="chipw-'+chipId+'" type="number" value="'+wVal+'" placeholder="lbs" min="0" step="2.5"/><span class="log-chip-sep">·</span><input class="log-chip-inp" id="chipr-'+chipId+'" type="number" value="'+rVal+'" placeholder="reps" min="0" step="1"/><button class="log-chip-save" onclick="saveChipEdit(\''+week+'\',\''+day+'\',\''+exId+'\','+setIdx+')">✓</button></span>';var wi=document.getElementById('chipw-'+chipId);if(wi){wi.focus();wi.select();}}
-function saveChipEdit(week,day,exId,setIdx){var chipId='chip-'+week+'-'+day+'-'+exId+'-'+setIdx;var wi=document.getElementById('chipw-'+chipId);var ri=document.getElementById('chipr-'+chipId);var newW=wi?wi.value:'';var newR=ri?ri.value:'';var cur=loadSet(+week,day,exId,setIdx);saveSet(+week,day,exId,setIdx,newW,cur.done,newR,cur.rpe||'');var editEl=document.getElementById(chipId);if(!editEl)return;var wDisplay=newW?newW+' lbs':'BW';var rDisplay=' · '+(newR?newR+' reps':'— reps');var rpeDisplay=cur.rpe?(' · RPE '+cur.rpe):'';var completedClass=cur.done?'completed':'';editEl.outerHTML='<span class="log-set-chip '+completedClass+'" id="'+chipId+'" onclick="openChipEdit(\''+week+'\',\''+day+'\',\''+exId+'\','+setIdx+')">S'+(setIdx+1)+': '+wDisplay+rDisplay+rpeDisplay+'</span>';renderProgress();}
+function saveChipEdit(week,day,exId,setIdx){var chipId='chip-'+week+'-'+day+'-'+exId+'-'+setIdx;var wi=document.getElementById('chipw-'+chipId);var ri=document.getElementById('chipr-'+chipId);var newW=wi?wi.value:'';var newR=ri?ri.value:'';var cur=loadSet(+week,day,exId,setIdx);saveSet(+week,day,exId,setIdx,newW,cur.done,newR,cur.rpe||'');var editEl=document.getElementById(chipId);if(!editEl)return;var wDisplay=newW?newW+' lbs':'BW';var rDisplay=' · '+(newR?newR+(TIMED_EXERCISES.has(exId)?'s':' reps'):'— reps');var rpeDisplay=cur.rpe?(' · RPE '+cur.rpe):'';var completedClass=cur.done?'completed':'';editEl.outerHTML='<span class="log-set-chip '+completedClass+'" id="'+chipId+'" onclick="openChipEdit(\''+week+'\',\''+day+'\',\''+exId+'\','+setIdx+')">S'+(setIdx+1)+': '+wDisplay+rDisplay+rpeDisplay+'</span>';renderProgress();}
 function editLogDuration(week,day,statEl){var valEl=document.getElementById('logdur-'+week+'-'+day);if(!valEl)return;var current=loadDuration(+week,day)||0;valEl.innerHTML='<input type="number" value="'+current+'" min="1" max="300" style="width:44px;font-family:\'DM Mono\',monospace;font-size:20px;background:transparent;border:none;border-bottom:1px solid var(--accent);color:var(--accent);text-align:center;outline:none;" onblur="saveLogDuration(\''+week+'\',\''+day+'\')" onkeydown="if(event.key===\'Enter\')saveLogDuration(\''+week+'\',\''+day+'\')" id="logdurInp-'+week+'-'+day+'"/>';var inp=document.getElementById('logdurInp-'+week+'-'+day);if(inp){inp.focus();inp.select();}if(statEl)statEl.onclick=null;}
 function saveLogDuration(week,day){var inp=document.getElementById('logdurInp-'+week+'-'+day);if(!inp)return;var val=parseInt(inp.value,10)||1;saveDuration(+week,day,val);var valEl=document.getElementById('logdur-'+week+'-'+day);if(valEl)valEl.textContent=val+' min';}
 
@@ -2502,7 +2713,7 @@ function forceSyncNow(){
   setSyncStatus('⏳','Syncing...','Pushing all your data to the cloud. This may take a moment.');localStorage.removeItem('supa_migrated');
   var sets=[];allLogKeys().forEach(function(k){try{var val=JSON.parse(localStorage.getItem(k)||'{}');var p=k.replace('wlog:','').split(':');if(p.length<4)return;sets.push({user_id:currentUser.id,week:parseInt(p[0].replace('w',''),10),day:p[1],exercise_id:p[2],set_index:parseInt(p[3].replace('s',''),10),weight:val.weight||'',reps:val.reps||'',done:val.done||false,rpe:val.rpe||'',ts:val.ts||Date.now()});}catch(e){}});
   var bwEntries=[];allBWKeys().forEach(function(k){var val=loadBW(k.replace('bw:',''));if(val)bwEntries.push({user_id:currentUser.id,date:k.replace('bw:',''),value:val});});
-  var prefKeys=['appTheme','appThemeCustom','planTimeline','hasKettlebells','lastSetup','hipChecks'];try{for(var ki=0;ki<localStorage.length;ki++){var kk=localStorage.key(ki);if(kk&&(kk.indexOf('wdur:')==0||kk.indexOf('wsetup:')==0||kk.indexOf('hips:')==0))prefKeys.push(kk);}}catch(e){}
+  var prefKeys=['appTheme','appThemeCustom','planTimeline','hasKettlebells','lastSetup','hipChecks'];try{for(var ki=0;ki<localStorage.length;ki++){var kk=localStorage.key(ki);if(kk&&(kk.indexOf('wdur:')==0||kk.indexOf('wsetup:')==0||kk.indexOf('hips:')==0||kk.indexOf('swap:')==0||kk.indexOf('wswap:')==0))prefKeys.push(kk);}}catch(e){}
   var prefs=[];prefKeys.forEach(function(k){var v=localStorage.getItem(k);if(v)prefs.push({user_id:currentUser.id,key:k,value:v});});
   var videoMap=loadVideos();var videos=[];Object.keys(videoMap).forEach(function(name){var rec=videoMap[name];if(rec&&rec.url)videos.push({user_id:currentUser.id,exercise_name:name,video_url:rec.url,updated_at:rec.updated_at||new Date().toISOString()});});
   var done=0;var total=(sets.length?1:0)+(bwEntries.length?1:0)+(prefs.length?1:0)+(videos.length?1:0)||1;var hadError=false;
@@ -2519,7 +2730,7 @@ function forcePullNow(){
 }
 // ===== BACKUP / RESTORE =====
 // Only FORGE's own keys are exported or restored (never Supabase login tokens).
-var BACKUP_PREFIXES=['wlog:','wdur:','wsetup:','rdc:','bw:','hips:'];
+var BACKUP_PREFIXES=['wlog:','wdur:','wsetup:','rdc:','bw:','hips:','swap:','wswap:'];
 var BACKUP_EXACT_KEYS=['appTheme','appThemeCustom','recoveryMode','planTimeline','hasKettlebells','lastSetup','hipChecks',VIDEOS_KEY];
 function isBackupKey(k){
   if(typeof k!=='string')return false;
@@ -2679,7 +2890,7 @@ function migrateLocalToSupabase(cb){
   if(!currentUser)return cb&&cb();var migrated=localStorage.getItem('supa_migrated');if(migrated){return cb&&cb();}showSyncIndicator('↑ migrating data...');
   var sets=[];allLogKeys().forEach(function(k){try{var val=JSON.parse(localStorage.getItem(k)||'{}');var p=k.replace('wlog:','').split(':');if(p.length<4)return;sets.push({user_id:currentUser.id,week:parseInt(p[0].replace('w',''),10),day:p[1],exercise_id:p[2],set_index:parseInt(p[3].replace('s',''),10),weight:val.weight||'',reps:val.reps||'',done:val.done||false,rpe:val.rpe||'',ts:val.ts||Date.now()});}catch(e){}});
   var bwEntries=[];allBWKeys().forEach(function(k){var val=loadBW(k.replace('bw:',''));if(val)bwEntries.push({user_id:currentUser.id,date:k.replace('bw:',''),value:val});});
-  var prefKeys=['appTheme','appThemeCustom','planTimeline','hasKettlebells','lastSetup','hipChecks'];try{for(var ki=0;ki<localStorage.length;ki++){var kk=localStorage.key(ki);if(kk&&(kk.indexOf('wdur:')==0||kk.indexOf('wsetup:')==0||kk.indexOf('hips:')==0))prefKeys.push(kk);}}catch(e){}
+  var prefKeys=['appTheme','appThemeCustom','planTimeline','hasKettlebells','lastSetup','hipChecks'];try{for(var ki=0;ki<localStorage.length;ki++){var kk=localStorage.key(ki);if(kk&&(kk.indexOf('wdur:')==0||kk.indexOf('wsetup:')==0||kk.indexOf('hips:')==0||kk.indexOf('swap:')==0||kk.indexOf('wswap:')==0))prefKeys.push(kk);}}catch(e){}
   var prefs=[];prefKeys.forEach(function(k){var v=localStorage.getItem(k);if(v)prefs.push({user_id:currentUser.id,key:k,value:v});});
   var videoMap=loadVideos();var videos=[];Object.keys(videoMap).forEach(function(name){var rec=videoMap[name];if(rec&&rec.url)videos.push({user_id:currentUser.id,exercise_name:name,video_url:rec.url,updated_at:rec.updated_at||new Date().toISOString()});});
   var done=0;var total=(sets.length?1:0)+(bwEntries.length?1:0)+(prefs.length?1:0)+(videos.length?1:0)||1;
