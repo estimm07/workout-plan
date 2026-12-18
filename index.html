@@ -892,7 +892,7 @@ ul.info-section-body,.info-section-body ul{list-style:none;padding:0;margin:0;}
   <div data-plan-only="forge-ul" class="section-title">Split Structure</div>
   <div data-plan-only="forge-ul" class="note-box"><strong>Upper / Lower Split</strong> — Best choice for your profile. Allows each muscle group 2× weekly frequency for muscle growth, keeps any single session under 60 min, and lets us isolate lower-body days to be fully back-safe with hip/glute emphasis while upper days handle the heavier pressing and pulling.<br><br><strong>Day Structure:</strong> Upper A → Lower A → Rest → Upper B → Lower B → Optional Cardio/Active → Rest</div>
   <div data-plan-only="full-body" class="section-title">Split Structure</div>
-  <div data-plan-only="full-body" class="note-box"><strong>Full Body 3x / Week</strong> — Every muscle trained three times a week in short sessions, built for a busy schedule. Each day has 5 main slots plus a core finisher of two exercises, and every workout stays under about 50 minutes.<br><br><strong>Week:</strong> Full Body A (Mon) → Walk / Mobility (Tue) → Full Body B (Wed) → Walk / Mobility (Thu) → Full Body C (Fri) → Optional (Sat) → Rest (Sun)<br><br><strong>Equipment:</strong> pick <strong>Home</strong>, <strong>Home + KB</strong> or <strong>Gym</strong> above Start Workout each time you train.</div>
+  <div data-plan-only="full-body" class="note-box"><strong>Full Body 3x / Week</strong> — Every muscle trained three times a week in short sessions, built for a busy schedule. Each day has 6 or 7 lifts (Day A 6, Day B 6, Day C 7, including a hip flexor slot on A and a hip stability slot on C) plus a core finisher of two exercises, and every workout stays around 50 minutes.<br><br><strong>Week:</strong> Full Body A (Mon) → Walk / Mobility (Tue) → Full Body B (Wed) → Walk / Mobility (Thu) → Full Body C (Fri) → Optional (Sat) → Rest (Sun)<br><br><strong>Equipment:</strong> pick <strong>Home</strong>, <strong>Home + KB</strong> or <strong>Gym</strong> above Start Workout each time you train.</div>
   <div data-plan-only="full-body" class="section-title">Lower-Back Care</div>
   <div data-plan-only="full-body" class="note-box"><strong>What the hip self-check (Nov 2026) found:</strong> tight hip flexors and front thighs on both sides, and a stiffer right hip. Your back mainly complains when you arch (standing, leaning back, after long sitting). Bending forward is pain-free. 7 minutes of hip stretching dropped back-bend pain from 3 to 1, so the hips are the main driver.<br><br><strong>So:</strong> the hip routine is your warm-up every training day, plus <strong>Daily Hips</strong> (card at the top of Workouts) on the other days. Think <em>ribs down, squeeze glutes</em> on hip thrusts, lunges, split squats, presses and carries. Don't let the low back arch to finish a rep.<br><br><strong>Hinges:</strong> one a week (Day B). Weeks 1–3 keep it light and focus on form. From week 4, progress it normally. Stop at mid-shin with a neutral spine.<br><br><strong>Kettlebell swings and squat cleans</strong> come back once your back-bend pain has stayed at 0–1 for 4 weeks (check it in the Daily Hips recheck). Until then, no conventional deadlifts or swings. Stop any exercise that causes back discomfort; swap to the Home version or skip the set.</div>
   <div class="section-title">Equipment Used</div>
@@ -1955,7 +1955,7 @@ function buildSchedule(){
 }
 
 var MUSCLE_MAP={'bench-press':'Chest','incline-press':'Chest','pullups':'Back','bent-row':'Back','chest-row':'Back','chinups':'Back','face-pull':'Back','db-curl':'Arms','shoulder-press':'Shoulders','lat-raise':'Shoulders','skull-crusher':'Arms','oh-tricep':'Arms','hip-thrust':'Glutes','goblet-squat':'Quads','rdl':'Hamstrings','rev-lunge':'Quads','calf-raise':'Quads','sl-hip-thrust':'Glutes','bss':'Quads','nordic':'Hamstrings','clamshell':'Glutes','dead-bug':'Core','plank':'Core'};
-var MUSCLE_COLORS={'Chest':'#3b82f6','Back':'#34d399','Shoulders':'#fb923c','Arms':'#a78bfa','Glutes':'#f472b6','Quads':'#34d399','Hamstrings':'#22d3ee','Core':'#60a5fa'};
+var MUSCLE_COLORS={'Chest':'#3b82f6','Back':'#34d399','Shoulders':'#fb923c','Arms':'#a78bfa','Glutes':'#f472b6','Quads':'#34d399','Hamstrings':'#22d3ee','Core':'#60a5fa','Hips':'#ca8a04'};
 var volRange=4,muscleRange='week';var volBarChartInst=null,volLineChartInst=null;
 // Every exercise from every plan in the timeline, in plan → day → exercise order, each id once.
 function historyExercises(){
@@ -2551,9 +2551,19 @@ Object.assign(EX_INFO,{
   'floor-press':{cues:['Lie on the floor, knees bent, dumbbells over the chest','Lower until the upper arms touch the floor','Pause for a beat, don\'t bounce','Press straight up and squeeze the chest'],notes:'The floor stops the range, which is kind to the shoulders and keeps the back flat.',back:null},
   'ham-walkout':{cues:['Lie on your back, bridge the hips up','Walk the feet out a step at a time','Keep the hips high and level','Walk them back in with the hamstrings'],notes:'A gentler hamstring move than the slider curl. Log reps.',back:'Ribs down, no arching. Shorten the walk if the lower back takes over.'},
   'leg-curl':{cues:['Hips pressed into the pad','Pad sits just above the heels','Curl the heels toward the glutes','Lower slowly, 3 seconds'],notes:'Use a weight you can lower under control.',back:null},
+  'psoas-march':{cues:['On your back, a band looped around both feet','Hips and knees at 90°, low back flat on the floor','Drive one knee toward your chest against the band','Hold 2 s, then return slowly; the other leg stays still'],notes:'Strengthens the hip flexors at and above 90°, the range the couch stretch opened up. Log reps per side. <strong>Easier:</strong> a lighter band or a smaller range.',back:'Effort and a burning feeling in the working muscle are fine. Stop the set if you feel sharp pain, pain that runs down a leg, or your low back arching or pinching. If your back is worse the next morning, go back a step.'},
+  'hanging-knee-raise':{cues:['Hang from the bar, shoulders active, no swinging','Drive both knees to hip height or higher','Hold 1 s at the top','Lower over 3 s'],notes:'Hip flexor strength through the top of the range, with the core holding the pelvis. Log reps. <strong>Easier:</strong> smaller range, or do the banded psoas march on the floor.',back:'Effort and a burning feeling in the working muscle are fine. Stop the set if you feel sharp pain, pain that runs down a leg, or your low back arching or pinching. If your back is worse the next morning, go back a step.'},
+  'standing-knee-drive':{cues:['Band anchored low behind you, looped around one foot','Stand tall, hand on a wall if you need it','Drive the knee up to hip height','Hold 2 s, lower slowly'],notes:'A standing version of the psoas march. Log reps per side. <strong>Easier:</strong> a lighter band.',back:'Effort and a burning feeling in the working muscle are fine. Stop the set if you feel sharp pain, pain that runs down a leg, or your low back arching or pinching. If your back is worse the next morning, go back a step.'},
+  'side-hip-abduction':{cues:['Lie on your side, hips stacked, bottom knee bent','Top leg straight, slightly behind you, toes pointing forward','Lift 2 s, lower 2 s','Don\'t let the top hip roll back'],notes:'Glute medius, the outer hip that keeps the pelvis level. Small and slow beats big and fast. Log reps per side. <strong>Easier:</strong> lift a bit lower.',back:'Effort and a burning feeling in the working muscle are fine. Stop the set if you feel sharp pain, pain that runs down a leg, or your low back arching or pinching. If your back is worse the next morning, go back a step.'},
+  'copenhagen-short':{cues:['Side plank on the elbow, top knee resting on the bench','Bottom leg hangs free or rests lightly','Lift the hips into a straight line and hold','Ribs down, don\'t let the hips sag'],notes:'Short lever: knee on the bench, not the foot. Trains the inner thigh (adductors) and outer hip together. <strong>Easier:</strong> shorter holds, or bottom foot lightly on the floor.',back:'Effort and a burning feeling in the working muscle are fine. Stop the set if you feel sharp pain, pain that runs down a leg, or your low back arching or pinching. If your back is worse the next morning, go back a step.'},
+  'banded-lateral-walk':{cues:['Band just above the knees','Soft knees, a small squat, chest up','Step sideways with tension on the band the whole way','Don\'t let the knees cave in or the hips rock'],notes:'The lifting version of the warm-up walk, logged as steps each way. <strong>Easier:</strong> a lighter band or a taller stance.',back:'Effort and a burning feeling in the working muscle are fine. Stop the set if you feel sharp pain, pain that runs down a leg, or your low back arching or pinching. If your back is worse the next morning, go back a step.'},
   'farmer-carry':{cues:['A heavy weight in each hand','Stand tall, shoulders down and back','Walk slowly with short steps','Breathe and keep the ribs down'],notes:'Log the weight per hand. Go heavier, then longer.',back:'Stand tall. Set them down if your posture slips.'}
 });
 Object.assign(MUSCLE_MAP,{'db-box-squat':'Quads','leg-press':'Quads','push-up':'Chest','slider-curl':'Hamstrings','floor-press':'Chest','ham-walkout':'Hamstrings','leg-curl':'Hamstrings','machine-press':'Chest','band-row':'Back','cable-row':'Back','glute-bridge':'Glutes','hip-flexor-liftoff':'Hips','hip-90-90-liftoff':'Hips','machine-hip-thrust':'Glutes','band-lat-raise':'Shoulders','seated-lat-raise':'Shoulders','cable-lat-raise':'Shoulders','bear-hold':'Core','band-pull-through':'Glutes','cable-pull-through':'Glutes','arnold-press':'Shoulders','landmine-press':'Shoulders','machine-shoulder-press':'Shoulders','band-pulldown':'Back','assisted-pullup':'Back','step-up':'Quads','band-pushdown':'Arms','cable-pushdown':'Arms','suitcase-hold':'Core','hammer-curl':'Arms','cable-curl':'Arms','cs-rev-fly':'Shoulders','farmer-carry':'Core'});
+// Hips: hip flexor and hip stability work (hip strength items 1-2). Clamshell moved here from Glutes;
+// its logs are untouched and simply count under Hips now.
+Object.assign(MUSCLE_MAP,{'psoas-march':'Hips','hanging-knee-raise':'Hips','standing-knee-drive':'Hips','side-hip-abduction':'Hips','copenhagen-short':'Hips','banded-lateral-walk':'Hips','clamshell':'Hips'});
+['psoas-march','hanging-knee-raise','standing-knee-drive','hip-flexor-liftoff','side-hip-abduction','copenhagen-short','banded-lateral-walk'].forEach(function(id){BW_EXERCISES.add(id);});
 ['push-up','slider-curl','ham-walkout','band-row','band-lat-raise','bear-hold','band-pull-through','band-pulldown','band-pushdown','plank','dead-bug'].forEach(function(id){BW_EXERCISES.add(id);});
 // ----- FULL BODY 3x/WEEK (spec: docs/full-body-plan.md) -----
 // Row-based plan with Home / Home + KB / Gym versions of each slot.
@@ -2566,6 +2576,13 @@ Object.assign(MUSCLE_MAP,{'db-box-squat':'Quads','leg-press':'Quads','push-up':'
       rest:kind==='main'?'90 s · 2 min wks 7–8':kind==='acc'?'60 s':'45 s',secs:kind==='main'?90:kind==='acc'?60:45};
     if(kb)r.kb=kb;if(gym)r.gym=gym;return r;
   }
+  // Accessory row with its own per-phase targets (hip slots: per-side reps).
+  function tg(r,t){r.targets=t;r.sets=t[0];return r;}
+  var HF=['2 × 8/side','3 × 8/side','3 × 10/side'],HKR=['2 × 8','3 × 8','3 × 10'],
+    HA=['2 × 12/side','3 × 12/side','3 × 15/side'],COP=['2 × 15 sec/side','3 × 20 sec/side','3 × 25 sec/side'];
+  var CUE={march:'On your back, band around both feet, knees and hips at 90°. Low back flat. Drive one knee toward the chest against the band, hold 2 s, return slowly',
+    hkr:'Hang from the bar, no swinging. Drive both knees to hip height or higher, hold 1 s, lower over 3 s. Don\'t arch to start the rep',
+    abd:'Lie on your side, hips stacked, bottom knee bent. Lift the top leg slightly behind you, toes forward, without rolling the hips back. 2 s up, 2 s down'};
   // Superset: the first row of a pair names its partner's slot. The two alternate set by set with one rest per round.
   function pr(partner,r){r.pair=partner;return r;}
   var HEAD=['Exercise','Sets × Reps','Rest','Tempo'];
@@ -2603,14 +2620,16 @@ Object.assign(MUSCLE_MAP,{'db-box-squat':'Quads','leg-press':'Quads','push-up':'
     schedule:['Full Body A','<span class="rest-badge">Walk / Mobility</span>','Full Body B','<span class="rest-badge">Walk / Mobility</span>','Full Body C','<span class="rest-badge">Optional</span>','<span class="rest-badge">Full Rest</span>'],
     restDays:['d2','d4','d6','d7'],extraSets:[0,1,1],
     days:[
-      trainingDay('d1','Day 1 · Full Body A','Day 1 · Full Body A','Main Workout — Full Body A','Squat · Push · Pull · Glutes · Shoulders',[
+      trainingDay('d1','Day 1 · Full Body A','Day 1 · Full Body A','Main Workout — Full Body A','Squat · Push · Pull · Glutes · Shoulders · Hip flexors',[
         row('goblet-squat','Goblet Squat (Heels Raised)','Heels on a plate or wedge, elbows inside knees','main','3-1-1',
           {name:'KB Goblet Squat',cue:'Hold the bell by the horns at your chest'},{ex:'hack-squat',name:'Hack Squat',cue:'Feet mid-platform, control the bottom'}),
         pr('chest-row',row('incline-press','Incline DB Press','Bench at 30°, shoulder blades pinned','main','3-1-1')),
         row('chest-row','Chest-Supported DB Row','Chest on the incline bench, pull to the hips','main','2-1-2',null,
           {ex:'machine-row',name:'Machine Row',cue:'Chest on the pad, squeeze shoulder blades'}),
         row('hip-thrust','DB Hip Thrust','Upper back on the bench, chin tucked, ribs down. Finish with the glutes, don\'t arch the low back','acc','2-1-2'),
-        row('lat-raise','Lateral Raise','Lead with the elbows, stop at shoulder height','acc','2-0-2')],
+        row('lat-raise','Lateral Raise','Lead with the elbows, stop at shoulder height','acc','2-0-2'),
+        tg(row('psoas-march','Banded Psoas March',CUE.march,'acc','—',null,
+          {ex:'hanging-knee-raise',name:'Hanging Knee Raise',cue:CUE.hkr,targets:HKR}),HF)],
         row('pallof-press','Pallof Press (Band)','Press out and hold 2 sec, don\'t let the band turn you',['2 × 10/side','3 × 10/side','3 × 12/side'],'—',null,
           {name:'Pallof Press (Cable)',cue:'Cable at chest height, press out and hold 2 sec'}),
         row('plank','Plank (Forearm)','Elbows under shoulders, ribs down, squeeze glutes. Don\'t let the hips sag',['2 × 30 sec','3 × 30–40 sec','3 × 45 sec'],'—')),
@@ -2630,7 +2649,7 @@ Object.assign(MUSCLE_MAP,{'db-box-squat':'Quads','leg-press':'Quads','push-up':'
         row('dead-bug','Dead Bug','Lower back flat on the floor, slow and controlled',['2 × 8/side','3 × 8/side','3 × 10/side'],'—'),
         row('side-plank','Side Plank','Elbow under shoulder, straight line head to feet, hips high. Knees down to make it easier',['2 × 20 sec/side','3 × 25 sec/side','3 × 30 sec/side'],'—')),
       restDay('d4','Day 4 · Recovery',RECOVERY),
-      trainingDay('d5','Day 5 · Full Body C','Day 5 · Full Body C','Main Workout — Full Body C','Single Leg · Push · Pull · Arms · Rear Delts',[
+      trainingDay('d5','Day 5 · Full Body C','Day 5 · Full Body C','Main Workout — Full Body C','Single Leg · Push · Pull · Arms · Rear Delts · Hips',[
         row('bss','Bulgarian Split Squat','Rear foot on the bench, torso tall. Squeeze the back glute, don\'t arch','main','3-1-1',null,
           {ex:'split-squat',name:'Split Squat',cue:'Both feet on the floor, drop straight down'}),
         pr('one-arm-row',row('db-fly','DB Chest Fly (Bench)','Slight elbow bend, stretch without pain','main','3-1-1',
@@ -2642,7 +2661,8 @@ Object.assign(MUSCLE_MAP,{'db-box-squat':'Quads','leg-press':'Quads','push-up':'
         row('band-rev-fly','Band Reverse Fly','Straight arms, pull the band apart at chest height','acc','2-1-2',null,
           {ex:'rev-pec-deck',name:'Reverse Pec Deck',cue:'Handles at shoulder height, squeeze the rear delts'}),
         row('slider-curl','Slider Leg Curl','On your back, heels on sliders or towels, bridge up and slide the heels out and back','acc','3-1-1',null,
-          {ex:'leg-curl',name:'Lying Leg Curl',cue:'Hips down on the pad, curl the heels to the glutes, control the way back'})],
+          {ex:'leg-curl',name:'Lying Leg Curl',cue:'Hips down on the pad, curl the heels to the glutes, control the way back'}),
+        tg(row('side-hip-abduction','Side-Lying Hip Abduction',CUE.abd,'acc','2-0-2'),HA)],
         row('suitcase-carry','Suitcase Carry (DB)','Walk tall with one weight, ribs down, don\'t lean',['2 × 30 m/side','3 × 30 m/side','3 × 40 m/side'],'—',
           {name:'Suitcase Carry (KB)'},{name:'Suitcase Carry'}),
         row('bird-dog','Bird Dog','On all fours, reach opposite arm and leg long, hold 5 sec. Back stays flat, no arching',['2 × 6/side','3 × 8/side','3 × 8/side'],'—')),
@@ -2685,7 +2705,12 @@ Object.assign(MUSCLE_MAP,{'db-box-squat':'Quads','leg-press':'Quads','push-up':'
       'hip-thrust':[A.bridge,alt('sl-hip-thrust','Single-Leg Hip Thrust','Upper back on the bench, one foot down, ribs down',ALL),alt('machine-hip-thrust','Hip Thrust Machine','Belt across the hips, squeeze at the top',G)],
       'lat-raise':[alt('band-lat-raise','Band Lateral Raise','Stand on the band, raise to shoulder height',HK),alt('seated-lat-raise','Seated DB Lateral Raise','Sit tall, lead with the elbows',ALL),alt('cable-lat-raise','Cable Lateral Raise','Side-on to the cable, raise to shoulder height',G)],
       'pallof-press':[A.bug,A.bird,A.side],
-      'plank':[A.bug,alt('bear-hold','Bear Plank Hold','On all fours, knees an inch off the floor, back flat',ALL,T.bear),A.side]},
+      'plank':[A.bug,alt('bear-hold','Bear Plank Hold','On all fours, knees an inch off the floor, back flat',ALL,T.bear),A.side],
+      // Hip flexors: the march and the knee raise are different movements, so each keeps its own history.
+      'psoas-march':[alt('standing-knee-drive','Standing Banded Knee Drive','Band anchored low behind you, stand tall, drive the knee to hip height, hold 2 s',ALL,HF),
+        alt('hip-flexor-liftoff','Seated Hip Flexor Lift-Off','Sit tall, lift a straight leg over a low object and back, hold 2 s at the top. Don\'t lean back',ALL,HF),
+        alt('psoas-march','Banded Psoas March',CUE.march,G,HF),
+        alt('hanging-knee-raise','Hanging Knee Raise',CUE.hkr,HK,HKR)]},
     d3:{'rdl':[alt('band-pull-through','Band Pull-Through','Band anchored low behind you, hinge and squeeze the glutes',HK),alt('cable-pull-through','Cable Pull-Through','Rope on a low cable, hinge and drive the hips forward',G),alt('kb-deadlift','KB Deadlift','Bell between the feet, hinge and stand tall',KG),A.bridge],
       'shoulder-press':[alt('arnold-press','Seated Arnold Press','Back on the bench, rotate the palms out as you press',ALL),alt('landmine-press','Half-Kneeling Landmine Press','Squeeze the down-side glute, press up and forward',G),alt('machine-shoulder-press','Machine Shoulder Press','Back on the pad, press straight up',G)],
       'pullups':[A.oneArm,alt('band-pulldown','Band Lat Pulldown','Band anchored high, kneel and pull the elbows down',HK),A.csRow,alt('lat-pulldown','Lat Pulldown','Pull to the upper chest',G),alt('assisted-pullup','Assisted Pull-Up Machine','Knees on the pad, full hang to chest up',G),alt('pullups','Pull-Ups','Full hang to chin over bar',G)],
@@ -2701,7 +2726,10 @@ Object.assign(MUSCLE_MAP,{'db-box-squat':'Quads','leg-press':'Quads','push-up':'
       'slider-curl':[alt('nordic','Band-Assisted Nordic Curl','Anchor the feet, hold a band for help, lower as slowly as you can',ALL),alt('ham-walkout','Hamstring Walk-Out','Bridge up, walk the feet out and back, hips stay high',ALL),alt('leg-curl','Lying Leg Curl','Hips down on the pad, curl the heels to the glutes',G)],
       'band-rev-fly':[alt('cs-rev-fly','Chest-Supported DB Reverse Fly','Chest on the incline bench, sweep the arms out',ALL),alt('face-pull','Face Pull','Band or rope at face height, pull to the eyes',ALL),alt('rev-pec-deck','Reverse Pec Deck','Handles at shoulder height, squeeze the rear delts',G)],
       'suitcase-carry':[alt('farmer-carry','Farmer Carry','A weight in each hand, walk tall',ALL,T.farmer),A.shold,A.pallof],
-      'bird-dog':[A.bug,A.plank]}};
+      'bird-dog':[A.bug,A.plank],
+      'side-hip-abduction':[alt('copenhagen-short','Copenhagen Side Plank (Short Lever)','Top knee on the bench, bottom leg free, hips high in a straight line. Hold',ALL,COP),
+        alt('clamshell','Banded Clamshell','Side-lying, band above the knees, open the top knee without rolling the hips back',ALL),
+        alt('banded-lateral-walk','Banded Lateral Walks','Band above the knees, soft knees, step sideways without the knees caving in. Reps = steps each way',ALL)]}};
   planRows(plan,function(day,r){var a=ALTS[day.id]&&ALTS[day.id][r.ex];if(a)r.alts=a;});
   // Workout mode: same warm-up every training day, post-workout foam roll, no cardio finisher.
   var wu=HIP_WARMUP.map(hipMove).concat([
@@ -2770,7 +2798,9 @@ function rowVersion(r,w,day){
   if(st==='kb'&&r.kb&&(!r.kbWeeks||r.kbWeeks.indexOf(localWeek(w))>=0))return r.kb;
   return null;
 }
-function resolveVersion(r,w,day){var v=rowVersion(r,w,day);if(!v)return r;return Object.assign({},r,{ex:v.ex||r.ex,label:v.label||v.name,name:v.name,cue:v.cue||r.cue});}
+// A setup version can carry its own targets (e.g. the Gym hanging knee raise is both legs, not per side).
+function resolveVersion(r,w,day){var v=rowVersion(r,w,day);if(!v)return r;var o=Object.assign({},r,{ex:v.ex||r.ex,label:v.label||v.name,name:v.name,cue:v.cue||r.cue});
+  if(v.targets){o.targets=v.targets;o.sets=v.targets[0];}return o;}
 // ----- Lift swaps -----
 // A slot (row) can be swapped for one of its r.alts. The standing swap is remembered per plan, setup, day
 // and slot until swapped back; each workout also records the swap it actually used, so past workouts
@@ -2888,7 +2918,7 @@ function finalizeRowPlan(plan){
   plan.days.forEach(function(d){all[d.id]=[];if(d.start)titles[d.id]=d.start;});
   planRows(plan,function(day,r){
     all[day.id].push(rowExercise(r));pres[r.ex]=r.sets+(r.tempo&&r.tempo!=='—'?' · Tempo '+r.tempo:'');
-    [r.kb,r.gym].forEach(function(v){if(v&&v.ex&&v.ex!==r.ex&&!all[day.id].some(function(e){return e.id===v.ex;})){all[day.id].push(rowExercise(r,v));pres[v.ex]=pres[r.ex];}});
+    [r.kb,r.gym].forEach(function(v){if(v&&v.ex&&v.ex!==r.ex&&!all[day.id].some(function(e){return e.id===v.ex;})){all[day.id].push(rowExercise(r,v));pres[v.ex]=v.targets?v.targets[0]:pres[r.ex];}});
     (r.alts||[]).forEach(function(a){if(!all[day.id].some(function(e){return e.id===a.ex;}))all[day.id].push(rowExercise(r,{ex:a.ex,name:a.name,targets:a.targets}));
       if(!pres[a.ex])pres[a.ex]=a.targets?a.targets[0]:pres[r.ex];});
   });

@@ -65,7 +65,7 @@ async function fresh(browser, prep) {
   check('r4', 'every plan exercise and swap has cues (EX_INFO)', plan.missingInfo.length === 0, plan.missingInfo.join());
   check('r5', 'every plan exercise and swap has a muscle group (MUSCLE_MAP)', plan.missingMuscle.length === 0, plan.missingMuscle.join());
   check('r6', 'working sets go 2 / 3 / 3 across the phases for the main lifts', plan.sets === '2,3,3', plan.sets);
-  check('r7', 'each training day lists its exercises (7 / 8 / 8 in week 1)', plan.week1 === '7,8,8', plan.week1);
+  check('r7', 'each training day lists its exercises (8 / 8 / 9 in week 1)', plan.week1 === '8,8,9', plan.week1);
   await ctx.close();
 
   // ── Group 2: set logging, history, PRs, suggestions ──────────────
@@ -103,7 +103,7 @@ async function fresh(browser, prep) {
   ({ page, ctx, errs } = await fresh(b));
   await page.evaluate(() => { startSession('d1'); renderSessionNav(1); });
   const s0 = await page.evaluate(() => ({ n: session.exercises.length, day: session.day, week: session.week, name: document.querySelector('.session-ex-name') && document.querySelector('.session-ex-name').textContent, sets: document.querySelectorAll('.session-set-row, [id^="srow-"]').length }));
-  check('r17', 'Start workout opens workout mode on the first exercise', s0.day === 'd1' && s0.n === 7 && /Goblet/.test(s0.name || '') && s0.sets >= 2, JSON.stringify(s0));
+  check('r17', 'Start workout opens workout mode on the first exercise', s0.day === 'd1' && s0.n === 8 && /Goblet/.test(s0.name || '') && s0.sets >= 2, JSON.stringify(s0));
   await page.evaluate(() => { document.querySelector('[id^="sinp-"]').value = '25'; document.querySelector('[id^="sreps-"]').value = '12'; document.querySelector('[id^="sdone-"]').click(); });
   const s1 = await page.evaluate(() => ({ saved: loadSet(session.week, 'd1', 'goblet-squat', 0), rest: session.restActive || session.restRemaining > 0 || session.restTotal > 0 }));
   check('r18', 'tapping done logs the set and starts a rest', s1.saved.done === true && s1.saved.weight === '25' && s1.saved.reps === '12' && s1.rest, JSON.stringify(s1));

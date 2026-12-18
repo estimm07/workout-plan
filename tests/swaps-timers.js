@@ -512,7 +512,7 @@ const tests = {
     ok(r.nav === 2 && r.on && r.next === '', 'tapping goes to the next exercise, rest continues, no repeat preview');
     ok((await page.textContent('.session-ex-name')).includes('Incline DB Press'), 'now on the next exercise');
     // transition is 90 s even when the exercise's own rest is shorter
-    await page.evaluate(() => { skipRest(); renderSessionNav(6); });
+    await page.evaluate(() => { skipRest(); renderSessionNav(session.exercises.findIndex(e => e.id === 'pallof-press') + 1); });
     await page.click('#sdone-pallof-press-0');
     r = await rest();
     ok(r.on && r.total === 45 && r.next === '', 'pallof between-set rest is its own 45 s ' + r.total);
@@ -520,7 +520,7 @@ const tests = {
     r = await rest();
     ok(r.on && r.total === 90 && /Plank/.test(r.next), 'after its last set: 90 s and Plank is next ' + r.total + ' ' + r.next);
     // the final exercise has nothing to rest before
-    await page.evaluate(() => { skipRest(); renderSessionNav(7); saveHold('plank', 1, 30, true); });
+    await page.evaluate(() => { skipRest(); renderSessionNav(session.exercises.findIndex(e => e.id === 'plank') + 1); saveHold('plank', 1, 30, true); });
     r = await rest();
     ok(!r.on && r.next === '', 'no transition rest after the last exercise');
     ok(await page.evaluate(() => !document.querySelector('#sessionRestZone .session-rest-strip')), 'no rest strip');
@@ -1221,6 +1221,111 @@ const tests = {
     // morning reset unchanged: two moves complete the day without ticking any of the nine
     r = await page.evaluate(() => { localStorage.removeItem('hips:' + hipDateStr()); renderHips(); toggleMorningItem(0); toggleMorningItem(1); var st = loadHipDay(hipDateStr()); return { c: st.c, r: st.r, d: st.d.length }; });
     ok(r.c === 1 && r.r === 1 && r.d === 0, 'morning reset unchanged ' + JSON.stringify(r));
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
+  async t32(b) {
+    console.log('t32 hip slots: Day A hip flexors, Day C hip stability, Hips muscle group');
+    // week 1 on the old plan (clamshell logged there), full-body from week 2 (its week 1)
+    const { page, ctx, errs } = await fresh(b, [['planTimeline', JSON.stringify([{ plan: 'forge-ul', start: 1 }, { plan: 'full-body', start: 2 }])]]);
+    await page.setViewportSize({ width: 390, height: 844 });
+    let r = await page.evaluate(() => {
+      var o = {}, W = 2;
+      saveSet(1, 'd5', 'clamshell', 0, '', true, '15', ''); saveSet(1, 'd5', 'clamshell', 1, '', true, '15', '');
+      o.oldClam = getMuscleVolume('all').Hips || 0; o.glutesClam = MUSCLE_MAP.clamshell;
+      var plan = PLANS['full-body'], main = d => plan.days.filter(x => x.id === d)[0].blocks[2].items[1].table.rows;
+      o.aLifts = main('d1').length; o.cLifts = main('d5').length;
+      o.aLast = main('d1')[5].ex; o.cLast = main('d5')[6].ex; o.pairs = [main('d1')[5].pair, main('d5')[6].pair].join('');
+      localStorage.setItem(setupKey(W, 'd1'), 'home'); localStorage.setItem(setupKey(W, 'd5'), 'home'); _exCache = {};
+      o.homeA = exercisesForWeek(W).d1.slice(5, 6).map(e => e.id + ':' + targetText('', e, W)).join();
+      localStorage.setItem(setupKey(W, 'd1'), 'gym'); _exCache = {};
+      o.gymA = exercisesForWeek(W).d1.slice(5, 6).map(e => e.id + ':' + targetText('', e, W)).join();
+      o.gymAlts = swapAltsFor(findSlot(W, 'd1', 'psoas-march'), W, 'd1').map(a => a.ex).join();
+      localStorage.setItem(setupKey(W, 'd1'), 'home'); _exCache = {};
+      o.homeAlts = swapAltsFor(findSlot(W, 'd1', 'psoas-march'), W, 'd1').map(a => a.ex).join();
+      o.cAlts = swapAltsFor(findSlot(W, 'd5', 'side-hip-abduction'), W, 'd5').map(a => a.ex).join();
+      o.cEx = exercisesForWeek(W).d5.map(e => e.id).join();
+      o.w5 = targetText('', exercisesForWeek(5).d1[5], 5) + '|' + targetText('', exercisesForWeek(8).d5[6], 8);
+      o.meta = ['psoas-march', 'hanging-knee-raise', 'standing-knee-drive', 'hip-flexor-liftoff', 'side-hip-abduction', 'copenhagen-short', 'clamshell', 'banded-lateral-walk'].filter(id => MUSCLE_MAP[id] !== 'Hips' || !EX_INFO[id]).join();
+      o.safety = ['psoas-march', 'hanging-knee-raise', 'standing-knee-drive', 'side-hip-abduction', 'copenhagen-short', 'banded-lateral-walk'].every(id => /pain that runs down a leg/.test(EX_INFO[id].back));
+      o.color = MUSCLE_COLORS.Hips; o.unique = Object.keys(MUSCLE_COLORS).filter(k => k !== 'Hips').every(k => MUSCLE_COLORS[k] !== o.color);
+      return o;
+    });
+    ok(r.aLifts === 6 && r.aLast === 'psoas-march', 'Day A has 6 lifts, hip flexor slot last ' + r.aLifts + ' ' + r.aLast);
+    ok(r.cLifts === 7 && r.cLast === 'side-hip-abduction', 'Day C has 7 lifts, hip abduction last ' + r.cLifts + ' ' + r.cLast);
+    ok(r.pairs === '', 'neither slot is in a superset');
+    ok(r.homeA === 'psoas-march:2 × 8/side', 'Home: psoas march 2 × 8/side ' + r.homeA);
+    ok(r.gymA === 'hanging-knee-raise:2 × 8', 'Gym: hanging knee raise 2 × 8 ' + r.gymA);
+    ok(r.w5 === '3 × 8/side|3 × 15/side', 'phase doses ' + r.w5);
+    ok(r.homeAlts === 'standing-knee-drive,hip-flexor-liftoff,hanging-knee-raise', 'Home swaps ' + r.homeAlts);
+    ok(r.gymAlts === 'standing-knee-drive,hip-flexor-liftoff,psoas-march', 'Gym swaps ' + r.gymAlts);
+    ok(r.cAlts === 'copenhagen-short,clamshell,banded-lateral-walk', 'Day C swaps ' + r.cAlts);
+    ok(r.meta === '', 'EX_INFO + Hips for all hip ids ' + r.meta);
+    ok(r.safety, 'safety copy on the new moves');
+    ok(r.glutesClam === 'Hips' && r.oldClam === 2, 'existing clamshell logs count under Hips ' + r.oldClam);
+    ok(/^#[0-9a-f]{6}$/.test(r.color || '') && r.unique, 'Hips has its own color ' + r.color);
+    // plan view: Day A on Gym shows the knee raise with its own dose; Home shows the march
+    r = await page.evaluate(() => {
+      setActiveWeek(2);
+      var row = d => document.querySelector('#d1 tr[data-slot="psoas-march"]');
+      showDay('d1', document.querySelector('.week-tab[data-day="d1"]'));
+      var home = row().innerText;
+      localStorage.setItem(setupKey(2, 'd1'), 'gym'); _exCache = {}; refreshDayPanel('d1');
+      var gym = row().innerText;
+      localStorage.setItem(setupKey(2, 'd1'), 'home'); _exCache = {}; refreshDayPanel('d1');
+      return { home: home, gym: gym, a: document.querySelectorAll('#d1 tr[data-slot]').length, c: document.querySelectorAll('#d5 tr[data-slot]').length };
+    });
+    ok(/Banded Psoas March/.test(r.home) && /2 × 8\/side/.test(r.home), 'plan view Home row ' + r.home.replace(/\s+/g, ' ').slice(0, 60));
+    ok(/Hanging Knee Raise/.test(r.gym) && /2 × 8(?!\/)/.test(r.gym), 'plan view Gym row ' + r.gym.replace(/\s+/g, ' ').slice(0, 60));
+    ok(r.a === 8 && r.c === 9, 'plan view rows (lifts + core) A ' + r.a + ' C ' + r.c);
+    // plan view swap to Copenhagen keeps other sections open
+    r = await page.evaluate(() => {
+      showDay('d5', document.querySelector('.week-tab[data-day="d5"]'));
+      var bh = document.querySelectorAll('.day-panel.active .block-header'); toggleBlock(bh[1]); if (getComputedStyle(bh[2].nextElementSibling).display === 'none') toggleBlock(bh[2]);
+      var open = () => [].slice.call(document.querySelectorAll('.day-panel.active .block-body')).map(x => getComputedStyle(x).display !== 'none' ? 1 : 0).join('');
+      var before = open();
+      openSwapSheet('d5', 'side-hip-abduction', 'plan');
+      document.querySelector('#swapList .swap-opt[data-ex="copenhagen-short"]').click();
+      var row = document.querySelector('#d5 tr[data-slot="side-hip-abduction"]');
+      return { before: before, after: open(), nm: row.querySelector('.ex-name').firstChild.textContent, txt: row.innerText };
+    });
+    ok(r.before === r.after && /1.*1/.test(r.after), 'sections stay open after the swap ' + r.before + ' -> ' + r.after);
+    ok(r.nm === 'Copenhagen Side Plank (Short Lever)' && /2 × 15 sec\/side/.test(r.txt), 'Copenhagen row with its hold dose ' + r.nm);
+    // workout mode: Copenhagen gets the per-side hold timer, no lbs input
+    await page.clock.install();
+    await page.evaluate(() => { startSession('d5'); const i = session.exercises.findIndex(e => e.id === 'copenhagen-short'); renderSessionNav(i + 1); });
+    ok(await page.isVisible('[data-timer-key="hold-copenhagen-short-0"] .pt-btn'), 'hold timer shown for Copenhagen');
+    ok(!(await page.isVisible('#sinp-copenhagen-short-0')), 'no lbs input');
+    r = await page.evaluate(() => JSON.stringify(holdPhases(targetText(EX_PRESCRIPTIONS['copenhagen-short'], session.exercises.filter(e => e.id === 'copenhagen-short')[0], session.week)).map(p => p.label + p.secs)));
+    ok(r === '["Left15","Switch5","Right15"]', 'per-side phases ' + r);
+    await page.click('[data-timer-key="hold-copenhagen-short-0"] .pt-btn');
+    await page.clock.runFor(37000);
+    r = await page.evaluate(() => loadSet(session.week, 'd5', 'copenhagen-short', 0));
+    ok(r.done && String(r.reps) === '30', 'hold logged (15 s × 2 sides) ' + JSON.stringify(r));
+    // summary lists the hip slot
+    r = await page.evaluate(() => { endSession(); var v = [].map.call(document.querySelectorAll('#sessionBody .summary-stat-val'), x => x.textContent); closeSession(); renderLogHistory(); return { sets: v[1], exs: v[2], log: /Copenhagen Side Plank/.test(document.body.innerHTML) }; });
+    ok(r.exs === '9' && r.sets === '1', 'summary counts 9 exercises (7 lifts + 2 core) and the hold set ' + JSON.stringify(r));
+    ok(r.log, 'workout log shows the hip slot');
+    // clamshell swap shares the old clamshell history
+    r = await page.evaluate(() => {
+      setSlotSwap(2, 'd5', 'side-hip-abduction', 'clamshell'); _exCache = {};
+      var ex = exercisesForWeek(2).d5.map(e => e.id);
+      saveSet(2, 'd5', 'clamshell', 0, '', true, '12', '');
+      var h = exerciseHistory('clamshell');
+      return { ex: ex.indexOf('clamshell') >= 0, weeks: h.weeks.map(x => x.w || x.week).join() };
+    });
+    ok(r.ex, 'clamshell swap uses the clamshell id');
+    ok(/1/.test(r.weeks) && /2/.test(r.weeks), 'clamshell history spans the old and new plan ' + r.weeks);
+    // volume by muscle group: a Hips bar after logging the march (Home) and the knee raise (Gym)
+    r = await page.evaluate(() => {
+      saveSet(2, 'd1', 'psoas-march', 0, '', true, '8', ''); saveSet(3, 'd1', 'hanging-knee-raise', 0, '', true, '8', '');
+      var v = getMuscleVolume('all'); renderMuscles();
+      var rows = [].slice.call(document.querySelectorAll('#muscleContainer .muscle-row'));
+      var hips = rows.filter(x => x.querySelector('.muscle-name').textContent === 'Hips')[0];
+      return { n: v.Hips, bar: !!hips, color: hips ? hips.querySelector('.muscle-fill').style.background || hips.querySelector('.muscle-fill').getAttribute('style') : '' };
+    });
+    ok(r.n === 2 + 1 + 1 + 1 + 1 && r.bar, 'Hips bar counts clamshell (2 old + 1), Copenhagen, march and knee raise ' + r.n);
+    ok(/202, 138, 4|ca8a04/i.test(r.color), 'Hips bar uses its color ' + r.color);
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   },
