@@ -1744,9 +1744,25 @@ function getWeekVolume(week){
   var exs=exercisesForWeek(week,true);
   var total=0;Object.keys(exs).forEach(function(day){exs[day].forEach(function(ex){if(BW_EXERCISES.has(ex.id))return;for(var s=0;s<ex.sets+2;s++){var d=loadSet(week,day,ex.id,s);if(d.done&&d.weight)total+=setVolume(d);}});});return Math.round(total);
 }
+// Estimated one-rep max (Epley): weight × (1 + reps / 30). 0 when weight or reps are missing.
+function epley1RM(w,r){w=parseFloat(w)||0;r=parseFloat(r)||0;return (w>0&&r>0)?w*(1+r/30):0;}
+// Best reps at each weight (and the week it was first reached) from the given weeks, or all weeks.
+function bestRepsByWeight(exId,weeks){
+  var out={};
+  forEachSetOf(exId,function(w,day,d){if(!d.done)return;var wt=parseFloat(d.weight)||0,r=parseFloat(d.reps)||0;if(wt>0&&r>0&&(!out[wt]||r>out[wt].reps))out[wt]={reps:r,week:w};},weeks);
+  return out;
+}
 function getAllPRs(){
   var prs={};var currentWeek=getActiveWeek();
-  historyExercises().forEach(function(ex){forEachSetOf(ex.id,function(w,day,d){if(!d.done)return;var isBW=BW_EXERCISES.has(ex.id);var val=isBW?(parseFloat(d.reps)||0):(parseFloat(d.weight)||0);if(!val)return;if(!prs[ex.id]||val>prs[ex.id].val){prs[ex.id]={label:(exerciseById(w,ex.id)||ex).label,day:dayLabelForWeek(w,day),val:val,isBW:isBW,week:w,isNew:w===currentWeek};}});});return prs;
+  historyExercises().forEach(function(ex){forEachSetOf(ex.id,function(w,day,d){if(!d.done)return;var isBW=BW_EXERCISES.has(ex.id);var val=isBW?(parseFloat(d.reps)||0):(parseFloat(d.weight)||0);if(!val)return;if(!prs[ex.id]||val>prs[ex.id].val){prs[ex.id]={label:(exerciseById(w,ex.id)||ex).label,day:dayLabelForWeek(w,day),val:val,isBW:isBW,week:w,isNew:w===currentWeek};}});});
+  // Rep PRs: best reps at the heaviest weight, and the best estimated 1RM across all weights.
+  Object.keys(prs).forEach(function(id){var pr=prs[id];if(pr.isBW)return;
+    var br=bestRepsByWeight(id),top=br[pr.val],best=null;
+    if(top){pr.topReps=top.reps;pr.repsNew=top.week===currentWeek;}
+    Object.keys(br).forEach(function(k){var e=epley1RM(k,br[k].reps);if(!best||e>best.val)best={val:e,week:br[k].week};});
+    if(best){pr.e1rm=Math.round(best.val);pr.e1rmNew=best.week===currentWeek;}
+    pr.anyNew=!!(pr.isNew||pr.repsNew||pr.e1rmNew);});
+  return prs;
 }
 function getMuscleVolume(mode){
   var muscles={};var currentWeek=getActiveWeek();
@@ -1802,8 +1818,8 @@ function renderVolume(){
 function renderPRs(){
   var prs=getAllPRs();var container=document.getElementById('prsContainer');if(!container)return;
   var entries=Object.values(prs);if(!entries.length){container.innerHTML='<div class="log-empty"><div class="log-empty-icon">🏆</div><div>No sets logged yet.<br>Complete some workouts and your PRs will appear here.</div></div>';return;}
-  entries.sort(function(a,b){return (b.isNew-a.isNew)||(b.val-a.val);});
-  container.innerHTML=entries.map(function(pr){return '<div class="pr-card'+(pr.isNew?' new-pr':'')+'"><div style="flex:1;"><div class="pr-ex-name">'+pr.label+'</div><div class="pr-ex-day">'+pr.day+' · '+weekName(pr.week)+'</div></div><div class="pr-val">'+pr.val+'<span>'+(pr.isBW?'reps':'lbs')+'</span></div>'+(pr.isNew?'<div class="pr-new-badge">NEW PR</div>':'')+'</div>';}).join('');
+  entries.sort(function(a,b){return (b.anyNew-a.anyNew)||(b.val-a.val);});
+  container.innerHTML=entries.map(function(pr){var repLine=(!pr.isBW&&pr.topReps)?'<div class="pr-ex-day">Best at '+pr.val+' lb: '+pr.topReps+' reps'+(pr.e1rm?' · est. 1RM '+pr.e1rm+' lb':'')+'</div>':'';return '<div class="pr-card'+(pr.anyNew?' new-pr':'')+'"><div style="flex:1;"><div class="pr-ex-name">'+pr.label+'</div><div class="pr-ex-day">'+pr.day+' · '+weekName(pr.week)+'</div>'+repLine+'</div><div class="pr-val">'+pr.val+'<span>'+(pr.isBW?'reps':'lbs')+'</span></div>'+(pr.anyNew?'<div class="pr-new-badge">NEW PR</div>':'')+'</div>';}).join('');
 }
 function renderMuscles(){
   var muscles=getMuscleVolume(muscleRange);var container=document.getElementById('muscleContainer');if(!container)return;
@@ -2720,12 +2736,29 @@ function renderStreakBanner(){
   }else{banner.style.display='none';}
   try{renderPlanEndBanner();}catch(e){}
 }
+// PRs set in the session being finished, one per lift. A heavier weight than ever before wins;
+// otherwise more reps at a weight lifted before: "55 × 14 (was 55 × 12)".
+function sessionPRs(){
+  var out=[],priorWeeks=[];for(var pw=1;pw<session.week;pw++)priorWeeks.push(pw);
+  session.exercises.forEach(function(ex){
+    if(BW_EXERCISES.has(ex.id))return;
+    var prior=bestRepsByWeight(ex.id,priorWeeks),priorMax=0,now={},i,wt;
+    forEachSetOf(ex.id,function(w,day,d){var x=parseFloat(d.weight)||0;if(d.done&&x>priorMax)priorMax=x;},priorWeeks);
+    for(var s=0;s<ex.sets+2;s++){var d=loadSet(session.week,session.day,ex.id,s);if(!d.done)continue;wt=parseFloat(d.weight)||0;var r=parseFloat(d.reps)||0;if(wt>0&&(now[wt]===undefined||r>now[wt]))now[wt]=r;}
+    var ws=Object.keys(now).map(parseFloat).sort(function(a,b){return b-a;}),hit=null;
+    for(i=0;i<ws.length&&!hit;i++)if(ws[i]>priorMax)hit={id:ex.id,label:ex.label,text:ws[i]+' lbs'};
+    for(i=0;i<ws.length&&!hit;i++){wt=ws[i];if(prior[wt]&&now[wt]>prior[wt].reps)hit={id:ex.id,label:ex.label,text:wt+' × '+now[wt]+' (was '+wt+' × '+prior[wt].reps+')'};}
+    if(hit)out.push(hit);
+  });
+  return out;
+}
 function endSession(){
   stopPhaseTimer();clearInterval(session.elapsedInterval);clearInterval(session.restInterval);clearInterval(session.cardioInterval);session.restEnd=0;releaseWakeLock();
   var secs=Math.floor((Date.now()-session.startTime)/1000);var mins=Math.round(secs/60)||1;saveDuration(session.week,session.day,mins);
   var totalVol=0,setsDone=0,newPRs=[];
-  session.exercises.forEach(function(ex){for(var s=0;s<ex.sets+2;s++){var d=loadSet(session.week,session.day,ex.id,s);if(!d.done)continue;setsDone++;if(!BW_EXERCISES.has(ex.id)&&d.weight){var w=parseFloat(d.weight)||0;totalVol+=setVolume(d);var isNewPR=true;var priorWeeks=[];for(var pw=1;pw<session.week;pw++)priorWeeks.push(pw);forEachSetOf(ex.id,function(pw2,pday,pd){if(pd.done&&pd.weight&&parseFloat(pd.weight)>=w)isNewPR=false;},priorWeeks);if(isNewPR&&w>0&&!newPRs.filter(function(p){return p.id===ex.id;}).length)newPRs.push({id:ex.id,label:ex.label,val:w});}}});
-  var prsHTML=newPRs.length?'<div class="summary-prs"><div class="summary-prs-title">🏆 New Personal Records</div>'+newPRs.map(function(pr){return '<div class="summary-pr-row"><div class="summary-pr-name">'+pr.label+'</div><div class="summary-pr-val">'+pr.val+' lbs</div></div>';}).join('')+'</div>':'';
+  session.exercises.forEach(function(ex){for(var s=0;s<ex.sets+2;s++){var d=loadSet(session.week,session.day,ex.id,s);if(!d.done)continue;setsDone++;if(!BW_EXERCISES.has(ex.id)&&d.weight)totalVol+=setVolume(d);}});
+  newPRs=sessionPRs();
+  var prsHTML=newPRs.length?'<div class="summary-prs"><div class="summary-prs-title">🏆 New Personal Records</div>'+newPRs.map(function(pr){return '<div class="summary-pr-row"><div class="summary-pr-name">'+pr.label+'</div><div class="summary-pr-val">'+pr.text+'</div></div>';}).join('')+'</div>':'';
   var cooldowns=COOLDOWN_DATA[session.day]||[];var coolHTML='';
   if(cooldowns.length){coolHTML='<div class="summary-cooldown"><div class="summary-cooldown-title">🧘 Cool-Down</div>'+cooldowns.map(function(c,i){var ph=cooldownPhases(c);return '<div class="summary-cooldown-row" data-timer-key="cd-'+i+'"><div class="summary-cooldown-name">'+c.name+(ph?'<div class="pt-display"></div>':'')+'</div><div class="summary-cooldown-meta"><span class="summary-cooldown-dur">'+c.duration+'</span><div class="summary-cooldown-cue">'+c.cue+'</div>'+(ph?'<button class="wu-timer-btn pt-btn cd-btn" onclick="startCooldownTimer('+i+')">START</button>':'')+'</div></div>';}).join('')+'</div>';}
   var streakAfter=calcStreak();var streakHTML='';

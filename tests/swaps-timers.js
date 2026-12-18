@@ -291,6 +291,42 @@ const tests = {
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   },
+  async t10(b) {
+    console.log('t10 rep PRs and estimated 1RM');
+    const { page, ctx, errs } = await fresh(b);
+    const seed = (logs, week) => page.evaluate(([logs, week]) => {
+      localStorage.clear(); localStorage.setItem('planTimeline', JSON.stringify([{ plan: 'full-body', start: 1 }])); localStorage.setItem('lastSetup', 'home'); _exCache = {};
+      logs.forEach(l => saveSet(l[0], 'd1', 'goblet-squat', l[1], String(l[2]), true, String(l[3]), ''));
+      activeWeek = week;
+    }, [logs, week]);
+    const summary = async (logs, week) => {
+      await seed(logs, week);
+      await page.evaluate(() => { startSession('d1'); endSession(); });
+      return page.evaluate(() => { const prs = document.querySelector('#sessionBody .summary-prs'); return prs ? prs.textContent : ''; });
+    };
+    // PR list: more reps at the top weight, plus est. 1RM
+    await seed([[1, 0, 55, 12], [2, 0, 55, 14]], 2);
+    let pr = await page.evaluate(() => getAllPRs()['goblet-squat']);
+    ok(pr.val === 55 && pr.topReps === 14 && pr.e1rm === 81, 'best reps + Epley 1RM ' + JSON.stringify(pr));
+    ok(pr.repsNew && pr.e1rmNew && pr.anyNew && !pr.isNew, 'reps PR counts as new this week even though weight is not');
+    await page.evaluate(() => renderPRs());
+    const html = await page.evaluate(() => document.getElementById('prsContainer').textContent);
+    ok(/Best at 55 lb: 14 reps/.test(html) && /est\. 1RM 81 lb/.test(html) && /NEW PR/.test(html), 'PR card shows reps, 1RM and badge');
+    await seed([[1, 0, 55, 12], [2, 0, 55, 14]], 3);
+    ok(await page.evaluate(() => !getAllPRs()['goblet-squat'].anyNew), 'not new in a later week');
+    await seed([[1, 0, 55, 12], [2, 0, 55, 14], [2, 1, 50, 20]], 2);
+    pr = await page.evaluate(() => getAllPRs()['goblet-squat']);
+    ok(pr.val === 55 && pr.topReps === 14 && pr.e1rm === 83, 'est. 1RM takes the best across weights ' + pr.e1rm);
+    // workout summary
+    ok((await summary([[1, 0, 55, 12], [2, 0, 55, 14]], 2)).includes('55 × 14 (was 55 × 12)'), 'summary shows "55 × 14 (was 55 × 12)"');
+    ok((await summary([[1, 0, 30, 12], [2, 0, 35, 8]], 2)).includes('35 lbs'), 'heavier weight is still a PR');
+    ok((await summary([[1, 0, 55, 12], [2, 0, 55, 12]], 2)) === '', 'same reps is not a PR');
+    ok((await summary([[1, 0, 55, 12], [2, 0, 55, 10]], 2)) === '', 'fewer reps is not a PR');
+    ok((await summary([[1, 0, 55, 12], [2, 0, 50, 20]], 2)) === '', 'lighter weight, never lifted at before, is not a PR');
+    ok((await summary([[2, 0, 55, 12]], 2)).includes('55 lbs'), 'first time lifting counts as a weight PR');
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
   async t7(b) {
     console.log('t7 no wake lock support');
     const { page, ctx, errs } = await fresh(b);
