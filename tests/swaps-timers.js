@@ -395,6 +395,50 @@ const tests = {
     await c2.close();
     await ctx.close();
   },
+  async t12(b) {
+    console.log('t12 workout-mode tap targets and text size (390px wide)');
+    const { page, ctx, errs } = await fresh(b);
+    await page.setViewportSize({ width: 390, height: 844 });
+    const boxes = sel => page.$$eval(sel, els => els.filter(e => e.getBoundingClientRect().width > 0).map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }));
+    const big = (list, what) => ok(list.length > 0 && list.every(([w, h]) => w >= 44 && h >= 44), what + ' >= 44x44 ' + JSON.stringify(list.slice(0, 3)));
+    // text under 12px, among visible elements that hold their own text
+    const small = root => page.evaluate(root => { const out = []; const el0 = document.querySelector(root); if (!el0) return ['missing ' + root]; el0.querySelectorAll('*').forEach(el => { const r = el.getBoundingClientRect(); if (!r.width || !r.height) return; const cs = getComputedStyle(el); if (cs.visibility === 'hidden' || cs.display === 'none') return; const own = Array.prototype.some.call(el.childNodes, n => n.nodeType === 3 && n.textContent.trim()); if (own && parseFloat(cs.fontSize) < 12) out.push((el.className || el.tagName) + ' ' + cs.fontSize + ' "' + el.textContent.trim().slice(0, 18) + '"'); }); return out; }, root);
+    const noOverflow = what => page.evaluate(() => { const m = document.getElementById('sessionModal'); return m.scrollWidth <= m.clientWidth + 1 && document.getElementById('sessionBody').scrollWidth <= document.getElementById('sessionBody').clientWidth + 1; }).then(v => ok(v, what + ' fits the screen width'));
+    await page.evaluate(() => startSession('d1'));
+    // warm-up
+    big(await boxes('#sessionBody .wu-check'), 'warm-up check');
+    big(await boxes('#sessionBody .wu-timer-btn'), 'warm-up START');
+    big(await boxes('.session-end-btn'), 'Finish');
+    let sm = await small('#sessionModal'); ok(sm.length === 0, 'warm-up text >= 12px ' + sm.slice(0, 4).join(' | '));
+    await noOverflow('warm-up');
+    // lift with a finished set, so rest strip and RPE chips show too
+    await page.evaluate(() => renderSessionNav(1));
+    await page.fill('#sinp-goblet-squat-0', '30'); await page.fill('#sreps-goblet-squat-0', '12');
+    await page.click('#sdone-goblet-squat-0');
+    big(await boxes('.session-done-btn'), 'set check');
+    sm = await small('#sessionModal'); ok(sm.length === 0, 'lift screen text >= 12px ' + sm.slice(0, 4).join(' | '));
+    await noOverflow('lift screen');
+    ok(await page.evaluate(() => { const r = document.getElementById('srow-goblet-squat-0').getBoundingClientRect(), c = document.getElementById('sdone-goblet-squat-0').getBoundingClientRect(); return c.right <= r.right + 1 && c.left >= r.left; }), 'check button stays inside its row');
+    // swap sheet
+    await page.click('.session-ex-card .swap-btn');
+    sm = await small('#swapSheet'); ok(sm.length === 0, 'swap sheet text >= 12px ' + sm.slice(0, 4).join(' | '));
+    await page.keyboard.press('Escape');
+    // timed hold
+    await page.evaluate(() => { const i = session.exercises.findIndex(e => e.id === 'side-plank'); if (i < 0) { closeSession(); startSession('d3'); } const j = session.exercises.findIndex(e => e.id === 'side-plank'); renderSessionNav(j + 1); });
+    big(await boxes('.hold-row .pt-btn'), 'hold START');
+    big(await boxes('.hold-row .session-done-btn'), 'hold set check');
+    sm = await small('#sessionModal'); ok(sm.length === 0, 'hold screen text >= 12px ' + sm.slice(0, 4).join(' | '));
+    await noOverflow('hold screen');
+    // cardio + summary
+    await page.evaluate(() => { if (hasCardio()) renderSessionNav(session.exercises.length + 1); });
+    sm = await small('#sessionModal'); ok(sm.length === 0, 'cardio screen text >= 12px ' + sm.slice(0, 4).join(' | '));
+    await page.evaluate(() => { endSession(); });
+    big(await boxes('#sessionBody .cd-btn'), 'cool-down START');
+    sm = await small('#sessionModal'); ok(sm.length === 0, 'summary text >= 12px ' + sm.slice(0, 4).join(' | '));
+    await noOverflow('summary');
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
   async t7(b) {
     console.log('t7 no wake lock support');
     const { page, ctx, errs } = await fresh(b);
