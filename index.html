@@ -436,6 +436,11 @@ select::-ms-expand{display:none;}
 .info-modal-title{font-family:'Inter Tight',sans-serif;font-size:22px;font-weight:700;letter-spacing:-0.02em;color:var(--text);margin-bottom:var(--sp-4);padding-right:52px;min-height:44px;display:flex;align-items:center;}
 .info-modal-close{position:absolute;top:16px;right:16px;background:var(--bg3);border:1px solid var(--border2);color:var(--text2);font-size:16px;line-height:1;width:44px;height:44px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:color 0.15s,background 0.15s;z-index:2;padding:0;}
 .info-modal-close:hover{color:var(--text);background:var(--border2);}
+.confirm-text{font-size:15px;color:var(--text2);line-height:1.5;margin-bottom:var(--sp-5);}
+.confirm-actions{display:flex;flex-direction:column;gap:var(--sp-3);}
+.confirm-btn{min-height:48px;border-radius:var(--r-md);font-family:'DM Sans',sans-serif;font-size:17px;font-weight:600;cursor:pointer;}
+.confirm-btn.primary{background:var(--accent);border:1px solid var(--accent);color:#fff;}
+.confirm-btn.destructive{background:none;border:1px solid rgba(239,68,68,0.4);color:#fca5a5;}
 .pr-card.clickable{cursor:pointer;}
 .pr-card.clickable:hover,.pr-card.clickable:focus-visible{border-color:var(--accent);outline:none;}
 .hist-chart{position:relative;height:220px;margin-bottom:var(--sp-4);}
@@ -1170,13 +1175,24 @@ ul.info-section-body,.info-section-body ul{list-style:none;padding:0;margin:0;}
     <div class="session-day-name" id="sessionDayName">DAY 1 · UPPER A</div>
     <div class="session-meta"><div class="session-elapsed" id="sessionElapsed">0:00</div><div class="session-volume" id="sessionVol">0 lbs</div></div>
     <button class="session-pause-btn" id="sessionPauseBtn" onclick="togglePauseSession()">⏸</button>
-    <button class="session-end-btn" onclick="endSession()">Finish</button>
+    <button class="session-end-btn" onclick="requestFinish()">Finish</button>
   </div>
   <div class="session-ex-nav" id="sessionExNav"></div>
   <div class="session-body" id="sessionBody"></div>
 </div>
 
 <!-- ===== EXERCISE INFO MODAL ===== -->
+<div class="info-modal-overlay" id="finishSheet" onclick="if(event.target===this)closeFinishSheet()">
+  <div class="info-modal" role="alertdialog" aria-modal="true" aria-labelledby="finishTitle" aria-describedby="finishText">
+    <div class="info-modal-handle"></div>
+    <div class="info-modal-title" id="finishTitle"></div>
+    <div class="confirm-text" id="finishText">Sets you haven't ticked won't count toward your volume or PRs.</div>
+    <div class="confirm-actions">
+      <button class="confirm-btn primary" id="finishKeep" onclick="closeFinishSheet()">Keep going</button>
+      <button class="confirm-btn destructive" onclick="confirmFinish()">Finish</button>
+    </div>
+  </div>
+</div>
 <div class="info-modal-overlay" id="exHistSheet" onclick="if(event.target===this)closeExHistory()">
   <div class="info-modal" role="dialog" aria-modal="true" aria-labelledby="exHistTitle">
     <div class="info-modal-handle"></div>
@@ -1989,7 +2005,7 @@ function renderCardio(){
     var intervals=CARDIO_DATA[session.day]||[];var body=document.getElementById('sessionBody');if(!body)return;var rows='';
     intervals.forEach(function(iv,i){var done=session.cardioStates[i]?true:false;rows+='<div class="wu-row'+(done?' wu-done':'')+'" id="cd-row-'+i+'"><button class="wu-check'+(done?' done':'')+'" onclick="toggleCardioItem('+i+')">✓</button><div class="wu-content"><div class="wu-name">'+iv.name+'</div><div class="wu-cue">'+iv.detail+'</div></div><div class="wu-right"><div class="wu-duration">'+iv.duration+'</div><div class="wu-countdown" id="cd-timer-'+i+'"></div></div></div>';});
     var totalExs=session.exercises.length;
-    body.innerHTML='<div class="session-ex-card"><div class="session-ex-header"><div class="session-ex-nav-row"><button class="session-ex-arrow" onclick="renderSessionNav('+totalExs+')">←</button><div class="session-ex-count">Cardio Finisher</div><button class="session-ex-arrow disabled" disabled>→</button></div><div class="session-context-kicker">Finish strong</div><div class="session-ex-name">CARDIO FINISHER</div><div class="session-ex-prescription">Incline treadmill · Intervals auto-chain</div></div><div style="padding:12px 0 4px;"><button class="session-rest-skip" style="font-size:12px;min-height:44px;padding:0 16px;background:var(--accent-dim);border-color:var(--accent-border);color:var(--accent-text);" onclick="startCardioChain(0)">▶ Start Cardio</button></div><div class="wu-list">'+rows+'</div><div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border);"><button class="session-end-btn" style="width:100%;justify-content:center;font-size:13px;padding:12px;" onclick="endSession()">Finish Workout</button></div></div>';
+    body.innerHTML='<div class="session-ex-card"><div class="session-ex-header"><div class="session-ex-nav-row"><button class="session-ex-arrow" onclick="renderSessionNav('+totalExs+')">←</button><div class="session-ex-count">Cardio Finisher</div><button class="session-ex-arrow disabled" disabled>→</button></div><div class="session-context-kicker">Finish strong</div><div class="session-ex-name">CARDIO FINISHER</div><div class="session-ex-prescription">Incline treadmill · Intervals auto-chain</div></div><div style="padding:12px 0 4px;"><button class="session-rest-skip" style="font-size:12px;min-height:44px;padding:0 16px;background:var(--accent-dim);border-color:var(--accent-border);color:var(--accent-text);" onclick="startCardioChain(0)">▶ Start Cardio</button></div><div class="wu-list">'+rows+'</div><div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border);"><button class="session-end-btn" style="width:100%;justify-content:center;font-size:13px;padding:12px;" onclick="requestFinish()">Finish Workout</button></div></div>';
   }catch(e){console.error('renderCardio error:',e);}
 }
 function toggleCardioItem(idx){var wasComplete=session.cardioStates[idx]?true:false;session.cardioStates[idx]=!wasComplete;clearInterval(session.cardioInterval);buildSessionNav();renderCardio();if(!wasComplete){var intervals=CARDIO_DATA[session.day]||[];var nextIdx=idx+1;if(nextIdx<intervals.length&&!session.cardioStates[nextIdx]){setTimeout(function(){startCardioChain(nextIdx);},300);}}}
@@ -2155,7 +2171,7 @@ function renderSessionExercise(idx){
       setsHTML+='<div class="session-set-row hold-row'+(cur.done?' done-row':'')+'" id="srow-'+ex.id+'-'+s+'" data-timer-key="'+key+'"><div class="session-set-num">'+(s+1)+'</div><div class="session-prev-val'+(prev.reps?' has-val':'')+'">'+(prev.reps?prev.reps+'s':'—')+'</div><div class="pt-display hold-display">'+holdIdleHTML(holdPh,cur)+'</div><button class="wu-timer-btn pt-btn" onclick="startHoldTimer(\''+ex.id+'\','+s+')">'+(phaseTimerRunning(key)?'STOP':'START')+'</button><button class="session-done-btn'+(cur.done?' done':'')+'" id="sdone-'+ex.id+'-'+s+'" onclick="toggleSessionSet(\''+day+'\',\''+ex.id+'\','+s+','+(ex.rest||60)+','+(s<setsFor(ex,week)-1)+')">✓</button></div>';}
     var lastW='',lastR='';for(var s=0;!holdPh&&s<setsFor(ex,week);s++){var cur=loadSet(week,day,ex.id,s);var prev=loadSet(prevWeek,day,ex.id,s);var pf=setPrefill(cur,prev,suggestion,lastW,lastR);if(pf.weight)lastW=pf.weight;if(pf.reps)lastR=pf.reps;var prevDisplay=prev.weight?prev.weight+'lb':'—';setsHTML+='<div class="session-set-row'+(cur.done?' done-row':'')+'" id="srow-'+ex.id+'-'+s+'"><div class="session-set-num">'+(s+1)+'</div><div class="session-prev-val'+(prev.weight?' has-val':'')+'">'+prevDisplay+'</div><input type="number" class="session-weight-input'+(pf.rPre?' prefilled':'')+'" id="sreps-'+ex.id+'-'+s+'" inputmode="numeric" placeholder="reps" min="0" step="1" value="'+pf.reps+'" oninput="this.classList.remove(\'prefilled\');saveSessionReps(\''+day+'\',\''+ex.id+'\','+s+',this.value)"/><input type="number" class="session-weight-input'+(pf.wPre?' prefilled':'')+'" id="sinp-'+ex.id+'-'+s+'" inputmode="decimal" placeholder="lbs" min="0" step="2.5" value="'+pf.weight+'" oninput="this.classList.remove(\'prefilled\');saveSessionSet(\''+day+'\',\''+ex.id+'\','+s+',this.value,document.getElementById(\'sdone-'+ex.id+'-'+s+'\').classList.contains(\'done\'))"/><button class="session-done-btn'+(cur.done?' done':'')+'" id="sdone-'+ex.id+'-'+s+'" onclick="toggleSessionSet(\''+day+'\',\''+ex.id+'\','+s+','+(ex.rest||60)+','+(s<setsFor(ex,week)-1)+')">✓</button></div>';}
     var isFirst=navIdx===1;var isLast=navIdx===session.exercises.length;var prevNav=navIdx-1;var nextNav=navIdx+1;
-    var nextHTML=!isLast?'<div class="session-next-preview" style="cursor:pointer;" onclick="renderSessionNav('+(navIdx+1)+')"><div class="session-next-label">Up next</div><div class="session-next-name">'+session.exercises[idx+1].label+' · '+targetText(EX_PRESCRIPTIONS[session.exercises[idx+1].id],session.exercises[idx+1],session.week)+'</div></div>':!hasCardio()?'<div class="session-next-preview" style="cursor:pointer;" onclick="endSession()"><div class="session-next-label">Up next</div><div class="session-next-name" style="color:var(--done-text)">✓ Finish workout</div></div>':'<div class="session-next-preview" style="cursor:pointer;" onclick="renderSessionNav('+(session.exercises.length+1)+')"><div class="session-next-label">Up next</div><div class="session-next-name" style="color:var(--done-text)">🚶 Cardio Finisher</div></div>';
+    var nextHTML=!isLast?'<div class="session-next-preview" style="cursor:pointer;" onclick="renderSessionNav('+(navIdx+1)+')"><div class="session-next-label">Up next</div><div class="session-next-name">'+session.exercises[idx+1].label+' · '+targetText(EX_PRESCRIPTIONS[session.exercises[idx+1].id],session.exercises[idx+1],session.week)+'</div></div>':!hasCardio()?'<div class="session-next-preview" style="cursor:pointer;" onclick="requestFinish()"><div class="session-next-label">Up next</div><div class="session-next-name" style="color:var(--done-text)">✓ Finish workout</div></div>':'<div class="session-next-preview" style="cursor:pointer;" onclick="renderSessionNav('+(session.exercises.length+1)+')"><div class="session-next-label">Up next</div><div class="session-next-name" style="color:var(--done-text)">🚶 Cardio Finisher</div></div>';
     var navRow='<div class="session-ex-nav-row"><button class="session-ex-arrow" onclick="renderSessionNav('+prevNav+')">←</button><div class="session-ex-count">Exercise '+(idx+1)+' of '+session.exercises.length+'</div><button class="session-ex-arrow" onclick="renderSessionNav('+nextNav+')">→</button></div>';
     var exNameRow='<div class="session-context-kicker">Current exercise</div><div class="session-ex-name-row"><div class="session-ex-name">'+ex.label+'</div><button class="session-ex-info-btn" onclick="showExInfo(\''+ex.id+'\',\''+ex.label+'\')">ℹ</button><button class="session-ex-info-btn session-ex-hist-btn" onclick="openExHistory(\''+ex.id+'\')" aria-label="Exercise history" title="Exercise history"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></button>'+(ex.slot&&(findSlot(week,day,ex.slot)||{}).alts?swapBtnHTML(day,ex.slot,'session',ex.label):'')+'</div>';
     var body=document.getElementById('sessionBody');if(body)body.innerHTML='<div class="session-ex-card"><div class="session-ex-header">'+navRow+exNameRow+'<div class="session-ex-prescription">'+targetText(EX_PRESCRIPTIONS[ex.id],ex,session.week)+' · Rest '+(ex.rest||60)+'s</div></div>'+suggHTML+setsHTML+'</div><div id="sessionRestZone"></div>'+nextHTML;
@@ -2558,7 +2574,7 @@ function chooseSwap(altEx){
     buildSessionNav();if(i>=0)renderSessionNav(i+1);
   }else{var btn=document.querySelector('.week-tab[data-day="'+c.day+'"]');if(btn)showDay(c.day,btn);renderDay();}
 }
-document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;if(_swapCtx)closeSwapSheet();var hs=document.getElementById('exHistSheet');if(hs&&hs.classList.contains('open'))closeExHistory();});
+document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;if(_swapCtx)closeSwapSheet();var hs=document.getElementById('exHistSheet');if(hs&&hs.classList.contains('open'))closeExHistory();var fs=document.getElementById('finishSheet');if(fs&&fs.classList.contains('open'))closeFinishSheet();});
 // ----- Hold timers (timed core exercises in workout mode) -----
 // '2 × 20 sec/side' -> Left 20, switch, Right 20 · '3 × 30–40 sec' -> Hold 40 (top of range) · reps -> null.
 function holdPhases(text){var m=/(\d+)(?:\s*[–-]\s*(\d+))?\s*sec/.exec(text||'');if(!m)return null;
@@ -2807,6 +2823,21 @@ function renderStreakBanner(){
   }else{banner.style.display='none';}
   try{renderPlanEndBanner();}catch(e){}
 }
+// Finishing: if planned sets are still unticked, ask first. Keep going is the safe default.
+function setsLeft(){
+  var n=0;
+  (session.exercises||[]).forEach(function(ex){var total=setsFor(ex,session.week);for(var s=0;s<total;s++){if(!loadSet(session.week,session.day,ex.id,s).done)n++;}});
+  return n;
+}
+function requestFinish(){
+  // Once the summary is showing there is nothing left to confirm.
+  if(document.querySelector('#sessionBody .session-summary')){endSession();return;}
+  var n=setsLeft();if(!n){endSession();return;}
+  document.getElementById('finishTitle').textContent='Finish with '+n+' set'+(n===1?'':'s')+' left?';
+  var sh=document.getElementById('finishSheet');sh.classList.add('open');var k=document.getElementById('finishKeep');if(k)k.focus();
+}
+function closeFinishSheet(){var sh=document.getElementById('finishSheet');if(sh)sh.classList.remove('open');}
+function confirmFinish(){closeFinishSheet();endSession();}
 // PRs set in the session being finished, one per lift. A heavier weight than ever before wins;
 // otherwise more reps at a weight lifted before: "55 × 14 (was 55 × 12)".
 function sessionPRs(){
