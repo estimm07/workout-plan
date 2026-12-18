@@ -492,6 +492,44 @@ const tests = {
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   },
+  async t14(b) {
+    console.log('t14 rest between exercises');
+    const { page, ctx, errs } = await fresh(b);
+    const rest = () => page.evaluate(() => ({ on: session.restActive && session.restRemaining > 0, total: session.restTotal, nav: session.currentExIdx, next: (document.querySelector('.session-rest-next') || {}).textContent || '' }));
+    await page.evaluate(() => { startSession('d1'); renderSessionNav(1); });
+    // a set with another set to follow: ordinary rest, no preview
+    await page.click('#sdone-goblet-squat-0');
+    let r = await rest();
+    ok(r.on && r.next === '', 'mid-exercise rest has no next-exercise line');
+    // last set of the exercise: transition rest + preview
+    await page.click('#sdone-goblet-squat-1');
+    r = await rest();
+    ok(r.on && r.total === 90, 'transition rest runs, 90 s ' + r.total);
+    ok(/Next:/.test(r.next) && /Incline DB Press/.test(r.next) && /2 × 12–15/.test(r.next), 'rest strip previews the next exercise ' + r.next);
+    // tap it: go there, rest keeps running, preview goes away
+    await page.click('.session-rest-next');
+    r = await rest();
+    ok(r.nav === 2 && r.on && r.next === '', 'tapping goes to the next exercise, rest continues, no repeat preview');
+    ok((await page.textContent('.session-ex-name')).includes('Incline DB Press'), 'now on the next exercise');
+    // transition is 90 s even when the exercise's own rest is shorter
+    await page.evaluate(() => { skipRest(); renderSessionNav(6); });
+    await page.click('#sdone-pallof-press-0');
+    r = await rest();
+    ok(r.on && r.total === 45 && r.next === '', 'pallof between-set rest is its own 45 s ' + r.total);
+    await page.click('#sdone-pallof-press-1');
+    r = await rest();
+    ok(r.on && r.total === 90 && /Plank/.test(r.next), 'after its last set: 90 s and Plank is next ' + r.total + ' ' + r.next);
+    // the final exercise has nothing to rest before
+    await page.evaluate(() => { skipRest(); renderSessionNav(7); saveHold('plank', 1, 30, true); });
+    r = await rest();
+    ok(!r.on && r.next === '', 'no transition rest after the last exercise');
+    ok(await page.evaluate(() => !document.querySelector('#sessionRestZone .session-rest-strip')), 'no rest strip');
+    // a stale preview doesn't leak into a normal rest
+    await page.evaluate(() => { startSessionRest(30); });
+    ok(await page.evaluate(() => session.restNext === null), 'plain rest clears the preview');
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
   async t7(b) {
     console.log('t7 no wake lock support');
     const { page, ctx, errs } = await fresh(b);
