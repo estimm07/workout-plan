@@ -952,6 +952,29 @@ const tests = {
     ok(errs2.length === 0, 'no page errors ' + errs2.join('|'));
     await ctx2.close();
   },
+  async t26(b) {
+    console.log('t26 chest and hamstring volume');
+    const { page, ctx, errs } = await fresh(b);
+    const r = await page.evaluate(() => {
+      var out = {};
+      ['d3', 'd5'].forEach(function (d) { out[d] = exercisesForWeek(1, true)[d].filter(function (e) { return !e.setup || e.setup === 'home'; }).map(function (e) { return e.slot; }); });
+      var info = ['bench-press', 'slider-curl', 'floor-press', 'ham-walkout', 'leg-curl'].map(function (id) { return id + ':' + !!EX_INFO[id] + ':' + MUSCLE_MAP[id]; });
+      var alts = {};
+      [PLANS['full-body']].forEach(function (pl) { pl.days.forEach(function (day) { (day.blocks || []).forEach(function (bl) { (bl.items || []).forEach(function (it) { if (it.table) it.table.rows.forEach(function (rw) { if (rw && (rw.ex === 'bench-press' || rw.ex === 'slider-curl')) alts[rw.ex] = { day: day.id, alts: (rw.alts || []).map(function (a) { return a.ex; }), gym: !!rw.gym, sets: rw.sets }; }); }); }); }); });
+      return { out: out, info: info, alts: alts };
+    });
+    ok(r.out.d3.indexOf('bench-press') >= 0 && r.out.d5.indexOf('slider-curl') >= 0, 'bench on Day B, slider curl on Day C: ' + JSON.stringify(r.out));
+    ok(r.info.join() === 'bench-press:true:Chest,slider-curl:true:Hamstrings,floor-press:true:Chest,ham-walkout:true:Hamstrings,leg-curl:true:Hamstrings', 'cues and muscle map: ' + r.info.join());
+    ok(r.alts['bench-press'] && r.alts['bench-press'].alts.length === 3 && r.alts['slider-curl'] && r.alts['slider-curl'].alts.length === 3, 'both have 3 swaps: ' + JSON.stringify(r.alts));
+    // they show up in workout mode and can be swapped
+    await page.evaluate(() => { startSession('d3'); });
+    const names = await page.evaluate(() => session.exercises.map(function (e) { return e.slot; }));
+    ok(names.indexOf('bench-press') >= 0, 'Day B session has the bench: ' + names.join());
+    await page.evaluate(() => { startSession('d5'); });
+    ok(await page.evaluate(() => session.exercises.some(function (e) { return e.slot === 'slider-curl'; })), 'Day C session has the slider curl');
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
   async t7(b) {
     console.log('t7 no wake lock support');
     const { page, ctx, errs } = await fresh(b);

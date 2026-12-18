@@ -2486,10 +2486,14 @@ Object.assign(EX_INFO,{
   'hammer-curl':{cues:['Palms facing each other','Elbows pinned at your sides','Curl up without swinging','Lower slowly'],notes:'Hits the forearms and the outer biceps.',back:null},
   'cable-curl':{cues:['Bar on a low cable','Elbows pinned at your sides','Curl up and squeeze','Lower to a full stretch'],notes:'Constant tension all the way up.',back:null},
   'cs-rev-fly':{cues:['Chest on an incline bench, arms hanging','Slight elbow bend','Sweep the arms out to the sides','Squeeze the rear shoulders, lower slowly'],notes:'Go light. The rear delts are small.',back:'The bench supports you, so the low back stays out of it.'},
+  'slider-curl':{cues:['Lie on your back, heels on sliders or towels on a smooth floor','Bridge the hips up and keep them up the whole set','Slide the heels out slowly, 3 seconds','Pull them back in with the hamstrings, not the lower back','Stop the set if your back takes over'],notes:'Floor-based and easy on the back. Log reps. Go slower or shorten the slide before adding anything.',back:'Keep the ribs down and the hips high. If the lower back arches or cramps, shorten the slide.'},
+  'floor-press':{cues:['Lie on the floor, knees bent, dumbbells over the chest','Lower until the upper arms touch the floor','Pause for a beat, don\'t bounce','Press straight up and squeeze the chest'],notes:'The floor stops the range, which is kind to the shoulders and keeps the back flat.',back:null},
+  'ham-walkout':{cues:['Lie on your back, bridge the hips up','Walk the feet out a step at a time','Keep the hips high and level','Walk them back in with the hamstrings'],notes:'A gentler hamstring move than the slider curl. Log reps.',back:'Ribs down, no arching. Shorten the walk if the lower back takes over.'},
+  'leg-curl':{cues:['Hips pressed into the pad','Pad sits just above the heels','Curl the heels toward the glutes','Lower slowly, 3 seconds'],notes:'Use a weight you can lower under control.',back:null},
   'farmer-carry':{cues:['A heavy weight in each hand','Stand tall, shoulders down and back','Walk slowly with short steps','Breathe and keep the ribs down'],notes:'Log the weight per hand. Go heavier, then longer.',back:'Stand tall. Set them down if your posture slips.'}
 });
-Object.assign(MUSCLE_MAP,{'db-box-squat':'Quads','leg-press':'Quads','push-up':'Chest','machine-press':'Chest','band-row':'Back','cable-row':'Back','glute-bridge':'Glutes','machine-hip-thrust':'Glutes','band-lat-raise':'Shoulders','seated-lat-raise':'Shoulders','cable-lat-raise':'Shoulders','bear-hold':'Core','band-pull-through':'Glutes','cable-pull-through':'Glutes','arnold-press':'Shoulders','landmine-press':'Shoulders','machine-shoulder-press':'Shoulders','band-pulldown':'Back','assisted-pullup':'Back','step-up':'Quads','band-pushdown':'Arms','cable-pushdown':'Arms','suitcase-hold':'Core','hammer-curl':'Arms','cable-curl':'Arms','cs-rev-fly':'Shoulders','farmer-carry':'Core'});
-['push-up','band-row','band-lat-raise','bear-hold','band-pull-through','band-pulldown','band-pushdown','plank','dead-bug'].forEach(function(id){BW_EXERCISES.add(id);});
+Object.assign(MUSCLE_MAP,{'db-box-squat':'Quads','leg-press':'Quads','push-up':'Chest','slider-curl':'Hamstrings','floor-press':'Chest','ham-walkout':'Hamstrings','leg-curl':'Hamstrings','machine-press':'Chest','band-row':'Back','cable-row':'Back','glute-bridge':'Glutes','machine-hip-thrust':'Glutes','band-lat-raise':'Shoulders','seated-lat-raise':'Shoulders','cable-lat-raise':'Shoulders','bear-hold':'Core','band-pull-through':'Glutes','cable-pull-through':'Glutes','arnold-press':'Shoulders','landmine-press':'Shoulders','machine-shoulder-press':'Shoulders','band-pulldown':'Back','assisted-pullup':'Back','step-up':'Quads','band-pushdown':'Arms','cable-pushdown':'Arms','suitcase-hold':'Core','hammer-curl':'Arms','cable-curl':'Arms','cs-rev-fly':'Shoulders','farmer-carry':'Core'});
+['push-up','slider-curl','ham-walkout','band-row','band-lat-raise','bear-hold','band-pull-through','band-pulldown','band-pushdown','plank','dead-bug'].forEach(function(id){BW_EXERCISES.add(id);});
 // ----- FULL BODY 3x/WEEK (spec: docs/full-body-plan.md) -----
 // Row-based plan with Home / Home + KB / Gym versions of each slot.
 (function(){
@@ -2560,7 +2564,8 @@ Object.assign(MUSCLE_MAP,{'db-box-squat':'Quads','leg-press':'Quads','push-up':'
         row('walking-lunge','Walking Lunges (DB)','Long steps, back knee just above the floor. Ribs down, squeeze the back glute','acc','—',
           {name:'Walking Lunges (KB)',cue:'Bells at your sides or in the rack position'},{name:'Walking Lunges',cue:'Dumbbells at your sides, long steps'}),
         row('oh-tricep','Overhead DB Tricep Extension','Elbows pointed forward, full stretch','acc','2-1-2',null,
-          {name:'Tricep Extensions (Cable)',cue:'Elbows pinned, full lockout'})],
+          {name:'Tricep Extensions (Cable)',cue:'Elbows pinned, full lockout'}),
+        row('bench-press','Flat DB Bench Press','Shoulder blades pinned, lower to mid-chest, feet flat','acc','3-1-1')],
         row('dead-bug','Dead Bug','Lower back flat on the floor, slow and controlled',['2 × 8/side','3 × 8/side','3 × 10/side'],'—'),
         row('side-plank','Side Plank','Elbow under shoulder, straight line head to feet, hips high. Knees down to make it easier',['2 × 20 sec/side','3 × 25 sec/side','3 × 30 sec/side'],'—')),
       restDay('d4','Day 4 · Recovery',RECOVERY),
@@ -2574,7 +2579,9 @@ Object.assign(MUSCLE_MAP,{'db-box-squat':'Quads','leg-press':'Quads','push-up':'
         row('incline-curl','Incline DB Curl','Bench at 45°, arms hang straight down','acc','2-1-2',null,
           {name:'Incline Bicep Curls'}),
         row('band-rev-fly','Band Reverse Fly','Straight arms, pull the band apart at chest height','acc','2-1-2',null,
-          {ex:'rev-pec-deck',name:'Reverse Pec Deck',cue:'Handles at shoulder height, squeeze the rear delts'})],
+          {ex:'rev-pec-deck',name:'Reverse Pec Deck',cue:'Handles at shoulder height, squeeze the rear delts'}),
+        row('slider-curl','Slider Leg Curl','On your back, heels on sliders or towels, bridge up and slide the heels out and back','acc','3-1-1',null,
+          {ex:'leg-curl',name:'Lying Leg Curl',cue:'Hips down on the pad, curl the heels to the glutes, control the way back'})],
         row('suitcase-carry','Suitcase Carry (DB)','Walk tall with one weight, ribs down, don\'t lean',['2 × 30 m/side','3 × 30 m/side','3 × 40 m/side'],'—',
           {name:'Suitcase Carry (KB)'},{name:'Suitcase Carry'}),
         row('bird-dog','Bird Dog','On all fours, reach opposite arm and leg long, hold 5 sec. Back stays flat, no arching',['2 × 6/side','3 × 8/side','3 × 8/side'],'—')),
@@ -2623,12 +2630,14 @@ Object.assign(MUSCLE_MAP,{'db-box-squat':'Quads','leg-press':'Quads','push-up':'
       'pullups':[A.oneArm,alt('band-pulldown','Band Lat Pulldown','Band anchored high, kneel and pull the elbows down',HK),A.csRow,alt('lat-pulldown','Lat Pulldown','Pull to the upper chest',G),alt('assisted-pullup','Assisted Pull-Up Machine','Knees on the pad, full hang to chest up',G),alt('pullups','Pull-Ups','Full hang to chin over bar',G)],
       'walking-lunge':[A.revLunge,A.stepUp,A.legPress],
       'oh-tricep':[alt('skull-crusher','DB Skull Crusher','Lying on the bench, elbows pointed up, lower to the forehead',ALL),alt('band-pushdown','Band Pushdown','Band anchored high, elbows pinned',HK),alt('cable-pushdown','Cable Pushdown','Elbows pinned, full lockout',G)],
+      'bench-press':[A.pushup,alt('floor-press','DB Floor Press','Lie on the floor, elbows touch down, press straight up',ALL),alt('machine-press','Machine Chest Press','Handles at mid-chest, shoulder blades back',G)],
       'dead-bug':[A.bird,A.pallof,A.plank],
       'side-plank':[A.plank,A.pallof,A.shold]},
     d5:{'bss':[A.revLunge,A.stepUp,A.legPress],
       'db-fly':[A.bench,A.pushup,alt('machine-fly','Cable Fly','Hug a big tree, squeeze in the middle',G)],
       'one-arm-row':[A.csRow,A.bandRow,A.cableRow],
       'incline-curl':[alt('db-curl','DB Curl','Elbows pinned, no swinging',ALL),alt('hammer-curl','Hammer Curl','Palms facing in, elbows pinned',ALL),alt('cable-curl','Cable Curl','Elbows pinned, full stretch at the bottom',G)],
+      'slider-curl':[alt('nordic','Band-Assisted Nordic Curl','Anchor the feet, hold a band for help, lower as slowly as you can',ALL),alt('ham-walkout','Hamstring Walk-Out','Bridge up, walk the feet out and back, hips stay high',ALL),alt('leg-curl','Lying Leg Curl','Hips down on the pad, curl the heels to the glutes',G)],
       'band-rev-fly':[alt('cs-rev-fly','Chest-Supported DB Reverse Fly','Chest on the incline bench, sweep the arms out',ALL),alt('face-pull','Face Pull','Band or rope at face height, pull to the eyes',ALL),alt('rev-pec-deck','Reverse Pec Deck','Handles at shoulder height, squeeze the rear delts',G)],
       'suitcase-carry':[alt('farmer-carry','Farmer Carry','A weight in each hand, walk tall',ALL,T.farmer),A.shold,A.pallof],
       'bird-dog':[A.bug,A.plank]}};
