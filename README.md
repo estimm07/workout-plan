@@ -10,7 +10,7 @@ Deploy `index.html`, `sw.js`, `manifest.webmanifest`, `FORGE.png`, `icon-192.png
 ## Tests
 
 ```
-node tests/swaps-timers.js t1 t2 t3 ...   # run the named tests (t1 to t21)
+node tests/swaps-timers.js t1 t2 t3 ...   # run the named tests (t1 to t22)
 ```
 
 Also syntax-check the inline script before committing (extract it and run `node --check`). See `docs/FORGE_HANDOFF.md`.

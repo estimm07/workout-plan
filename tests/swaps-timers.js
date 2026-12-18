@@ -825,6 +825,37 @@ const tests = {
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   },
+  async t22(b) {
+    console.log('t22 font roles and sentence case');
+    const fs = require('fs'), path = require('path');
+    const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+    const css = src.slice(src.indexOf('<style>'), src.indexOf('</style>'));
+    const rules = css.match(/[^{}]+\{[^{}]*\}/g) || [];
+    const upBad = rules.filter(r => /text-transform:\s*uppercase/.test(r) && !(/--fs-label/.test(r) && /DM Mono/.test(r)));
+    ok(upBad.length === 0, 'uppercase only on mono label rules ' + upBad.slice(0, 3).join(' | ').slice(0, 200));
+    const noLiteralCaps = !/START WORKOUT|SHOW DETAILS|'START'|'STOP'/.test(src);
+    ok(noLiteralCaps, 'no all-caps button text left in the source');
+    const { page, ctx, errs } = await fresh(b);
+    const sweep = async (label) => {
+      const bad = await page.evaluate(() => { var out = []; document.querySelectorAll('body *').forEach(function (e) { var r = e.getBoundingClientRect(); if (!r.width || !r.height) return; var c = getComputedStyle(e); if (c.display === 'none' || c.visibility === 'hidden') return;
+        if (c.textTransform === 'uppercase' && !(c.fontSize === '12px' && /DM Mono/.test(c.fontFamily))) out.push('upper ' + e.tagName + '.' + e.className + ' ' + c.fontSize + ' ' + c.fontFamily.slice(0, 12) + ' "' + e.textContent.trim().slice(0, 20) + '"');
+        if (/^(BUTTON|INPUT|SELECT|TEXTAREA)$/.test(e.tagName) && /monospace/.test(c.fontFamily) && !/set|weight|reps|rpe|hold|rest|timer|bw-|log-chip|dur|pt-|countdown/.test(e.className + ' ' + e.id)) out.push('mono control ' + e.className); }); return out.slice(0, 6); });
+      ok(bad.length === 0, label + ': no stray uppercase or mono controls ' + bad.join(', '));
+    };
+    await sweep('Workouts');
+    await page.evaluate(() => { startSession('d1'); renderSessionNav(2); });
+    await sweep('workout mode');
+    await page.evaluate(() => { endSession(); });
+    await sweep('summary');
+    await page.evaluate(() => { closeSession(); openHips(); });
+    await sweep('Daily Hips');
+    await page.evaluate(() => { showSection('progress', null); });
+    await sweep('Progress');
+    const fonts = await page.evaluate(() => ({ body: getComputedStyle(document.body).fontFamily, btn: getComputedStyle(document.querySelector('.nav-btn')).fontFamily }));
+    ok(/DM Sans/.test(fonts.body) && /DM Sans/.test(fonts.btn), 'body and buttons use DM Sans ' + JSON.stringify(fonts));
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
   async t7(b) {
     console.log('t7 no wake lock support');
     const { page, ctx, errs } = await fresh(b);
