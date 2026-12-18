@@ -926,6 +926,32 @@ const tests = {
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   },
+  async t25(b) {
+    console.log('t25 Reduce Motion');
+    const probe = () => ({ tr: (() => { var out = []; document.querySelectorAll('body *').forEach(function (e) { var c = getComputedStyle(e); var d = c.transitionDuration.split(',').map(parseFloat).filter(function (x) { return x > 0.001; }); var a = c.animationName !== 'none' ? c.animationDuration.split(',').map(parseFloat).filter(function (x) { return x > 0.001; }) : []; if (d.length || a.length) out.push(e.className || e.tagName); }); return out; })(), scroll: getComputedStyle(document.documentElement).scrollBehavior });
+    // normal: motion exists
+    let { page, ctx, errs } = await fresh(b);
+    let r = await page.evaluate(probe);
+    ok(r.tr.length > 0 && r.scroll === 'smooth', 'motion on by default: ' + r.tr.length + ' elements animate, smooth scrolling');
+    await ctx.close();
+    // reduce: nothing moves
+    const ctx2 = await b.newContext({ reducedMotion: 'reduce' });
+    const page2 = await ctx2.newPage();
+    const errs2 = [];
+    page2.on('pageerror', e => { if (!/reading 'auth'/.test(String(e))) errs2.push(String(e)); });
+    await page2.route(/jsdelivr/, x => x.fulfill({ contentType: 'text/javascript', body: 'window.supabase={createClient:function(){return {auth:{getSession:function(){return Promise.resolve({data:{session:null}});}}};}};' }));
+    await page2.addInitScript(() => { if (!sessionStorage.getItem('init')) { localStorage.clear(); localStorage.setItem('planTimeline', JSON.stringify([{ plan: 'full-body', start: 1 }])); localStorage.setItem('lastSetup', 'home'); sessionStorage.setItem('init', '1'); } });
+    await page2.goto(URL); await page2.waitForTimeout(200);
+    await page2.evaluate(() => { hideLoginScreen(); initApp(); buildTrackers(); renderDay(); });
+    r = await page2.evaluate(probe);
+    ok(r.tr.length === 0 && r.scroll === 'auto', 'Reduce Motion: no transitions, animations or smooth scroll ' + r.tr.slice(0, 4).join(','));
+    await page2.evaluate(() => { startSession('d1'); renderSessionNav(2); requestFinish(); });
+    r = await page2.evaluate(probe);
+    ok(r.tr.length === 0, 'Reduce Motion: workout mode and the Finish sheet too ' + r.tr.slice(0, 4).join(','));
+    ok(await page2.evaluate(() => document.getElementById('finishSheet').classList.contains('open')), 'sheets still open and close');
+    ok(errs2.length === 0, 'no page errors ' + errs2.join('|'));
+    await ctx2.close();
+  },
   async t7(b) {
     console.log('t7 no wake lock support');
     const { page, ctx, errs } = await fresh(b);
