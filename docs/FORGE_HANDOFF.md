@@ -336,7 +336,7 @@ Twenty-four changes: three priority tiers plus a design pass. Hand Claude Code t
   - Change: add an optional `pair` field to plan rows. Paired slots alternate set by set with one rest after each round. Start with incline press + chest-supported row (Day A), shoulder press + pull-ups (Day B) and DB fly + one-arm row (Day C).
 - [ ] **13. Add chest and hamstring volume (needs Evan's decision first)**
   - Change: add flat DB bench or push-ups to Day B, and band-assisted Nordic curls or slider leg curls to Day A or C. Both get swaps, `EX_INFO` cues and `MUSCLE_MAP` entries.
-- [ ] **14. Workout notes**
+- [x] **14. Workout notes**
   - Change: a notes field on the workout summary, saved per week and day, shown in the Log tab, synced through `pushPrefToSupabase`.
 - [x] **15. Replace the 4 `const` declarations with `var`**
   - Where: `PHASE_MAP`, `PHASE_CLS`, `BW_EXERCISES`, `TIMED_EXERCISES`, around lines 1306–1311. `new Set` is also post-ES5; keep it, since every iPhone Safari FORGE runs on supports it.
