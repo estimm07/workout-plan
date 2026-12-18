@@ -302,7 +302,7 @@ Twenty-four changes: three priority tiers plus a design pass. Hand Claude Code t
 - [x] **11. Rest between exercises**
   - Change: after the last set of an exercise, start a transition rest (default 90 s) and preview the next exercise.
 
-* [ ] **23. Daily Hips upgrade and morning reset**
+* [x] **23. Daily Hips upgrade and morning reset**
   - Why: fills the gaps from the self-check (right hip internal rotation, right hamstring) and puts hip work at your pain times.
   - Change: add three moves to `HIP_DAILY` and `HIP_MOVES`: 90/90 hold with the right leg in the back position (30–45 s), lying band hamstring stretch (30 s per side + 30 s right), and 10 glute bridges last. Add a 2-minute "Morning reset" option to the Daily Hips card (windshield wipers + one couch stretch round per side) that counts toward the streak. Add a 0–10 morning stiffness field to the 2-week recheck next to back-bend pain and figure-4 height, with its own history.
   - Where: `HIP_DAILY`, `HIP_MOVES`, `renderHips`, `renderHipsCard`, `renderHipChecks`, `saveHipCheck`.

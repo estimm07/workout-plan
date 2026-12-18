@@ -572,6 +572,55 @@ const tests = {
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   },
+  async t16(b) {
+    console.log('t16 Daily Hips: seven moves, Morning reset, morning stiffness');
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
+    const page = await ctx.newPage();
+    const errs = [];
+    page.on('pageerror', e => { if (!/reading 'auth'/.test(String(e))) errs.push(String(e)); });
+    await page.route(/jsdelivr/, r => r.fulfill({ contentType: 'text/javascript', body: 'window.supabase={createClient:function(){return {auth:{getSession:function(){return Promise.resolve({data:{session:null}});}}};}};' }));
+    await page.route(/cdnjs/, r => r.fulfill({ contentType: 'text/javascript', body: 'window.__charts=[];window.Chart=function(el,cfg){window.__charts.push(cfg);this.destroy=function(){};};' }));
+    await page.addInitScript(() => { if (!sessionStorage.getItem('init')) { localStorage.clear(); localStorage.setItem('planTimeline', JSON.stringify([{ plan: 'full-body', start: 1 }])); localStorage.setItem('lastSetup', 'home'); sessionStorage.setItem('init', '1'); } });
+    await page.goto(URL); await page.waitForTimeout(200);
+    await page.evaluate(() => { hideLoginScreen(); initApp(); buildTrackers(); renderDay(); openHips(); });
+    // seven moves with timers where they should have them
+    let r = await page.evaluate(() => ({ ids: HIP_DAILY.join(), rows: document.querySelectorAll('#hipsList .wu-row').length, timers: document.querySelectorAll('#hipsList .pt-btn').length, back: JSON.stringify(HIP_MOVES['hip-90-90-back'].timer), ham: JSON.stringify(HIP_MOVES['ham-stretch-band'].timer), last: HIP_DAILY[6], info: !!EX_INFO['hip-90-90-back'] }));
+    ok(r.rows === 7, 'seven moves listed ' + r.rows);
+    ok(r.last === 'glute-bridges' && /hip-90-90-hold,hip-90-90-back,ham-stretch-band,glute-bridges$/.test(r.ids), 'order ends 90/90 front, 90/90 back, hamstring, bridges ' + r.ids);
+    ok(r.timers === 5, 'timers on the five timed moves ' + r.timers);
+    ok(r.back === '[["H",45]]', '90/90 back-position hold 45 s ' + r.back);
+    ok(r.ham === '[["L",30],["R",30],["R",30]]', 'band hamstring 30 s per side + 30 s right');
+    ok(r.info, '90/90 back has an info entry');
+    // Morning reset: one move alone does not count, both do, and the streak counts it
+    r = await page.evaluate(() => { localStorage.removeItem('hips:' + hipDateStr()); renderHips(); return { rows: document.querySelectorAll('#hipsMorning .wu-row').length }; });
+    ok(r.rows === 2, 'morning reset has two rows ' + r.rows);
+    await page.click('#hipsMorning .wu-check >> nth=0');
+    ok(await page.evaluate(() => !hipsDoneOn(hipDateStr())), 'one reset move is not enough');
+    await page.click('#hipsMorning .wu-check >> nth=1');
+    r = await page.evaluate(() => { var st = loadHipDay(hipDateStr()); return { c: st.c, rr: st.r, d: st.d.length, streak: hipStreak(), banner: document.getElementById('hipsDoneNote').textContent }; });
+    ok(r.c === 1 && r.rr === 1 && r.d === 0, 'both reset moves complete the day without ticking the seven ' + JSON.stringify(r));
+    ok(r.streak === 1, 'counts toward the streak ' + r.streak);
+    ok(/morning reset/.test(r.banner), 'banner says morning reset ' + r.banner);
+    // the reset timer path (couch round L/R)
+    r = await page.evaluate(() => { localStorage.removeItem('hips:' + hipDateStr()); renderHips(); return JSON.stringify(hipMove('couch-stretch-cool').phases.map(function (p) { return p.secs; })); });
+    ok(r === '[45,5,45]', 'reset couch round is 45 s per side ' + r);
+    // recheck: morning stiffness saves, shows in history, and charts
+    await page.fill('#hipBendIn', '2'); await page.fill('#hipFaberIn', '1.5');
+    await page.click('.hips-save');
+    ok((await page.textContent('#hipCheckMsg')).includes('three'), 'all three numbers are required');
+    await page.fill('#hipBendIn', '2'); await page.fill('#hipFaberIn', '1.5'); await page.fill('#hipStiffIn', '6');
+    await page.click('.hips-save');
+    await page.waitForTimeout(150);
+    r = await page.evaluate(() => ({ saved: JSON.parse(localStorage.getItem('hipChecks')), cells: [].map.call(document.querySelectorAll('.hips-table tbody tr:last-child td'), function (t) { return t.textContent; }), charts: window.__charts.length, data: window.__charts.length ? window.__charts[window.__charts.length - 1].data.datasets[0].data : null, vis: getComputedStyle(document.querySelector('.hips-chart-wrap')).display, wide: document.documentElement.scrollWidth <= 390 }));
+    ok(r.saved.length === 1 && r.saved[0].stiff === 6 && r.saved[0].bend === 2, 'saved with stiffness ' + JSON.stringify(r.saved));
+    ok(r.cells.length === 4 && r.cells[3] === '6', 'history shows the morning column ' + r.cells);
+    ok(r.charts >= 1 && JSON.stringify(r.data) === '[6]' && r.vis === 'block', 'stiffness chart drawn ' + JSON.stringify(r.data));
+    ok(r.wide, 'page fits 390 px');
+    // old checks without stiffness still render
+    ok(await page.evaluate(() => document.querySelector('.hips-table tbody tr:first-child td:last-child').textContent.trim() === '—'), 'baseline row shows a dash');
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
   async t7(b) {
     console.log('t7 no wake lock support');
     const { page, ctx, errs } = await fresh(b);

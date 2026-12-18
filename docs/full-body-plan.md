@@ -122,12 +122,19 @@ stretch has a timer):
 | 90/90 hold, right | 30 s |
 | Lying band hamstring stretch | 30 s per side + 30 s extra on the right |
 
-**Daily Hips** (~6 min, other days, ideally in the morning): windshield wipers 15 reps, couch stretch,
-figure-4, 90/90 hold on the right. Lives behind a card at the top of the Workouts tab, with a daily
-streak. Finishing all four hip stretch timers in the workout cool-down also counts as that day's Daily Hips (the warm-up alone doesn't).
+**Daily Hips** (seven moves, ~10 min, other days, ideally in the morning): windshield wipers 15 reps,
+couch stretch (2 × 45 s per side + 45 s right), figure-4 (45 s per side + 45 s right), 90/90 hold with
+the right leg in front (30 s), 90/90 hold with the right leg back (45 s, right hip internal rotation),
+lying band hamstring stretch (30 s per side + 30 s right), then 10 glute bridges. Lives behind a card at
+the top of the Workouts tab, with a daily streak. Finishing all four hip stretch timers in the workout
+cool-down also counts as that day's Daily Hips (the warm-up alone doesn't).
+
+**Morning reset** (2 min, on the Daily Hips page): windshield wipers plus one couch stretch round per
+side (45 s each). Finishing both counts as that day's Daily Hips and keeps the streak.
 
 **Recheck every 2 weeks** (before stretching): standing back-bend pain (0–10) and right figure-4
-hand-widths from knee to floor. Baseline 2026-11-29: 3 and 2.
+hand-widths from knee to floor, and morning stiffness on waking (0–10, charted). Baseline
+2026-11-29: 3 and 2 (no stiffness recorded).
 
 Built-in videos: 90/90 Hip Switches https://youtu.be/HUZimFZJZWU · Windshield Wipers
 https://youtu.be/Fp10ZKML8WM. Couch stretch and figure-4 videos are added by the user in the app.
