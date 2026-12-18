@@ -286,7 +286,7 @@ Twenty-four changes: three priority tiers plus a design pass. Hand Claude Code t
   - Why: PRs count weight only, so reps added at 55 lb never register.
   - Change: track the best reps at each weight plus an estimated 1RM (Epley: weight × (1 + reps / 30)). On the workout summary, show "55 × 14 (was 55 × 12)".
   - Where: `getAllPRs`, `renderPRs`, the PR block in `endSession`.
-- [ ] **7. Exercise history**
+- [x] **7. Exercise history**
   - Why: there's no way to see one lift over time.
   - Change: tapping an exercise in the PRs list or in workout mode opens a sheet with a Chart.js line of top-set weight and estimated 1RM per week, plus the last 5 sessions as weight × reps.
 - [ ] **8. Bigger tap targets and text in workout mode**

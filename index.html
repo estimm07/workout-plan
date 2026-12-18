@@ -436,6 +436,14 @@ select::-ms-expand{display:none;}
 .info-modal-title{font-family:'Inter Tight',sans-serif;font-size:22px;font-weight:700;letter-spacing:-0.02em;color:var(--text);margin-bottom:var(--sp-4);padding-right:52px;min-height:44px;display:flex;align-items:center;}
 .info-modal-close{position:absolute;top:16px;right:16px;background:var(--bg3);border:1px solid var(--border2);color:var(--text2);font-size:16px;line-height:1;width:44px;height:44px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:color 0.15s,background 0.15s;z-index:2;padding:0;}
 .info-modal-close:hover{color:var(--text);background:var(--border2);}
+.pr-card.clickable{cursor:pointer;}
+.pr-card.clickable:hover,.pr-card.clickable:focus-visible{border-color:var(--accent);outline:none;}
+.hist-chart{position:relative;height:220px;margin-bottom:var(--sp-4);}
+.hist-note{font-size:13px;color:var(--text2);line-height:1.4;padding:var(--sp-3) 0;}
+.hist-sessions-title{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:var(--text2);margin-bottom:var(--sp-2);}
+.hist-session{display:flex;justify-content:space-between;align-items:baseline;gap:var(--sp-3);padding:var(--sp-3) 0;border-top:1px solid var(--border);}
+.hist-session-when{font-size:13px;color:var(--text2);flex-shrink:0;}
+.hist-session-sets{font-family:'DM Mono',monospace;font-size:14px;color:var(--text);text-align:right;line-height:1.5;}
 .info-section{margin-top:var(--sp-4);}
 .info-section-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--accent-text);margin-bottom:var(--sp-2);}
 .info-section-body{font-size:14px;color:var(--text);line-height:1.65;}
@@ -1169,6 +1177,14 @@ ul.info-section-body,.info-section-body ul{list-style:none;padding:0;margin:0;}
 </div>
 
 <!-- ===== EXERCISE INFO MODAL ===== -->
+<div class="info-modal-overlay" id="exHistSheet" onclick="if(event.target===this)closeExHistory()">
+  <div class="info-modal" role="dialog" aria-modal="true" aria-labelledby="exHistTitle">
+    <div class="info-modal-handle"></div>
+    <button class="info-modal-close" onclick="closeExHistory()" aria-label="Close">✕</button>
+    <div class="info-modal-title" id="exHistTitle"></div>
+    <div id="exHistBody"></div>
+  </div>
+</div>
 <div class="info-modal-overlay swap-sheet" id="swapSheet" onclick="if(event.target===this)closeSwapSheet()">
   <div class="info-modal" role="dialog" aria-modal="true" aria-labelledby="swapTitle">
     <div class="info-modal-handle"></div>
@@ -1754,7 +1770,7 @@ function bestRepsByWeight(exId,weeks){
 }
 function getAllPRs(){
   var prs={};var currentWeek=getActiveWeek();
-  historyExercises().forEach(function(ex){forEachSetOf(ex.id,function(w,day,d){if(!d.done)return;var isBW=BW_EXERCISES.has(ex.id);var val=isBW?(parseFloat(d.reps)||0):(parseFloat(d.weight)||0);if(!val)return;if(!prs[ex.id]||val>prs[ex.id].val){prs[ex.id]={label:(exerciseById(w,ex.id)||ex).label,day:dayLabelForWeek(w,day),val:val,isBW:isBW,week:w,isNew:w===currentWeek};}});});
+  historyExercises().forEach(function(ex){forEachSetOf(ex.id,function(w,day,d){if(!d.done)return;var isBW=BW_EXERCISES.has(ex.id);var val=isBW?(parseFloat(d.reps)||0):(parseFloat(d.weight)||0);if(!val)return;if(!prs[ex.id]||val>prs[ex.id].val){prs[ex.id]={id:ex.id,label:(exerciseById(w,ex.id)||ex).label,day:dayLabelForWeek(w,day),val:val,isBW:isBW,week:w,isNew:w===currentWeek};}});});
   // Rep PRs: best reps at the heaviest weight, and the best estimated 1RM across all weights.
   Object.keys(prs).forEach(function(id){var pr=prs[id];if(pr.isBW)return;
     var br=bestRepsByWeight(id),top=br[pr.val],best=null;
@@ -1764,6 +1780,61 @@ function getAllPRs(){
     pr.anyNew=!!(pr.isNew||pr.repsNew||pr.e1rmNew);});
   return prs;
 }
+// ── Exercise history sheet ──────────────────────────────────────────
+// Per-week top set and estimated 1RM for one lift, plus its last 5 sessions as weight × reps.
+function exerciseHistory(exId){
+  var weeks={},sessions={};
+  forEachSetOf(exId,function(w,day,d){
+    if(!d.done)return;var wt=parseFloat(d.weight)||0,r=parseFloat(d.reps)||0;if(!(wt>0||r>0))return;
+    var wk=weeks[w]||(weeks[w]={week:w,top:0,e1rm:0,reps:0});
+    if(wt>wk.top)wk.top=wt;var e=epley1RM(wt,r);if(e>wk.e1rm)wk.e1rm=e;if(r>wk.reps)wk.reps=r;
+    var key=w+'|'+day;(sessions[key]||(sessions[key]={week:w,day:day,sets:[]})).sets.push({w:wt,r:r});
+  });
+  var list=Object.keys(weeks).map(function(k){return weeks[k];}).sort(function(a,b){return a.week-b.week;});
+  var recent=Object.keys(sessions).map(function(k){return sessions[k];}).sort(function(a,b){return (b.week-a.week)||(a.day<b.day?1:-1);}).slice(0,5);
+  return {weeks:list,sessions:recent,hasWeight:list.some(function(x){return x.top>0;}),timed:TIMED_EXERCISES.has(exId)};
+}
+function exLabelFor(exId){var f=null;historyExercises().forEach(function(e){if(e.id===exId&&!f)f=e.label;});return f||exId;}
+function histSetText(st,timed){if(st.w>0)return st.r>0?st.w+' × '+st.r:st.w+' lb';return timed?st.r+'s':st.r+' reps';}
+var _chartWaiting=null,_exHistChart=null;
+// Chart.js loads on first use from the same CDN as the Progress tab.
+function withChartJs(ok,fail){
+  if(typeof Chart!=='undefined'){ok();return;}
+  if(_chartWaiting){_chartWaiting.push([ok,fail]);return;}
+  _chartWaiting=[[ok,fail]];var sc=document.createElement('script');
+  sc.src='https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js';
+  sc.onload=function(){var q=_chartWaiting;_chartWaiting=null;q.forEach(function(x){x[0]();});};
+  sc.onerror=function(){var q=_chartWaiting;_chartWaiting=null;q.forEach(function(x){if(x[1])x[1]();});};
+  document.head.appendChild(sc);
+}
+function openExHistory(exId){
+  var sheet=document.getElementById('exHistSheet');if(!sheet)return;
+  var h=exerciseHistory(exId),body=document.getElementById('exHistBody');
+  document.getElementById('exHistTitle').textContent=exLabelFor(exId);
+  if(!h.weeks.length){body.innerHTML='<div class="hist-note">No sets logged for this lift yet.</div>';}
+  else{
+    body.innerHTML='<div class="hist-chart" id="exHistChartWrap"><canvas id="exHistCanvas" role="img" aria-label="Weekly progress chart"></canvas></div>'
+      +'<div class="hist-sessions-title">Last '+h.sessions.length+' session'+(h.sessions.length===1?'':'s')+'</div>'
+      +h.sessions.map(function(se){return '<div class="hist-session"><div class="hist-session-when">Wk '+se.week+' · '+dayLabelForWeek(se.week,se.day)+'</div><div class="hist-session-sets">'+se.sets.map(function(st){return histSetText(st,h.timed);}).join(' · ')+'</div></div>';}).join('');
+  }
+  sheet.classList.add('open');var c=sheet.querySelector('.info-modal-close');if(c)c.focus();
+  // Draw once the sheet is open; Chart.js may already be loaded and call straight back.
+  if(h.weeks.length)withChartJs(function(){drawExHistChart(h);},function(){var w=document.getElementById('exHistChartWrap');if(w){w.className='hist-note';w.textContent='The chart needs a connection. Your sessions are listed below.';}});
+}
+function drawExHistChart(h){
+  var canvas=document.getElementById('exHistCanvas');if(!canvas||!document.getElementById('exHistSheet').classList.contains('open'))return;
+  if(_exHistChart){_exHistChart.destroy();_exHistChart=null;}
+  var labels=h.weeks.map(function(x){return 'Wk '+x.week;}),sets;
+  if(h.hasWeight)sets=[
+    {label:'Top set (lb)',data:h.weeks.map(function(x){return x.top||null;}),borderColor:'#3b82f6',backgroundColor:'#3b82f6',borderWidth:2,pointRadius:4,tension:0.3,spanGaps:true},
+    {label:'Est. 1RM (lb)',data:h.weeks.map(function(x){return x.e1rm?Math.round(x.e1rm):null;}),borderColor:'#34d399',backgroundColor:'#34d399',borderWidth:2,pointRadius:4,tension:0.3,spanGaps:true,borderDash:[5,4]}];
+  else sets=[{label:h.timed?'Best hold (s)':'Best reps',data:h.weeks.map(function(x){return x.reps||null;}),borderColor:'#3b82f6',backgroundColor:'#3b82f6',borderWidth:2,pointRadius:4,tension:0.3,spanGaps:true}];
+  var calm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches,tick={color:'#a1a1aa',font:{size:12}};
+  _exHistChart=new Chart(canvas,{type:'line',data:{labels:labels,datasets:sets},options:{responsive:true,maintainAspectRatio:false,animation:calm?false:undefined,
+    plugins:{legend:{display:sets.length>1,position:'bottom',labels:{color:'#a1a1aa',font:{size:12},boxWidth:14}}},
+    scales:{x:{ticks:tick,grid:{color:'rgba(255,255,255,0.04)'}},y:{ticks:tick,grid:{color:'rgba(255,255,255,0.06)'}}}}});
+}
+function closeExHistory(){var sh=document.getElementById('exHistSheet');if(sh)sh.classList.remove('open');if(_exHistChart){_exHistChart.destroy();_exHistChart=null;}}
 function getMuscleVolume(mode){
   var muscles={};var currentWeek=getActiveWeek();
   historyExercises().forEach(function(ex){var muscle=MUSCLE_MAP[ex.id]||'Other';forEachSetOf(ex.id,function(w,day,d){if(d.done)muscles[muscle]=(muscles[muscle]||0)+1;},mode==='week'?[currentWeek]:null);});return muscles;
@@ -1819,7 +1890,7 @@ function renderPRs(){
   var prs=getAllPRs();var container=document.getElementById('prsContainer');if(!container)return;
   var entries=Object.values(prs);if(!entries.length){container.innerHTML='<div class="log-empty"><div class="log-empty-icon">🏆</div><div>No sets logged yet.<br>Complete some workouts and your PRs will appear here.</div></div>';return;}
   entries.sort(function(a,b){return (b.anyNew-a.anyNew)||(b.val-a.val);});
-  container.innerHTML=entries.map(function(pr){var repLine=(!pr.isBW&&pr.topReps)?'<div class="pr-ex-day">Best at '+pr.val+' lb: '+pr.topReps+' reps'+(pr.e1rm?' · est. 1RM '+pr.e1rm+' lb':'')+'</div>':'';return '<div class="pr-card'+(pr.anyNew?' new-pr':'')+'"><div style="flex:1;"><div class="pr-ex-name">'+pr.label+'</div><div class="pr-ex-day">'+pr.day+' · '+weekName(pr.week)+'</div>'+repLine+'</div><div class="pr-val">'+pr.val+'<span>'+(pr.isBW?'reps':'lbs')+'</span></div>'+(pr.anyNew?'<div class="pr-new-badge">NEW PR</div>':'')+'</div>';}).join('');
+  container.innerHTML=entries.map(function(pr){var repLine=(!pr.isBW&&pr.topReps)?'<div class="pr-ex-day">Best at '+pr.val+' lb: '+pr.topReps+' reps'+(pr.e1rm?' · est. 1RM '+pr.e1rm+' lb':'')+'</div>':'';return '<div class="pr-card clickable'+(pr.anyNew?' new-pr':'')+'" role="button" tabindex="0" onclick="openExHistory(\''+pr.id+'\')" onkeydown="if(event.key===\'Enter\')openExHistory(\''+pr.id+'\')"><div style="flex:1;"><div class="pr-ex-name">'+pr.label+'</div><div class="pr-ex-day">'+pr.day+' · '+weekName(pr.week)+'</div>'+repLine+'</div><div class="pr-val">'+pr.val+'<span>'+(pr.isBW?'reps':'lbs')+'</span></div>'+(pr.anyNew?'<div class="pr-new-badge">NEW PR</div>':'')+'</div>';}).join('');
 }
 function renderMuscles(){
   var muscles=getMuscleVolume(muscleRange);var container=document.getElementById('muscleContainer');if(!container)return;
@@ -2086,7 +2157,7 @@ function renderSessionExercise(idx){
     var isFirst=navIdx===1;var isLast=navIdx===session.exercises.length;var prevNav=navIdx-1;var nextNav=navIdx+1;
     var nextHTML=!isLast?'<div class="session-next-preview" style="cursor:pointer;" onclick="renderSessionNav('+(navIdx+1)+')"><div class="session-next-label">Up next</div><div class="session-next-name">'+session.exercises[idx+1].label+' · '+targetText(EX_PRESCRIPTIONS[session.exercises[idx+1].id],session.exercises[idx+1],session.week)+'</div></div>':!hasCardio()?'<div class="session-next-preview" style="cursor:pointer;" onclick="endSession()"><div class="session-next-label">Up next</div><div class="session-next-name" style="color:var(--done-text)">✓ Finish workout</div></div>':'<div class="session-next-preview" style="cursor:pointer;" onclick="renderSessionNav('+(session.exercises.length+1)+')"><div class="session-next-label">Up next</div><div class="session-next-name" style="color:var(--done-text)">🚶 Cardio Finisher</div></div>';
     var navRow='<div class="session-ex-nav-row"><button class="session-ex-arrow" onclick="renderSessionNav('+prevNav+')">←</button><div class="session-ex-count">Exercise '+(idx+1)+' of '+session.exercises.length+'</div><button class="session-ex-arrow" onclick="renderSessionNav('+nextNav+')">→</button></div>';
-    var exNameRow='<div class="session-context-kicker">Current exercise</div><div class="session-ex-name-row"><div class="session-ex-name">'+ex.label+'</div><button class="session-ex-info-btn" onclick="showExInfo(\''+ex.id+'\',\''+ex.label+'\')">ℹ</button>'+(ex.slot&&(findSlot(week,day,ex.slot)||{}).alts?swapBtnHTML(day,ex.slot,'session',ex.label):'')+'</div>';
+    var exNameRow='<div class="session-context-kicker">Current exercise</div><div class="session-ex-name-row"><div class="session-ex-name">'+ex.label+'</div><button class="session-ex-info-btn" onclick="showExInfo(\''+ex.id+'\',\''+ex.label+'\')">ℹ</button><button class="session-ex-info-btn session-ex-hist-btn" onclick="openExHistory(\''+ex.id+'\')" aria-label="Exercise history" title="Exercise history"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></button>'+(ex.slot&&(findSlot(week,day,ex.slot)||{}).alts?swapBtnHTML(day,ex.slot,'session',ex.label):'')+'</div>';
     var body=document.getElementById('sessionBody');if(body)body.innerHTML='<div class="session-ex-card"><div class="session-ex-header">'+navRow+exNameRow+'<div class="session-ex-prescription">'+targetText(EX_PRESCRIPTIONS[ex.id],ex,session.week)+' · Rest '+(ex.rest||60)+'s</div></div>'+suggHTML+setsHTML+'</div><div id="sessionRestZone"></div>'+nextHTML;
     if(session.restRemaining>0||session.restActive){_renderRestZone();}
     if(holdPh)for(var hs=0;hs<setsFor(ex,week);hs++)if(phaseTimerRunning('hold-'+ex.id+'-'+hs))paintPhaseTimer('hold-'+ex.id+'-'+hs);
@@ -2487,7 +2558,7 @@ function chooseSwap(altEx){
     buildSessionNav();if(i>=0)renderSessionNav(i+1);
   }else{var btn=document.querySelector('.week-tab[data-day="'+c.day+'"]');if(btn)showDay(c.day,btn);renderDay();}
 }
-document.addEventListener('keydown',function(e){if(e.key==='Escape'&&_swapCtx)closeSwapSheet();});
+document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;if(_swapCtx)closeSwapSheet();var hs=document.getElementById('exHistSheet');if(hs&&hs.classList.contains('open'))closeExHistory();});
 // ----- Hold timers (timed core exercises in workout mode) -----
 // '2 × 20 sec/side' -> Left 20, switch, Right 20 · '3 × 30–40 sec' -> Hold 40 (top of range) · reps -> null.
 function holdPhases(text){var m=/(\d+)(?:\s*[–-]\s*(\d+))?\s*sec/.exec(text||'');if(!m)return null;

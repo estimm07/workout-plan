@@ -327,6 +327,74 @@ const tests = {
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   },
+  async t11(b) {
+    console.log('t11 exercise history sheet');
+    const { page, ctx, errs } = await fresh(b);
+    // Chart.js comes from a CDN: stub it and record what the sheet asks it to draw.
+    await page.route(/cdnjs/, r => r.fulfill({ contentType: 'text/javascript', body: 'window.__charts=[];window.__destroyed=0;window.Chart=function(el,cfg){window.__charts.push(cfg);this.destroy=function(){window.__destroyed++;};};' }));
+    const seed = logs => page.evaluate(logs => {
+      localStorage.clear(); localStorage.setItem('planTimeline', JSON.stringify([{ plan: 'full-body', start: 1 }])); localStorage.setItem('lastSetup', 'home'); _exCache = {};
+      logs.forEach(l => saveSet(l[0], l[4] || 'd1', l[5] || 'goblet-squat', l[1], l[2] === null ? '' : String(l[2]), true, String(l[3]), ''));
+      activeWeek = 7;
+    }, logs);
+    await seed([[1, 0, 30, 12], [1, 1, 30, 12], [2, 0, 35, 10], [3, 0, 35, 12], [3, 1, 35, 11]]);
+    await page.evaluate(() => openExHistory('goblet-squat'));
+    await page.waitForFunction(() => window.__charts && window.__charts.length === 1);
+    ok(await page.evaluate(() => document.getElementById('exHistSheet').classList.contains('open')), 'sheet opens');
+    ok((await page.textContent('#exHistTitle')).includes('Goblet Squat'), 'title is the lift');
+    const cfg = await page.evaluate(() => { const c = __charts[0]; return { type: c.type, labels: c.data.labels, sets: c.data.datasets.map(d => [d.label, d.data]) }; });
+    ok(cfg.type === 'line' && JSON.stringify(cfg.labels) === '["Wk 1","Wk 2","Wk 3"]', 'line chart, one point per week ' + cfg.labels);
+    ok(JSON.stringify(cfg.sets[0]) === '["Top set (lb)",[30,35,35]]', 'top-set weight per week ' + JSON.stringify(cfg.sets[0]));
+    ok(JSON.stringify(cfg.sets[1]) === '["Est. 1RM (lb)",[42,47,49]]', 'Epley 1RM per week ' + JSON.stringify(cfg.sets[1]));
+    const rows = await page.$$eval('.hist-session', r => r.map(x => x.textContent));
+    ok(rows.length === 3 && /Wk 3/.test(rows[0]) && /35 × 12 · 35 × 11/.test(rows[0]) && /Wk 1/.test(rows[2]), 'sessions newest first as weight × reps ' + JSON.stringify(rows[0]));
+    await page.click('#exHistSheet .info-modal-close');
+    ok(await page.evaluate(() => !document.getElementById('exHistSheet').classList.contains('open') && __destroyed === 1), 'close button closes and frees the chart');
+    await page.evaluate(() => openExHistory('goblet-squat'));
+    await page.waitForFunction(() => __charts.length === 2);
+    await page.keyboard.press('Escape');
+    ok(await page.evaluate(() => !document.getElementById('exHistSheet').classList.contains('open')), 'escape closes');
+    // only the last 5 sessions are listed
+    await seed([1, 2, 3, 4, 5, 6, 7].map(w => [w, 0, 30 + w, 10]));
+    await page.evaluate(() => openExHistory('goblet-squat'));
+    ok((await page.$$('.hist-session')).length === 5 && /Wk 7/.test(await page.textContent('.hist-session')), 'last 5 sessions only');
+    await page.evaluate(() => closeExHistory());
+    // from the PRs list
+    await page.evaluate(() => { showSection('progress', document.querySelector('[onclick*="showSection(\'progress\'"]')); showProgTab('prs', null); renderPRs(); });
+    await page.click('#prsContainer .pr-card');
+    ok(/Goblet Squat/.test(await page.textContent('#exHistTitle')) && await page.evaluate(() => document.getElementById('exHistSheet').classList.contains('open')), 'tapping a PR card opens its history');
+    await page.evaluate(() => closeExHistory());
+    // from workout mode
+    await page.evaluate(() => { startSession('d1'); renderSessionNav(1); });
+    await page.click('.session-ex-card .session-ex-hist-btn');
+    ok(/Goblet Squat/.test(await page.textContent('#exHistTitle')) && await page.evaluate(() => document.getElementById('exHistSheet').classList.contains('open')), 'history button in workout mode');
+    await page.evaluate(() => closeExHistory());
+    // nothing logged
+    await page.evaluate(() => openExHistory('rdl'));
+    ok(/No sets logged/.test(await page.textContent('#exHistBody')), 'empty state');
+    await page.evaluate(() => closeExHistory());
+    // bodyweight lift charts reps
+    await seed([[1, 0, null, 8, 'd3', 'pullups'], [2, 0, null, 10, 'd3', 'pullups']]);
+    const before = await page.evaluate(() => __charts.length);
+    await page.evaluate(() => openExHistory('pullups'));
+    await page.waitForFunction(n => __charts.length === n + 1, before);
+    const bw = await page.evaluate(() => { const c = __charts[__charts.length - 1]; return c.data.datasets.map(d => [d.label, d.data]); });
+    ok(bw.length === 1 && JSON.stringify(bw[0]) === '["Best reps",[8,10]]', 'bodyweight lift charts reps ' + JSON.stringify(bw));
+    ok(/8 reps/.test(await page.textContent('.hist-session-sets')) || /10 reps/.test(await page.textContent('.hist-session-sets')), 'bodyweight sets shown as reps');
+    await page.evaluate(() => closeExHistory());
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    // offline: chart fails, list still shown
+    const c2 = await b.newContext(); const p2 = await c2.newPage();
+    await p2.route(/jsdelivr/, r => r.fulfill({ contentType: 'text/javascript', body: 'window.supabase={createClient:function(){return {auth:{getSession:function(){return Promise.resolve({data:{session:null}});}}};}};' }));
+    await p2.route(/cdnjs/, r => r.abort());
+    await p2.addInitScript(() => { if (!sessionStorage.getItem('init')) { localStorage.clear(); localStorage.setItem('planTimeline', JSON.stringify([{ plan: 'full-body', start: 1 }])); localStorage.setItem('lastSetup', 'home'); sessionStorage.setItem('init', '1'); } });
+    await p2.goto(URL); await p2.waitForTimeout(200);
+    await p2.evaluate(() => { hideLoginScreen(); initApp(); buildTrackers(); renderDay(); saveSet(1, 'd1', 'goblet-squat', 0, '30', true, '12', ''); openExHistory('goblet-squat'); });
+    await p2.waitForSelector('#exHistChartWrap.hist-note');
+    ok(/needs a connection/.test(await p2.textContent('#exHistChartWrap')) && (await p2.$$('.hist-session')).length === 1, 'offline: message shown, sessions still listed');
+    await c2.close();
+    await ctx.close();
+  },
   async t7(b) {
     console.log('t7 no wake lock support');
     const { page, ctx, errs } = await fresh(b);
