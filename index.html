@@ -347,6 +347,7 @@ select::-ms-expand{display:none;}
 .session-prev-val.has-val{color:var(--text2);}
 .session-weight-input{font-family:'DM Mono',monospace;font-size:17px;width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r-sm);color:var(--text);padding:9px 6px;outline:none;text-align:center;transition:border-color 0.15s;}
 .session-weight-input:focus{border-color:var(--accent);}
+.session-weight-input.prefilled{color:var(--text2);font-style:italic;}
 .session-weight-input::placeholder{color:rgba(255,255,255,0.35);}
 .session-done-btn{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--border2);background:none;color:var(--text2);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;margin:0 auto;transition:border-color 0.15s,background 0.15s,color 0.15s;}
 .session-done-btn:hover{border-color:var(--done-text);color:var(--done-text);}
@@ -2002,6 +2003,17 @@ function getSuggestedWeight(day,exId,numSets,week){
   if(allDone){var next=roundTo5(avgWeight+increment);return {weight:next,label:'Try '+next+' lbs (+5) — own the top of your rep range first'};}
   else{return {weight:avgWeight,label:'Repeat '+avgWeight+' lbs — hit the full rep range before moving up'};}
 }
+// One-tap logging: what to show in a blank set row. Weight: the suggestion, else the previous set
+// this session, else the same set last time. Reps: the previous set this session, else last time.
+// Rows already logged (or with their own values) are left alone.
+function setPrefill(cur,prev,sugg,prevW,prevR){
+  var w=cur.weight||'',r=cur.reps||'',wPre=false,rPre=false;
+  if(!cur.done){
+    if(!w){var cw=(sugg&&sugg.weight>0)?String(sugg.weight):(prevW||prev.weight||'');if(cw){w=cw;wPre=true;}}
+    if(!r){var cr=prevR||prev.reps||'';if(cr){r=cr;rPre=true;}}
+  }
+  return {weight:w,reps:r,wPre:wPre,rPre:rPre};
+}
 function renderSessionExercise(idx){
   try{
     var ex=session.exercises[idx];if(!ex)return;var week=session.week,day=session.day;var prevWeek=Math.max(1,week-1);var navIdx=idx+1;
@@ -2011,7 +2023,7 @@ function renderSessionExercise(idx){
     if(holdPh)setsHTML='<div class="session-set-cols"><div class="session-col-label">Set</div><div class="session-col-label">Last Wk</div><div class="session-col-label">Hold</div><div class="session-col-label">Timer</div><div class="session-col-label"></div></div>';
     for(var s=0;holdPh&&s<setsFor(ex,week);s++){var cur=loadSet(week,day,ex.id,s),prev=loadSet(prevWeek,day,ex.id,s),key='hold-'+ex.id+'-'+s;
       setsHTML+='<div class="session-set-row hold-row'+(cur.done?' done-row':'')+'" id="srow-'+ex.id+'-'+s+'" data-timer-key="'+key+'"><div class="session-set-num">'+(s+1)+'</div><div class="session-prev-val'+(prev.reps?' has-val':'')+'">'+(prev.reps?prev.reps+'s':'—')+'</div><div class="pt-display hold-display">'+holdIdleHTML(holdPh,cur)+'</div><button class="wu-timer-btn pt-btn" onclick="startHoldTimer(\''+ex.id+'\','+s+')">'+(phaseTimerRunning(key)?'STOP':'START')+'</button><button class="session-done-btn'+(cur.done?' done':'')+'" id="sdone-'+ex.id+'-'+s+'" onclick="toggleSessionSet(\''+day+'\',\''+ex.id+'\','+s+','+(ex.rest||60)+','+(s<setsFor(ex,week)-1)+')">✓</button></div>';}
-    for(var s=0;!holdPh&&s<setsFor(ex,week);s++){var cur=loadSet(week,day,ex.id,s);var prev=loadSet(prevWeek,day,ex.id,s);var prevDisplay=prev.weight?prev.weight+'lb':'—';setsHTML+='<div class="session-set-row'+(cur.done?' done-row':'')+'" id="srow-'+ex.id+'-'+s+'"><div class="session-set-num">'+(s+1)+'</div><div class="session-prev-val'+(prev.weight?' has-val':'')+'">'+prevDisplay+'</div><input type="number" class="session-weight-input" id="sreps-'+ex.id+'-'+s+'" placeholder="reps" min="0" step="1" value="'+(cur.reps||'')+'" oninput="saveSessionReps(\''+day+'\',\''+ex.id+'\','+s+',this.value)"/><input type="number" class="session-weight-input" id="sinp-'+ex.id+'-'+s+'" placeholder="lbs" min="0" step="2.5" value="'+(cur.weight||'')+'" oninput="saveSessionSet(\''+day+'\',\''+ex.id+'\','+s+',this.value,document.getElementById(\'sdone-'+ex.id+'-'+s+'\').classList.contains(\'done\'))"/><button class="session-done-btn'+(cur.done?' done':'')+'" id="sdone-'+ex.id+'-'+s+'" onclick="toggleSessionSet(\''+day+'\',\''+ex.id+'\','+s+','+(ex.rest||60)+','+(s<setsFor(ex,week)-1)+')">✓</button></div>';}
+    var lastW='',lastR='';for(var s=0;!holdPh&&s<setsFor(ex,week);s++){var cur=loadSet(week,day,ex.id,s);var prev=loadSet(prevWeek,day,ex.id,s);var pf=setPrefill(cur,prev,suggestion,lastW,lastR);if(pf.weight)lastW=pf.weight;if(pf.reps)lastR=pf.reps;var prevDisplay=prev.weight?prev.weight+'lb':'—';setsHTML+='<div class="session-set-row'+(cur.done?' done-row':'')+'" id="srow-'+ex.id+'-'+s+'"><div class="session-set-num">'+(s+1)+'</div><div class="session-prev-val'+(prev.weight?' has-val':'')+'">'+prevDisplay+'</div><input type="number" class="session-weight-input'+(pf.rPre?' prefilled':'')+'" id="sreps-'+ex.id+'-'+s+'" placeholder="reps" min="0" step="1" value="'+pf.reps+'" oninput="this.classList.remove(\'prefilled\');saveSessionReps(\''+day+'\',\''+ex.id+'\','+s+',this.value)"/><input type="number" class="session-weight-input'+(pf.wPre?' prefilled':'')+'" id="sinp-'+ex.id+'-'+s+'" placeholder="lbs" min="0" step="2.5" value="'+pf.weight+'" oninput="this.classList.remove(\'prefilled\');saveSessionSet(\''+day+'\',\''+ex.id+'\','+s+',this.value,document.getElementById(\'sdone-'+ex.id+'-'+s+'\').classList.contains(\'done\'))"/><button class="session-done-btn'+(cur.done?' done':'')+'" id="sdone-'+ex.id+'-'+s+'" onclick="toggleSessionSet(\''+day+'\',\''+ex.id+'\','+s+','+(ex.rest||60)+','+(s<setsFor(ex,week)-1)+')">✓</button></div>';}
     var isFirst=navIdx===1;var isLast=navIdx===session.exercises.length;var prevNav=navIdx-1;var nextNav=navIdx+1;
     var nextHTML=!isLast?'<div class="session-next-preview" style="cursor:pointer;" onclick="renderSessionNav('+(navIdx+1)+')"><div class="session-next-label">Up next</div><div class="session-next-name">'+session.exercises[idx+1].label+' · '+targetText(EX_PRESCRIPTIONS[session.exercises[idx+1].id],session.exercises[idx+1],session.week)+'</div></div>':!hasCardio()?'<div class="session-next-preview" style="cursor:pointer;" onclick="endSession()"><div class="session-next-label">Up next</div><div class="session-next-name" style="color:var(--done-text)">✓ Finish workout</div></div>':'<div class="session-next-preview" style="cursor:pointer;" onclick="renderSessionNav('+(session.exercises.length+1)+')"><div class="session-next-label">Up next</div><div class="session-next-name" style="color:var(--done-text)">🚶 Cardio Finisher</div></div>';
     var navRow='<div class="session-ex-nav-row"><button class="session-ex-arrow" onclick="renderSessionNav('+prevNav+')">←</button><div class="session-ex-count">Exercise '+(idx+1)+' of '+session.exercises.length+'</div><button class="session-ex-arrow" onclick="renderSessionNav('+nextNav+')">→</button></div>';
@@ -2027,6 +2039,7 @@ function toggleSessionSet(day,exId,setIdx,restSecs,hasNextSet){
   var inp=document.getElementById('sinp-'+exId+'-'+setIdx);var repsInp=document.getElementById('sreps-'+exId+'-'+setIdx);var btn=document.getElementById('sdone-'+exId+'-'+setIdx);var row=document.getElementById('srow-'+exId+'-'+setIdx);if(!btn)return;
   var done=!btn.classList.contains('done');btn.classList.toggle('done',done);if(row)row.classList.toggle('done-row',done);
   var curSet=loadSet(session.week,day,exId,setIdx),curRpe=curSet.rpe||'';saveSet(session.week,day,exId,setIdx,inp?inp.value:(curSet.weight||''),done,repsInp?repsInp.value:(curSet.reps||''),curRpe);
+  if(done){if(inp)inp.classList.remove('prefilled');if(repsInp)repsInp.classList.remove('prefilled');}
   updateSessionVolume();buildSessionNav();var pills=document.querySelectorAll('.session-ex-pill');if(pills[session.currentExIdx])pills[session.currentExIdx].classList.add('active');
   if(done){showRpePopup(day,exId,setIdx,restSecs,hasNextSet);}
 }
