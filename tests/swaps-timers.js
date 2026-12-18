@@ -439,6 +439,59 @@ const tests = {
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   },
+  async t13(b) {
+    console.log('t13 confirm Finish');
+    const { page, ctx, errs } = await fresh(b);
+    const open = () => page.evaluate(() => document.getElementById('finishSheet').classList.contains('open'));
+    const ended = () => page.evaluate(() => !!document.querySelector('#sessionBody .session-summary'));
+    const planned = () => page.evaluate(() => session.exercises.reduce((n, e) => n + setsFor(e, session.week), 0));
+    await page.evaluate(() => startSession('d1'));
+    const total = await planned();
+    // nothing ticked: all sets are left
+    await page.click('.session-end-btn');
+    ok(await open() && !(await ended()), 'Finish opens the sheet and does not end the workout');
+    ok((await page.textContent('#finishTitle')) === 'Finish with ' + total + ' sets left?', 'title counts every unticked set: ' + (await page.textContent('#finishTitle')));
+    ok(await page.evaluate(() => document.activeElement && document.activeElement.id === 'finishKeep'), 'Keep going has focus');
+    await page.click('#finishKeep');
+    ok(!(await open()) && !(await ended()), 'Keep going closes the sheet, workout continues');
+    await page.click('.session-end-btn');
+    await page.keyboard.press('Escape');
+    ok(!(await open()) && !(await ended()), 'Escape = Keep going');
+    await page.click('.session-end-btn');
+    await page.mouse.click(5, 5);
+    ok(!(await open()) && !(await ended()), 'tapping outside = Keep going');
+    // tick one set: one fewer
+    await page.evaluate(() => { renderSessionNav(1); });
+    await page.fill('#sinp-goblet-squat-0', '30'); await page.fill('#sreps-goblet-squat-0', '12');
+    await page.click('#sdone-goblet-squat-0');
+    await page.click('.session-end-btn');
+    ok((await page.textContent('#finishTitle')) === 'Finish with ' + (total - 1) + ' sets left?', 'count drops as sets are ticked');
+    await page.click('#finishKeep');
+    // exactly one left: singular
+    await page.evaluate(() => { let skip = true; session.exercises.forEach(ex => { for (let s = 0; s < setsFor(ex, session.week); s++) { if (ex.id === 'goblet-squat' && s === 1 && skip) { skip = false; continue; } saveSet(session.week, 'd1', ex.id, s, '20', true, '10', ''); } }); });
+    await page.click('.session-end-btn');
+    ok((await page.textContent('#finishTitle')) === 'Finish with 1 set left?', 'singular: ' + (await page.textContent('#finishTitle')));
+    // Up next / cardio entry points ask too
+    await page.click('#finishKeep');
+    await page.evaluate(() => renderSessionNav(session.exercises.length));
+    const entry = await page.$('#sessionBody [onclick*="requestFinish"]');
+    ok(!!entry, 'last exercise has a finish shortcut');
+    if (entry) { await entry.click(); ok(await open() && !(await ended()), 'the shortcut asks too'); await page.click('#finishKeep'); }
+    // confirm
+    await page.click('.session-end-btn');
+    await page.click('.confirm-btn.destructive');
+    ok(await ended() && !(await open()), 'Finish in the sheet ends the workout and shows the summary');
+    ok(await page.evaluate(() => loadDuration(session.week, 'd1') >= 1), 'duration saved');
+    // after the summary, nothing to confirm
+    await page.evaluate(() => requestFinish());
+    ok(!(await open()), 'no sheet over the summary');
+    // everything ticked: no sheet
+    await page.evaluate(() => { closeSession(); startSession('d1'); session.exercises.forEach(ex => { for (let s = 0; s < setsFor(ex, session.week); s++) saveSet(session.week, 'd1', ex.id, s, '20', true, '10', ''); }); });
+    await page.click('.session-end-btn');
+    ok(!(await open()) && await ended(), 'all sets ticked: finishes straight away');
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
   async t7(b) {
     console.log('t7 no wake lock support');
     const { page, ctx, errs } = await fresh(b);

@@ -292,7 +292,7 @@ Twenty-four changes: three priority tiers plus a design pass. Hand Claude Code t
 - [x] **8. Bigger tap targets and text in workout mode**
   - Why: targets are 28–36 px and labels are 9–11 px; Apple's minimum is 44 pt.
   - Change: at least 44 × 44 px for the set ✓, warm-up ✓, START buttons and Finish. Labels at least 12 px.
-- [ ] **9. Confirm Finish**
+- [x] **9. Confirm Finish**
   - Why: one tap ends the workout.
   - Change: if any planned sets are unticked, show an in-app sheet: "Finish with N sets left?" with Finish and Keep going.
 - [ ] **10. Split the hip warm-up and add a hip cool-down (Full Body plan)**
