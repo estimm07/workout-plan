@@ -9,6 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="FORGE"/>
 <meta name="theme-color" content="#0a0a0b"/>
 <link rel="apple-touch-icon" href="FORGE.png"/>
+<link rel="manifest" href="manifest.webmanifest"/>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -3246,6 +3247,8 @@ showSubSection=function(id){_origSSRM(id);if(id==='recoverymode')renderRecoveryM
 var SUPA_URL='https://zvcpzvxngfijqzluwyxc.supabase.co';
 var SUPA_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp2Y3B6dnhuZ2ZpanF6bHV3eXhjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ4ODA2MzQsImV4cCI6MjA5MDQ1NjYzNH0.zFXTkKPTcmJgal1KoPtSr_7Q6dk7Bd6OZT--KyBoa4I';
 var supaClient=null;var currentUser=null;var syncPending=false;
+// Offline support: saves the app and its CDN files so it opens with poor signal (needs https or localhost).
+try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}catch(e){}
 function initSupabase(){try{supaClient=supabase.createClient(SUPA_URL,SUPA_KEY);}catch(e){console.error('Supabase init failed:',e);}}
 function showSyncIndicator(msg){var el=document.getElementById('syncIndicator');if(el){el.textContent=msg||'↑ syncing';el.style.display='block';}}
 function hideSyncIndicator(){var el=document.getElementById('syncIndicator');if(el)el.style.display='none';}

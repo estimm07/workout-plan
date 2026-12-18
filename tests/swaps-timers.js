@@ -765,6 +765,50 @@ const tests = {
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   },
+  async t20(b) {
+    console.log('t20 offline support');
+    const http = require('http'), fs = require('fs'), path = require('path');
+    const root = path.join(__dirname, '..');
+    const types = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+    const srv = http.createServer((q, res) => { const f = path.join(root, q.url === '/' ? 'index.html' : q.url.split('?')[0]); fs.readFile(f, (e, d) => { if (e) { res.writeHead(404); res.end(); } else { res.writeHead(200, { 'content-type': types[path.extname(f)] || 'text/plain' }); res.end(d); } }); });
+    await new Promise(r => srv.listen(0, r));
+    const base = 'http://localhost:' + srv.address().port + '/';
+    try {
+      const ctx = await b.newContext({ serviceWorkers: 'allow' });
+      const errs = [];
+      const page = await ctx.newPage();
+      page.on('pageerror', e => { if (!/reading 'auth'/.test(String(e))) errs.push(String(e)); });
+      await ctx.route(/jsdelivr|cdnjs|googleapis|gstatic|supabase\.co/, r => r.fulfill({ contentType: /css/.test(r.request().url()) ? 'text/css' : 'text/javascript', body: /jsdelivr/.test(r.request().url()) ? 'window.supabase={createClient:function(){return {auth:{getSession:function(){return Promise.resolve({data:{session:null}});}}};}};' : '' }));
+      await page.addInitScript(() => { if (!sessionStorage.getItem('init')) { localStorage.clear(); localStorage.setItem('planTimeline', JSON.stringify([{ plan: 'full-body', start: 1 }])); localStorage.setItem('lastSetup', 'home'); sessionStorage.setItem('init', '1'); } });
+      await page.goto(base); await page.waitForTimeout(200);
+      // manifest is linked and valid
+      let r = await page.evaluate(async () => { var l = document.querySelector('link[rel=manifest]'); var m = l ? await (await fetch(l.href)).json() : null; return { link: !!l, name: m && m.name, display: m && m.display, icons: m && m.icons.map(function (i) { return i.sizes; }).join(), start: m && m.start_url }; });
+      ok(r.link && r.name === 'FORGE' && r.display === 'standalone' && r.icons === '192x192,512x512', 'manifest linked and valid ' + JSON.stringify(r));
+      const icons = await page.evaluate(async () => { var a = await fetch('icon-192.png'), c = await fetch('icon-512.png'); return a.ok && c.ok; });
+      ok(icons, 'icons are served');
+      // the worker installs and saves the app
+      await page.evaluate(() => navigator.serviceWorker.ready);
+      await page.waitForFunction(async () => { var k = await caches.keys(); if (!k.length) return false; var c = await caches.open(k[0]); return !!(await c.match('index.html')); }, null, { timeout: 8000 });
+      r = await page.evaluate(async () => { var k = await caches.keys(); var c = await caches.open(k[0]); var keys = (await c.keys()).map(function (x) { return new URL(x.url).pathname + (new URL(x.url).host); }); return { names: k, keys: keys.join() }; });
+      ok(r.names.length === 1 && /index\.html/.test(r.keys) && /FORGE\.png/.test(r.keys) && /manifest\.webmanifest/.test(r.keys), 'app files are saved ' + r.keys);
+      // reload once under the worker so the page is controlled, then go offline
+      await page.reload(); await page.waitForTimeout(300);
+      ok(await page.evaluate(() => !!navigator.serviceWorker.controller), 'page is controlled by the worker');
+      await ctx.setOffline(true);
+      await page.reload(); await page.waitForTimeout(300);
+      await page.evaluate(() => { hideLoginScreen(); initApp(); buildTrackers(); renderDay(); });
+      r = await page.evaluate(() => { startSession('d1'); renderSessionNav(1); return { title: document.title, ex: document.querySelector('.session-ex-name') && document.querySelector('.session-ex-name').textContent }; });
+      ok(/FORGE|Forge/i.test(r.title) && r.ex, 'offline: app opens and a workout starts ' + JSON.stringify(r));
+      await page.evaluate(() => { saveSet(1, 'd1', EXERCISES.d1[0].id, 0, '45', true, '10', ''); });
+      ok(await page.evaluate(() => loadSet(1, 'd1', EXERCISES.d1[0].id, 0).done), 'offline: sets log locally');
+      await ctx.setOffline(false);
+      // worker never handles writes or other hosts
+      const src = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+      ok(/req\.method !== 'GET'\) return/.test(src) && !/supabase\.co/.test(src.replace(/\/\/.*$/gm, '')), 'worker skips writes and never caches the Supabase API');
+      ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+      await ctx.close();
+    } finally { srv.close(); }
+  },
   async t7(b) {
     console.log('t7 no wake lock support');
     const { page, ctx, errs } = await fresh(b);

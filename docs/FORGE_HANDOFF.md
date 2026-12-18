@@ -343,7 +343,7 @@ Twenty-four changes: three priority tiers plus a design pass. Hand Claude Code t
 - [ ] **16. Put the 35-test regression suite in the repo**
   - Why: it lives outside the repo (`forge-regression-test/scripts/run-tests.js`), so Claude Code can't run it.
   - Change: copy it into `tests/` and document both test commands in `README.md`.
-- [ ] **17. Offline support (low priority)**
+- [x] **17. Offline support (low priority)**
   - Change: a web app manifest and a small service worker that caches `index.html` and the CDN files, so the app opens with poor signal at a commercial gym.
 
 ### Design pass — apply the Visual design system
