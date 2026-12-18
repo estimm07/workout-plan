@@ -350,7 +350,7 @@ Twenty-four changes: three priority tiers plus a design pass. Hand Claude Code t
 
 Do these in order. Each one touches most of the CSS, so commit after each and check Workouts, workout mode and Progress on an iPhone before moving on.
 
-- [ ] **18. Type scale tokens**
+- [x] **18. Type scale tokens**
   - Change: add the seven `--fs-*` tokens to `:root` and map every `font-size` in the file to one of them, using the "Replaces today" column. Drop `font-weight:650`.
   - Done when: searching the file for `font-size:` followed by a number finds only the token definitions.
 - [ ] **19. Font roles and sentence case**
