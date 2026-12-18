@@ -359,7 +359,7 @@ Do these in order. Each one touches most of the CSS, so commit after each and ch
   - Change: add an inline SVG sprite of the Tabler icons in the mapping table (MIT license; note it in a comment) and a small helper that returns an icon by name. Replace the emoji in plan blocks, recovery items and the swap button, and add icons to the tab bar.
   - Where: the `emoji` and `icon` fields in the plan definitions, the plan block rendering (`planBlockHTML`, `planItemHTML`) and the nav bar.
   - Done when: no emoji appears in the app's interface.
-- [ ] **21. Components, radii and contrast**
+- [x] **21. Components, radii and contrast**
   - Change: build the four button variants, the 56 px set row, cards and bottom sheets to spec and replace the one-off styles. Remove the stray 1, 2, 4, 16 and 20 px radii. Stop using `--text3` for readable text. Covers item 8 (tap targets) if done first.
 - [ ] **22. Reduce Motion**
   - Change: wrap transitions and animations in a `prefers-reduced-motion` check so they turn off when Reduce Motion is on.
