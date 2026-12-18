@@ -563,7 +563,7 @@ const tests = {
       for (var i = 0; i < rows.length; i++) rows[i].classList.add('cd-done');
       checkCooldownHips();
       var st = JSON.parse(localStorage.getItem('hips:' + ds) || 'null');
-      out.full = !!(st && st.c === 1 && st.d.every(Boolean));
+      out.full = !!(st && st.c === 1 && st.d.slice(0, 7).every(Boolean)); // stretch moves only; the strength finish is t31
       return out;
     });
     ok(r.n === 4, 'summary has 4 hip rows ' + r.n);
@@ -573,7 +573,7 @@ const tests = {
     await ctx.close();
   },
   async t16(b) {
-    console.log('t16 Daily Hips: seven moves, Morning reset, morning stiffness');
+    console.log('t16 Daily Hips: nine moves, Morning reset, morning stiffness');
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
     const page = await ctx.newPage();
     const errs = [];
@@ -583,10 +583,10 @@ const tests = {
     await page.addInitScript(() => { if (!sessionStorage.getItem('init')) { localStorage.clear(); localStorage.setItem('planTimeline', JSON.stringify([{ plan: 'full-body', start: 1 }])); localStorage.setItem('lastSetup', 'home'); sessionStorage.setItem('init', '1'); } });
     await page.goto(URL); await page.waitForTimeout(200);
     await page.evaluate(() => { hideLoginScreen(); initApp(); buildTrackers(); renderDay(); openHips(); });
-    // seven moves with timers where they should have them
+    // nine moves (seven stretches + the t31 strength finish) with timers where they should have them
     let r = await page.evaluate(() => ({ ids: HIP_DAILY.join(), rows: document.querySelectorAll('#hipsList .wu-row').length, timers: document.querySelectorAll('#hipsList .pt-btn').length, back: JSON.stringify(HIP_MOVES['hip-90-90-back'].timer), ham: JSON.stringify(HIP_MOVES['ham-stretch-band'].timer), last: HIP_DAILY[6], info: !!EX_INFO['hip-90-90-back'] }));
-    ok(r.rows === 7, 'seven moves listed ' + r.rows);
-    ok(r.last === 'glute-bridges' && /hip-90-90-hold,hip-90-90-back,ham-stretch-band,glute-bridges$/.test(r.ids), 'order ends 90/90 front, 90/90 back, hamstring, bridges ' + r.ids);
+    ok(r.rows === 9, 'nine moves listed ' + r.rows);
+    ok(r.last === 'glute-bridges' && /hip-90-90-hold,hip-90-90-back,ham-stretch-band,glute-bridges,/.test(r.ids), 'order: 90/90 front, 90/90 back, hamstring, bridges ' + r.ids);
     ok(r.timers === 5, 'timers on the five timed moves ' + r.timers);
     ok(r.back === '[["H",45]]', '90/90 back-position hold 45 s ' + r.back);
     ok(r.ham === '[["L",30],["R",30],["R",30]]', 'band hamstring 30 s per side + 30 s right');
@@ -598,7 +598,7 @@ const tests = {
     ok(await page.evaluate(() => !hipsDoneOn(hipDateStr())), 'one reset move is not enough');
     await page.click('#hipsMorning .wu-check >> nth=1');
     r = await page.evaluate(() => { var st = loadHipDay(hipDateStr()); return { c: st.c, rr: st.r, d: st.d.length, streak: hipStreak(), banner: document.getElementById('hipsDoneNote').textContent }; });
-    ok(r.c === 1 && r.rr === 1 && r.d === 0, 'both reset moves complete the day without ticking the seven ' + JSON.stringify(r));
+    ok(r.c === 1 && r.rr === 1 && r.d === 0, 'both reset moves complete the day without ticking the nine ' + JSON.stringify(r));
     ok(r.streak === 1, 'counts toward the streak ' + r.streak);
     ok(/morning reset/.test(r.banner), 'banner says morning reset ' + r.banner);
     // the reset timer path (couch round L/R)
@@ -633,7 +633,7 @@ const tests = {
     await page.check('#hasHipHookIn');
     r = await page.evaluate(() => ({ pref: localStorage.getItem('hasHipHook'), vis: getComputedStyle(document.getElementById('hipsHookPanel')).display, first: document.querySelector('#hipsHook .wu-name').textContent, daily: document.querySelectorAll('#hipsList .wu-row').length, above: document.getElementById('hipsHookPanel').compareDocumentPosition(document.getElementById('hipsList')) & Node.DOCUMENT_POSITION_FOLLOWING, phases: hipHookPhases().map(function (p) { return p.label + ':' + p.secs; }).join(), fields: document.querySelectorAll('#hipsHookSettings input[type=number]').length }));
     ok(r.pref === '1' && r.vis === 'block' && /Hip Hook/.test(r.first) && r.above, 'on: Hip Hook shows first in Daily Hips ' + JSON.stringify(r));
-    ok(r.daily === 7, 'the seven daily moves are unchanged ' + r.daily);
+    ok(r.daily === 9, 'the nine daily moves are unchanged ' + r.daily);
     ok(r.phases === 'Left · Psoas:90,Left · Iliacus:60,Switch:5,Right · Psoas:90,Right · Iliacus:60,Right · Extra:30', 'phases psoas 90, iliacus 60, switch, right + 30 extra ' + r.phases);
     ok(r.fields === 3, 'three editable durations');
     // editable durations
@@ -642,8 +642,8 @@ const tests = {
     r = await page.evaluate(() => ({ saved: localStorage.getItem('hipHookSecs'), phases: hipHookPhases().map(function (p) { return p.label + ':' + p.secs; }).join(), dur: document.querySelector('#hipsHook .wu-duration').textContent }));
     ok(/"psoas":120/.test(r.saved) && /Right · Psoas:120/.test(r.phases) && !/Extra/.test(r.phases), 'edited durations are used ' + r.phases);
     ok(/^120s\+60s\/side/.test(r.dur), 'row shows the edited dose ' + r.dur);
-    // never blocks Daily Hips: all seven moves done without the hook completes the day
-    r = await page.evaluate(() => { localStorage.removeItem('hips:' + hipDateStr()); renderHips(); for (var i = 0; i < 7; i++) toggleHipItem(i); var st = loadHipDay(hipDateStr()); return { c: st.c, h: !!st.h, streak: hipStreak() }; });
+    // never blocks Daily Hips: all nine moves done without the hook completes the day
+    r = await page.evaluate(() => { localStorage.removeItem('hips:' + hipDateStr()); renderHips(); for (var i = 0; i < HIP_DAILY.length; i++) toggleHipItem(i); var st = loadHipDay(hipDateStr()); return { c: st.c, h: !!st.h, streak: hipStreak() }; });
     ok(r.c === 1 && !r.h && r.streak === 1, 'hook not done, day still completes ' + JSON.stringify(r));
     // the hook has its own tick, separate from the day
     await page.evaluate(() => { localStorage.removeItem('hips:' + hipDateStr()); renderHips(); });
@@ -1153,6 +1153,74 @@ const tests = {
     }
     ok(sess.length >= 15, 'workout mode: swapped ' + sess.length + ' exercises');
     ok(bad.filter(x => /^session/.test(x)).length === 0, 'workout mode: same exercise position, rest timer, clock and nav; plan page updated too ' + bad.filter(x => /^session/.test(x)).slice(0, 2).join(' | '));
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
+  async t31(b) {
+    console.log('t31 Daily Hips strength finish: lift-offs last, nine to complete, old 7-move days, cool-down');
+    const { page, ctx, errs } = await fresh(b);
+    const day = (off) => page.evaluate(o => { var d = new Date(); d.setDate(d.getDate() + o); return hipDateStr(d); }, off);
+    const today = await day(0), yest = await day(-1), before = await day(-2);
+    await page.evaluate(() => { openHips(); });
+    // both moves render last, rep-based (no timer), with info entries, muscle group and a video slot
+    let r = await page.evaluate(() => {
+      var rows = document.querySelectorAll('#hipsList .wu-row');
+      var name = i => rows[i].querySelector('.wu-name').textContent;
+      return { n: rows.length, a: name(7), b: name(8), timers: rows[7].querySelectorAll('.pt-btn').length + rows[8].querySelectorAll('.pt-btn').length,
+        dur: rows[7].querySelector('.wu-duration').textContent + '|' + rows[8].querySelector('.wu-duration').textContent,
+        vid: rows[7].querySelector('.hip-info').textContent + '|' + rows[8].querySelector('.hip-info').textContent,
+        ids: HIP_DAILY.slice(0, 7).join(), card: document.getElementById('hipsCard') ? true : false,
+        meta: ['hip-flexor-liftoff', 'hip-90-90-liftoff'].map(id => !!EX_INFO[id] && MUSCLE_MAP[id] && /burning feeling/.test(EX_INFO[id].back) && /Easier/.test(EX_INFO[id].notes)).join() };
+    });
+    ok(r.n === 9, 'nine moves on the page ' + r.n);
+    ok(r.a === 'Seated Hip Flexor Lift-Off' && r.b === '90/90 Lift-Offs', 'lift-off then 90/90 lift-offs render last ' + r.a + ' / ' + r.b);
+    ok(r.ids === 'windshield-wipers,couch-stretch,figure-4,hip-90-90-hold,hip-90-90-back,ham-stretch-band,glute-bridges', 'first seven unchanged (d indexes line up)');
+    ok(r.timers === 0, 'rep-based, no timer');
+    ok(r.dur === '2 × 5/side|2 × 5/side + 5 R', 'doses ' + r.dur);
+    ok(r.vid === '+ Add video|+ Add video', 'video slots left for the user');
+    ok(r.meta === 'true,true', 'EX_INFO (regressions + safety copy) and MUSCLE_MAP for both');
+    ok(await page.evaluate(() => /weakest near the top/.test(EX_INFO['hip-flexor-liftoff'].notes) && /above 90°/.test(EX_INFO['hip-flexor-liftoff'].notes) && /expected/.test(EX_INFO['hip-flexor-liftoff'].notes)), 'lift-off note: weakest above 90°, struggling expected');
+    // info sheet opens with the safety copy
+    await page.click('#hipsList .wu-row >> nth=7 >> .hip-info');
+    ok(await page.evaluate(() => document.getElementById('exInfoOverlay').classList.contains('open') && /Back Safety/.test(document.getElementById('exInfoBody').textContent) && /pain that runs down a leg/.test(document.getElementById('exInfoBody').textContent)), 'info sheet shows the safety copy');
+    await page.evaluate(() => { document.getElementById('exInfoOverlay').classList.remove('open'); });
+    // a day stored with seven moves before the change (complete) still counts and keeps the streak
+    await page.evaluate(([y, bf]) => {
+      localStorage.setItem('hips:' + bf, JSON.stringify({ d: [true, true, true, true, true, true, true], c: 1 }));
+      localStorage.setItem('hips:' + y, JSON.stringify({ d: [true, true, true, true, true, true, true], c: 1 }));
+      localStorage.removeItem('hips:' + hipDateStr()); renderHips(); renderHipsCard();
+    }, [yest, before]);
+    r = await page.evaluate(([y]) => ({ y: hipsDoneOn(y), streak: hipStreak(), card: document.getElementById('hipsCard').textContent }), [yest]);
+    ok(r.y && r.streak === 2, 'old 7-move days stay done, streak 2 ' + r.streak);
+    ok(/Daily Hips · 13 min/.test(r.card), 'card shows 13 min ' + r.card);
+    // ticking eight is not enough; the ninth completes the day and extends the streak
+    for (let i = 0; i < 8; i++) await page.click('#hipsList .wu-check >> nth=' + i);
+    ok(await page.evaluate(() => !hipsDoneOn(hipDateStr())), 'eight of nine does not complete the day');
+    await page.click('#hipsList .wu-check >> nth=8');
+    r = await page.evaluate(() => { var st = loadHipDay(hipDateStr()); return { c: st.c, n: st.d.length, all: st.d.every(Boolean), streak: hipStreak(), banner: document.getElementById('hipsDoneNote').textContent }; });
+    ok(r.c === 1 && r.n === 9 && r.all, 'all nine complete the day ' + JSON.stringify(r));
+    ok(r.streak === 3, 'streak counts it ' + r.streak);
+    ok(/Done for today/.test(r.banner) && !/\(/.test(r.banner), 'plain done banner ' + r.banner);
+    // today stored by the old version (seven ticked, complete) renders: done, last two unticked
+    await page.evaluate(() => { localStorage.setItem('hips:' + hipDateStr(), JSON.stringify({ d: [true, true, true, true, true, true, true], c: 1 })); renderHips(); });
+    r = await page.evaluate(() => ({ done: hipsDoneOn(hipDateStr()), ticked: document.querySelectorAll('#hipsList .wu-check.done').length, rows: document.querySelectorAll('#hipsList .wu-row').length, banner: document.getElementById('hipsDoneNote').textContent }));
+    ok(r.done && r.rows === 9 && r.ticked === 7 && /Done for today/.test(r.banner), 'stored 7-move day renders as done with 9 rows ' + JSON.stringify(r));
+    // finishing the training-day cool-down completes Daily Hips without the strength moves
+    r = await page.evaluate(() => {
+      localStorage.removeItem('hips:' + hipDateStr());
+      startSession('d1'); endSession();
+      var rows = document.querySelectorAll('.summary-cooldown-row[data-hip="1"]');
+      for (var i = 0; i < rows.length; i++) rows[i].classList.add('cd-done');
+      checkCooldownHips(); closeSession(); openHips();
+      var st = loadHipDay(hipDateStr());
+      return { n: rows.length, c: st.c, k: st.k, d: JSON.stringify(st.d), banner: document.getElementById('hipsDoneNote').textContent, ticked: document.querySelectorAll('#hipsList .wu-check.done').length };
+    });
+    ok(r.n === 4 && r.c === 1 && r.k === 1, 'cool-down completes Daily Hips ' + JSON.stringify(r));
+    ok(r.d === '[true,true,true,true,true,true,true,false,false]' && r.ticked === 7, 'cool-down ticks the stretches, not the lift-offs ' + r.d);
+    ok(/\(cool-down\)/.test(r.banner), 'banner says cool-down ' + r.banner);
+    // morning reset unchanged: two moves complete the day without ticking any of the nine
+    r = await page.evaluate(() => { localStorage.removeItem('hips:' + hipDateStr()); renderHips(); toggleMorningItem(0); toggleMorningItem(1); var st = loadHipDay(hipDateStr()); return { c: st.c, r: st.r, d: st.d.length }; });
+    ok(r.c === 1 && r.r === 1 && r.d === 0, 'morning reset unchanged ' + JSON.stringify(r));
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   },

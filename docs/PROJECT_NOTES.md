@@ -5,7 +5,8 @@ What is not obvious from the code, the PRs or `FORGE_HANDOFF.md`. Written at the
 ## State
 
 - All 24 items in `docs/FORGE_HANDOFF.md` are done and merged to `main`. The app is live on GitHub Pages (https://estimm07.github.io/workout-plan/), built from `main`.
-- Tests: `node tests/regression.js` (35 checks, about 1 minute) and `node tests/swaps-timers.js t1 … t30` (feature tests; with no names it runs nothing). Both need Playwright with Chromium and stub the CDN scripts, so they run offline. The full t1–t30 run takes about 3–4 minutes.
+- `docs/FORGE_HIP_STRENGTH.md` (hip strength phase, 3 items) is in progress and is worked the same way. Item 1 (Daily Hips strength finish) is done.
+- Tests: `node tests/regression.js` (35 checks, about 1 minute) and `node tests/swaps-timers.js t1 … t31` (feature tests; with no names it runs nothing). Both need Playwright with Chromium and stub the CDN scripts, so they run offline. The full t1–t31 run takes about 3–4 minutes.
 - Before every commit: extract the inline script and run `node --check`, then both suites.
 
 ## Ground rules (from the handoff doc, still in force)
@@ -25,10 +26,12 @@ What is not obvious from the code, the PRs or `FORGE_HANDOFF.md`. Written at the
 - **Plan tables on phones** (<= 600 px) are cards: name and cue full width, sets, rest and tempo underneath. Tempo is now shown on phones.
 - **Swaps** redraw only the swapped exercise's row in the plan view (`refreshPlanSlot`) and the equipment picker redraws only its own day (`refreshDayPanel`). Don't call `renderPlanPages` for a swap: it rebuilds every day panel and collapses all sections.
 
+- **Daily Hips strength finish (hip item 1):** a finished training-day cool-down completes Daily Hips by ticking the seven stretches only. The two lift-offs keep their own state, and the day is stored with `k:1` (banner: "(cool-down)"). `HIP_DAILY` is append-only because `hips:YYYY-MM-DD` indexes `d` by position; days stored with seven entries stay complete.
+
 ## How the work was run
 
 - One item per PR: fast-forward the branch to `main`, implement, run the checks, check off the box in `FORGE_HANDOFF.md`, commit and push, report, then open and merge the PR on request. Merges use a merge commit.
-- A new behavior gets a new test. Test names are numbered `t1 … t30` in `tests/swaps-timers.js`.
+- A new behavior gets a new test. Test names are numbered `t1 … t31` in `tests/swaps-timers.js`.
 
 ## Known gaps
 
