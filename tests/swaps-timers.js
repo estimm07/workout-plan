@@ -674,6 +674,46 @@ const tests = {
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   },
+  async t18(b) {
+    console.log('t18 workout notes');
+    const { page, ctx, errs } = await fresh(b);
+    // log a set so the Log tab has a card, then finish the workout
+    await page.evaluate(() => { startSession('d1'); saveSet(1, 'd1', EXERCISES.d1[0].id, 0, '50', true, '10', ''); endSession(); });
+    let r = await page.evaluate(() => { var t = document.getElementById('summaryNote'); return { has: !!t, fs: parseFloat(getComputedStyle(t).fontSize), h: t.getBoundingClientRect().height, wide: document.getElementById('sessionBody').scrollWidth <= document.getElementById('sessionBody').clientWidth }; });
+    ok(r.has && r.fs >= 16 && r.h >= 44, 'summary has a note field, 16 px so iOS does not zoom ' + JSON.stringify(r));
+    await page.fill('#summaryNote', 'Felt strong. <b>Left</b> shoulder tight & "clicky"');
+    await page.dispatchEvent('#summaryNote', 'change');
+    r = await page.evaluate(() => ({ saved: localStorage.getItem('wnote:w1:d1'), key: isBackupKey('wnote:w1:d1') }));
+    ok(r.saved === 'Felt strong. <b>Left</b> shoulder tight & "clicky"', 'saved under wnote:w1:d1 ' + r.saved);
+    ok(r.key, 'note keys are in backups');
+    // it is pushed through pushPrefToSupabase
+    r = await page.evaluate(() => { var calls = []; var orig = window.pushPrefToSupabase; window.pushPrefToSupabase = function (k, v) { calls.push(k + '=' + v); }; saveNote(1, 'd1', 'x'); window.pushPrefToSupabase = orig; return calls; });
+    ok(r.length === 1 && r[0] === 'wnote:w1:d1=x', 'synced via pushPrefToSupabase ' + r);
+    await page.evaluate(() => saveNote(1, 'd1', 'Felt strong. <b>Left</b> shoulder tight & "clicky"'));
+    // reopening the summary shows the saved note
+    await page.evaluate(() => { startSession('d1'); endSession(); });
+    ok(await page.inputValue('#summaryNote') === 'Felt strong. <b>Left</b> shoulder tight & "clicky"', 'summary reloads the note');
+    // Log tab shows it (escaped), and it can be edited there
+    await page.evaluate(() => { closeSession(); showSection('progress', null); showProgTab('rawlog', null); renderLogHistory(); });
+    r = await page.evaluate(() => { var n = document.querySelector('.log-note-text'); return { txt: n && n.textContent, html: n && n.innerHTML.indexOf('<b>') >= 0 }; });
+    ok(r.txt === 'Felt strong. <b>Left</b> shoulder tight & "clicky"' && !r.html, 'Log shows the note as text, not HTML ' + r.txt);
+    await page.click('.log-note');
+    await page.fill('.log-note-input', 'Edited in the log');
+    await page.click('.log-note-save');
+    r = await page.evaluate(() => ({ saved: localStorage.getItem('wnote:w1:d1'), shown: document.querySelector('.log-note-text').textContent }));
+    ok(r.saved === 'Edited in the log' && r.shown === 'Edited in the log', 'edit from the Log tab saves ' + JSON.stringify(r));
+    // clearing removes it
+    await page.click('.log-note');
+    await page.fill('.log-note-input', '');
+    await page.click('.log-note-save');
+    r = await page.evaluate(() => ({ saved: localStorage.getItem('wnote:w1:d1'), add: !!document.querySelector('.log-note-add') }));
+    ok(r.saved === null && r.add, 'clearing removes the note and shows Add a note ' + JSON.stringify(r));
+    // notes are per week and day
+    r = await page.evaluate(() => { saveNote(1, 'd1', 'a'); saveNote(1, 'd3', 'b'); saveNote(2, 'd1', 'c'); return [loadNote(1, 'd1'), loadNote(1, 'd3'), loadNote(2, 'd1'), loadNote(3, 'd1')].join('|'); });
+    ok(r === 'a|b|c|', 'kept per week and day ' + r);
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
   async t7(b) {
     console.log('t7 no wake lock support');
     const { page, ctx, errs } = await fresh(b);
