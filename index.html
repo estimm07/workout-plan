@@ -235,6 +235,7 @@ select::-ms-expand{display:none;}
 .hips-field input{font:inherit;font-size:15px;color:var(--text);background:var(--bg);border:1px solid var(--border2);border-radius:var(--r-sm);padding:8px 10px;width:100%;}
 .hips-save{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;padding:10px 14px;border-radius:var(--r-sm);border:1px solid var(--done-border);background:var(--done-bg);color:var(--done-text);cursor:pointer;}
 .hips-table-wrap{overflow-x:auto;}
+.hips-chart-wrap{position:relative;height:180px;margin-top:var(--sp-4);display:none;}
 .hips-table{width:100%;border-collapse:collapse;font-size:13px;}
 .hips-table th{font-family:'DM Mono',monospace;font-size:10px;font-weight:400;letter-spacing:0.08em;text-transform:uppercase;color:var(--text2);text-align:left;padding:6px 4px;border-bottom:1px solid var(--border2);}
 .hips-table td{padding:8px 4px;border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums;}
@@ -976,8 +977,11 @@ ul.info-section-body,.info-section-body ul{list-style:none;padding:0;margin:0;}
 <div id="hips" class="section">
   <button class="section-back-btn" onclick="closeHips()">Workouts</button>
   <div class="section-title">Daily Hips</div>
-  <p class="section-intro">About 6 minutes. Best first thing in the morning on days you don't train. On training days the same stretches are in your warm-up. Extra time goes to the right hip, your stiffer side. Tap START on a stretch: it times each side, beeps when it's time to switch, and checks itself off at the end.</p>
+  <p class="section-intro">Seven moves, about 10 minutes. Best first thing in the morning on days you don't train. On training days the hip cool-down counts. Extra time goes to the right hip, your stiffer side. Tap START on a stretch: it times each side, beeps when it's time to switch, and checks itself off at the end.</p>
   <div class="hips-panel"><div class="wu-list" id="hipsList"></div></div>
+  <div class="section-title" style="margin-top:var(--sp-8);">Morning reset · 2 min</div>
+  <p class="section-intro">Short on time or stiff on waking? Windshield wipers and one couch stretch round per side. Finishing both counts as today's Daily Hips and keeps the streak.</p>
+  <div class="hips-panel"><div class="wu-list" id="hipsMorning"></div></div>
   <div id="hipsDoneNote"></div>
   <div class="section-title" style="margin-top:var(--sp-8);">Recheck</div>
   <div class="hips-panel" id="hipsChecks"></div>
@@ -1378,9 +1382,13 @@ var HIP_MOVES={
   'couch-stretch-warm':{name:'Couch Stretch',info:'couch-stretch',video:'Couch Stretch',cue:'Back knee bent, foot up against a couch or wall. Squeeze your butt, ribs down.',duration:'45s/side + 45s R',timer:[['L',45],['R',45],['R',45]]},
   'couch-stretch-cool':{name:'Couch Stretch — Round 2',info:'couch-stretch',video:'Couch Stretch',cue:'Back knee bent, foot up against a couch or wall. Squeeze your butt, ribs down.',duration:'45s/side',timer:[['L',45],['R',45]]},
   'lateral-walks':{name:'Banded Lateral Walks',video:'Banded Lateral Walks',cue:'Band just above the knees, soft knees, step sideways without letting the knees cave in.',duration:'2 × 10 steps each way'},
+  'hip-90-90-back':{name:'90/90 Hold — Right Leg Back',info:'hip-90-90-back',video:'90/90 Hip Switches',cue:'Right leg behind you, knee bent at 90°, shin out to the side. Sit tall and lean gently back over that hip. Stop at a stretch, not a pinch.',duration:'45 sec',timer:[['H',45]]},
+  'glute-bridges':{name:'Glute Bridges',info:'glute-bridge',video:'Glute Bridges',cue:'On your back, feet flat. Squeeze your glutes at the top, ribs down. Slow lower.',duration:'10 reps'},
   'ham-stretch-band':{name:'Lying Band Hamstring Stretch',video:'Lying Band Hamstring Stretch',cue:'On your back, band around the foot, raise that leg straight. Other leg flat, low back relaxed.',duration:'30s/side + 30s R',timer:[['L',30],['R',30],['R',30]]}
 };
-var HIP_DAILY=['windshield-wipers','couch-stretch','figure-4','hip-90-90-hold'];
+var HIP_DAILY=['windshield-wipers','couch-stretch','figure-4','hip-90-90-hold','hip-90-90-back','ham-stretch-band','glute-bridges'];
+// 2-minute short version: counts as the day's Daily Hips (and the streak) but doesn't tick the seven moves.
+var HIP_MORNING=['windshield-wipers','couch-stretch-cool'];
 var HIP_WARMUP=['couch-stretch-warm','hip-90-90','lateral-walks'];
 var HIP_COOLDOWN=['couch-stretch-cool','figure-4','hip-90-90-hold','ham-stretch-band'];
 // Baseline from the self-check (before stretching), shown first in the recheck history.
@@ -1451,6 +1459,10 @@ function saveHipDay(ds,obj){var v=JSON.stringify(obj);try{localStorage.setItem('
 function hipsDoneOn(ds){return !!loadHipDay(ds).c;}
 // A finished cool-down is that day's Daily Hips: every move ticked, day complete.
 function completeHipsFromCooldown(){var ds=hipDateStr(),st=loadHipDay(ds);if(st.c)return;st.d=HIP_DAILY.map(function(){return true;});st.c=1;saveHipDay(ds,st);try{renderHipsCard();}catch(e){}}
+function toggleMorningItem(i){var ds=hipDateStr(),st=loadHipDay(ds);st.m=st.m||[];st.m[i]=!st.m[i];morningCheck(st);saveHipDay(ds,st);renderHips();renderHipsCard();}
+function morningCheck(st){if(HIP_MORNING.every(function(_,j){return st.m&&st.m[j];})){st.c=1;st.r=1;}}
+function startMorningTimer(i){var act=hipMove(HIP_MORNING[i]);if(!act.phases)return;
+  startPhaseTimer('hipsm-'+i,act.phases,function(){var ds=hipDateStr(),st=loadHipDay(ds);st.m=st.m||[];if(!st.m[i]){st.m[i]=true;morningCheck(st);saveHipDay(ds,st);}renderHips();renderHipsCard();});}
 function markHipsDoneToday(){var ds=hipDateStr();var o=loadHipDay(ds);if(o.c)return;o.c=1;saveHipDay(ds,o);try{renderHipsCard();}catch(e){}}
 function hipStreak(){var d=new Date();if(!hipsDoneOn(hipDateStr(d)))d.setDate(d.getDate()-1);var n=0;while(hipsDoneOn(hipDateStr(d))&&n<3650){n++;d.setDate(d.getDate()-1);}return n;}
 function loadHipChecks(){try{var v=localStorage.getItem('hipChecks');var a=v?JSON.parse(v):[];return Array.isArray(a)?a:[];}catch(e){return [];}}
@@ -1463,7 +1475,7 @@ function renderHipsCard(){
   var el=document.getElementById('hipsCard');if(!el)return;
   var done=hipsDoneOn(hipDateStr()),streak=hipStreak(),rc=hipRecheckDue();
   el.classList.toggle('done',done);
-  el.innerHTML='<div class="hips-card-main"><div class="hips-card-kicker">Daily Hips · 6 min</div>'+
+  el.innerHTML='<div class="hips-card-main"><div class="hips-card-kicker">Daily Hips · 10 min</div>'+
     '<div class="hips-card-title">'+(done?'✓ Done today':'Not done yet today')+'</div>'+
     '<div class="hips-card-sub">'+(streak?streak+' day'+(streak===1?'':'s')+' in a row · ':'')+'On training days the cool-down counts</div></div>'+
     (rc.isDue?'<span class="hips-chip">Recheck due</span>':'')+'<span class="hips-card-arrow">→</span>';
@@ -1478,8 +1490,10 @@ function renderHips(){
   HIP_DAILY.forEach(function(id,i){var act=hipMove(id);rows+=hipRowHTML(act,'hips-'+i,!!st.d[i],'toggleHipItem('+i+')','startHipTimer('+i+')');});
   list.innerHTML=rows;
   HIP_DAILY.forEach(function(id,i){paintPhaseTimer('hips-'+i);});
+  var ml=document.getElementById('hipsMorning');
+  if(ml){var mr='';HIP_MORNING.forEach(function(id,i){var act=hipMove(id);mr+=hipRowHTML(act,'hipsm-'+i,!!(st.m&&st.m[i]),'toggleMorningItem('+i+')','startMorningTimer('+i+')');});ml.innerHTML=mr;HIP_MORNING.forEach(function(id,i){paintPhaseTimer('hipsm-'+i);});}
   var note=document.getElementById('hipsDoneNote');
-  if(note){var streak=hipStreak();note.innerHTML=st.c?'<div class="hips-done-banner">✓ Done for today'+(streak>1?' · '+streak+' days in a row':'')+'</div>':'';}
+  if(note){var streak=hipStreak();note.innerHTML=st.c?'<div class="hips-done-banner">✓ Done for today'+(st.r&&!HIP_DAILY.every(function(_,j){return st.d[j];})?' (morning reset)':'')+(streak>1?' · '+streak+' days in a row':'')+'</div>':'';}
   renderHipChecks();
 }
 function toggleHipItem(i){var ds=hipDateStr(),st=loadHipDay(ds);st.d[i]=!st.d[i];
@@ -1492,19 +1506,40 @@ function renderHipChecks(){
   var all=hipChecksAll(),rc=hipRecheckDue(),base=all[0];
   var dueTxt=rc.isDue?'<strong>Recheck is due.</strong> Do it before stretching.':'Next recheck: '+rc.due.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})+'.';
   var rows=all.map(function(c){var db=c.bend-base.bend,df=c.faber-base.faber;
-    return '<tr><td>'+new Date(c.date+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'})+(c.note?' <span class="hips-muted">'+c.note+'</span>':'')+'</td><td>'+c.bend+(c===base?'':' <span class="hips-delta'+(db<0?' good':db>0?' bad':'')+'">'+(db>0?'+':'')+db+'</span>')+'</td><td>'+c.faber+(c===base?'':' <span class="hips-delta'+(df<0?' good':df>0?' bad':'')+'">'+(df>0?'+':'')+df+'</span>')+'</td></tr>';}).join('');
+    var stf=(c.stiff===undefined||c.stiff===null)?'<span class="hips-muted">—</span>':c.stiff;
+    return '<tr><td>'+new Date(c.date+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'})+(c.note?' <span class="hips-muted">'+c.note+'</span>':'')+'</td><td>'+c.bend+(c===base?'':' <span class="hips-delta'+(db<0?' good':db>0?' bad':'')+'">'+(db>0?'+':'')+db+'</span>')+'</td><td>'+c.faber+(c===base?'':' <span class="hips-delta'+(df<0?' good':df>0?' bad':'')+'">'+(df>0?'+':'')+df+'</span>')+'</td><td>'+stf+'</td></tr>';}).join('');
   box.innerHTML='<p class="hips-p">Every 2 weeks, before stretching, measure the two numbers that changed in your self-check. Lower is better for both.</p>'+
     '<p class="hips-p">'+dueTxt+'</p>'+
     '<div class="hips-form"><label class="hips-field"><span>Back-bend pain (0–10)</span><input type="number" id="hipBendIn" min="0" max="10" step="0.5" inputmode="decimal"></label>'+
     '<label class="hips-field"><span>Right figure-4: hand-widths knee to floor</span><input type="number" id="hipFaberIn" min="0" max="6" step="0.5" inputmode="decimal"></label>'+
+    '<label class="hips-field"><span>Morning stiffness on waking (0–10)</span><input type="number" id="hipStiffIn" min="0" max="10" step="0.5" inputmode="decimal"></label>'+
     '<button class="hips-save" onclick="saveHipCheck()">Save recheck</button></div><div id="hipCheckMsg" class="hips-p"></div>'+
-    '<div class="hips-table-wrap"><table class="hips-table"><thead><tr><th>Date</th><th>Back-bend</th><th>Right fig-4</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+    '<div class="hips-table-wrap"><table class="hips-table"><thead><tr><th>Date</th><th>Back-bend</th><th>Right fig-4</th><th>Morning</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+    '<div class="hips-chart-wrap"><canvas id="hipsChartCanvas" aria-label="Morning stiffness history"></canvas></div>';
+  drawHipStiffChart();
+}
+var _hipStiffChart=null;
+// Morning stiffness over time (rechecks that recorded it).
+function drawHipStiffChart(){
+  var wrap=document.querySelector('.hips-chart-wrap');if(!wrap)return;
+  var pts=loadHipChecks().filter(function(c){return typeof c.stiff==='number';});
+  wrap.style.display=pts.length?'block':'none';
+  if(_hipStiffChart){_hipStiffChart.destroy();_hipStiffChart=null;}
+  if(!pts.length)return;
+  withChartJs(function(){
+    var canvas=document.getElementById('hipsChartCanvas');if(!canvas)return;
+    var tick={color:'#a1a1aa',font:{size:12}};
+    var calm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(_hipStiffChart){_hipStiffChart.destroy();_hipStiffChart=null;}
+    _hipStiffChart=new Chart(canvas,{type:'line',data:{labels:pts.map(function(c){return new Date(c.date+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'});}),datasets:[{label:'Morning stiffness (0–10)',data:pts.map(function(c){return c.stiff;}),borderColor:'#f59e0b',backgroundColor:'#f59e0b',borderWidth:2,pointRadius:4,tension:0.3}]},options:{responsive:true,maintainAspectRatio:false,animation:calm?false:undefined,plugins:{legend:{display:true,position:'bottom',labels:{color:'#a1a1aa',font:{size:12},boxWidth:14}}},scales:{x:{ticks:tick,grid:{color:'rgba(255,255,255,0.04)'}},y:{min:0,max:10,ticks:tick,grid:{color:'rgba(255,255,255,0.06)'}}}}});
+  },function(){var w=document.querySelector('.hips-chart-wrap');if(w)w.style.display='none';});
 }
 function saveHipCheck(){
   var b=parseFloat((document.getElementById('hipBendIn')||{}).value),f=parseFloat((document.getElementById('hipFaberIn')||{}).value);
   var msg=document.getElementById('hipCheckMsg');
-  if(isNaN(b)||isNaN(f)||b<0||b>10||f<0){if(msg)msg.textContent='Enter both numbers: back-bend pain from 0 to 10, and hand-widths (0 or more).';return;}
-  var a=loadHipChecks();var ds=hipDateStr();a=a.filter(function(c){return c.date!==ds;});a.push({date:ds,bend:b,faber:f});saveHipChecks(a);
+  var k=parseFloat((document.getElementById('hipStiffIn')||{}).value);
+  if(isNaN(b)||isNaN(f)||isNaN(k)||b<0||b>10||f<0||k<0||k>10){if(msg)msg.textContent='Enter all three numbers: back-bend pain and morning stiffness from 0 to 10, and hand-widths (0 or more).';return;}
+  var a=loadHipChecks();var ds=hipDateStr();a=a.filter(function(c){return c.date!==ds;});a.push({date:ds,bend:b,faber:f,stiff:k});saveHipChecks(a);
   renderHipChecks();renderHipsCard();var m=document.getElementById('hipCheckMsg');if(m)m.textContent='Saved.';
 }
 function saveRestDayComplete(week,day,value){
@@ -2037,6 +2072,7 @@ Object.assign(EX_INFO,{
   'hip-90-90':{cues:['Sit tall with both knees bent to 90°, one leg in front, one to the side','Rotate both knees to the other side without using your hands if you can','Lead with the hips, keep your chest up','Lean back on your hands if needed while you learn it'],notes:'The active version of windshield wipers: your own hip muscles rotate the legs, so it builds control as well as range.'},
   'figure-4':{cues:['Lie on your back, ankle on the opposite knee','Pull the bottom thigh toward your chest','Keep your low back and head on the floor','Feel it in the outer hip and glute'],notes:'Your right side was the stiff one in the self-check, so it gets an extra 45 seconds.'},
   'lateral-walks':{cues:['Band just above the knees','Soft knees, a small squat, chest up','Step sideways and keep tension on the band the whole way','Don\'t let the knees cave in or the hips rock'],notes:'Wakes up the glute medius (outer hip) before lifting. The Full Body plan has no direct glute medius exercise, so this is where it gets trained.'},
+  'hip-90-90-back':{cues:['Sit on the floor, right leg bent behind you, left leg bent in front','Keep your hips level and your back tall','Lean back gently over the right hip until you feel a stretch deep in the front of it','Breathe slowly; stop if you feel a pinch in the front of the hip'],notes:'Works right hip internal rotation, the gap from the self-check. Hold 30 to 45 seconds.'},
   'ham-stretch-band':{cues:['Lie on your back, other leg flat on the floor','Loop a band around the foot and raise that leg straight','Pull gently until you feel the back of the thigh','Keep your low back relaxed on the floor'],notes:'Your right straight leg raise was under 70°. Lying down keeps the spine supported while the hamstring lengthens. Extra 30 seconds on the right.',back:'If you feel it in the low back or down the leg rather than the back of the thigh, lower the leg and bend the knee slightly.'}
 });
 function _exVidEscAttr(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'&#39;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
