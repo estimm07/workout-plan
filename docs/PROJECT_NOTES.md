@@ -1,0 +1,37 @@
+# FORGE project notes
+
+What is not obvious from the code, the PRs or `FORGE_HANDOFF.md`. Written at the end of the handoff work (items 1–24 and the follow-ups, PRs #12–#38).
+
+## State
+
+- All 24 items in `docs/FORGE_HANDOFF.md` are done and merged to `main`. The app is live on GitHub Pages (https://estimm07.github.io/workout-plan/), built from `main`.
+- Tests: `node tests/regression.js` (35 checks, about 1 minute) and `node tests/swaps-timers.js t1 … t30` (feature tests; with no names it runs nothing). Both need Playwright with Chromium and stub the CDN scripts, so they run offline. The full t1–t30 run takes about 3–4 minutes.
+- Before every commit: extract the inline script and run `node --check`, then both suites.
+
+## Ground rules (from the handoff doc, still in force)
+
+- Single `index.html`, no frameworks or build tools, no new external dependencies beyond Google Fonts, Chart.js and Supabase. `sw.js`, the manifest and the icons are the only extra files.
+- ES5 in `index.html`: `var`, `function`, string concatenation. No `let`, `const`, arrow functions or template literals. Tests and `sw.js` may use modern JS. Check r34 in the regression suite enforces this.
+- No `alert`, `confirm` or `prompt`. Use in-app sheets (`askConfirm` for yes/no). The regression suite fails on any of them and on any browser dialog.
+- Don't rename existing localStorage keys or Supabase tables. New data goes in new keys, synced through `pushPrefToSupabase`.
+
+## Decisions that were judgment calls
+
+- **Supersets (item 12)** apply in all 8 weeks, not only weeks 7–8. Pairs: incline press + chest-supported row (Day A), shoulder press + pull-ups (Day B), DB fly + one-arm row (Day C). Pairs follow the slot, so a swapped lift keeps its partner.
+- **Daily Hips credit (item 10)** comes from finishing the four cool-down hip timers, not the warm-up.
+- **Item 13:** Flat DB Bench Press (accessory) on Day B and Slider Leg Curl (accessory, floor-based, back-friendly) on Day C. Each has three swaps. Day B and Day C are one lift longer than the original plan.
+- **Item 16:** the original 35-test suite (`forge-regression-test/scripts/run-tests.js`) was never found, so `tests/regression.js` is a new 35-check suite. It is not the original.
+- **Primary buttons** keep white text on the blue accent, about 3.7:1 contrast. That is below the usual 4.5:1 for normal text.
+- **Plan tables on phones** (<= 600 px) are cards: name and cue full width, sets, rest and tempo underneath. Tempo is now shown on phones.
+- **Swaps** redraw only the swapped exercise's row in the plan view (`refreshPlanSlot`) and the equipment picker redraws only its own day (`refreshDayPanel`). Don't call `renderPlanPages` for a swap: it rebuilds every day panel and collapses all sections.
+
+## How the work was run
+
+- One item per PR: fast-forward the branch to `main`, implement, run the checks, check off the box in `FORGE_HANDOFF.md`, commit and push, report, then open and merge the PR on request. Merges use a merge commit.
+- A new behavior gets a new test. Test names are numbered `t1 … t30` in `tests/swaps-timers.js`.
+
+## Known gaps
+
+- The tap-target test (t28) skips checkboxes and does not open the swap, history or exercise-info sheets, so controls inside them are not measured.
+- The cool-down table spacing was not checked on its own after the phone card layout.
+- The branch `claude/project-thread-sks2rw` (from closed PR #11) still exists on the remote. The environment this work ran in could not delete it. Delete it from the GitHub branches page.
