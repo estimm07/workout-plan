@@ -809,6 +809,22 @@ const tests = {
       await ctx.close();
     } finally { srv.close(); }
   },
+  async t21(b) {
+    console.log('t21 type scale tokens');
+    const fs = require('fs'), path = require('path');
+    const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+    ok(!/font-size:\s*\d/.test(src), 'no font-size is a raw number');
+    ok(!/font-weight:\s*650/.test(src), 'no font-weight 650');
+    const used = [...new Set((src.match(/font-size:var\(--fs-[a-z]+\)/g) || []).map(x => x.slice(14, -1)))].sort().join();
+    ok(used === '--fs-body,--fs-caption,--fs-display,--fs-headline,--fs-hero,--fs-label,--fs-title', 'only the seven tokens are used ' + used);
+    const { page, ctx, errs } = await fresh(b);
+    const tok = await page.evaluate(() => { var cs = getComputedStyle(document.documentElement); return ['hero', 'display', 'title', 'headline', 'body', 'caption', 'label'].map(function (n) { return cs.getPropertyValue('--fs-' + n).trim(); }).join(); });
+    ok(tok === '48px,34px,22px,17px,15px,13px,12px', 'token values ' + tok);
+    const sizes = await page.evaluate(() => { var set = {}; document.querySelectorAll('body *').forEach(function (e) { if (e.offsetParent !== null || e.tagName === 'BODY') set[getComputedStyle(e).fontSize] = 1; }); return Object.keys(set).sort().join(); });
+    ok(sizes.split(',').every(function (x) { return ['48px', '34px', '22px', '17px', '15px', '13px', '12px', '16px'].indexOf(x) >= 0; }), 'rendered sizes are only token sizes (plus the 16 px browser default) ' + sizes);
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
   async t7(b) {
     console.log('t7 no wake lock support');
     const { page, ctx, errs } = await fresh(b);
