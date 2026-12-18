@@ -341,9 +341,10 @@ Twenty-four changes: three priority tiers plus a design pass. Hand Claude Code t
   - Change: a notes field on the workout summary, saved per week and day, shown in the Log tab, synced through `pushPrefToSupabase`.
 - [x] **15. Replace the 4 `const` declarations with `var`**
   - Where: `PHASE_MAP`, `PHASE_CLS`, `BW_EXERCISES`, `TIMED_EXERCISES`, around lines 1306–1311. `new Set` is also post-ES5; keep it, since every iPhone Safari FORGE runs on supports it.
-- [ ] **16. Put the 35-test regression suite in the repo**
+- [x] **16. Put the 35-test regression suite in the repo**
   - Why: it lives outside the repo (`forge-regression-test/scripts/run-tests.js`), so Claude Code can't run it.
   - Change: copy it into `tests/` and document both test commands in `README.md`.
+  - Done: the original wasn't available, so `tests/regression.js` is a new 35-check suite (r1–r35) covering the core flows. Both commands are in the README.
 - [x] **17. Offline support (low priority)**
   - Change: a web app manifest and a small service worker that caches `index.html` and the CDN files, so the app opens with poor signal at a commercial gym.
 
