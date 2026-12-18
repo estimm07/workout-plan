@@ -252,7 +252,7 @@ Twenty-four changes: three priority tiers plus a design pass. Hand Claude Code t
   - Change: prefill weight from the suggestion, else the previous set this session, else the same set last time. Prefill reps from the previous set this session, else last time. Show prefilled values in a lighter style until edited. Tapping ✓ saves what's shown.
   - Where: `renderSessionExercise`, `toggleSessionSet`.
   - Done when: a set can be logged by tapping ✓ alone, with weight and reps saved and editable afterward.
-- [ ] **2. Number keypad**
+- [x] **2. Number keypad**
   - Why: iPhone shows the full keyboard for set inputs.
   - Change: add `inputmode="numeric"` to reps inputs and `inputmode="decimal"` to weight inputs, in workout mode and in log chip editing.
   - Where: `renderSessionExercise`, `openChipEdit`.

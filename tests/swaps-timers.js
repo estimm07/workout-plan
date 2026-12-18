@@ -164,6 +164,19 @@ const tests = {
     ok(await page.evaluate(() => String(loadSet(2, 'd1', 'goblet-squat', 0).reps) === '12'), 'editable afterward');
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
+  },
+  async t5(b) {
+    console.log('t5 number keypad');
+    const { page, ctx, errs } = await fresh(b);
+    await page.evaluate(() => { startSession('d1'); renderSessionNav(1); });
+    const m = await page.evaluate(() => [document.getElementById('sreps-goblet-squat-0').inputMode, document.getElementById('sinp-goblet-squat-0').inputMode]);
+    ok(m[0] === 'numeric' && m[1] === 'decimal', 'workout inputs reps numeric, weight decimal ' + m);
+    await page.evaluate(() => { saveSet(1, 'd1', 'goblet-squat', 0, '30', true, '10', ''); closeSession(); renderLogHistory(); });
+    await page.evaluate(() => document.getElementById('chip-1-d1-goblet-squat-0').click());
+    const c = await page.evaluate(() => { const w = document.querySelector('[id^="chipw-"]'), r = document.querySelector('[id^="chipr-"]'); return w && r ? [r.inputMode, w.inputMode] : null; });
+    ok(c && c[0] === 'numeric' && c[1] === 'decimal', 'chip edit inputs ' + c);
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
   }
 };
 (async () => {
