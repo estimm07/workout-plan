@@ -122,15 +122,20 @@ select::-ms-expand{display:none;}
 .block-body{border-top:1px solid var(--border);padding:var(--sp-4);display:none;}
 .exercise-table{width:100%;border-collapse:separate;border-spacing:0 var(--sp-3);table-layout:auto;}
 .exercise-table thead th{font-family:'DM Mono',monospace;font-size:var(--fs-label);letter-spacing:0.12em;text-transform:uppercase;color:var(--text2);padding:0 0 var(--sp-2) 0;text-align:left;border-bottom:none;white-space:nowrap;}
+.note-box+.exercise-table,.note-box+.note-box{margin-top:var(--sp-3);}
+.exercise-table td+td{padding-left:var(--sp-3);}
+.exercise-table thead th+th{padding-left:var(--sp-3);}
 .exercise-table td{padding:var(--sp-3) 0;border-bottom:none;font-size:var(--fs-body);vertical-align:top;line-height:1.5;}
+@media(min-width:601px){
 .exercise-table tbody tr.exercise-main-row td{background:var(--bg3);}
 .exercise-table tbody tr.exercise-main-row td:first-child{border-top-left-radius:var(--r-md);border-bottom-left-radius:var(--r-md);padding-left:var(--sp-4);}
 .exercise-table tbody tr.exercise-main-row td:last-child{border-top-right-radius:var(--r-md);border-bottom-right-radius:var(--r-md);padding-right:var(--sp-4);}
 .exercise-table tbody tr.exercise-main-row td{border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
 .exercise-table tbody tr.exercise-main-row td:first-child{border-left:1px solid var(--border);}
 .exercise-table tbody tr.exercise-main-row td:last-child{border-right:1px solid var(--border);}
+}
 .exercise-table tbody tr.exercise-main-row + tr.set-tracker-row td{padding:0 0 var(--sp-1) 0;border:none;background:none;}
-.ex-name{font-weight:600;color:var(--text);font-size:var(--fs-body);line-height:1.25;}
+.ex-name{font-weight:600;color:var(--text);font-size:var(--fs-body);line-height:1.25;display:flex;align-items:center;justify-content:flex-start;gap:var(--sp-2);}
 .ex-cue{font-size:var(--fs-caption);color:var(--text2);margin-top:6px;font-style:italic;line-height:1.65;max-width:48ch;}
 .ex-sets,.ex-rest,.ex-tempo{font-family:'DM Mono',monospace;font-size:var(--fs-label);white-space:nowrap;vertical-align:middle;padding-top:var(--sp-4)!important;width:1%;}
 .ex-sets{color:var(--accent-text);}
@@ -653,7 +658,27 @@ ul.info-section-body,.info-section-body ul{list-style:none;padding:0;margin:0;}
 #loginBtn{background:var(--accent);color:#fff;}
 #loginBtn:hover{background:#2563eb;}
 .login-btn:disabled{opacity:0.5;cursor:not-allowed;}
-@media(max-width:600px){.main{padding:var(--sp-4) var(--sp-3) 72px;}.nav-bar{padding:0 var(--sp-2);}.nav-btn{font-size:var(--fs-label);padding:14px var(--sp-3);}.section-title{font-size:var(--fs-title);margin-bottom:var(--sp-4);}.week-instruction{font-size:var(--fs-body);line-height:1.6;}.exercise-table th:nth-child(4),.exercise-table td:nth-child(4){display:none;}.exercise-table tbody tr.exercise-main-row td:first-child{padding-left:var(--sp-3);}.exercise-table tbody tr.exercise-main-row td:last-child{padding-right:var(--sp-3);}.ex-name{font-size:var(--fs-body);}.ex-cue{font-size:var(--fs-caption);}.set-bubble{min-width:100px;}.set-tracker{padding:var(--sp-3);}.more-grid{grid-template-columns:1fr;}.week-selector-row{align-items:flex-start;flex-direction:column;}.week-info-badge{margin-top:var(--sp-1);}.log-item{padding:var(--sp-3) 0;}}
+@media(max-width:600px){.main{padding:var(--sp-4) var(--sp-3) 72px;}.nav-bar{padding:0 var(--sp-2);}.nav-btn{font-size:var(--fs-label);padding:14px var(--sp-3);}.section-title{font-size:var(--fs-title);margin-bottom:var(--sp-4);}.week-instruction{font-size:var(--fs-body);line-height:1.6;}.ex-name{font-size:var(--fs-body);}.ex-cue{font-size:var(--fs-caption);}.set-bubble{min-width:100px;}.set-tracker{padding:var(--sp-3);}.more-grid{grid-template-columns:1fr;}.week-selector-row{align-items:flex-start;flex-direction:column;}.week-info-badge{margin-top:var(--sp-1);}.log-item{padding:var(--sp-3) 0;}}
+/* Phone: each table row becomes a card. The name and cue take the full width, the numbers sit under them. */
+@media(max-width:600px){
+  .exercise-table,.exercise-table tbody{display:block;}
+  .exercise-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
+  .exercise-table tbody tr.exercise-main-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--sp-1) var(--sp-3);background:var(--bg3);border:1px solid var(--border);border-radius:var(--r-md);padding:var(--sp-3) var(--sp-4);margin-bottom:var(--sp-3);}
+  .exercise-table tbody tr.exercise-main-row.has-tracker{margin-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0;border-bottom:none;}
+  .exercise-table tbody tr.exercise-main-row td{display:block;padding:0!important;width:auto;min-width:0;}
+  .exercise-table tbody tr.exercise-main-row td:first-child{flex:1 1 100%;}
+  .exercise-table tbody tr.exercise-main-row td.c-name{flex:1 1 0;min-width:40%;}
+  .exercise-table tbody tr.exercise-main-row td.c-amt{flex:0 0 auto;text-align:right;font-family:'DM Mono',monospace;font-size:var(--fs-caption);color:var(--accent-text);}
+  .exercise-table tbody tr.exercise-main-row td.c-cue{flex:1 1 100%;font-size:var(--fs-caption);color:var(--text2);line-height:1.6;}
+  .exercise-table tbody tr.exercise-main-row td.ex-sets,.exercise-table tbody tr.exercise-main-row td.ex-rest,.exercise-table tbody tr.exercise-main-row td.ex-tempo{flex:0 0 auto;white-space:normal;font-size:var(--fs-caption);}
+  .exercise-table tbody tr.exercise-main-row td.ex-tempo::before{content:'Tempo ';color:var(--text2);}
+  .exercise-table .ex-cue{max-width:none;}
+  .exercise-table .ex-name{justify-content:space-between;}
+  .exercise-table tbody tr.exercise-main-row td.ex-tempo.ex-none{display:none;}
+  .exercise-table tbody tr.set-tracker-row{display:block;margin-bottom:var(--sp-3);}
+  .exercise-table tbody tr.set-tracker-row td{display:block;padding:0!important;}
+  .set-tracker{border-top:1px solid var(--border);}
+}
 
 /* RECOVERY MODE */
 :root{--recovery-accent:#f97316;--recovery-dim:rgba(249,115,22,0.10);--recovery-border:rgba(249,115,22,0.28);--recovery-text:#fdba74;}
@@ -1315,22 +1340,29 @@ PLANS["forge-ul"]={id:"forge-ul",name:"FORGE Upper / Lower",weeks:8,days:[
 ]};
 // ===== PLAN RENDERER =====
 var NOTE_TONES={done:'margin-top:12px;border-color:var(--done-border);background:rgba(52,211,153,0.05);',warning:'margin-top:12px;border-color:var(--warning);background:var(--warning-dim);'};
-function planCellHTML(c){
-  if(c&&typeof c==='object')return '<td><div class="ex-name">'+c.name+(c.swap?swapBtnHTML(c.swap.day,c.swap.slot,'plan',c.name):'')+'</div>'+(c.cue!=null?'<div class="ex-cue">'+c.cue+'</div>':'')+'</td>';
-  return '<td>'+c+'</td>';
+function planCellHTML(c,cls){
+  var tdOpen=cls?'<td class="'+cls+'">':'<td>';
+  if(c&&typeof c==='object')return tdOpen+'<div class="ex-name">'+c.name+(c.swap?swapBtnHTML(c.swap.day,c.swap.slot,'plan',c.name):'')+'</div>'+(c.cue!=null?'<div class="ex-cue">'+c.cue+'</div>':'')+'</td>';
+  return tdOpen+c+'</td>';
 }
+// Cells of a plain table row (no tracker): first is the name, last is the cue when there are 3+, the rest are amounts.
+function planRowCellsHTML(r){var n=r.length;return r.map(function(c,i){return planCellHTML(c,i===0?'c-name':(i===n-1&&n>2)?'c-cue':'c-amt');}).join('');}
 // Inline icon from the sprite at the top of <body> (Tabler Icons, MIT).
 function ico(name,cls){return '<svg class="ic'+(cls?' '+cls:'')+'" aria-hidden="true"><use href="#i-'+name+'"/></svg>';}
+// The two table rows of one plan exercise: the exercise row and its set tracker row. data-slot lets a swap redraw just this pair.
+function planExRowsHTML(day,t,r){
+  var slotEx=r.ex,canSwap=!!(r.alts&&PLAN_RENDER_WEEK);
+  if(PLAN_RENDER_WEEK)r=resolveRow(r,PLAN_RENDER_WEEK,day.id);
+  return '<tr class="exercise-main-row has-tracker" data-slot="'+slotEx+'">'+planCellHTML({name:r.name,cue:r.cue,swap:canSwap?{day:day.id,slot:slotEx}:null})+'<td class="ex-sets">'+r.sets+'</td><td class="ex-rest">'+r.rest+'</td><td class="ex-tempo'+(r.tempo==='—'?' ex-none':'')+'">'+r.tempo+'</td></tr>'+
+    '<tr class="set-tracker-row"><td colspan="'+t.head.length+'"><div class="set-tracker" id="trk-'+day.id+'-'+r.ex+'"></div></td></tr>';
+}
 function planItemHTML(day,it){
   if(it.table){
     var t=it.table,h='<table class="exercise-table"><thead><tr>'+t.head.map(function(x){return '<th>'+x+'</th>';}).join('')+'</tr></thead><tbody>';
     t.rows.forEach(function(r){
       if(r.ex){
-        var slotEx=r.ex,canSwap=!!(r.alts&&PLAN_RENDER_WEEK);
-        if(PLAN_RENDER_WEEK)r=resolveRow(r,PLAN_RENDER_WEEK,day.id);
-        h+='<tr class="exercise-main-row">'+planCellHTML({name:r.name,cue:r.cue,swap:canSwap?{day:day.id,slot:slotEx}:null})+'<td class="ex-sets">'+r.sets+'</td><td class="ex-rest">'+r.rest+'</td><td class="ex-tempo">'+r.tempo+'</td></tr>';
-        h+='<tr class="set-tracker-row"><td colspan="'+t.head.length+'"><div class="set-tracker" id="trk-'+day.id+'-'+r.ex+'"></div></td></tr>';
-      }else{h+='<tr class="exercise-main-row">'+r.map(planCellHTML).join('')+'</tr>';}
+        h+=planExRowsHTML(day,t,r);
+      }else{h+='<tr class="exercise-main-row">'+planRowCellsHTML(r)+'</tr>';}
     });
     return h+'</tbody></table>';
   }
@@ -1864,10 +1896,12 @@ function createRestTimer(restSecs){
   updateDisplay();btn.textContent='Start';return outer;
 }
 
-function buildTrackers(){
+function buildTrackers(onlyDay,onlySlot){
   var week=getActiveWeek();
   Object.keys(EXERCISES).forEach(function(day){
+    if(onlyDay&&day!==onlyDay)return;
     EXERCISES[day].forEach(function(ex){
+      if(onlySlot&&ex.slot!==onlySlot)return;
       var container=document.getElementById('trk-'+day+'-'+ex.id);if(!container)return;
       container.innerHTML='';var restSecs=ex.rest||60;
       for(var s=0;s<setsFor(ex,week);s++){
@@ -2783,12 +2817,26 @@ function closeSwapSheet(){var sh=document.getElementById('swapSheet');if(sh)sh.c
 function chooseSwap(altEx){
   var c=_swapCtx;if(!c)return;closeSwapSheet();
   var w=swapWeek(c.ctx);setSlotSwap(w,c.day,c.slot,altEx);
-  if(applyPlanForWeek(getActiveWeek())){buildTrackers();updatePhaseTargets();}
+  // Plan view: update the data only, then redraw just this exercise's rows (nothing else on the page moves).
+  applyPlanForWeek(getActiveWeek(),true);
+  refreshPlanSlot(c.day,c.slot);
   if(c.ctx==='session'){
     session.exercises=exercisesForWeek(session.week)[c.day]||session.exercises;
     var i=-1;session.exercises.forEach(function(e,j){if(e.slot===c.slot)i=j;});
     buildSessionNav();if(i>=0)renderSessionNav(i+1);
-  }else{var btn=document.querySelector('.week-tab[data-day="'+c.day+'"]');if(btn)showDay(c.day,btn);renderDay();}
+  }
+}
+// Redraw one exercise (its row and set tracker) in the plan view, in place. Open sections, scroll, tabs and other days stay as they are.
+function refreshPlanSlot(day,slotEx){
+  var w=getActiveWeek(),panel=document.getElementById(day),r=findSlot(w,day,slotEx);if(!panel||!r)return;
+  PLAN_RENDER_WEEK=w;PLAN_RENDER_PLAN=planForWeek(w);
+  var tr=panel.querySelector('tr.exercise-main-row[data-slot="'+slotEx+'"]');if(!tr)return;
+  var table=tr.closest('table'),old=tr.nextElementSibling;
+  var tmp=document.createElement('table');tmp.innerHTML='<tbody>'+planExRowsHTML({id:day},{head:table.querySelectorAll('thead th')},r)+'</tbody>';
+  var fresh=[].slice.call(tmp.querySelectorAll('tr'));
+  tr.parentNode.insertBefore(fresh[0],tr);tr.parentNode.insertBefore(fresh[1],tr);
+  if(old&&old.classList.contains('set-tracker-row'))old.parentNode.removeChild(old);tr.parentNode.removeChild(tr);
+  buildTrackers(day,slotEx);updatePhaseTargets();updateDayPillStates();
 }
 document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;if(_swapCtx)closeSwapSheet();var hs=document.getElementById('exHistSheet');if(hs&&hs.classList.contains('open'))closeExHistory();var fs=document.getElementById('finishSheet');if(fs&&fs.classList.contains('open'))closeFinishSheet();var as=document.getElementById('askSheet');if(as&&as.classList.contains('open'))closeAskSheet();});
 // ----- Hold timers (timed core exercises in workout mode) -----
@@ -2873,13 +2921,13 @@ function setsFor(ex,w){
   return ex.sets+extra;
 }
 var activePlanId='forge-ul',activePlanSig='forge-ul';
-function applyPlanForWeek(w){
+function applyPlanForWeek(w,keepDom){
   var plan=planForWeek(w),sig=weekSig(w);
   if(sig===activePlanSig)return false;
   activePlanSig=sig;activePlanId=plan.id;var s=plan.session;
   EXERCISES=exercisesForWeek(w);DAY_TITLES=s.titles;EX_PRESCRIPTIONS=s.prescriptions;WARMUP_DATA=s.warmup;CARDIO_DATA=s.cardio;COOLDOWN_DATA=s.cooldown;
   DAY_LABELS={};plan.days.forEach(function(d){DAY_LABELS[d.id]=d.tab;});
-  renderPlanPages(plan,w);
+  if(!keepDom)renderPlanPages(plan,w);
   return true;
 }
 // ===== PLANS SCREEN =====
@@ -2907,9 +2955,18 @@ function setWorkoutSetup(day,id){
   var w=getActiveWeek();
   try{localStorage.setItem(setupKey(w,day),id);localStorage.setItem('lastSetup',id);}catch(e){}
   pushPrefToSupabase(setupKey(w,day),id);pushPrefToSupabase('lastSetup',id);
-  if(applyPlanForWeek(w)){buildTrackers();updatePhaseTargets();}
-  var btn=document.querySelector('.week-tab[data-day="'+day+'"]');if(btn)showDay(day,btn);
+  // Redraw only this day's panel in place: open sections and scroll stay, and the other days are untouched.
+  if(applyPlanForWeek(w,true)){refreshDayPanel(day);updatePhaseTargets();}
   renderDay();
+}
+function refreshDayPanel(dayId){
+  var w=getActiveWeek(),plan=planForWeek(w),panel=document.getElementById(dayId),d=plan.days.filter(function(x){return x.id===dayId;})[0];if(!panel||!d)return;
+  var open=[].slice.call(panel.querySelectorAll('.block-body')).map(function(b){return getComputedStyle(b).display!=='none';});
+  var y=window.scrollY;
+  PLAN_RENDER_WEEK=w;PLAN_RENDER_PLAN=plan;
+  panel.innerHTML=planDayHTML(d);
+  panel.querySelectorAll('.block-body').forEach(function(b,i){if(open[i]){var h=b.previousElementSibling;b.style.display='block';if(h){h.setAttribute('aria-expanded','true');var ic=h.querySelector('.block-toggle');if(ic)ic.classList.add('open');}}else b.style.display='none';});
+  buildTrackers(dayId);window.scrollTo(0,y);
 }
 // Saves the setup for a workout when it is started, so it stays put if "last used" changes later.
 function lockWorkoutSetup(w,day){

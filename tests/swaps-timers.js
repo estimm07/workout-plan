@@ -1046,6 +1046,116 @@ const tests = {
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   },
+  async t29(b) {
+    console.log('t29 plan tables lay out cleanly on a phone and on desktop');
+    for (const [w, label] of [[390, 'phone'], [1100, 'desktop']]) {
+      const { page, ctx, errs } = await fresh(b);
+      await page.setViewportSize({ width: w, height: 900 });
+      const r = await page.evaluate(() => {
+        var bad = [], rows = 0, over = 0;
+        document.querySelectorAll('.block-body').forEach(function (x) { x.style.display = 'block'; });
+        document.querySelectorAll('.exercise-table').forEach(function (t) {
+          var body = t.closest('.block-body').getBoundingClientRect();
+          if (t.getBoundingClientRect().right > body.right + 1) over++;
+          t.querySelectorAll('tr.exercise-main-row').forEach(function (tr) {
+            rows++;
+            var row = tr.getBoundingClientRect();
+            var cells = [].slice.call(tr.children).filter(function (c) { return c.getClientRects().length; }).map(function (c) { return c.getBoundingClientRect(); });
+            cells.forEach(function (c, i) {
+              if (c.right > row.right + 1 || c.left < row.left - 1) bad.push('outside row');
+              for (var j = i + 1; j < cells.length; j++) { var o = cells[j]; if (c.left < o.right - 1 && o.left < c.right - 1 && c.top < o.bottom - 1 && o.top < c.bottom - 1) bad.push('overlap'); }
+            });
+            // cells sitting side by side keep a visible gap
+            var els = [].slice.call(tr.children).filter(function (c) { return c.getClientRects().length; });
+            for (var i = 0; i < cells.length - 1; i++) { var a = cells[i], c2 = cells[i + 1]; var gap = (c2.left + parseFloat(getComputedStyle(els[i + 1]).paddingLeft)) - (a.right - parseFloat(getComputedStyle(els[i]).paddingRight)); if (Math.abs(a.top - c2.top) < 4 && gap < 6) bad.push('cells touch'); }
+          });
+        });
+        return { bad: bad, rows: rows, over: over };
+      });
+      ok(r.rows > 15, label + ': checked ' + r.rows + ' rows');
+      ok(r.bad.length === 0, label + ': no overlapping or touching cells ' + r.bad.slice(0, 3).join());
+      ok(r.over === 0, label + ': no table wider than its block');
+      ok(errs.length === 0, label + ': no page errors ' + errs.join('|'));
+      await ctx.close();
+    }
+  },
+  async t30(b) {
+    console.log('t30 swapping changes only the swapped exercise (plan view, workout mode, equipment picker)');
+    const { page, ctx, errs } = await fresh(b);
+    await page.setViewportSize({ width: 390, height: 844 });
+    // ---- plan view: every swappable slot on every day, to each alternative and back
+    await page.evaluate(() => { showDay('d3', document.querySelector('.week-tab[data-day="d3"]')); var bh = document.querySelectorAll('.day-panel.active .block-header'); toggleBlock(bh[1]); toggleBlock(bh[2]); window.scrollTo(0, 300); document.querySelectorAll('.day-panel').forEach(function (p) { p.__mark = 1; }); document.getElementById('weekTabs').__mark = 1; });
+    const slots = await page.evaluate(() => { var out = []; planRows(planForWeek(1), function (d, r) { if (r.alts) out.push({ day: d.id, slot: r.ex, n: swapAltsFor(r, 1, d.id).length }); }); return out; });
+    ok(slots.length >= 17, 'found ' + slots.length + ' swappable slots in the plan');
+    let swaps = 0, bad = [];
+    for (const sl of slots) {
+      if (sl.day !== 'd3') await page.evaluate(d => { showDay(d, document.querySelector('.week-tab[data-day="' + d + '"]')); var bh = document.querySelectorAll('.day-panel.active .block-header'); if (getComputedStyle(bh[2].nextElementSibling).display === 'none') toggleBlock(bh[2]); }, sl.day);
+      for (let k = 1; k <= sl.n; k++) {
+        const r = await page.evaluate(a => {
+          var y0 = window.scrollY, tab = document.querySelector('.week-tab.active').dataset.day;
+          var open = [].slice.call(document.querySelectorAll('.day-panel.active .block-body')).map(function (x) { return getComputedStyle(x).display !== 'none' ? 1 : 0; }).join('');
+          var otherRow = document.querySelector('.day-panel.active tr.exercise-main-row.has-tracker:not([data-slot="' + a.slot + '"])');
+          var otherTrk = otherRow && otherRow.nextElementSibling.querySelector('.set-tracker'); if (otherTrk) otherTrk.__mark = 1;
+          openSwapSheet(a.day, a.slot, 'plan');
+          var opt = document.querySelectorAll('#swapList .swap-opt')[a.k]; var want = opt.querySelector('.swap-opt-name').firstChild.textContent;
+          opt.click();
+          var row = document.querySelector('#' + a.day + ' tr[data-slot="' + a.slot + '"]');
+          var nm = row.querySelector('.ex-name').firstChild.textContent;
+          var sets = row.nextElementSibling.querySelectorAll('.set-bubble').length;
+          return { want: want, nm: nm, sets: sets, y: Math.abs(window.scrollY - y0) < 2, tab: document.querySelector('.week-tab.active').dataset.day === tab,
+            open: [].slice.call(document.querySelectorAll('.day-panel.active .block-body')).map(function (x) { return getComputedStyle(x).display !== 'none' ? 1 : 0; }).join('') === open,
+            marks: [].slice.call(document.querySelectorAll('.day-panel')).every(function (p) { return p.__mark; }) && !!document.getElementById('weekTabs').__mark,
+            other: !otherTrk || otherTrk.__mark === 1, sheet: document.getElementById('swapSheet').classList.contains('open') };
+        }, { day: sl.day, slot: sl.slot, k });
+        swaps++;
+        if (!(r.nm === r.want && r.sets >= 2 && r.y && r.tab && r.open && r.marks && r.other && !r.sheet)) bad.push(sl.day + ' ' + sl.slot + '#' + k + ' ' + JSON.stringify(r));
+      }
+      await page.evaluate(a => { openSwapSheet(a.day, a.slot, 'plan'); document.querySelectorAll('#swapList .swap-opt')[0].click(); }, sl);
+    }
+    ok(swaps >= 40, 'made ' + swaps + ' swaps in the plan view');
+    ok(bad.length === 0, 'plan view: only the swapped row changes (same scroll, tab, open sections, other rows and panels) ' + bad.slice(0, 2).join(' | '));
+    // ---- equipment picker redraws only its own day
+    const eq = await page.evaluate(() => {
+      showDay('d1', document.querySelector('.week-tab[data-day="d1"]'));
+      var bh = document.querySelectorAll('.day-panel.active .block-header'); toggleBlock(bh[2]); window.scrollTo(0, 200);
+      var panel = document.getElementById('d1'), d3 = document.getElementById('d3'), tabs = document.getElementById('weekTabs'); var y0 = window.scrollY;
+      var open0 = [].slice.call(panel.querySelectorAll('.block-body')).map(function (x) { return getComputedStyle(x).display !== 'none' ? 1 : 0; }).join('');
+      setWorkoutSetup('d1', 'gym');
+      return { same: document.getElementById('d1') === panel && document.getElementById('d3') === d3 && document.getElementById('weekTabs') === tabs, y: Math.abs(window.scrollY - y0) < 2,
+        open: [].slice.call(panel.querySelectorAll('.block-body')).map(function (x) { return getComputedStyle(x).display !== 'none' ? 1 : 0; }).join('') === open0,
+        tab: document.querySelector('.week-tab.active').dataset.day === 'd1', hack: !!panel.querySelector('tr[data-slot="goblet-squat"] .ex-name') && /Hack Squat/.test(panel.querySelector('tr[data-slot="goblet-squat"] .ex-name').textContent),
+        picked: panel.querySelector('.setup-opt.active .setup-opt-name').textContent, trackers: panel.querySelectorAll('.set-tracker .set-bubble').length > 4 };
+    });
+    ok(eq.same && eq.y && eq.open && eq.tab, 'equipment picker: page, tab, scroll and open sections stay put ' + JSON.stringify(eq));
+    ok(eq.hack && eq.picked === 'Gym' && eq.trackers, 'equipment picker: exercises and trackers switch to the Gym versions');
+    // ---- workout mode: swap the exercise on screen, for every slot on every training day
+    const sess = [];
+    for (const day of ['d1', 'd3', 'd5']) {
+      await page.evaluate(d => { setWorkoutSetup(d, 'home'); startSession(d); }, day);
+      const n = await page.evaluate(() => session.exercises.length);
+      for (let i = 1; i <= n; i++) {
+        const info = await page.evaluate(i0 => { renderSessionNav(i0); var e = session.exercises[i0 - 1]; var r = findSlot(session.week, session.day, e.slot); return { slot: e.slot, alts: r && r.alts ? swapAltsFor(r, session.week, session.day).length : 0 }; }, i);
+        if (!info.alts) continue;
+        const r = await page.evaluate(a => {
+          startSessionRest(60); var t0 = session.startTime, pills = document.querySelectorAll('.session-ex-pill').length, idx0 = session.currentExIdx;
+          var elapsed = session.elapsedInterval;
+          openSwapSheet(session.day, a.slot, 'session');
+          var opt = document.querySelectorAll('#swapList .swap-opt')[1]; var want = opt.querySelector('.swap-opt-name').firstChild.textContent; opt.click();
+          var plan = document.querySelector('#' + session.day + ' tr[data-slot="' + a.slot + '"] .ex-name');
+          var r = { nm: document.querySelector('.session-ex-name').textContent === want, idx: session.currentExIdx === idx0, rest: session.restActive === true && session.restRemaining > 50, t: session.startTime === t0, el: session.elapsedInterval === elapsed, pills: document.querySelectorAll('.session-ex-pill').length === pills, planNm: !!plan && plan.firstChild.textContent === want, sheet: document.getElementById('swapSheet').classList.contains('open') };
+          openSwapSheet(session.day, a.slot, 'session'); document.querySelectorAll('#swapList .swap-opt')[0].click();
+          return r;
+        }, info);
+        sess.push(r);
+        if (!(r.nm && r.idx && r.rest && r.t && r.el && r.pills && r.planNm && !r.sheet)) bad.push('session ' + day + ' ' + info.slot + ' ' + JSON.stringify(r));
+      }
+      await page.evaluate(() => { endSession(); });
+    }
+    ok(sess.length >= 15, 'workout mode: swapped ' + sess.length + ' exercises');
+    ok(bad.filter(x => /^session/.test(x)).length === 0, 'workout mode: same exercise position, rest timer, clock and nav; plan page updated too ' + bad.filter(x => /^session/.test(x)).slice(0, 2).join(' | '));
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
   async t7(b) {
     console.log('t7 no wake lock support');
     const { page, ctx, errs } = await fresh(b);
