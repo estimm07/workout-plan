@@ -1411,6 +1411,47 @@ const tests = {
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   },
+  async t34(b) {
+    console.log('t34 plan-view set boxes: lbs for weighted lifts, reps for bodyweight, seconds for holds');
+    const { page, ctx, errs } = await fresh(b);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.evaluate(() => { showDay('d1', document.querySelector('.week-tab[data-day="d1"]')); document.querySelectorAll('#d1 .block-body').forEach(x => { x.style.display = 'block'; }); });
+    const box = (day, ex) => page.evaluate(([d, e]) => { var t = document.getElementById('trk-' + d + '-' + e), b = t.querySelector('.set-bubble'); return { unit: b.querySelector('.set-unit').textContent, val: b.querySelector('.set-weight-input').value, aria: b.querySelector('.set-weight-input').getAttribute('aria-label'), hint: t.querySelector('.tracker-hint').textContent }; }, [day, ex]);
+    let r = await box('d1', 'goblet-squat');
+    ok(r.unit === 'lb' && /^Enter weight \(lbs\)/.test(r.hint), 'weighted lift: lb box ' + JSON.stringify(r));
+    r = await box('d1', 'psoas-march');
+    ok(r.unit === 'reps' && /^Enter reps/.test(r.hint) && /reps$/.test(r.aria), 'bodyweight lift: reps box ' + JSON.stringify(r));
+    r = await box('d1', 'plank');
+    ok(r.unit === 's' && /^Enter seconds held/.test(r.hint), 'hold: seconds box ' + JSON.stringify(r));
+    // typing and ticking save to the right field, and keep the other one
+    await page.evaluate(() => saveSet(1, 'd1', 'psoas-march', 0, '10', false, '', ''));
+    await page.fill('#trk-d1-psoas-march .set-bubble >> nth=0 >> .set-weight-input', '8');
+    await page.click('#trk-d1-psoas-march .set-bubble >> nth=0 >> .set-done-btn');
+    r = await page.evaluate(() => loadSet(1, 'd1', 'psoas-march', 0));
+    ok(r.reps === '8' && r.weight === '10' && r.done === true, 'reps saved, added weight kept, set done ' + JSON.stringify(r));
+    await page.fill('#trk-d1-goblet-squat .set-bubble >> nth=0 >> .set-weight-input', '35');
+    await page.evaluate(() => saveSet(1, 'd1', 'goblet-squat', 0, '35', false, '12', ''));
+    await page.click('#trk-d1-goblet-squat .set-bubble >> nth=0 >> .set-done-btn');
+    r = await page.evaluate(() => loadSet(1, 'd1', 'goblet-squat', 0));
+    ok(r.weight === '35' && r.reps === '12' && r.done === true, 'weighted lift unchanged: weight saved, reps kept ' + JSON.stringify(r));
+    await page.fill('#trk-d1-plank .set-bubble >> nth=0 >> .set-weight-input', '30');
+    await page.click('#trk-d1-plank .set-bubble >> nth=0 >> .set-done-btn');
+    r = await page.evaluate(() => loadSet(1, 'd1', 'plank', 0));
+    ok(r.reps === '30' && !r.weight && r.done === true, 'hold seconds saved as reps ' + JSON.stringify(r));
+    // the same numbers show in workout mode, and a hold timed there shows in the plan box
+    r = await page.evaluate(() => { startSession('d1'); var i = session.exercises.findIndex(e => e.id === 'psoas-march'); renderSessionNav(i + 1); var v = document.getElementById('sreps-psoas-march-0').value; saveHold('plank', 1, 40, true); closeSession(); buildTrackers('d1'); return { v: v, plank: document.querySelectorAll('#trk-d1-plank .set-weight-input')[1].value }; });
+    ok(r.v === '8' && r.plank === '40', 'plan and workout mode read the same field ' + JSON.stringify(r));
+    // pull-ups (bodyweight) on Day B and a per-side hold on Day B both switch too; history shows the reps
+    await page.evaluate(() => { showDay('d3', document.querySelector('.week-tab[data-day="d3"]')); document.querySelectorAll('#d3 .block-body').forEach(x => { x.style.display = 'block'; }); });
+    r = { pu: (await box('d3', 'pullups')).unit, sp: (await box('d3', 'side-plank')).unit, rdl: (await box('d3', 'rdl')).unit };
+    ok(r.pu === 'reps' && r.sp === 's' && r.rdl === 'lb', 'Day B: pull-ups reps, side plank seconds, RDL lb ' + JSON.stringify(r));
+    // a swap to a hold redraws that slot's box as seconds
+    await page.evaluate(() => { localStorage.setItem(setupKey(1, 'd5'), 'home'); _exCache = {}; showDay('d5', document.querySelector('.week-tab[data-day="d5"]')); document.querySelectorAll('#d5 .block-body').forEach(x => { x.style.display = 'block'; }); openSwapSheet('d5', 'side-hip-abduction', 'plan'); document.querySelector('#swapList .swap-opt[data-ex="copenhagen-short"]').click(); });
+    r = await box('d5', 'copenhagen-short');
+    ok(r.unit === 's', 'swapped to Copenhagen: seconds box ' + r.unit);
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
   async t7(b) {
     console.log('t7 no wake lock support');
     const { page, ctx, errs } = await fresh(b);

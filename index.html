@@ -1972,19 +1972,29 @@ function buildTrackers(onlyDay,onlySlot){
       if(onlySlot&&ex.slot!==onlySlot)return;
       var container=document.getElementById('trk-'+day+'-'+ex.id);if(!container)return;
       container.innerHTML='';var restSecs=ex.rest||60;
+      // What the box logs, matching workout mode: timed holds log seconds and bodyweight lifts log reps
+      // (both in the set's reps field); everything else logs the weight in lbs.
+      var mode=holdPhases(targetText(EX_PRESCRIPTIONS[ex.id],ex,week))?'secs':BW_EXERCISES.has(ex.id)?'reps':'lbs';
       for(var s=0;s<setsFor(ex,week);s++){
         (function(setIdx){
           var data=loadSet(week,day,ex.id,setIdx);
           var bubble=document.createElement('div');bubble.className='set-bubble'+(data.done?' done':'');
           var lbl=document.createElement('span');lbl.className='set-label';lbl.textContent='S'+(setIdx+1);
-          var inp=document.createElement('input');inp.type='number';inp.className='set-weight-input';inp.placeholder='—';inp.min=0;inp.step=2.5;inp.value=data.weight||'';inp.title='Weight used (lbs)';
-          inp.addEventListener('input',function(){lockWorkoutSwaps(getActiveWeek(),day);var cur=loadSet(getActiveWeek(),day,ex.id,setIdx);saveSet(getActiveWeek(),day,ex.id,setIdx,inp.value,bubble.classList.contains('done'),cur.reps||'',cur.rpe||'');});
+          var inp=document.createElement('input');inp.type='number';inp.className='set-weight-input';inp.placeholder='—';inp.min=0;
+          if(mode==='lbs'){inp.step=2.5;inp.value=data.weight||'';inp.title='Weight used (lbs)';inp.inputMode='decimal';}
+          else{inp.step=mode==='secs'?5:1;inp.value=data.reps||'';inp.title=mode==='secs'?'Seconds held':'Reps done';inp.inputMode='numeric';}
+          inp.setAttribute('aria-label','Set '+(setIdx+1)+' '+(mode==='lbs'?'weight in lbs':mode==='secs'?'seconds held':'reps'));
+          // The two fields the box doesn't show are kept as they were.
+          var saveBox=function(done){var w=getActiveWeek(),cur=loadSet(w,day,ex.id,setIdx);
+            if(mode==='lbs')saveSet(w,day,ex.id,setIdx,inp.value,done,cur.reps||'',cur.rpe||'');
+            else saveSet(w,day,ex.id,setIdx,cur.weight||'',done,inp.value,cur.rpe||'');};
+          inp.addEventListener('input',function(){lockWorkoutSwaps(getActiveWeek(),day);saveBox(bubble.classList.contains('done'));});
           inp.addEventListener('click',function(e){e.stopPropagation();});
-          var unit=document.createElement('span');unit.className='set-unit';unit.textContent='lb';
+          var unit=document.createElement('span');unit.className='set-unit';unit.textContent=mode==='lbs'?'lb':mode==='secs'?'s':'reps';
           var doneBtn=document.createElement('button');doneBtn.className='set-done-btn';doneBtn.title='Mark complete';doneBtn.textContent='✓';
           doneBtn.addEventListener('click',function(e){
             e.stopPropagation();lockWorkoutSwaps(getActiveWeek(),day);var done=!bubble.classList.contains('done');bubble.classList.toggle('done',done);
-            var cur=loadSet(getActiveWeek(),day,ex.id,setIdx);saveSet(getActiveWeek(),day,ex.id,setIdx,inp.value,done,cur.reps||'',cur.rpe||'');
+            saveBox(done);
             updateDayPillStates();renderStreakBanner();
             if(done&&setIdx<setsFor(ex,week)-1){var timerEl=bubble.nextElementSibling;if(timerEl){var startBtn=timerEl.querySelector('.rest-timer-btn');if(startBtn&&startBtn.textContent==='Start')startBtn.click();}}
           });
@@ -1992,7 +2002,7 @@ function buildTrackers(onlyDay,onlySlot){
           if(setIdx<setsFor(ex,week)-1)container.appendChild(createRestTimer(restSecs));
         })(s);
       }
-      var hint=document.createElement('div');hint.className='tracker-hint';hint.textContent='Enter weight (lbs) · tap ✓ to complete set · timer starts automatically';container.appendChild(hint);
+      var hint=document.createElement('div');hint.className='tracker-hint';hint.textContent=(mode==='lbs'?'Enter weight (lbs)':mode==='secs'?'Enter seconds held':'Enter reps')+' · tap ✓ to complete set · timer starts automatically';container.appendChild(hint);
     });
   });
 }
