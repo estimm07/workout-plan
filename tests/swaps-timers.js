@@ -530,6 +530,48 @@ const tests = {
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   },
+  async t15(b) {
+    console.log('t15 hip warm-up and cool-down split');
+    const { page, ctx, errs } = await fresh(b);
+    const d = await page.evaluate(() => {
+      var tm = function (id) { return JSON.stringify(HIP_MOVES[id].timer || null); };
+      var cd = {};
+      ['d1', 'd3', 'd5'].forEach(function (k) { startSession(k); cd[k] = (COOLDOWN_DATA[k] || []).map(function (c) { return c.name + '|' + !!c.hip; }); });
+      return { wu: HIP_WARMUP.slice(), cu: HIP_COOLDOWN.slice(), couchW: tm('couch-stretch-warm'), couchC: tm('couch-stretch-cool'), fig: tm('figure-4'), n90: tm('hip-90-90-hold'), ham: tm('ham-stretch-band'), walks: tm('lateral-walks'), info: !!(EX_INFO['lateral-walks'] && EX_INFO['ham-stretch-band']), cd: cd };
+    });
+    ok(d.wu.join() === 'couch-stretch-warm,hip-90-90,lateral-walks', 'warm-up hip moves ' + d.wu);
+    ok(d.cu.join() === 'couch-stretch-cool,figure-4,hip-90-90-hold,ham-stretch-band', 'cool-down hip moves ' + d.cu);
+    ok(d.couchW === '[["L",45],["R",45],["R",45]]', 'warm-up couch stretch L45 R45 R45 ' + d.couchW);
+    ok(d.couchC === '[["L",45],["R",45]]', 'cool-down couch stretch round 2 L45 R45 ' + d.couchC);
+    ok(d.fig === '[["L",45],["R",45],["R",45]]', 'figure-4 ' + d.fig);
+    ok(d.n90 === '[["H",30]]' || /30/.test(d.n90), '90/90 right hold 30 s ' + d.n90);
+    ok(d.ham === '[["L",30],["R",30],["R",30]]', 'band hamstring L30 R30 R30 ' + d.ham);
+    ok(d.walks === 'null', 'lateral walks are rep-based, no timer');
+    ok(d.info, 'new moves have info entries');
+    ['d1', 'd3', 'd5'].forEach(function (k) {
+      var rows = d.cd[k];
+      ok(rows.length === 7 && rows.slice(0, 4).every(function (r) { return /\|true$/.test(r); }) && rows.slice(4).every(function (r) { return /\|false$/.test(r); }), k + ' cool-down: 4 hip stretches then foam rolls and child pose ' + rows.length);
+    });
+    // completing only some hip rows doesn't count; all of them does
+    const r = await page.evaluate(() => {
+      var ds = hipDateStr(); localStorage.removeItem('hips:' + ds);
+      startSession('d1'); endSession();
+      var rows = document.querySelectorAll('.summary-cooldown-row[data-hip="1"]');
+      var out = { n: rows.length };
+      rows[0].classList.add('cd-done'); rows[1].classList.add('cd-done'); checkCooldownHips();
+      out.partial = localStorage.getItem('hips:' + ds);
+      for (var i = 0; i < rows.length; i++) rows[i].classList.add('cd-done');
+      checkCooldownHips();
+      var st = JSON.parse(localStorage.getItem('hips:' + ds) || 'null');
+      out.full = !!(st && st.c === 1 && st.d.every(Boolean));
+      return out;
+    });
+    ok(r.n === 4, 'summary has 4 hip rows ' + r.n);
+    ok(r.partial === null, 'partial cool-down does not mark Daily Hips');
+    ok(r.full, 'full hip cool-down marks Daily Hips complete');
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
   async t7(b) {
     console.log('t7 no wake lock support');
     const { page, ctx, errs } = await fresh(b);

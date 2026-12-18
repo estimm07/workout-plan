@@ -295,7 +295,7 @@ Twenty-four changes: three priority tiers plus a design pass. Hand Claude Code t
 - [x] **9. Confirm Finish**
   - Why: one tap ends the workout.
   - Change: if any planned sets are unticked, show an in-app sheet: "Finish with N sets left?" with Finish and Keep going.
-- [ ] **10. Split the hip warm-up and add a hip cool-down (Full Body plan)**
+- [x] **10. Split the hip warm-up and add a hip cool-down (Full Body plan)**
   - Why: keeps the hip work that calms your back before lifting and moves the long holds to after.
   - Change: warm-up = one couch stretch round (45 s per side plus 45 s right), 90/90 switches, banded lateral walks (2 × 10 steps each way, for glute medius), glute bridges, band pull-aparts, box squats. Cool-down = second couch stretch round, figure-4 (45 s per side plus 45 s right), 90/90 right hold, lying band hamstring stretch (30 s per side plus 30 s right), then the foam rolling. The same cool-down every training day: no day-specific chest or lat stretches. A completed cool-down also counts as that day's Daily Hips.
   - Where: `HIP_WARMUP`, the full-body `wu` and `cd` arrays, and the WARM block text in the plan definition.

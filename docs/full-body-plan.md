@@ -84,8 +84,8 @@ The full list is in `docs/superpowers/specs/2026-12-03-lift-swaps-and-hold-timer
 
 ## Every training day
 
-- Warm-up (~10 min): the hip routine (couch stretch, 90/90 switches, 90/90 hold on the right,
-  figure-4), then glute bridges, band pull-aparts, bodyweight box squats. See *Hip mobility* below.
+- Warm-up (~6 min): couch stretch, 90/90 switches, banded lateral walks, then glute bridges,
+  band pull-aparts, bodyweight box squats. See *Hip mobility* below.
 - Main work: the 5 slots above.
 - Core finisher (8–10 min): the day's two core slots. Plank 2×30 s → 3×45 s; side plank 2×20 s/side →
   3×30 s/side; bird dog 2×6/side → 3×8/side (5 s holds).
@@ -101,21 +101,30 @@ fine and there are no nerve signs. Back pain shows up with arching, long standin
 mornings; bending forward is pain-free. After ~7 min of hip stretching, back-bend pain went 3 → 1 and
 the right figure-4 went from 2 to about 1.5 hand-widths. Conclusion: the hips are the main driver.
 
-**Training-day warm-up** (workout mode has a timer per stretch and video links):
+**Training-day warm-up** (~6 min; workout mode has a timer per stretch and video links):
 
 | Move | Dose |
 |---|---|
-| Couch stretch | 2 × 45 s per side + 1 extra 45 s on the right |
+| Couch stretch | 45 s per side + 1 extra 45 s on the right |
 | 90/90 hip switches | 10 reps |
-| 90/90 hold, right | 30 s |
-| Figure-4 stretch | 45 s per side + 45 s extra on the right |
+| Banded lateral walks | 2 × 10 steps each way |
 | Glute bridges | 10 reps |
 | Band pull-aparts | 15 reps |
 | Bodyweight box squats | 10 reps |
 
+**Training-day hip cool-down** (~6 min of hip stretches, then foam rolling and Child's Pose; every
+stretch has a timer):
+
+| Move | Dose |
+|---|---|
+| Couch stretch, round 2 | 45 s per side |
+| Figure-4 stretch | 45 s per side + 45 s extra on the right |
+| 90/90 hold, right | 30 s |
+| Lying band hamstring stretch | 30 s per side + 30 s extra on the right |
+
 **Daily Hips** (~6 min, other days, ideally in the morning): windshield wipers 15 reps, couch stretch,
 figure-4, 90/90 hold on the right. Lives behind a card at the top of the Workouts tab, with a daily
-streak. Completing a hip warm-up in workout mode also counts as that day's Daily Hips.
+streak. Finishing all four hip stretch timers in the workout cool-down also counts as that day's Daily Hips (the warm-up alone doesn't).
 
 **Recheck every 2 weeks** (before stretching): standing back-bend pain (0–10) and right figure-4
 hand-widths from knee to floor. Baseline 2026-11-29: 3 and 2.
