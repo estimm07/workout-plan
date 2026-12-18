@@ -10,6 +10,7 @@ const ROOT = path.resolve(__dirname, '..');
 const URL = 'file://' + path.join(ROOT, 'index.html');
 const only = process.argv.slice(2);
 let fails = 0, passes = 0;
+const dialogs = [];
 const results = [];
 function check(id, name, cond, detail) {
   if (only.length && only.indexOf(id) === -1) return;
@@ -23,7 +24,7 @@ async function fresh(browser, prep) {
   const page = await ctx.newPage();
   const errs = [];
   page.on('pageerror', e => { if (!/reading 'auth'/.test(String(e))) errs.push(String(e)); });
-  page.on('dialog', d => d.accept());
+  page.on('dialog', d => { dialogs.push(d.type()); d.accept(); });
   await page.route(/jsdelivr/, r => r.fulfill({ contentType: 'text/javascript', body: 'window.supabase={createClient:function(){return {auth:{getSession:function(){return Promise.resolve({data:{session:null}});}}};}};' }));
   await page.route(/cdnjs/, r => r.fulfill({ contentType: 'text/javascript', body: 'window.Chart=function(){this.destroy=function(){};this.update=function(){};};' }));
   await page.addInitScript(p => { if (!sessionStorage.getItem('init')) { localStorage.clear(); localStorage.setItem('planTimeline', JSON.stringify([{ plan: 'full-body', start: 1 }])); localStorage.setItem('lastSetup', 'home'); (p || []).forEach(([k, v]) => localStorage.setItem(k, v)); sessionStorage.setItem('init', '1'); } }, prep);
@@ -151,20 +152,23 @@ async function fresh(browser, prep) {
     for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (isBackupKey(k)) payload.keys[k] = localStorage.getItem(k); }
     localStorage.clear();
     restoreBackupText(JSON.stringify(payload));
+    o.sheet = document.getElementById('askSheet').classList.contains('open');
+    o.beforeOk = loadSet(2, 'd1', 'incline-press', 0).weight;
+    document.getElementById('askOk').click();
     o.restoredSet = loadSet(2, 'd1', 'incline-press', 0).weight;
     o.restoredNote = loadNote(2, 'd1');
     o.restoredBW = loadBW('2026-02-01');
     // a newer set on the device is kept
     saveSet(2, 'd1', 'incline-press', 0, '50', true, '10', '');
     var old = JSON.parse(JSON.stringify(payload)); var d = JSON.parse(old.keys['wlog:w2:d1:incline-press:s0']); d.weight = '45'; d.ts = 1; old.keys['wlog:w2:d1:incline-press:s0'] = JSON.stringify(d);
-    restoreBackupText(JSON.stringify(old));
+    restoreBackupText(JSON.stringify(old)); document.getElementById('askOk').click();
     o.kept = loadSet(2, 'd1', 'incline-press', 0).weight;
     var before = localStorage.length; restoreBackupText('not json'); restoreBackupText(JSON.stringify({ app: 'other', keys: {} }));
-    o.badSafe = localStorage.length === before;
+    o.badSafe = localStorage.length === before && !document.getElementById('askSheet').classList.contains('open');
     return o;
   });
   check('r27', 'backup covers logs, notes, weights, hips, durations and settings (and not junk)', bk.keys === 9 && !bk.junk, bk.keys + ' ' + bk.junk);
-  check('r28', 'restore brings back sets, notes and body weight after a wipe', bk.restoredSet === '45' && bk.restoredNote === 'backup me' && bk.restoredBW === 190, JSON.stringify([bk.restoredSet, bk.restoredNote, bk.restoredBW]));
+  check('r28', 'restore asks in an in-app sheet first, then brings back sets, notes and body weight after a wipe', bk.sheet === true && bk.beforeOk === '' && bk.restoredSet === '45' && bk.restoredNote === 'backup me' && bk.restoredBW === 190, JSON.stringify([bk.restoredSet, bk.restoredNote, bk.restoredBW]));
   check('r29', 'restore keeps a newer set already on the device', bk.kept === '50', bk.kept);
   check('r30', 'bad backup files change nothing', bk.badSafe);
   await ctx.close();
@@ -199,11 +203,11 @@ async function fresh(browser, prep) {
       if (/`/.test(s)) hits.push('template literal');
       return hits.join();
     })(),
-    dialogs: (inline.match(/(?:^|[^.\w])(?:alert|prompt)\(/g) || []).length,
+    dialogs: (inline.match(/(?:^|[^.\w])(?:alert|prompt|confirm)\(|window\.(?:alert|prompt|confirm)\(/g) || []).length,
     external: Array.from(new Set((html.match(/https?:\/\/[a-z0-9.-]+/gi) || []).map(u => u.replace(/^https?:\/\//, '').toLowerCase()))).filter(h => !/(^|\.)(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com|www\.w3\.org|youtube\.com|www\.youtube\.com|youtu\.be|supabase\.co|ko-fi\.com|tabler\.io)$/.test(h) && !/\.supabase\.co$/.test(h)),
     files: ['sw.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'README.md', 'docs/FORGE_HANDOFF.md', 'tests/swaps-timers.js'].filter(f => !fs.existsSync(path.join(ROOT, f)))
   };
-  check('r34', 'the inline script parses and is ES5 (no let/const, arrows or template literals), with no alert or prompt', rules.syntax === true && rules.es6 === '' && rules.dialogs === 0, JSON.stringify([rules.syntax, rules.es6, rules.dialogs]));
+  check('r34', 'the inline script parses and is ES5 (no let/const, arrows or template literals), with no alert, confirm or prompt, and no browser dialog opened during the run', rules.syntax === true && rules.es6 === '' && rules.dialogs === 0 && dialogs.length === 0, JSON.stringify([rules.syntax, rules.es6, rules.dialogs, dialogs]));
   check('r35', 'offline files exist and the page links only to the allowed hosts', rules.files.length === 0 && rules.external.length === 0, 'missing ' + rules.files.join() + ' / hosts ' + rules.external.join());
 
   await b.close();

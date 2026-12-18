@@ -916,9 +916,9 @@ const tests = {
     ok(/^17px "DM Mono"/.test(rows.font), 'set numbers are DM Mono 17 px ' + rows.font);
     await small('workout mode');
     await page.evaluate(() => { requestFinish(); });
-    const sheet = await page.evaluate(() => { var m = document.querySelector('#finishSheet .info-modal'); var cs = getComputedStyle(m); return { tl: cs.borderTopLeftRadius, tr: cs.borderTopRightRadius, bl: cs.borderBottomLeftRadius, handle: !!m.querySelector('.info-modal-handle'), danger: document.querySelectorAll('.btn-danger.filled').length, dangerIn: document.querySelectorAll('#finishSheet .btn-danger.filled').length }; });
+    const sheet = await page.evaluate(() => { var m = document.querySelector('#finishSheet .info-modal'); var cs = getComputedStyle(m); return { tl: cs.borderTopLeftRadius, tr: cs.borderTopRightRadius, bl: cs.borderBottomLeftRadius, handle: !!m.querySelector('.info-modal-handle'), danger: document.querySelectorAll('.btn-danger.filled').length, dangerIn: document.querySelectorAll('#finishSheet .btn-danger.filled, #askSheet .btn-danger.filled').length }; });
     ok(sheet.tl === '18px' && sheet.tr === '18px' && sheet.bl === '0px' && sheet.handle, 'bottom sheet: 18 px top corners and a grabber ' + JSON.stringify(sheet));
-    ok(sheet.danger === 1 && sheet.dangerIn === 1, 'filled red only inside the confirm sheet');
+    ok(sheet.danger === 2 && sheet.dangerIn === 2, 'filled red only inside the confirm sheets');
     await page.evaluate(() => { closeFinishSheet(); endSession(); });
     await small('summary');
     await page.evaluate(() => { closeSession(); openHips(); });
@@ -972,6 +972,40 @@ const tests = {
     ok(names.indexOf('bench-press') >= 0, 'Day B session has the bench: ' + names.join());
     await page.evaluate(() => { startSession('d5'); });
     ok(await page.evaluate(() => session.exercises.some(function (e) { return e.slot === 'slider-curl'; })), 'Day C session has the slider curl');
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
+  async t27(b) {
+    console.log('t27 in-app confirm sheets');
+    const { page, ctx, errs } = await fresh(b);
+    const dialogs = [];
+    page.on('dialog', d => { dialogs.push(d.type()); d.accept(); });
+    const open = () => page.evaluate(() => document.getElementById('askSheet').classList.contains('open'));
+    // remove a saved video: sheet first, Keep does nothing, Remove removes
+    await page.evaluate(() => { setVideo('Goblet Squat', 'https://youtu.be/abc12345678'); removeVideoFromModal('Goblet Squat'); });
+    ok(await open(), 'removing a video asks first');
+    ok(await page.evaluate(() => document.getElementById('askTitle').textContent === 'Remove this video?' && document.getElementById('askOk').textContent === 'Remove' && document.getElementById('askCancel').textContent === 'Keep'), 'sheet has its own title and button labels');
+    await page.evaluate(() => document.getElementById('askCancel').click());
+    ok(!(await open()) && await page.evaluate(() => !!loadVideos()['Goblet Squat']), 'Keep closes the sheet and leaves the video');
+    await page.evaluate(() => removeVideoFromModal('Goblet Squat'));
+    await page.keyboard.press('Escape');
+    ok(!(await open()) && await page.evaluate(() => !!loadVideos()['Goblet Squat']), 'Escape cancels too');
+    await page.evaluate(() => { removeVideoFromModal('Goblet Squat'); document.getElementById('askOk').click(); });
+    ok(await page.evaluate(() => !loadVideos()['Goblet Squat']) && !(await open()), 'Remove deletes the video and closes the sheet');
+    // switching plan: nothing changes until confirmed
+    const plans = await page.evaluate(() => Object.keys(PLANS));
+    const other = plans.filter(id => id !== 'full-body')[0];
+    if (other) {
+      await page.evaluate(id => switchToPlan(id), other);
+      ok(await open() && await page.evaluate(() => document.getElementById('askText').textContent.length > 20 && loadPlanTimeline().length === 1 && loadPlanTimeline()[0].plan === 'full-body'), 'switching plan asks first and changes nothing yet');
+      await page.evaluate(() => document.getElementById('askOk').click());
+      ok(await page.evaluate(id => loadPlanTimeline()[loadPlanTimeline().length - 1].plan === id, other), 'confirming switches the plan');
+    }
+    // tapping the dim area closes it
+    await page.evaluate(() => askConfirm('T', 'x', 'Go', function () { window.__ran = 1; }));
+    await page.evaluate(() => document.getElementById('askSheet').click());
+    ok(!(await open()) && await page.evaluate(() => !window.__ran), 'tapping outside cancels without running the action');
+    ok(dialogs.length === 0, 'no browser dialog ever opened: ' + dialogs.join());
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   },

@@ -1259,6 +1259,17 @@ ul.info-section-body,.info-section-body ul{list-style:none;padding:0;margin:0;}
     </div>
   </div>
 </div>
+<div class="info-modal-overlay" id="askSheet" onclick="if(event.target===this)closeAskSheet()">
+  <div class="info-modal" role="alertdialog" aria-modal="true" aria-labelledby="askTitle" aria-describedby="askText">
+    <div class="info-modal-handle"></div>
+    <div class="info-modal-title" id="askTitle"></div>
+    <div class="confirm-text" id="askText" style="white-space:pre-line"></div>
+    <div class="confirm-actions">
+      <button class="confirm-btn primary btn btn-primary" id="askCancel" onclick="closeAskSheet()">Cancel</button>
+      <button class="confirm-btn destructive btn btn-danger filled" id="askOk" onclick="runAskSheet()">OK</button>
+    </div>
+  </div>
+</div>
 <div class="info-modal-overlay" id="exHistSheet" onclick="if(event.target===this)closeExHistory()">
   <div class="info-modal" role="dialog" aria-modal="true" aria-labelledby="exHistTitle">
     <div class="info-modal-handle"></div>
@@ -2224,9 +2235,10 @@ function confirmSaveVideo(label){
 function cancelVideoEdit(label){var block=document.getElementById('exVideoBlock');if(block)block.innerHTML=_exVidBlockContentHTML(label);}
 function dismissVideoWarn(){var warn=document.getElementById('exVideoWarn');if(warn)warn.innerHTML='';}
 function removeVideoFromModal(label){
-  if(!window.confirm('Remove the saved video for "'+label+'"?'))return;
-  removeVideo(label);
-  var block=document.getElementById('exVideoBlock');if(block)block.innerHTML=_exVidBlockContentHTML(label);
+  askConfirm('Remove this video?','Remove the saved video for "'+label+'"?','Remove',function(){
+    removeVideo(label);
+    var block=document.getElementById('exVideoBlock');if(block)block.innerHTML=_exVidBlockContentHTML(label);
+  },'Keep');
 }
 function showExInfo(exId,label){
   var info=EX_INFO[exId];var overlay=document.getElementById('exInfoOverlay');var titleEl=document.getElementById('exInfoTitle');var bodyEl=document.getElementById('exInfoBody');if(!overlay||!titleEl||!bodyEl)return;
@@ -2778,7 +2790,7 @@ function chooseSwap(altEx){
     buildSessionNav();if(i>=0)renderSessionNav(i+1);
   }else{var btn=document.querySelector('.week-tab[data-day="'+c.day+'"]');if(btn)showDay(c.day,btn);renderDay();}
 }
-document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;if(_swapCtx)closeSwapSheet();var hs=document.getElementById('exHistSheet');if(hs&&hs.classList.contains('open'))closeExHistory();var fs=document.getElementById('finishSheet');if(fs&&fs.classList.contains('open'))closeFinishSheet();});
+document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;if(_swapCtx)closeSwapSheet();var hs=document.getElementById('exHistSheet');if(hs&&hs.classList.contains('open'))closeExHistory();var fs=document.getElementById('finishSheet');if(fs&&fs.classList.contains('open'))closeFinishSheet();var as=document.getElementById('askSheet');if(as&&as.classList.contains('open'))closeAskSheet();});
 // ----- Hold timers (timed core exercises in workout mode) -----
 // '2 × 20 sec/side' -> Left 20, switch, Right 20 · '3 × 30–40 sec' -> Hold 40 (top of range) · reps -> null.
 function holdPhases(text){var m=/(\d+)(?:\s*[–-]\s*(\d+))?\s*sec/.exec(text||'');if(!m)return null;
@@ -2929,14 +2941,15 @@ function renderPlansScreen(){
 function switchToPlan(id){
   var t=loadPlanTimeline(),cur=t[t.length-1],next=PLANS[id];if(!next)return;
   var last=lastLoggedWeek(),started=last>=cur.start,curName=PLANS[cur.plan].name;
-  var msg=(id===cur.plan?'Start '+next.name+' over from Week 1?':'Switch to '+next.name+'?')+'\n\n'+
-    (started?'It starts at Week 1 next week. Everything you logged in '+curName+' stays in your history.':'You haven\'t logged anything in '+curName+' yet, so it will be replaced.');
-  if(!confirm(msg))return;
-  var start;
-  if(started){start=last+1;t.push({plan:id,start:start});}
-  else{start=cur.start;t[t.length-1]={plan:id,start:start};}
-  savePlanTimeline(t);
-  goToWeek(start);
+  var title=id===cur.plan?'Start '+next.name+' over from Week 1?':'Switch to '+next.name+'?';
+  var msg=started?'It starts at Week 1 next week. Everything you logged in '+curName+' stays in your history.':'You haven\'t logged anything in '+curName+' yet, so it will be replaced.';
+  askConfirm(title,msg,id===cur.plan?'Start over':'Switch',function(){
+    var start;
+    if(started){start=last+1;t.push({plan:id,start:start});}
+    else{start=cur.start;t[t.length-1]={plan:id,start:start};}
+    savePlanTimeline(t);
+    goToWeek(start);
+  });
 }
 // Show week w on the Workouts screen, re-drawing the plan if needed.
 function goToWeek(w){
@@ -3042,6 +3055,19 @@ function requestFinish(){
 }
 function closeFinishSheet(){var sh=document.getElementById('finishSheet');if(sh)sh.classList.remove('open');}
 function confirmFinish(){closeFinishSheet();endSession();}
+// In-app confirmation sheet (replaces the browser's confirm box). onOk runs only if the person taps the action button.
+var _askOk=null;
+function askConfirm(title,text,okLabel,onOk,keepLabel){
+  _askOk=onOk;
+  document.getElementById('askTitle').textContent=title;
+  document.getElementById('askText').textContent=text||'';
+  document.getElementById('askOk').textContent=okLabel||'OK';
+  document.getElementById('askCancel').textContent=keepLabel||'Cancel';
+  document.getElementById('askSheet').classList.add('open');
+  document.getElementById('askCancel').focus();
+}
+function closeAskSheet(){_askOk=null;var sh=document.getElementById('askSheet');if(sh)sh.classList.remove('open');}
+function runAskSheet(){var fn=_askOk;closeAskSheet();if(fn)fn();}
 // PRs set in the session being finished, one per lift. A heavier weight than ever before wins;
 // otherwise more reps at a weight lifted before: "55 × 14 (was 55 × 12)".
 function sessionPRs(){
@@ -3186,7 +3212,9 @@ function restoreBackupText(text){
   var entries=Object.keys(data.keys).filter(function(k){return isBackupKey(k)&&typeof data.keys[k]==='string';});
   if(!entries.length){setSyncStatus('alert-triangle','Backup is empty','There is nothing in that file to restore.');return;}
   var when=data.exportedAt?new Date(data.exportedAt).toLocaleString():'an unknown date';
-  if(!confirm('Restore '+entries.length+' items from the backup made '+when+'?\n\nNothing will be deleted. Logged sets on this device that are newer than the backup are kept.'))return;
+  askConfirm('Restore '+entries.length+' items?','From the backup made '+when+'. Nothing will be deleted. Logged sets on this device that are newer than the backup are kept.','Restore',function(){applyBackup(data,entries);});
+}
+function applyBackup(data,entries){
   var restored=0,keptNewer=0;
   entries.forEach(function(k){
     var incoming=data.keys[k];
