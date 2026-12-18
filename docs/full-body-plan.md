@@ -59,6 +59,7 @@ Same-movement swaps share one history (e.g. DB Row and KB Row).
 | Pull | Pull-Ups (band-assisted if needed) | Pull-Ups | Lat Pulldown / Pull-Up |
 | Legs | Walking Lunges (DB) | Walking Lunges (KB) | Walking Lunges |
 | Arms | Overhead DB Tricep Extension | Overhead DB Tricep Extension | Tricep Extensions |
+| Chest (accessory) | Flat DB Bench Press | Flat DB Bench Press | Flat DB Bench Press |
 | Core finisher | Dead Bug | Dead Bug | Dead Bug |
 | Core finisher 2 | Side Plank | Side Plank | Side Plank |
 
@@ -71,6 +72,7 @@ Same-movement swaps share one history (e.g. DB Row and KB Row).
 | Pull | One-Arm DB Row | KB Row | Chest-Supported Row |
 | Arms | Incline DB Curl | Incline DB Curl | Incline Bicep Curls |
 | Rear delts | Band Reverse Fly | Band Reverse Fly | Reverse Pec Deck |
+| Hamstrings (accessory) | Slider Leg Curl | Slider Leg Curl | Lying Leg Curl |
 | Core finisher | Suitcase Carry (DB) | Suitcase Carry (KB) | Suitcase Carry |
 | Core finisher 2 | Bird Dog | Bird Dog | Bird Dog |
 

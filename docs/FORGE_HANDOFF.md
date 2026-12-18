@@ -334,8 +334,9 @@ Twenty-four changes: three priority tiers plus a design pass. Hand Claude Code t
 - [x] **12. Supersets**
   - Why: keeps weeks 7–8 under 50 minutes.
   - Change: add an optional `pair` field to plan rows. Paired slots alternate set by set with one rest after each round. Start with incline press + chest-supported row (Day A), shoulder press + pull-ups (Day B) and DB fly + one-arm row (Day C).
-- [ ] **13. Add chest and hamstring volume (needs Evan's decision first)**
+- [x] **13. Add chest and hamstring volume (needs Evan's decision first)**
   - Change: add flat DB bench or push-ups to Day B, and band-assisted Nordic curls or slider leg curls to Day A or C. Both get swaps, `EX_INFO` cues and `MUSCLE_MAP` entries.
+  - Done: Flat DB Bench Press (accessory, 3-1-1) added to Day B; Slider Leg Curl (accessory, floor-based, back-friendly) added to Day C. Swaps: push-ups, DB floor press, machine press / band-assisted Nordic curl, hamstring walk-out, lying leg curl. Test t26.
 - [x] **14. Workout notes**
   - Change: a notes field on the workout summary, saved per week and day, shown in the Log tab, synced through `pushPrefToSupabase`.
 - [x] **15. Replace the 4 `const` declarations with `var`**
