@@ -353,7 +353,7 @@ Do these in order. Each one touches most of the CSS, so commit after each and ch
 - [x] **18. Type scale tokens**
   - Change: add the seven `--fs-*` tokens to `:root` and map every `font-size` in the file to one of them, using the "Replaces today" column. Drop `font-weight:650`.
   - Done when: searching the file for `font-size:` followed by a number finds only the token definitions.
-- [ ] **19. Font roles and sentence case**
+- [x] **19. Font roles and sentence case**
   - Change: DM Sans for body text and buttons, Inter Tight for titles and big numbers, DM Mono only for set-table numbers, timers and `--fs-label` labels. Remove `text-transform:uppercase` everywhere except `--fs-label`.
 - [ ] **20. Icons instead of emoji**
   - Change: add an inline SVG sprite of the Tabler icons in the mapping table (MIT license; note it in a comment) and a small helper that returns an icon by name. Replace the emoji in plan blocks, recovery items and the swap button, and add icons to the tab bar.
