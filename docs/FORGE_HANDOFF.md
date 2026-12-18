@@ -289,7 +289,7 @@ Twenty-four changes: three priority tiers plus a design pass. Hand Claude Code t
 - [x] **7. Exercise history**
   - Why: there's no way to see one lift over time.
   - Change: tapping an exercise in the PRs list or in workout mode opens a sheet with a Chart.js line of top-set weight and estimated 1RM per week, plus the last 5 sessions as weight × reps.
-- [ ] **8. Bigger tap targets and text in workout mode**
+- [x] **8. Bigger tap targets and text in workout mode**
   - Why: targets are 28–36 px and labels are 9–11 px; Apple's minimum is 44 pt.
   - Change: at least 44 × 44 px for the set ✓, warm-up ✓, START buttons and Finish. Labels at least 12 px.
 - [ ] **9. Confirm Finish**
