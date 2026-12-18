@@ -856,6 +856,41 @@ const tests = {
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   },
+  async t23(b) {
+    console.log('t23 icons instead of emoji');
+    const fs = require('fs'), path = require('path');
+    const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+    const EMOJI = /[\u{1F300}-\u{1FAFF}\u2600-\u26FF\u2705\u274C\u23E9-\u23FF\u2B50\u21C4\u25B6]\uFE0F?/u;
+    ok(!EMOJI.test(src), 'no emoji characters in the source ' + (src.match(EMOJI) || [''])[0]);
+    ok(/Tabler Icons.*MIT/.test(src), 'license note for Tabler Icons');
+    const { page, ctx, errs } = await fresh(b);
+    const check = async (label) => {
+      const r = await page.evaluate((re) => { var E = new RegExp(re, 'u'); var bad = []; var t = document.body.innerText; if (E.test(t)) bad.push('text has emoji: ' + (t.match(E) || [''])[0]);
+        document.querySelectorAll('use').forEach(function (u) { var id = (u.getAttribute('href') || '').slice(1); if (!document.getElementById(id)) bad.push('missing ' + id); });
+        document.querySelectorAll('svg.ic').forEach(function (s) { var r = s.getBoundingClientRect(); if (s.getClientRects().length && (r.width < 10 || r.width > 40)) bad.push('icon size ' + Math.round(r.width) + ' in ' + (s.parentNode.className || s.parentNode.tagName)); });
+        return bad; }, EMOJI.source);
+      ok(r.length === 0, label + ': no emoji, every icon exists and is sized ' + r.slice(0, 4).join('; '));
+    };
+    await check('Workouts');
+    await page.evaluate(() => { document.querySelectorAll('.block-header').forEach(function (h) { toggleBlock(h); }); });
+    await check('plan blocks open');
+    const nav = await page.evaluate(() => [].map.call(document.querySelectorAll('.nav-btn'), function (b) { var s = b.querySelector('svg.ic'); return (s ? Math.round(s.getBoundingClientRect().width) : 0) + ':' + b.textContent.trim(); }).join());
+    ok(nav === '24:Workouts,24:Nutrition,24:Progress,24:More', 'tab bar has 24 px icons ' + nav);
+    await page.evaluate(() => { startSession('d1'); renderSessionNav(2); });
+    await check('workout mode');
+    ok(await page.evaluate(() => !!document.querySelector('.session-ex-info-btn svg.ic') || !!document.querySelector('.swap-btn svg.ic, .session-swap-btn svg.ic')), 'swap button uses an icon');
+    await page.evaluate(() => { renderSessionNav(0); });
+    await check('warm-up');
+    await page.evaluate(() => { endSession(); });
+    await check('summary');
+    await page.evaluate(() => { closeSession(); showSection('more', null); });
+    await check('More');
+    await page.evaluate(() => { openHips(); });
+    await check('Daily Hips');
+    for (const id of ['nutrition', 'checklist', 'safety', 'recoverymode', 'syncdata', 'themes']) { await page.evaluate((i) => showSubSection(i), id); await check(id); }
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
   async t7(b) {
     console.log('t7 no wake lock support');
     const { page, ctx, errs } = await fresh(b);

@@ -355,7 +355,7 @@ Do these in order. Each one touches most of the CSS, so commit after each and ch
   - Done when: searching the file for `font-size:` followed by a number finds only the token definitions.
 - [x] **19. Font roles and sentence case**
   - Change: DM Sans for body text and buttons, Inter Tight for titles and big numbers, DM Mono only for set-table numbers, timers and `--fs-label` labels. Remove `text-transform:uppercase` everywhere except `--fs-label`.
-- [ ] **20. Icons instead of emoji**
+- [x] **20. Icons instead of emoji**
   - Change: add an inline SVG sprite of the Tabler icons in the mapping table (MIT license; note it in a comment) and a small helper that returns an icon by name. Replace the emoji in plan blocks, recovery items and the swap button, and add icons to the tab bar.
   - Where: the `emoji` and `icon` fields in the plan definitions, the plan block rendering (`planBlockHTML`, `planItemHTML`) and the nav bar.
   - Done when: no emoji appears in the app's interface.
