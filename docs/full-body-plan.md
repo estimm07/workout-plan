@@ -114,7 +114,7 @@ The march and the knee raise are different movements, so each keeps its own hist
 
 - Warm-up (~6 min): couch stretch, 90/90 switches, banded lateral walks, then glute bridges,
   band pull-aparts, bodyweight box squats. See *Hip mobility* below.
-- Main work: the 5 slots above.
+- Main work: the lifts above (Day A 6, Day B 6, Day C 7, including the hip slots on A and C).
   Three pairs are supersets in workout mode: incline press + chest-supported row (A), shoulder press +
   pull-ups (B), DB fly + one-arm row (C). The two alternate set by set (set 1 of each, then set 2 of
   each) with one rest after each round, the longer of the two rests. Pairs follow the slot, so a swapped
