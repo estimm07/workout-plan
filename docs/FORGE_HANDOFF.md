@@ -331,7 +331,7 @@ Twenty-four changes: three priority tiers plus a design pass. Hand Claude Code t
 
 ### P3 — Bigger features and housekeeping
 
-- [ ] **12. Supersets**
+- [x] **12. Supersets**
   - Why: keeps weeks 7–8 under 50 minutes.
   - Change: add an optional `pair` field to plan rows. Paired slots alternate set by set with one rest after each round. Start with incline press + chest-supported row (Day A), shoulder press + pull-ups (Day B) and DB fly + one-arm row (Day C).
 - [ ] **13. Add chest and hamstring volume (needs Evan's decision first)**

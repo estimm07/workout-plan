@@ -87,6 +87,10 @@ The full list is in `docs/superpowers/specs/2026-12-03-lift-swaps-and-hold-timer
 - Warm-up (~6 min): couch stretch, 90/90 switches, banded lateral walks, then glute bridges,
   band pull-aparts, bodyweight box squats. See *Hip mobility* below.
 - Main work: the 5 slots above.
+  Three pairs are supersets in workout mode: incline press + chest-supported row (A), shoulder press +
+  pull-ups (B), DB fly + one-arm row (C). The two alternate set by set (set 1 of each, then set 2 of
+  each) with one rest after each round, the longer of the two rests. Pairs follow the slot, so a swapped
+  lift keeps its partner.
 - Core finisher (8–10 min): the day's two core slots. Plank 2×30 s → 3×45 s; side plank 2×20 s/side →
   3×30 s/side; bird dog 2×6/side → 3×8/side (5 s holds).
   In workout mode every timed hold has a per-set timer (left → 5 s switch → right for per-side holds;
