@@ -891,6 +891,41 @@ const tests = {
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   },
+  async t24(b) {
+    console.log('t24 components, radii and contrast');
+    const fs = require('fs'), path = require('path');
+    const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+    const css = src.slice(src.indexOf('<style>'), src.indexOf('</style>'));
+    ok(!/border-radius:\s*(1|2|4|16|20)px/.test(css + src), 'no stray 1, 2, 4, 16 or 20 px radii');
+    const radii = [...new Set((css.match(/border-radius:\s*[^;}]+/g) || []).map(x => x.replace(/border-radius:\s*/, '')))].sort().join(' | ');
+    ok(/^(50%|999px|var\(--r-(sm|md|lg|xl)\)( var\(--r-xl\) 0 0)?)( \| |$)/.test(radii) && !/\d+px(?!\))/.test(radii.replace(/999px/g, '')), 'radii are tokens, pills or circles ' + radii);
+    const t3 = (css.match(/[^{}]+\{[^{}]*[^-]color:var\(--text3\)[^{}]*\}/g) || []).filter(r => !/disabled|\.disabled/.test(r));
+    ok(t3.length === 0, '--text3 is not used for readable text ' + t3.join('|').slice(0, 120));
+    ok(/env\(safe-area-inset-bottom\)/.test(css), 'sheets pad for the iPhone safe area');
+    const { page, ctx, errs } = await fresh(b);
+    const small = async (label, sel) => {
+      const r = await page.evaluate((sel) => [].filter.call(document.querySelectorAll(sel || 'button.btn'), function (e) { return e.getClientRects().length; }).map(function (e) { var b = e.getBoundingClientRect(); var min = e.classList.contains('btn-primary') ? 47.5 : 43.5; return (b.height < min || b.width < 43.5) ? (e.className + ' ' + Math.round(b.width) + 'x' + Math.round(b.height)) : null; }).filter(Boolean), sel);
+      ok(r.length === 0, label + ': every variant button is at least 44 px (primary 48) ' + r.slice(0, 4).join('; '));
+    };
+    await small('Workouts');
+    ok(await page.evaluate(() => { var b = document.querySelector('.start-session-btn'); return !!b && b.classList.contains('btn-primary') && b.getBoundingClientRect().height >= 48; }), 'Start workout is the primary button, 48 px');
+    await page.evaluate(() => { startSession('d1'); renderSessionNav(1); });
+    const rows = await page.evaluate(() => { var r = document.querySelector('.session-set-row'), d = document.querySelector('.session-done-btn'), n = document.querySelector('.session-set-num'); var rb = r.getBoundingClientRect(), db = d.getBoundingClientRect(); var cs = getComputedStyle(n); return { h: Math.round(rb.height), d: Math.round(db.width) + 'x' + Math.round(db.height), round: getComputedStyle(d).borderRadius, font: cs.fontSize + ' ' + cs.fontFamily.slice(0, 9) }; });
+    ok(rows.h >= 56 && rows.h <= 60, 'set row is 56 px ' + rows.h);
+    ok(rows.d === '44x44' && rows.round === '50%', 'done check is a 44 px circle ' + JSON.stringify(rows));
+    ok(/^17px "DM Mono"/.test(rows.font), 'set numbers are DM Mono 17 px ' + rows.font);
+    await small('workout mode');
+    await page.evaluate(() => { requestFinish(); });
+    const sheet = await page.evaluate(() => { var m = document.querySelector('#finishSheet .info-modal'); var cs = getComputedStyle(m); return { tl: cs.borderTopLeftRadius, tr: cs.borderTopRightRadius, bl: cs.borderBottomLeftRadius, handle: !!m.querySelector('.info-modal-handle'), danger: document.querySelectorAll('.btn-danger.filled').length, dangerIn: document.querySelectorAll('#finishSheet .btn-danger.filled').length }; });
+    ok(sheet.tl === '18px' && sheet.tr === '18px' && sheet.bl === '0px' && sheet.handle, 'bottom sheet: 18 px top corners and a grabber ' + JSON.stringify(sheet));
+    ok(sheet.danger === 1 && sheet.dangerIn === 1, 'filled red only inside the confirm sheet');
+    await page.evaluate(() => { closeFinishSheet(); endSession(); });
+    await small('summary');
+    await page.evaluate(() => { closeSession(); openHips(); });
+    await small('Daily Hips');
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
   async t7(b) {
     console.log('t7 no wake lock support');
     const { page, ctx, errs } = await fresh(b);
