@@ -14,7 +14,7 @@ Two Playwright suites (Chromium) live in `tests/`. Both stub the CDN scripts, so
 ```
 node tests/regression.js                  # the 35-check regression suite (about 1 minute)
 node tests/regression.js r5 r12 ...       # run only the named checks (r1 to r35)
-node tests/swaps-timers.js t1 t2 t3 ...   # feature tests, named by test (t1 to t28); with no names it runs nothing
+node tests/swaps-timers.js t1 t2 t3 ...   # feature tests, named by test (t1 to t29); with no names it runs nothing
 ```
 
 `regression.js` covers plan data, set logging, PRs and suggestions, workout mode, hips, notes, backup and restore, navigation and the ground rules (ES5 only, no `alert` or `prompt`, only the allowed hosts). `swaps-timers.js` has one detailed test per feature.

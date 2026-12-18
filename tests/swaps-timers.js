@@ -1046,6 +1046,39 @@ const tests = {
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   },
+  async t29(b) {
+    console.log('t29 plan tables lay out cleanly on a phone and on desktop');
+    for (const [w, label] of [[390, 'phone'], [1100, 'desktop']]) {
+      const { page, ctx, errs } = await fresh(b);
+      await page.setViewportSize({ width: w, height: 900 });
+      const r = await page.evaluate(() => {
+        var bad = [], rows = 0, over = 0;
+        document.querySelectorAll('.block-body').forEach(function (x) { x.style.display = 'block'; });
+        document.querySelectorAll('.exercise-table').forEach(function (t) {
+          var body = t.closest('.block-body').getBoundingClientRect();
+          if (t.getBoundingClientRect().right > body.right + 1) over++;
+          t.querySelectorAll('tr.exercise-main-row').forEach(function (tr) {
+            rows++;
+            var row = tr.getBoundingClientRect();
+            var cells = [].slice.call(tr.children).filter(function (c) { return c.getClientRects().length; }).map(function (c) { return c.getBoundingClientRect(); });
+            cells.forEach(function (c, i) {
+              if (c.right > row.right + 1 || c.left < row.left - 1) bad.push('outside row');
+              for (var j = i + 1; j < cells.length; j++) { var o = cells[j]; if (c.left < o.right - 1 && o.left < c.right - 1 && c.top < o.bottom - 1 && o.top < c.bottom - 1) bad.push('overlap'); }
+            });
+            // cells sitting side by side keep a visible gap
+            var els = [].slice.call(tr.children).filter(function (c) { return c.getClientRects().length; });
+            for (var i = 0; i < cells.length - 1; i++) { var a = cells[i], c2 = cells[i + 1]; var gap = (c2.left + parseFloat(getComputedStyle(els[i + 1]).paddingLeft)) - (a.right - parseFloat(getComputedStyle(els[i]).paddingRight)); if (Math.abs(a.top - c2.top) < 4 && gap < 6) bad.push('cells touch'); }
+          });
+        });
+        return { bad: bad, rows: rows, over: over };
+      });
+      ok(r.rows > 15, label + ': checked ' + r.rows + ' rows');
+      ok(r.bad.length === 0, label + ': no overlapping or touching cells ' + r.bad.slice(0, 3).join());
+      ok(r.over === 0, label + ': no table wider than its block');
+      ok(errs.length === 0, label + ': no page errors ' + errs.join('|'));
+      await ctx.close();
+    }
+  },
   async t7(b) {
     console.log('t7 no wake lock support');
     const { page, ctx, errs } = await fresh(b);
