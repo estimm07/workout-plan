@@ -128,6 +128,42 @@ const tests = {
     ok(await page.evaluate(() => /40s/.test(document.body.innerHTML)), 'history shows seconds');
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
+  },
+  async t4(b) {
+    console.log('t4 one-tap set logging');
+    const { page, ctx, errs } = await fresh(b);
+    const vals = (w, i) => page.evaluate(([w, i]) => { const a = document.getElementById('sinp-goblet-squat-' + i), r = document.getElementById('sreps-goblet-squat-' + i); return { w: a.value, r: r.value, wp: a.classList.contains('prefilled'), rp: r.classList.contains('prefilled') }; }, [w, i]);
+    await page.evaluate(() => { startSession('d1'); renderSessionNav(1); });
+    let v = await vals(1, 0);
+    ok(v.w === '' && v.r === '' && !v.wp && !v.rp, 'week 1 first set blank ' + JSON.stringify(v));
+    await page.fill('#sinp-goblet-squat-0', '30');
+    await page.fill('#sreps-goblet-squat-0', '10');
+    await page.click('#sdone-goblet-squat-0');
+    await page.evaluate(() => closeRpePopup());
+    await page.evaluate(() => renderSessionNav(1));
+    v = await vals(1, 1);
+    ok(v.w === '30' && v.r === '10' && v.wp && v.rp, 'set 2 prefilled from set 1, lighter style ' + JSON.stringify(v));
+    ok(await page.evaluate(() => loadSet(session.week, 'd1', 'goblet-squat', 1).weight === ''), 'prefill not saved until ticked');
+    await page.click('#sdone-goblet-squat-1');
+    await page.evaluate(() => closeRpePopup());
+    const s1 = await page.evaluate(() => loadSet(session.week, 'd1', 'goblet-squat', 1));
+    ok(s1.done && s1.weight === '30' && String(s1.reps) === '10', 'tap ✓ alone saves shown values ' + JSON.stringify(s1));
+    ok(await page.evaluate(() => !document.getElementById('sinp-goblet-squat-1').classList.contains('prefilled')), 'logged set no longer lighter');
+    await page.evaluate(() => { closeSession(); activeWeek = 2; startSession('d1'); renderSessionNav(1); });
+    v = await vals(2, 0);
+    ok(v.w === '35' && v.r === '10' && v.wp && v.rp, 'week 2 weight from suggestion, reps from last time ' + JSON.stringify(v));
+    v = await vals(2, 1);
+    ok(v.w === '35' && v.r === '10', 'week 2 set 2 follows ' + JSON.stringify(v));
+    await page.fill('#sinp-goblet-squat-1', '37.5');
+    ok(await page.evaluate(() => !document.getElementById('sinp-goblet-squat-1').classList.contains('prefilled') && document.getElementById('sreps-goblet-squat-1').classList.contains('prefilled')), 'editing weight clears only its own lighter style');
+    await page.click('#sdone-goblet-squat-0');
+    await page.evaluate(() => closeRpePopup());
+    const w2 = await page.evaluate(() => loadSet(2, 'd1', 'goblet-squat', 0));
+    ok(w2.done && w2.weight === '35' && String(w2.reps) === '10', 'week 2 one-tap saved ' + JSON.stringify(w2));
+    await page.fill('#sreps-goblet-squat-0', '12');
+    ok(await page.evaluate(() => String(loadSet(2, 'd1', 'goblet-squat', 0).reps) === '12'), 'editable afterward');
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
   }
 };
 (async () => {
