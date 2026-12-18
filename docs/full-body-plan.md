@@ -132,6 +132,12 @@ cool-down also counts as that day's Daily Hips (the warm-up alone doesn't).
 **Morning reset** (2 min, on the Daily Hips page): windshield wipers plus one couch stretch round per
 side (45 s each). Finishing both counts as that day's Daily Hips and keeps the streak.
 
+**Hip Hook (optional)**: turn on "I have a Hip Hook" at the bottom of the Daily Hips page. It then
+appears as an optional first move in Daily Hips and in the training-day hip cool-down, with a timer:
+psoas 90 s, iliacus 60 s, switch sides, psoas 90 s, iliacus 60 s, then 30 s extra on the right. All three
+durations are editable (hold until the pressure eases). The info sheet has the placement and safety
+steps and a slot for the placement video link. It never blocks finishing Daily Hips or the streak.
+
 **Recheck every 2 weeks** (before stretching): standing back-bend pain (0–10) and right figure-4
 hand-widths from knee to floor, and morning stiffness on waking (0–10, charted). Baseline
 2026-11-29: 3 and 2 (no stiffness recorded).

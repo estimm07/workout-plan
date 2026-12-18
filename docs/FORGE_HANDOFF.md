@@ -308,7 +308,7 @@ Twenty-four changes: three priority tiers plus a design pass. Hand Claude Code t
   - Where: `HIP_DAILY`, `HIP_MOVES`, `renderHips`, `renderHipsCard`, `renderHipChecks`, `saveHipCheck`.
   - Done when: Daily Hips shows the seven moves with timers, the Morning reset completes and counts toward the streak, and the recheck saves and charts morning stiffness.
 
-- [ ] **24. Hip Hook guided move**
+- [x] **24. Hip Hook guided move**
   - Why: puts the Hip Hook instructions on screen so they don't need looking up.
   - Change:
     - Add an "I have a Hip Hook" setting, modeled on the kettlebell one (`hasKettlebells`, `setHasKettlebells`).

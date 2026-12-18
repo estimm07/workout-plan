@@ -621,6 +621,59 @@ const tests = {
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   },
+  async t17(b) {
+    console.log('t17 Hip Hook guided move');
+    const { page, ctx, errs } = await fresh(b);
+    await page.evaluate(() => { openHips(); });
+    // off: hidden everywhere
+    let r = await page.evaluate(() => { startSession('d1'); endSession(); return { daily: getComputedStyle(document.getElementById('hipsHookPanel')).display, daily7: document.querySelectorAll('#hipsList .wu-row').length, cd: document.querySelectorAll('.summary-cooldown-row').length, hookCd: !!document.querySelector('.summary-cooldown-name .hip-info'), box: !!document.getElementById('hasHipHookIn') && !document.getElementById('hasHipHookIn').checked }; });
+    ok(r.daily === 'none' && r.cd === 7 && !r.hookCd && r.box, 'off: no Hip Hook in Daily Hips or the cool-down ' + JSON.stringify(r));
+    // turn on in the setting
+    await page.evaluate(() => { closeSession(); openHips(); });
+    await page.check('#hasHipHookIn');
+    r = await page.evaluate(() => ({ pref: localStorage.getItem('hasHipHook'), vis: getComputedStyle(document.getElementById('hipsHookPanel')).display, first: document.querySelector('#hipsHook .wu-name').textContent, daily: document.querySelectorAll('#hipsList .wu-row').length, above: document.getElementById('hipsHookPanel').compareDocumentPosition(document.getElementById('hipsList')) & Node.DOCUMENT_POSITION_FOLLOWING, phases: hipHookPhases().map(function (p) { return p.label + ':' + p.secs; }).join(), fields: document.querySelectorAll('#hipsHookSettings input[type=number]').length }));
+    ok(r.pref === '1' && r.vis === 'block' && /Hip Hook/.test(r.first) && r.above, 'on: Hip Hook shows first in Daily Hips ' + JSON.stringify(r));
+    ok(r.daily === 7, 'the seven daily moves are unchanged ' + r.daily);
+    ok(r.phases === 'Left · Psoas:90,Left · Iliacus:60,Switch:5,Right · Psoas:90,Right · Iliacus:60,Right · Extra:30', 'phases psoas 90, iliacus 60, switch, right + 30 extra ' + r.phases);
+    ok(r.fields === 3, 'three editable durations');
+    // editable durations
+    await page.fill('#hipHook_psoas', '120'); await page.dispatchEvent('#hipHook_psoas', 'change');
+    await page.fill('#hipHook_extra', '0'); await page.dispatchEvent('#hipHook_extra', 'change');
+    r = await page.evaluate(() => ({ saved: localStorage.getItem('hipHookSecs'), phases: hipHookPhases().map(function (p) { return p.label + ':' + p.secs; }).join(), dur: document.querySelector('#hipsHook .wu-duration').textContent }));
+    ok(/"psoas":120/.test(r.saved) && /Right · Psoas:120/.test(r.phases) && !/Extra/.test(r.phases), 'edited durations are used ' + r.phases);
+    ok(/^120s\+60s\/side/.test(r.dur), 'row shows the edited dose ' + r.dur);
+    // never blocks Daily Hips: all seven moves done without the hook completes the day
+    r = await page.evaluate(() => { localStorage.removeItem('hips:' + hipDateStr()); renderHips(); for (var i = 0; i < 7; i++) toggleHipItem(i); var st = loadHipDay(hipDateStr()); return { c: st.c, h: !!st.h, streak: hipStreak() }; });
+    ok(r.c === 1 && !r.h && r.streak === 1, 'hook not done, day still completes ' + JSON.stringify(r));
+    // the hook has its own tick, separate from the day
+    await page.evaluate(() => { localStorage.removeItem('hips:' + hipDateStr()); renderHips(); });
+    await page.click('#hipsHook .wu-check');
+    r = await page.evaluate(() => { var st = loadHipDay(hipDateStr()); return { h: st.h, c: !!st.c }; });
+    ok(r.h === true && !r.c, 'ticking the hook does not complete the day ' + JSON.stringify(r));
+    // info sheet: card text, video slot, no hard-coded link
+    await page.evaluate(() => showExInfo('hip-hook', 'Hip Hook'));
+    r = await page.evaluate(() => { var t = document.getElementById('exInfoBody').textContent; return { steps: ['Find the spot', 'Set up', 'Ease on', 'Psoas', 'Iliacus', 'Get off slowly'].every(function (x) { return t.indexOf(x) >= 0; }), stop: /pulse under the tip/.test(t), easy: /leaning into a wall/.test(t), slot: !!document.querySelector('#exInfoBody .ex-video-block'), dv: !!DEFAULT_VIDEOS['Hip Hook'] }; });
+    ok(r.steps && r.stop && r.easy, 'info sheet has the six steps and the safety text ' + JSON.stringify(r));
+    ok(r.slot && !r.dv, 'video slot present, no default link');
+    await page.evaluate(() => closeExInfo && closeExInfo());
+    // cool-down: hook row first, not counted
+    r = await page.evaluate(() => { localStorage.removeItem('hips:' + hipDateStr()); startSession('d1'); endSession(); var rows = document.querySelectorAll('.summary-cooldown-row'); return { n: rows.length, first: rows[0].querySelector('.summary-cooldown-name').textContent, firstHip: rows[0].getAttribute('data-hip'), hips: document.querySelectorAll('.summary-cooldown-row[data-hip="1"]').length, btn: !!rows[0].querySelector('.pt-btn') }; });
+    ok(r.n === 8 && /Hip Hook/.test(r.first) && r.firstHip === null && r.hips === 4 && r.btn, 'cool-down: optional hook first, still 4 counted hip rows ' + JSON.stringify(r));
+    r = await page.evaluate(() => { var rows = document.querySelectorAll('.summary-cooldown-row[data-hip="1"]'); for (var i = 0; i < rows.length; i++) rows[i].classList.add('cd-done'); checkCooldownHips(); return !!loadHipDay(hipDateStr()).c; });
+    ok(r, 'finishing the four hip stretches completes Daily Hips without the hook');
+    // the hook's cool-down timer uses its phases
+    r = await page.evaluate(() => { var c = cooldownList('d1')[0]; return cooldownPhases(c).length; });
+    ok(r === 5, 'cool-down hook timer phases (extra disabled) ' + r);
+    // synced and backed up
+    ok(await page.evaluate(() => isBackupKey('hasHipHook') && isBackupKey('hipHookSecs')), 'settings are in backups');
+    // turning it off hides it again
+    await page.evaluate(() => { closeSession(); openHips(); });
+    await page.uncheck('#hasHipHookIn');
+    r = await page.evaluate(() => { startSession('d1'); endSession(); return { vis: getComputedStyle(document.getElementById('hipsHookPanel')).display, cd: document.querySelectorAll('.summary-cooldown-row').length }; });
+    ok(r.vis === 'none' && r.cd === 7, 'off again: hidden everywhere ' + JSON.stringify(r));
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
   async t7(b) {
     console.log('t7 no wake lock support');
     const { page, ctx, errs } = await fresh(b);
