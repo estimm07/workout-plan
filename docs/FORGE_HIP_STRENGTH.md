@@ -1,5 +1,7 @@
 # FORGE — Hip Strength Phase (handoff)
 
+**Status (2026-12-18): all 3 items done and merged** — item 1 in PR #40, item 2 in PR #41, item 3 in PR #42. Follow-up PR #43 fixed the plan-view set boxes for bodyweight lifts and holds. Decisions and known gaps are in `docs/PROJECT_NOTES.md`.
+
 Put this file in `docs/` and work it like `FORGE_HANDOFF.md`: one item per PR, check off the box when it is merged.
 
 Read first: `docs/PROJECT_NOTES.md` (ground rules, test commands, how the work is run) and the *Hip mobility* and *Lower-back care* sections of `docs/full-body-plan.md`.

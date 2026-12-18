@@ -1,11 +1,13 @@
 # FORGE project notes
 
-What is not obvious from the code, the PRs or `FORGE_HANDOFF.md`. Written at the end of the handoff work (items 1–24 and the follow-ups, PRs #12–#38).
+What is not obvious from the code, the PRs or the handoff docs. Written at the end of the first handoff (`FORGE_HANDOFF.md`, items 1–24 and the follow-ups, PRs #12–#38) and updated after the hip strength phase (`FORGE_HIP_STRENGTH.md`, PRs #40–#43).
 
 ## State
 
 - All 24 items in `docs/FORGE_HANDOFF.md` are done and merged to `main`. The app is live on GitHub Pages (https://estimm07.github.io/workout-plan/), built from `main`.
-- All 3 items in `docs/FORGE_HIP_STRENGTH.md` (hip strength phase) are done: the Daily Hips strength finish, hip slots on Day A and Day C, and Hip Phase 2.
+- All 3 items in `docs/FORGE_HIP_STRENGTH.md` (hip strength phase) are done and merged: the Daily Hips strength finish (PR #40), hip slots on Day A and Day C with a new `Hips` muscle group (PR #41), and Hip Phase 2 gated by the recheck (PR #42).
+- Follow-up: plan-view set boxes log reps for bodyweight lifts and seconds for holds instead of always lbs (PR #43).
+- The plan today: Day A 6 lifts, Day B 6, Day C 7, each plus 2 core moves. Daily Hips is 9 moves (about 13 min in Phase 1, 12 min in Phase 2).
 - Tests: `node tests/regression.js` (35 checks, about 1 minute) and `node tests/swaps-timers.js t1 … t34` (feature tests; with no names it runs nothing). Both need Playwright with Chromium and stub the CDN scripts, so they run offline. The full t1–t34 run takes about 3–4 minutes.
 - Before every commit: extract the inline script and run `node --check`, then both suites.
 
@@ -25,19 +27,24 @@ What is not obvious from the code, the PRs or `FORGE_HANDOFF.md`. Written at the
 - **Primary buttons** keep white text on the blue accent, about 3.7:1 contrast. That is below the usual 4.5:1 for normal text.
 - **Plan tables on phones** (<= 600 px) are cards: name and cue full width, sets, rest and tempo underneath. Tempo is now shown on phones.
 - **Swaps** redraw only the swapped exercise's row in the plan view (`refreshPlanSlot`) and the equipment picker redraws only its own day (`refreshDayPanel`). Don't call `renderPlanPages` for a swap: it rebuilds every day panel and collapses all sections.
-
 - **Daily Hips strength finish (hip item 1):** a finished training-day cool-down completes Daily Hips by ticking the seven stretches only. The two lift-offs keep their own state, and the day is stored with `k:1` (banner: "(cool-down)"). `HIP_DAILY` is append-only because `hips:YYYY-MM-DD` indexes `d` by position; days stored with seven entries stay complete.
 - **Hip slots (hip item 2):** Day A has 6 lifts, Day C 7. The Gym Hanging Knee Raise works both legs, so it is `2 × 8 → 3 × 8 → 3 × 10` rather than the slot's `/side` dose; setup versions can now carry their own `targets`. Banded Lateral Walks (swap) are logged as steps each way on the slot's `12/side` dose. The new hip moves are bodyweight (`BW_EXERCISES`); clamshell keeps its old weight logging. `Hips` is `#ca8a04`; every built-in theme is dark, so it was checked against the dark cards (about 6:1) and plain white (about 3:1).
 - **Hip Phase 2 (hip item 3):** the gate reads the last two rechecks by date (the baseline is not stored in `hipChecks`, so it never counts). A finished day keeps the phase it was done at; an unfinished day moves with a switch. Each recheck stores `p`, so the return prompt only follows a recheck taken in Phase 2. The prompt is a note on the page with no dismiss; it goes away after a recheck at 1 or less, or after going back. The card shows "Recheck due" ahead of "Phase 2 ready". Phase 2 is about 12 min.
-- **Plan-view set boxes:** the box under each plan-view exercise logs what that exercise is measured in, matching workout mode: lbs for weighted lifts, reps for `BW_EXERCISES`, seconds for timed holds (stored in the set's reps field, as the hold timer does). The field the box doesn't show is kept, so added weight on a bodyweight lift survives a plan-view edit.
+- **Plan-view set boxes:** the box under each plan-view exercise logs what that exercise is measured in, matching workout mode: lbs for weighted lifts, reps for `BW_EXERCISES`, seconds for timed holds (stored in the set's reps field, as the hold timer does). The field the box doesn't show is kept, so added weight on a bodyweight lift survives a plan-view edit. Workout mode shows a reps box and an optional lbs box for every exercise except timed holds.
 
 ## How the work was run
 
-- One item per PR: fast-forward the branch to `main`, implement, run the checks, check off the box in `FORGE_HANDOFF.md`, commit and push, report, then open and merge the PR on request. Merges use a merge commit.
+- One item per PR: start the branch from the latest `main` (after a merge, reset the same branch to `main`), implement, run the checks, check off the box in the handoff doc (`FORGE_HANDOFF.md` or `FORGE_HIP_STRENGTH.md`), commit and push, report, then open and merge the PR on request. Merges use a merge commit.
+- Report anything in the spec that had to be interpreted; those calls are recorded under *Decisions* above.
+- When a change makes an older test's hard-coded count or position wrong (for example the number of Daily Hips moves or Day A's length), update that test in the same PR and say so in the report.
 - A new behavior gets a new test. Test names are numbered `t1 … t34` in `tests/swaps-timers.js`.
 
 ## Known gaps
 
 - The tap-target test (t28) skips checkboxes and does not open the swap, history or exercise-info sheets, so controls inside them are not measured.
 - The cool-down table spacing was not checked on its own after the phone card layout.
+- "Recheck due" (`hipRecheckDue`) reads the last stored recheck, not the latest by date. The app always appends the newest, so it only matters for a hand-edited backup with rechecks out of order. The Phase 2 gate sorts by date.
+- The Daily Hips page only shows today. Past days keep their phase and ticks in storage, but there is no view of a past day.
+- No built-in videos for the new hip moves (both lift-offs, the single-leg glute bridge, the Day A and Day C hip exercises). Their "+ Add video" slots are left for the user.
+- The rest-day notes in the Full Body plan still say "Daily Hips (6 min)" (three places in `index.html`). Daily Hips is now about 13 min.
 - The branch `claude/project-thread-sks2rw` (from closed PR #11) still exists on the remote. The environment this work ran in could not delete it. Delete it from the GitHub branches page.
