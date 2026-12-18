@@ -1349,15 +1349,19 @@ function planCellHTML(c,cls){
 function planRowCellsHTML(r){var n=r.length;return r.map(function(c,i){return planCellHTML(c,i===0?'c-name':(i===n-1&&n>2)?'c-cue':'c-amt');}).join('');}
 // Inline icon from the sprite at the top of <body> (Tabler Icons, MIT).
 function ico(name,cls){return '<svg class="ic'+(cls?' '+cls:'')+'" aria-hidden="true"><use href="#i-'+name+'"/></svg>';}
+// The two table rows of one plan exercise: the exercise row and its set tracker row. data-slot lets a swap redraw just this pair.
+function planExRowsHTML(day,t,r){
+  var slotEx=r.ex,canSwap=!!(r.alts&&PLAN_RENDER_WEEK);
+  if(PLAN_RENDER_WEEK)r=resolveRow(r,PLAN_RENDER_WEEK,day.id);
+  return '<tr class="exercise-main-row has-tracker" data-slot="'+slotEx+'">'+planCellHTML({name:r.name,cue:r.cue,swap:canSwap?{day:day.id,slot:slotEx}:null})+'<td class="ex-sets">'+r.sets+'</td><td class="ex-rest">'+r.rest+'</td><td class="ex-tempo'+(r.tempo==='—'?' ex-none':'')+'">'+r.tempo+'</td></tr>'+
+    '<tr class="set-tracker-row"><td colspan="'+t.head.length+'"><div class="set-tracker" id="trk-'+day.id+'-'+r.ex+'"></div></td></tr>';
+}
 function planItemHTML(day,it){
   if(it.table){
     var t=it.table,h='<table class="exercise-table"><thead><tr>'+t.head.map(function(x){return '<th>'+x+'</th>';}).join('')+'</tr></thead><tbody>';
     t.rows.forEach(function(r){
       if(r.ex){
-        var slotEx=r.ex,canSwap=!!(r.alts&&PLAN_RENDER_WEEK);
-        if(PLAN_RENDER_WEEK)r=resolveRow(r,PLAN_RENDER_WEEK,day.id);
-        h+='<tr class="exercise-main-row has-tracker">'+planCellHTML({name:r.name,cue:r.cue,swap:canSwap?{day:day.id,slot:slotEx}:null})+'<td class="ex-sets">'+r.sets+'</td><td class="ex-rest">'+r.rest+'</td><td class="ex-tempo'+(r.tempo==='—'?' ex-none':'')+'">'+r.tempo+'</td></tr>';
-        h+='<tr class="set-tracker-row"><td colspan="'+t.head.length+'"><div class="set-tracker" id="trk-'+day.id+'-'+r.ex+'"></div></td></tr>';
+        h+=planExRowsHTML(day,t,r);
       }else{h+='<tr class="exercise-main-row">'+planRowCellsHTML(r)+'</tr>';}
     });
     return h+'</tbody></table>';
@@ -1892,10 +1896,12 @@ function createRestTimer(restSecs){
   updateDisplay();btn.textContent='Start';return outer;
 }
 
-function buildTrackers(){
+function buildTrackers(onlyDay,onlySlot){
   var week=getActiveWeek();
   Object.keys(EXERCISES).forEach(function(day){
+    if(onlyDay&&day!==onlyDay)return;
     EXERCISES[day].forEach(function(ex){
+      if(onlySlot&&ex.slot!==onlySlot)return;
       var container=document.getElementById('trk-'+day+'-'+ex.id);if(!container)return;
       container.innerHTML='';var restSecs=ex.rest||60;
       for(var s=0;s<setsFor(ex,week);s++){
@@ -2811,12 +2817,26 @@ function closeSwapSheet(){var sh=document.getElementById('swapSheet');if(sh)sh.c
 function chooseSwap(altEx){
   var c=_swapCtx;if(!c)return;closeSwapSheet();
   var w=swapWeek(c.ctx);setSlotSwap(w,c.day,c.slot,altEx);
-  if(applyPlanForWeek(getActiveWeek())){buildTrackers();updatePhaseTargets();}
+  // Plan view: update the data only, then redraw just this exercise's rows (nothing else on the page moves).
+  applyPlanForWeek(getActiveWeek(),true);
+  refreshPlanSlot(c.day,c.slot);
   if(c.ctx==='session'){
     session.exercises=exercisesForWeek(session.week)[c.day]||session.exercises;
     var i=-1;session.exercises.forEach(function(e,j){if(e.slot===c.slot)i=j;});
     buildSessionNav();if(i>=0)renderSessionNav(i+1);
-  }else{var btn=document.querySelector('.week-tab[data-day="'+c.day+'"]');if(btn)showDay(c.day,btn);renderDay();}
+  }
+}
+// Redraw one exercise (its row and set tracker) in the plan view, in place. Open sections, scroll, tabs and other days stay as they are.
+function refreshPlanSlot(day,slotEx){
+  var w=getActiveWeek(),panel=document.getElementById(day),r=findSlot(w,day,slotEx);if(!panel||!r)return;
+  PLAN_RENDER_WEEK=w;PLAN_RENDER_PLAN=planForWeek(w);
+  var tr=panel.querySelector('tr.exercise-main-row[data-slot="'+slotEx+'"]');if(!tr)return;
+  var table=tr.closest('table'),old=tr.nextElementSibling;
+  var tmp=document.createElement('table');tmp.innerHTML='<tbody>'+planExRowsHTML({id:day},{head:table.querySelectorAll('thead th')},r)+'</tbody>';
+  var fresh=[].slice.call(tmp.querySelectorAll('tr'));
+  tr.parentNode.insertBefore(fresh[0],tr);tr.parentNode.insertBefore(fresh[1],tr);
+  if(old&&old.classList.contains('set-tracker-row'))old.parentNode.removeChild(old);tr.parentNode.removeChild(tr);
+  buildTrackers(day,slotEx);updatePhaseTargets();updateDayPillStates();
 }
 document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;if(_swapCtx)closeSwapSheet();var hs=document.getElementById('exHistSheet');if(hs&&hs.classList.contains('open'))closeExHistory();var fs=document.getElementById('finishSheet');if(fs&&fs.classList.contains('open'))closeFinishSheet();var as=document.getElementById('askSheet');if(as&&as.classList.contains('open'))closeAskSheet();});
 // ----- Hold timers (timed core exercises in workout mode) -----
@@ -2901,13 +2921,13 @@ function setsFor(ex,w){
   return ex.sets+extra;
 }
 var activePlanId='forge-ul',activePlanSig='forge-ul';
-function applyPlanForWeek(w){
+function applyPlanForWeek(w,keepDom){
   var plan=planForWeek(w),sig=weekSig(w);
   if(sig===activePlanSig)return false;
   activePlanSig=sig;activePlanId=plan.id;var s=plan.session;
   EXERCISES=exercisesForWeek(w);DAY_TITLES=s.titles;EX_PRESCRIPTIONS=s.prescriptions;WARMUP_DATA=s.warmup;CARDIO_DATA=s.cardio;COOLDOWN_DATA=s.cooldown;
   DAY_LABELS={};plan.days.forEach(function(d){DAY_LABELS[d.id]=d.tab;});
-  renderPlanPages(plan,w);
+  if(!keepDom)renderPlanPages(plan,w);
   return true;
 }
 // ===== PLANS SCREEN =====
@@ -2935,9 +2955,18 @@ function setWorkoutSetup(day,id){
   var w=getActiveWeek();
   try{localStorage.setItem(setupKey(w,day),id);localStorage.setItem('lastSetup',id);}catch(e){}
   pushPrefToSupabase(setupKey(w,day),id);pushPrefToSupabase('lastSetup',id);
-  if(applyPlanForWeek(w)){buildTrackers();updatePhaseTargets();}
-  var btn=document.querySelector('.week-tab[data-day="'+day+'"]');if(btn)showDay(day,btn);
+  // Redraw only this day's panel in place: open sections and scroll stay, and the other days are untouched.
+  if(applyPlanForWeek(w,true)){refreshDayPanel(day);updatePhaseTargets();}
   renderDay();
+}
+function refreshDayPanel(dayId){
+  var w=getActiveWeek(),plan=planForWeek(w),panel=document.getElementById(dayId),d=plan.days.filter(function(x){return x.id===dayId;})[0];if(!panel||!d)return;
+  var open=[].slice.call(panel.querySelectorAll('.block-body')).map(function(b){return getComputedStyle(b).display!=='none';});
+  var y=window.scrollY;
+  PLAN_RENDER_WEEK=w;PLAN_RENDER_PLAN=plan;
+  panel.innerHTML=planDayHTML(d);
+  panel.querySelectorAll('.block-body').forEach(function(b,i){if(open[i]){var h=b.previousElementSibling;b.style.display='block';if(h){h.setAttribute('aria-expanded','true');var ic=h.querySelector('.block-toggle');if(ic)ic.classList.add('open');}}else b.style.display='none';});
+  buildTrackers(dayId);window.scrollTo(0,y);
 }
 // Saves the setup for a workout when it is started, so it stays put if "last used" changes later.
 function lockWorkoutSetup(w,day){
