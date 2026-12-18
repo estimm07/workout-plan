@@ -128,12 +128,23 @@ stretch has a timer):
 | 90/90 hold, right | 30 s |
 | Lying band hamstring stretch | 30 s per side + 30 s extra on the right |
 
-**Daily Hips** (seven moves, ~10 min, other days, ideally in the morning): windshield wipers 15 reps,
+**Daily Hips** (nine moves, ~13 min, other days, ideally in the morning): windshield wipers 15 reps,
 couch stretch (2 × 45 s per side + 45 s right), figure-4 (45 s per side + 45 s right), 90/90 hold with
 the right leg in front (30 s), 90/90 hold with the right leg back (45 s, right hip internal rotation),
-lying band hamstring stretch (30 s per side + 30 s right), then 10 glute bridges. Lives behind a card at
-the top of the Workouts tab, with a daily streak. Finishing all four hip stretch timers in the workout
-cool-down also counts as that day's Daily Hips (the warm-up alone doesn't).
+lying band hamstring stretch (30 s per side + 30 s right), 10 glute bridges, then a strength finish for
+the range the stretches opened:
+
+| Move | Dose | Cue |
+|---|---|---|
+| Seated hip flexor lift-off | 2 × 5/side, 2 s hold at the top | Sit tall, legs straight, hands beside the hips. Lift one straight leg up and over a low object (water bottle), set it down on the far side, bring it back. Don't lean back. Easier: lower object, bent knee, hands on the floor, less range. |
+| 90/90 lift-offs | 2 × 5/side + 5 extra on the right | In 90/90, sit tall and lift the back knee (internal-rotation side) off the floor, hold 2 s, lower slowly. Hands on the floor are fine. Easier: small lifts, or slide the foot instead. |
+
+The lift-off is hard because the hip flexors are weakest near the top of their range (above 90°);
+struggling is expected. Both are rep-based (tick when done); their video slots are left for the user.
+Daily Hips lives behind a card at the top of the Workouts tab, with a daily streak; the full session
+needs all nine moves. Finishing all four hip stretch timers in the workout cool-down also counts as that
+day's Daily Hips without the two strength moves, since lifting days already have strength work (the
+warm-up alone doesn't count). Days completed before the strength finish was added stay complete.
 
 **Morning reset** (2 min, on the Daily Hips page): windshield wipers plus one couch stretch round per
 side (45 s each). Finishing both counts as that day's Daily Hips and keeps the streak.

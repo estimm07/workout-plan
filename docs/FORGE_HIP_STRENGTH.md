@@ -29,7 +29,7 @@ The plan already covers glute max (hip thrust, bridges), anti-extension and anti
 
 ## Item 1 — Strength finish on Daily Hips
 
-- [ ] Done
+- [x] Done
 
 Add two rep-based moves to the **end** of `HIP_DAILY`, after `glute-bridges`.
 

@@ -134,7 +134,7 @@ async function fresh(browser, prep) {
     setHasHipHook(true); o.hook = hasHipHook(); setHasHipHook(false); o.hookOff = hasHipHook();
     return o;
   });
-  check('r24', 'Daily Hips has 7 moves and the streak starts at 0', hips.moves === 7 && hips.before === 0, hips.moves + ' ' + hips.before);
+  check('r24', 'Daily Hips has 9 moves and the streak starts at 0', hips.moves === 9 && hips.before === 0, hips.moves + ' ' + hips.before);
   check('r25', 'completing hips sets c=1 under hips:date and the streak becomes 1', hips.state.c === 1 && hips.after === 1, JSON.stringify(hips.state) + ' ' + hips.after);
   check('r26', 'hip self-checks and the Hip Hook setting persist', hips.checks === 1 && hips.hook === true && hips.hookOff === false);
   await ctx.close();

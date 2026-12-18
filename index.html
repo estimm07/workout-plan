@@ -1059,7 +1059,7 @@ ul.info-section-body,.info-section-body ul{list-style:none;padding:0;margin:0;}
 <div id="hips" class="section">
   <button class="section-back-btn btn btn-quiet" onclick="closeHips()">Workouts</button>
   <div class="section-title">Daily Hips</div>
-  <p class="section-intro">Seven moves, about 10 minutes. Best first thing in the morning on days you don't train. On training days the hip cool-down counts. Extra time goes to the right hip, your stiffer side. Tap Start on a stretch: it times each side, beeps when it's time to switch, and checks itself off at the end.</p>
+  <p class="section-intro">Nine moves, about 13 minutes: seven stretches, then two strength moves for the range they open up. Best first thing in the morning on days you don't train. On training days the hip cool-down counts. Extra time goes to the right hip, your stiffer side. Tap Start on a stretch: it times each side, beeps when it's time to switch, and checks itself off at the end.</p>
   <div class="hips-panel" id="hipsHookPanel" style="display:none;"><div class="wu-list" id="hipsHook"></div></div>
   <div class="hips-panel"><div class="wu-list" id="hipsList"></div></div>
   <div class="section-title" style="margin-top:var(--sp-8);">Morning reset · 2 min</div>
@@ -1490,10 +1490,17 @@ var HIP_MOVES={
   'hip-hook':{name:'Hip Hook (optional)',info:'hip-hook',video:'Hip Hook',cue:'Hold each spot until the pressure starts to ease. Stop if you feel a pulse, sharp pain or tingling.',duration:'psoas + iliacus per side'},
   'hip-90-90-back':{name:'90/90 Hold — Right Leg Back',info:'hip-90-90-back',video:'90/90 Hip Switches',cue:'Right leg behind you, knee bent at 90°, shin out to the side. Sit tall and lean gently back over that hip. Stop at a stretch, not a pinch.',duration:'45 sec',timer:[['H',45]]},
   'glute-bridges':{name:'Glute Bridges',info:'glute-bridge',video:'Glute Bridges',cue:'On your back, feet flat. Squeeze your glutes at the top, ribs down. Slow lower.',duration:'10 reps'},
-  'ham-stretch-band':{name:'Lying Band Hamstring Stretch',video:'Lying Band Hamstring Stretch',cue:'On your back, band around the foot, raise that leg straight. Other leg flat, low back relaxed.',duration:'30s/side + 30s R',timer:[['L',30],['R',30],['R',30]]}
+  'ham-stretch-band':{name:'Lying Band Hamstring Stretch',video:'Lying Band Hamstring Stretch',cue:'On your back, band around the foot, raise that leg straight. Other leg flat, low back relaxed.',duration:'30s/side + 30s R',timer:[['L',30],['R',30],['R',30]]},
+  // Strength finish: active control of the range the stretches opened. Rep-based, no timer, tick the box.
+  'hip-flexor-liftoff':{name:'Seated Hip Flexor Lift-Off',video:'Seated Hip Flexor Lift-Off',cue:'Sit tall on the floor, legs straight, hands beside the hips. Lift one straight leg up and over a low object (water bottle), set it down on the far side, then bring it back. Hold 2 s at the top. Don\'t lean back. Too hard? Use a lower object or bend the knee.',duration:'2 × 5/side'},
+  'hip-90-90-liftoff':{name:'90/90 Lift-Offs',video:'90/90 Lift-Offs',cue:'In the 90/90 position, sit tall and lift the back knee (the internal-rotation side) off the floor, hold 2 s, lower slowly. Hands on the floor are fine. Too hard? Small lifts, or slide the foot instead.',duration:'2 × 5/side + 5 R'}
 };
-var HIP_DAILY=['windshield-wipers','couch-stretch','figure-4','hip-90-90-hold','hip-90-90-back','ham-stretch-band','glute-bridges'];
-// 2-minute short version: counts as the day's Daily Hips (and the streak) but doesn't tick the seven moves.
+// Append only: a day's 'd' array is indexed by position here, so never reorder (old days keep 7 entries).
+var HIP_DAILY=['windshield-wipers','couch-stretch','figure-4','hip-90-90-hold','hip-90-90-back','ham-stretch-band','glute-bridges','hip-flexor-liftoff','hip-90-90-liftoff'];
+// Strength moves at the end of Daily Hips. A finished training-day cool-down still counts as the day's
+// Daily Hips without them (lifting days already have strength work), so it doesn't tick them.
+var HIP_DAILY_STRENGTH=['hip-flexor-liftoff','hip-90-90-liftoff'];
+// 2-minute short version: counts as the day's Daily Hips (and the streak) but doesn't tick the nine moves.
 var HIP_MORNING=['windshield-wipers','couch-stretch-cool'];
 // Hip Hook (optional, only when the setting is on). Never part of the completion check or the streak.
 var HIP_HOOK_DEFAULT={psoas:90,iliacus:60,extra:30};
@@ -1580,12 +1587,17 @@ function hipRowHTML(act,key,done,onToggle,onStart){
 }
 
 // ----- Daily Hips storage: 'hips:YYYY-MM-DD' = {d:[bool...], c:1 when complete} -----
+// d is indexed by HIP_DAILY position; days stored before the strength finish have 7 entries (missing = not ticked).
+// k:1 marks a day completed by the training-day cool-down, r:1 one completed by the morning reset.
 function hipDateStr(d){d=d||new Date();return d.getFullYear()+'-'+(d.getMonth()<9?'0':'')+(d.getMonth()+1)+'-'+(d.getDate()<10?'0':'')+d.getDate();}
 function loadHipDay(ds){try{var v=localStorage.getItem('hips:'+ds);return v?JSON.parse(v):{d:[]};}catch(e){return {d:[]};}}
 function saveHipDay(ds,obj){var v=JSON.stringify(obj);try{localStorage.setItem('hips:'+ds,v);}catch(e){}pushPrefToSupabase('hips:'+ds,v);}
 function hipsDoneOn(ds){return !!loadHipDay(ds).c;}
-// A finished cool-down is that day's Daily Hips: every move ticked, day complete.
-function completeHipsFromCooldown(){var ds=hipDateStr(),st=loadHipDay(ds);if(st.c)return;st.d=HIP_DAILY.map(function(){return true;});st.c=1;saveHipDay(ds,st);try{renderHipsCard();}catch(e){}}
+// A finished cool-down is that day's Daily Hips: the stretch moves ticked, day complete. The strength moves keep
+// whatever state they had (not ticked unless done), since the cool-down doesn't include them.
+function completeHipsFromCooldown(){var ds=hipDateStr(),st=loadHipDay(ds);if(st.c)return;st.d=st.d||[];
+  HIP_DAILY.forEach(function(id,i){if(HIP_DAILY_STRENGTH.indexOf(id)<0)st.d[i]=true;else st.d[i]=!!st.d[i];});
+  st.c=1;st.k=1;saveHipDay(ds,st);try{renderHipsCard();}catch(e){}}
 function toggleMorningItem(i){var ds=hipDateStr(),st=loadHipDay(ds);st.m=st.m||[];st.m[i]=!st.m[i];morningCheck(st);saveHipDay(ds,st);renderHips();renderHipsCard();}
 function morningCheck(st){if(HIP_MORNING.every(function(_,j){return st.m&&st.m[j];})){st.c=1;st.r=1;}}
 function startMorningTimer(i){var act=hipMove(HIP_MORNING[i]);if(!act.phases)return;
@@ -1602,7 +1614,7 @@ function renderHipsCard(){
   var el=document.getElementById('hipsCard');if(!el)return;
   var done=hipsDoneOn(hipDateStr()),streak=hipStreak(),rc=hipRecheckDue();
   el.classList.toggle('done',done);
-  el.innerHTML='<div class="hips-card-main"><div class="hips-card-kicker">Daily Hips · 10 min</div>'+
+  el.innerHTML='<div class="hips-card-main"><div class="hips-card-kicker">Daily Hips · 13 min</div>'+
     '<div class="hips-card-title">'+(done?'✓ Done today':'Not done yet today')+'</div>'+
     '<div class="hips-card-sub">'+(streak?streak+' day'+(streak===1?'':'s')+' in a row · ':'')+'On training days the cool-down counts</div></div>'+
     (rc.isDue?'<span class="hips-chip">Recheck due</span>':'')+'<span class="hips-card-arrow">→</span>';
@@ -1624,7 +1636,7 @@ function renderHips(){
   var ml=document.getElementById('hipsMorning');
   if(ml){var mr='';HIP_MORNING.forEach(function(id,i){var act=hipMove(id);mr+=hipRowHTML(act,'hipsm-'+i,!!(st.m&&st.m[i]),'toggleMorningItem('+i+')','startMorningTimer('+i+')');});ml.innerHTML=mr;HIP_MORNING.forEach(function(id,i){paintPhaseTimer('hipsm-'+i);});}
   var note=document.getElementById('hipsDoneNote');
-  if(note){var streak=hipStreak();note.innerHTML=st.c?'<div class="hips-done-banner">✓ Done for today'+(st.r&&!HIP_DAILY.every(function(_,j){return st.d[j];})?' (morning reset)':'')+(streak>1?' · '+streak+' days in a row':'')+'</div>':'';}
+  if(note){var streak=hipStreak();var allD=HIP_DAILY.every(function(_,j){return st.d[j];});note.innerHTML=st.c?'<div class="hips-done-banner">✓ Done for today'+(allD?'':st.r?' (morning reset)':st.k?' (cool-down)':'')+(streak>1?' · '+streak+' days in a row':'')+'</div>':'';}
   renderHipChecks();
 }
 function toggleHipItem(i){var ds=hipDateStr(),st=loadHipDay(ds);st.d[i]=!st.d[i];
@@ -2215,7 +2227,10 @@ Object.assign(EX_INFO,{
   'lateral-walks':{cues:['Band just above the knees','Soft knees, a small squat, chest up','Step sideways and keep tension on the band the whole way','Don\'t let the knees cave in or the hips rock'],notes:'Wakes up the glute medius (outer hip) before lifting. The Full Body plan has no direct glute medius exercise, so this is where it gets trained.'},
   'hip-hook':{cues:['<strong>Find the spot.</strong> Lying on your back, feel the bony point at the front of your pelvis. The target is just inside it, toward your belly button, not in the hip crease. Check it against the placement video the first time.','<strong>Set up.</strong> Base flat on the floor, tip under that spot. Lie face down over it, propped on your forearms.','<strong>Ease on.</strong> Lower your weight gradually to strong but tolerable pressure, about 6/10. Breathe slowly into your belly.','<strong>Psoas.</strong> Relax onto it until the pressure starts to ease.','<strong>Iliacus.</strong> Press the handle to pivot the tip in under the edge of the pelvic bone. Keep breathing.','<strong>Get off slowly.</strong> Roll off to the side, then do the other side.'],notes:'Stop or move it if you feel a pulse under the tip, sharp or electric pain, or numbness or tingling down the front of the thigh. Use it on an empty or light stomach. Easier option: do it standing, leaning into a wall, to see the tip and control pressure. Next: hip stretches, then glute bridges.'},
   'hip-90-90-back':{cues:['Sit on the floor, right leg bent behind you, left leg bent in front','Keep your hips level and your back tall','Lean back gently over the right hip until you feel a stretch deep in the front of it','Breathe slowly; stop if you feel a pinch in the front of the hip'],notes:'Works right hip internal rotation, the gap from the self-check. Hold 30 to 45 seconds.'},
-  'ham-stretch-band':{cues:['Lie on your back, other leg flat on the floor','Loop a band around the foot and raise that leg straight','Pull gently until you feel the back of the thigh','Keep your low back relaxed on the floor'],notes:'Your right straight leg raise was under 70°. Lying down keeps the spine supported while the hamstring lengthens. Extra 30 seconds on the right.',back:'If you feel it in the low back or down the leg rather than the back of the thigh, lower the leg and bend the knee slightly.'}
+  'ham-stretch-band':{cues:['Lie on your back, other leg flat on the floor','Loop a band around the foot and raise that leg straight','Pull gently until you feel the back of the thigh','Keep your low back relaxed on the floor'],notes:'Your right straight leg raise was under 70°. Lying down keeps the spine supported while the hamstring lengthens. Extra 30 seconds on the right.',back:'If you feel it in the low back or down the leg rather than the back of the thigh, lower the leg and bend the knee slightly.'},
+  // Daily Hips strength finish. 'back' holds the shared safety copy for every new hip strength move.
+  'hip-flexor-liftoff':{cues:['Sit tall on the floor, legs straight, hands on the floor beside your hips','Set a low object (a water bottle) beside one leg','Lift that straight leg up and over the object, set it down on the far side, then bring it back the same way','Hold 2 s at the top of each lift','Stay tall: don\'t lean back to get the leg higher'],notes:'This is hard because the hip flexors are weakest near the top of their range, above 90°, which is exactly the range the couch stretch has been opening up. Struggling is expected, not a sign of a problem. 2 × 5 per side. <strong>Easier:</strong> use a lower object, keep the knee bent, put more weight on your hands, or lift only part of the way.',back:'Effort and a burning feeling in the working muscle are fine. Stop the set if you feel sharp pain, pain that runs down a leg, or your low back arching or pinching. If your back is worse the next morning, go back a step.'},
+  'hip-90-90-liftoff':{cues:['Sit in the 90/90 position, tall through the back','Lift the back knee (the internal-rotation side) off the floor','Hold 2 s, then lower slowly','Hands on the floor are fine','Keep your hips level, don\'t lean away from the lift'],notes:'Turns the internal-rotation range from the 90/90 holds into control you own. 2 × 5 per side, plus 5 extra with the right leg back (your stiffer side). <strong>Easier:</strong> start with small lifts, or slide the foot along the floor instead of lifting it.',back:'Effort and a burning feeling in the working muscle are fine. Stop the set if you feel sharp pain, pain that runs down a leg, or your low back arching or pinching. If your back is worse the next morning, go back a step.'}
 });
 function _exVidEscAttr(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'&#39;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 function _exVidIsValidUrl(s){if(!s)return false;try{var u=new URL(s);return u.protocol==='http:'||u.protocol==='https:';}catch(e){return false;}}
@@ -2538,7 +2553,7 @@ Object.assign(EX_INFO,{
   'leg-curl':{cues:['Hips pressed into the pad','Pad sits just above the heels','Curl the heels toward the glutes','Lower slowly, 3 seconds'],notes:'Use a weight you can lower under control.',back:null},
   'farmer-carry':{cues:['A heavy weight in each hand','Stand tall, shoulders down and back','Walk slowly with short steps','Breathe and keep the ribs down'],notes:'Log the weight per hand. Go heavier, then longer.',back:'Stand tall. Set them down if your posture slips.'}
 });
-Object.assign(MUSCLE_MAP,{'db-box-squat':'Quads','leg-press':'Quads','push-up':'Chest','slider-curl':'Hamstrings','floor-press':'Chest','ham-walkout':'Hamstrings','leg-curl':'Hamstrings','machine-press':'Chest','band-row':'Back','cable-row':'Back','glute-bridge':'Glutes','machine-hip-thrust':'Glutes','band-lat-raise':'Shoulders','seated-lat-raise':'Shoulders','cable-lat-raise':'Shoulders','bear-hold':'Core','band-pull-through':'Glutes','cable-pull-through':'Glutes','arnold-press':'Shoulders','landmine-press':'Shoulders','machine-shoulder-press':'Shoulders','band-pulldown':'Back','assisted-pullup':'Back','step-up':'Quads','band-pushdown':'Arms','cable-pushdown':'Arms','suitcase-hold':'Core','hammer-curl':'Arms','cable-curl':'Arms','cs-rev-fly':'Shoulders','farmer-carry':'Core'});
+Object.assign(MUSCLE_MAP,{'db-box-squat':'Quads','leg-press':'Quads','push-up':'Chest','slider-curl':'Hamstrings','floor-press':'Chest','ham-walkout':'Hamstrings','leg-curl':'Hamstrings','machine-press':'Chest','band-row':'Back','cable-row':'Back','glute-bridge':'Glutes','hip-flexor-liftoff':'Hips','hip-90-90-liftoff':'Hips','machine-hip-thrust':'Glutes','band-lat-raise':'Shoulders','seated-lat-raise':'Shoulders','cable-lat-raise':'Shoulders','bear-hold':'Core','band-pull-through':'Glutes','cable-pull-through':'Glutes','arnold-press':'Shoulders','landmine-press':'Shoulders','machine-shoulder-press':'Shoulders','band-pulldown':'Back','assisted-pullup':'Back','step-up':'Quads','band-pushdown':'Arms','cable-pushdown':'Arms','suitcase-hold':'Core','hammer-curl':'Arms','cable-curl':'Arms','cs-rev-fly':'Shoulders','farmer-carry':'Core'});
 ['push-up','slider-curl','ham-walkout','band-row','band-lat-raise','bear-hold','band-pull-through','band-pulldown','band-pushdown','plank','dead-bug'].forEach(function(id){BW_EXERCISES.add(id);});
 // ----- FULL BODY 3x/WEEK (spec: docs/full-body-plan.md) -----
 // Row-based plan with Home / Home + KB / Gym versions of each slot.
