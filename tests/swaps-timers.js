@@ -714,6 +714,57 @@ const tests = {
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   },
+  async t19(b) {
+    console.log('t19 supersets');
+    const { page, ctx, errs } = await fresh(b);
+    const st = () => page.evaluate(() => ({ rest: session.restActive, total: session.restTotal, next: session.restNext, ss: document.querySelector('.session-ss-next') ? document.querySelector('.session-ss-next').textContent : '', tag: document.querySelector('.session-ss-tag') ? document.querySelector('.session-ss-tag').textContent : '', name: document.querySelector('.session-ex-name').textContent }));
+    // pairs exist on all three days, nothing else is paired
+    const pairs = await page.evaluate(() => { var out = {}; ['d1', 'd3', 'd5'].forEach(function (d) { out[d] = exercisesForWeek(1, true)[d].filter(function (e) { return e.pair; }).map(function (e) { return e.slot + '>' + e.pair; }).filter(function (x, i, arr) { return arr.indexOf(x) === i; }).join(); }); return out; });
+    ok(pairs.d1 === 'incline-press>chest-row' && pairs.d3 === 'shoulder-press>pullups' && pairs.d5 === 'db-fly>one-arm-row', 'pairs defined ' + JSON.stringify(pairs));
+    await page.evaluate(() => { startSession('d1'); renderSessionNav(2); });
+    let r = await st();
+    ok(/Superset/.test(r.tag) && /Chest-Supported/.test(r.tag), 'first lift shows the superset tag ' + r.tag);
+    ok(await page.evaluate(() => { renderSessionNav(1); return !document.querySelector('.session-ss-tag'); }), 'unpaired lift has no tag');
+    await page.evaluate(() => renderSessionNav(2));
+    // set 1 of the first lift: no rest, a "next: partner set 1" prompt
+    await page.click('#sdone-incline-press-0');
+    r = await st();
+    ok(!r.rest && /Chest-Supported/.test(r.ss) && /set 1/.test(r.ss), 'A set 1: no rest, prompt for partner set 1 ' + JSON.stringify(r));
+    // untick clears the prompt
+    await page.click('#sdone-incline-press-0');
+    ok(!(await st()).ss, 'unticking removes the prompt');
+    await page.click('#sdone-incline-press-0');
+    await page.click('.session-ss-next');
+    r = await st();
+    ok(/Chest-Supported/.test(r.name) && /Superset/.test(r.tag), 'prompt goes to the partner ' + r.name);
+    // partner set 1: one rest for the round, then back to the first lift's set 2
+    await page.click('#sdone-chest-row-0');
+    r = await st();
+    ok(r.rest && r.total === 90 && r.next && r.next.id === 'incline-press' && /set 2/.test(r.next.text), 'round rest 90 s, next is lift A set 2 ' + JSON.stringify(r.next));
+    ok(!r.ss, 'no leftover prompt');
+    await page.click('.session-rest-next');
+    r = await st();
+    ok(/Incline/.test(r.name), 'rest button returns to lift A ' + r.name);
+    await page.click('#sdone-incline-press-1');
+    r = await st();
+    ok(!r.rest && /set 2/.test(r.ss), 'A set 2 prompts partner set 2 ' + r.ss);
+    await page.click('.session-ss-next');
+    await page.click('#sdone-chest-row-1');
+    r = await st();
+    ok(r.rest && r.total === 90 && r.next && r.next.id === 'hip-thrust', 'last round: transition rest to the next exercise ' + JSON.stringify(r.next));
+    // logged sets are saved as usual
+    ok(await page.evaluate(() => loadSet(1, 'd1', 'incline-press', 1).done && loadSet(1, 'd1', 'chest-row', 1).done), 'sets log normally');
+    // other days
+    for (const [day, a, bb] of [['d3', 'Shoulder Press', 'Pull-Ups'], ['d5', 'Fly', 'Row']]) {
+      r = await page.evaluate((d) => { startSession(d); renderSessionNav(2); return document.querySelector('.session-ss-tag') ? document.querySelector('.session-ss-tag').textContent : ''; }, day);
+      ok(/Superset/.test(r), day + ' first lift is paired ' + r);
+    }
+    // a swapped lift keeps its pairing (pairs follow the slot)
+    r = await page.evaluate(() => { startSession('d1'); var e = session.exercises[1]; var copy = Object.assign({}, e, { id: 'push-up', label: 'Push-Ups' }); session.exercises[1] = copy; var pt = ssPartner(copy); return pt ? pt.ex.slot : null; });
+    ok(r === 'chest-row', 'swapped lift still finds its partner ' + r);
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
   async t7(b) {
     console.log('t7 no wake lock support');
     const { page, ctx, errs } = await fresh(b);

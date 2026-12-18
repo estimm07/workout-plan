@@ -366,6 +366,8 @@ select::-ms-expand{display:none;}
 .session-rest-bar-fill{height:100%;background:var(--warning);border-radius:1px;transition:width 1s linear;}
 .session-rest-actions{display:flex;gap:var(--sp-2);margin-top:var(--sp-3);}
 .session-rest-next{display:block;width:100%;min-height:44px;margin-top:var(--sp-2);padding:var(--sp-2) 0;background:none;border:none;text-align:left;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;line-height:1.4;cursor:pointer;}
+.session-ss-tag{font-size:12px;color:var(--warning);margin:calc(-1 * var(--sp-2)) 0 var(--sp-3);}
+.session-ss-strip{padding:var(--sp-2) var(--sp-3);border:1px solid var(--warning-border);border-radius:var(--r-sm);margin:var(--sp-2) 0;}
 .session-rest-next span{color:var(--text2);}
 .session-rest-skip,.session-rest-toggle{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:0.06em;padding:6px 14px;border-radius:var(--r-sm);border:1px solid var(--warning-border);background:none;color:var(--warning);cursor:pointer;transition:background 0.15s;}
 .session-rest-skip:hover{background:var(--warning-dim);}
@@ -2052,7 +2054,7 @@ function togglePauseSession(){
 function startSession(day){
   try{
     stopPhaseTimer();
-    session.day=day;session.week=getActiveWeek();session.exercises=EXERCISES[day]||[];session.currentExIdx=0;session.startTime=Date.now();session.paused=false;session.pausedAt=null;clearInterval(session.restInterval);session.restEnd=0;session.restNext=null;session.restRemaining=0;session.restActive=false;session.warmupStates={};session.cardioStates={};clearInterval(session.cardioInterval);session.cardioInterval=null;
+    session.day=day;session.week=getActiveWeek();session.exercises=EXERCISES[day]||[];session.currentExIdx=0;session.startTime=Date.now();session.paused=false;session.pausedAt=null;clearInterval(session.restInterval);session.ssNext=null;session.restEnd=0;session.restNext=null;session.restRemaining=0;session.restActive=false;session.warmupStates={};session.cardioStates={};clearInterval(session.cardioInterval);session.cardioInterval=null;
     lockWorkoutSetup(session.week,day);lockWorkoutSwaps(session.week,day);applyPlanForWeek(getActiveWeek());session.exercises=exercisesForWeek(session.week)[day]||session.exercises;var stl=setupLabelFor(session.week,day);
     var nameEl=document.getElementById('sessionDayName');if(nameEl)nameEl.textContent=(DAY_TITLES[day]||day)+(stl?' · '+stl.toUpperCase():'');
     clearInterval(session.elapsedInterval);session.elapsedInterval=setInterval(function(){var secs=Math.floor((Date.now()-session.startTime)/1000);var m=Math.floor(secs/60),s=secs%60;var el=document.getElementById('sessionElapsed');if(el)el.textContent=m+':'+(s<10?'0':'')+s;updateSessionVolume();},1000);
@@ -2287,8 +2289,9 @@ function renderSessionExercise(idx){
     var nextHTML=!isLast?'<div class="session-next-preview" style="cursor:pointer;" onclick="renderSessionNav('+(navIdx+1)+')"><div class="session-next-label">Up next</div><div class="session-next-name">'+session.exercises[idx+1].label+' · '+targetText(EX_PRESCRIPTIONS[session.exercises[idx+1].id],session.exercises[idx+1],session.week)+'</div></div>':!hasCardio()?'<div class="session-next-preview" style="cursor:pointer;" onclick="requestFinish()"><div class="session-next-label">Up next</div><div class="session-next-name" style="color:var(--done-text)">✓ Finish workout</div></div>':'<div class="session-next-preview" style="cursor:pointer;" onclick="renderSessionNav('+(session.exercises.length+1)+')"><div class="session-next-label">Up next</div><div class="session-next-name" style="color:var(--done-text)">🚶 Cardio Finisher</div></div>';
     var navRow='<div class="session-ex-nav-row"><button class="session-ex-arrow" onclick="renderSessionNav('+prevNav+')">←</button><div class="session-ex-count">Exercise '+(idx+1)+' of '+session.exercises.length+'</div><button class="session-ex-arrow" onclick="renderSessionNav('+nextNav+')">→</button></div>';
     var exNameRow='<div class="session-context-kicker">Current exercise</div><div class="session-ex-name-row"><div class="session-ex-name">'+ex.label+'</div><button class="session-ex-info-btn" onclick="showExInfo(\''+ex.id+'\',\''+ex.label+'\')">ℹ</button><button class="session-ex-info-btn session-ex-hist-btn" onclick="openExHistory(\''+ex.id+'\')" aria-label="Exercise history" title="Exercise history"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></button>'+(ex.slot&&(findSlot(week,day,ex.slot)||{}).alts?swapBtnHTML(day,ex.slot,'session',ex.label):'')+'</div>';
-    var body=document.getElementById('sessionBody');if(body)body.innerHTML='<div class="session-ex-card"><div class="session-ex-header">'+navRow+exNameRow+'<div class="session-ex-prescription">'+targetText(EX_PRESCRIPTIONS[ex.id],ex,session.week)+' · Rest '+(ex.rest||60)+'s</div></div>'+suggHTML+setsHTML+'</div><div id="sessionRestZone"></div>'+nextHTML;
+    var body=document.getElementById('sessionBody');if(body)body.innerHTML='<div class="session-ex-card"><div class="session-ex-header">'+navRow+exNameRow+'<div class="session-ex-prescription">'+targetText(EX_PRESCRIPTIONS[ex.id],ex,session.week)+' · Rest '+(ex.rest||60)+'s</div>'+ssTagHTML(ex)+'</div>'+suggHTML+setsHTML+'</div><div id="sessionRestZone"></div>'+nextHTML;
     if(session.restRemaining>0||session.restActive){_renderRestZone();}
+    if(session.ssNext&&session.ssNext.from===idx)_renderSsZone();
     if(holdPh)for(var hs=0;hs<setsFor(ex,week);hs++)if(phaseTimerRunning('hold-'+ex.id+'-'+hs))paintPhaseTimer('hold-'+ex.id+'-'+hs);
   }catch(e){console.error('renderSessionExercise error:',e);}
 }
@@ -2300,7 +2303,7 @@ function toggleSessionSet(day,exId,setIdx,restSecs,hasNextSet){
   var curSet=loadSet(session.week,day,exId,setIdx),curRpe=curSet.rpe||'';saveSet(session.week,day,exId,setIdx,inp?inp.value:(curSet.weight||''),done,repsInp?repsInp.value:(curSet.reps||''),curRpe);
   if(done){if(inp)inp.classList.remove('prefilled');if(repsInp)repsInp.classList.remove('prefilled');}
   updateSessionVolume();buildSessionNav();var pills=document.querySelectorAll('.session-ex-pill');if(pills[session.currentExIdx])pills[session.currentExIdx].classList.add('active');
-  if(done){showRpeRow(day,exId,setIdx,restSecs,hasNextSet);}else{var old=document.getElementById('rperow-'+exId+'-'+setIdx);if(old)old.parentNode.removeChild(old);}
+  if(done){showRpeRow(day,exId,setIdx,restSecs,hasNextSet);}else{session.ssNext=null;var zs=document.querySelector('.session-ss-strip');if(zs&&zs.parentNode)zs.parentNode.removeChild(zs);var old=document.getElementById('rperow-'+exId+'-'+setIdx);if(old)old.parentNode.removeChild(old);}
 }
 // RPE is optional: rest starts the moment a set is ticked, and a row of 6-10 chips appears under that set.
 var TRANSITION_REST_SECS=90;
@@ -2310,8 +2313,28 @@ function transitionTo(exId){
   var nx=i>=0?session.exercises[i+1]:null;if(!nx)return null;
   return {id:nx.id,nav:i+2,text:nx.label+' · '+targetText(EX_PRESCRIPTIONS[nx.id],nx,session.week)};
 }
+// ----- Supersets: two exercises alternate set by set, one rest after each round -----
+function ssPartner(ex){if(!ex)return null;var found=null;
+  (session.exercises||[]).forEach(function(e,k){if(e===ex||e.id===ex.id)return;if((ex.pair&&e.slot===ex.pair)||(e.pair&&e.pair===ex.slot))found={ex:e,idx:k};});return found;}
+function ssIndexOf(ex){var i=-1;(session.exercises||[]).forEach(function(e,k){if(e.id===ex.id)i=k;});return i;}
+function ssTagHTML(ex){var pt=ssPartner(ex);return pt?'<div class="session-ss-tag">⚡ Superset · alternate sets with '+pt.ex.label+'</div>':'';}
+function _renderSsZone(){var zone=document.getElementById('sessionRestZone');if(!zone||!session.ssNext)return;
+  zone.innerHTML='<div class="session-rest-strip session-ss-strip"><button class="session-rest-next session-ss-next" onclick="goSuperset()"><span>Superset · next:</span> '+session.ssNext.text+' →</button></div>';}
+function goSuperset(){var n=session.ssNext;session.ssNext=null;if(n)renderSessionNav(n.nav);}
+// Returns true when a superset decided what happens after this set (no normal rest).
+function ssAfterSet(exId,setIdx){
+  var me=null;(session.exercises||[]).forEach(function(e){if(e.id===exId)me=e;});var pt=ssPartner(me);if(!me||!pt)return false;
+  var myIdx=ssIndexOf(me),ptSets=setsFor(pt.ex,session.week),mySets=setsFor(me,session.week);
+  if(myIdx<pt.idx){
+    if(setIdx<ptSets){skipRest();session.ssNext={from:myIdx,nav:pt.idx+1,text:pt.ex.label+' · set '+(setIdx+1)};_renderSsZone();return true;}
+    return false;}
+  session.ssNext=null;
+  if(setIdx+1<ptSets&&setIdx+1<mySets){var nextSet=setIdx+1;
+    startSessionRest(Math.max(me.rest||60,pt.ex.rest||60),{id:pt.ex.id,nav:pt.idx+1,text:pt.ex.label+' · set '+(nextSet+1)});return true;}
+  return false;}
 function showRpeRow(day,exId,setIdx,restSecs,hasNextSet){
-  if(hasNextSet)startSessionRest(restSecs);
+  if(ssAfterSet(exId,setIdx)){}
+  else if(hasNextSet)startSessionRest(restSecs);
   else{var nx=transitionTo(exId);if(nx)startSessionRest(TRANSITION_REST_SECS,nx);}
   clearRpeRows();
   var row=document.getElementById('srow-'+exId+'-'+setIdx);if(!row)return;
@@ -2353,7 +2376,7 @@ function _renderRestZone(){var zone=document.getElementById('sessionRestZone');i
   '<div><div class="session-rest-label">REST</div><div class="session-rest-bar-wrap"><div class="session-rest-bar-fill" id="sessionRestFill" style="width:'+pct+'%;"></div></div>'+nextBtn+'<div class="session-rest-actions"><button class="session-rest-skip" onclick="skipRest()">Skip →</button></div></div>'+
   '<div class="session-rest-countdown" id="sessionRestCount"'+(r<=0?' style="color:var(--done-text);"':'')+'>'+countText+'</div></div>';}
 function _updateRestZone(){var countEl=document.getElementById('sessionRestCount');var fillEl=document.getElementById('sessionRestFill');var strip=document.getElementById('sessionRestStrip');var r=session.restRemaining;if(!countEl){_renderRestZone();return;}countEl.textContent=r>0?(r>=60?Math.floor(r/60)+':'+(r%60<10?'0':'')+r%60:r):'GO!';if(fillEl)fillEl.style.width=((r/session.restTotal)*100)+'%';if(r<=0){if(strip){strip.style.borderColor='var(--done-border)';strip.style.background='var(--done-bg)';}if(countEl)countEl.style.color='var(--done-text)';}}
-function skipRest(){clearInterval(session.restInterval);session.restEnd=0;session.restNext=null;session.restRemaining=0;session.restActive=false;var zone=document.getElementById('sessionRestZone');if(zone)zone.innerHTML='';}
+function skipRest(){clearInterval(session.restInterval);session.ssNext=null;session.restEnd=0;session.restNext=null;session.restRemaining=0;session.restActive=false;var zone=document.getElementById('sessionRestZone');if(zone)zone.innerHTML='';}
 function updateSessionVolume(){var total=0;(session.exercises||[]).forEach(function(ex){if(BW_EXERCISES.has(ex.id))return;for(var s=0;s<ex.sets+2;s++){var d=loadSet(session.week,session.day,ex.id,s);if(d.done&&d.weight)total+=setVolume(d);}});var el=document.getElementById('sessionVol');if(el)el.textContent=Math.round(total).toLocaleString()+' lbs';}
 var COOLDOWN_DATA={d1:[{name:'Doorway Chest Stretch',duration:'45 sec/side',cue:'Arms at 90°, lean through doorway'},{name:'Lat Stretch (bar hang)',duration:'30 sec × 2',cue:'Passive dead hang on pull-up bar'},{name:'Child\'s Pose',duration:'60 sec',cue:'Reach long, let thoracic relax'},{name:'Supine Spinal Twist',duration:'45 sec/side',cue:'Keep shoulders flat, gentle rotation'}],d2:[{name:'Pigeon Pose (or Figure-4)',duration:'60 sec/side',cue:'Hips square, breathe into the stretch'},{name:'Lying Hamstring Stretch',duration:'45 sec/side',cue:'Loop band or towel around foot, leg straight'},{name:'Hip Flexor Stretch (kneeling)',duration:'45 sec/side',cue:'Rear knee on floor, drive hips forward gently'},{name:'Child\'s Pose',duration:'60 sec',cue:'Wide knees, arms extended, breathe deeply'},{name:'Supine Spinal Twist',duration:'45 sec/side',cue:'Keep lower back relaxed, don\'t force rotation'}],d4:[{name:'Cross-Body Shoulder Stretch',duration:'45 sec/side',cue:'Pull arm across chest, keep shoulder down'},{name:'Overhead Tricep Stretch',duration:'30 sec/side',cue:'Elbow bent behind head, gentle pressure'},{name:'Doorway Chest Stretch',duration:'45 sec/side',cue:'Arms at 90°, lean through gently'},{name:'Neck Side Stretch',duration:'30 sec/side',cue:'Ear to shoulder, no rotation, slow and gentle'}],d5:[{name:'Pigeon Pose (or Figure-4)',duration:'60 sec/side',cue:'Breathe into the hip, don\'t force it'},{name:'Standing Quad Stretch',duration:'30 sec/side',cue:'Hold wall for balance, keep knees together'},{name:'Seated Hamstring Stretch',duration:'45 sec/side',cue:'Sit on floor, reach toward foot, back straight'},{name:'Glute Bridge Hold (stretch)',duration:'30 sec',cue:'Hold at top, focus on breathing and release'},{name:'Child\'s Pose',duration:'60 sec',cue:'Final full-body decompression'}]};
 // ═══════════════════════════════════════════════════════
@@ -2431,6 +2454,8 @@ Object.assign(MUSCLE_MAP,{'db-box-squat':'Quads','leg-press':'Quads','push-up':'
       rest:kind==='main'?'90 s · 2 min wks 7–8':kind==='acc'?'60 s':'45 s',secs:kind==='main'?90:kind==='acc'?60:45};
     if(kb)r.kb=kb;if(gym)r.gym=gym;return r;
   }
+  // Superset: the first row of a pair names its partner's slot. The two alternate set by set with one rest per round.
+  function pr(partner,r){r.pair=partner;return r;}
   var HEAD=['Exercise','Sets × Reps','Rest','Tempo'];
   var PRE={icon:'pre-rec',emoji:'🔴',title:'Pre-Workout (optional)',meta:'5 min · only if your back wants it',items:[
     {rec:{icon:'🌡️',name:'Heating Pad — Lower Back',detail:'5–8 min before you start to loosen the lower back.',tags:[['heat','Heat']]}},
@@ -2469,7 +2494,7 @@ Object.assign(MUSCLE_MAP,{'db-box-squat':'Quads','leg-press':'Quads','push-up':'
       trainingDay('d1','Day 1 · Full Body A','DAY 1 · FULL BODY A','Main Workout — Full Body A','Squat · Push · Pull · Glutes · Shoulders',[
         row('goblet-squat','Goblet Squat (Heels Raised)','Heels on a plate or wedge, elbows inside knees','main','3-1-1',
           {name:'KB Goblet Squat',cue:'Hold the bell by the horns at your chest'},{ex:'hack-squat',name:'Hack Squat',cue:'Feet mid-platform, control the bottom'}),
-        row('incline-press','Incline DB Press','Bench at 30°, shoulder blades pinned','main','3-1-1'),
+        pr('chest-row',row('incline-press','Incline DB Press','Bench at 30°, shoulder blades pinned','main','3-1-1')),
         row('chest-row','Chest-Supported DB Row','Chest on the incline bench, pull to the hips','main','2-1-2',null,
           {ex:'machine-row',name:'Machine Row',cue:'Chest on the pad, squeeze shoulder blades'}),
         row('hip-thrust','DB Hip Thrust','Upper back on the bench, chin tucked, ribs down. Finish with the glutes, don\'t arch the low back','acc','2-1-2'),
@@ -2481,8 +2506,8 @@ Object.assign(MUSCLE_MAP,{'db-box-squat':'Quads','leg-press':'Quads','push-up':'
       trainingDay('d3','Day 3 · Full Body B','DAY 3 · FULL BODY B','Main Workout — Full Body B','Hinge · Push · Pull · Legs · Arms',[
         row('rdl','Light DB RDL','Soft knees, stop at mid-shin, neutral spine','main','3-1-1',
           {ex:'kb-deadlift',name:'KB Deadlift',cue:'Bell between the feet, hinge and stand tall — no swings'},{name:'Romanian Deadlift',cue:'Bar close to the legs, stop at mid-shin'}),
-        row('shoulder-press','Seated DB Shoulder Press','Back against the bench, ribs down','main','2-1-2',null,
-          {name:'Shoulder Press (Seated)',cue:'Back supported, press straight up'}),
+        pr('pullups',row('shoulder-press','Seated DB Shoulder Press','Back against the bench, ribs down','main','2-1-2',null,
+          {name:'Shoulder Press (Seated)',cue:'Back supported, press straight up'})),
         row('pullups','Pull-Ups (band-assisted if needed)','Full hang to chin over bar','main','2-1-2',
           {name:'Pull-Ups'},{ex:'lat-pulldown',name:'Lat Pulldown',cue:'Pull to the upper chest, or do pull-ups instead'}),
         row('walking-lunge','Walking Lunges (DB)','Long steps, back knee just above the floor. Ribs down, squeeze the back glute','acc','—',
@@ -2495,8 +2520,8 @@ Object.assign(MUSCLE_MAP,{'db-box-squat':'Quads','leg-press':'Quads','push-up':'
       trainingDay('d5','Day 5 · Full Body C','DAY 5 · FULL BODY C','Main Workout — Full Body C','Single Leg · Push · Pull · Arms · Rear Delts',[
         row('bss','Bulgarian Split Squat','Rear foot on the bench, torso tall. Squeeze the back glute, don\'t arch','main','3-1-1',null,
           {ex:'split-squat',name:'Split Squat',cue:'Both feet on the floor, drop straight down'}),
-        row('db-fly','DB Chest Fly (Bench)','Slight elbow bend, stretch without pain','main','3-1-1',
-          {name:'DB Chest Fly'},{ex:'machine-fly',name:'Chest Fly (Machine or Cable)',cue:'Hug a big tree, squeeze in the middle'}),
+        pr('one-arm-row',row('db-fly','DB Chest Fly (Bench)','Slight elbow bend, stretch without pain','main','3-1-1',
+          {name:'DB Chest Fly'},{ex:'machine-fly',name:'Chest Fly (Machine or Cable)',cue:'Hug a big tree, squeeze in the middle'})),
         row('one-arm-row','One-Arm DB Row','Hand and knee on the bench, pull to the hip','main','2-1-2',
           {name:'KB Row',cue:'Hand on the bench, pull the bell to the hip'},{ex:'chest-row',name:'Chest-Supported Row',cue:'Chest on the pad, pull to the hips'}),
         row('incline-curl','Incline DB Curl','Bench at 45°, arms hang straight down','acc','2-1-2',null,
@@ -2611,7 +2636,7 @@ function dayLabelForWeek(w,day){var d=planForWeek(w).days.filter(function(x){ret
 var SETUPS={home:{label:'Home',desc:'Dumbbells, bench, pull-up bar, bands'},kb:{label:'Home + KB',desc:'Home, with kettlebell versions'},gym:{label:'Gym',desc:'Machines and cables'}};
 function planRows(plan,cb){plan.days.forEach(function(day){day.blocks.forEach(function(b){b.items.forEach(function(it){
   if(it.table)it.table.rows.forEach(function(r){if(r.ex)cb(day,r);});});});});}
-function rowExercise(r,v){v=v||{};return {id:v.ex||r.ex,label:v.label||v.name||r.label||r.name,sets:r.n,rest:r.secs,main:r.main,targets:v.targets||r.targets,slot:r.ex};}
+function rowExercise(r,v){v=v||{};return {id:v.ex||r.ex,label:v.label||v.name||r.label||r.name,sets:r.n,rest:r.secs,main:r.main,targets:v.targets||r.targets,slot:r.ex,pair:r.pair};}
 function setupKey(w,day){return 'wsetup:w'+w+':'+day;}
 // Setup for one workout: the one saved for it, else the last one used, else Home + KB if the
 // old "I have kettlebells" switch was on, else Home. Plans without setups always use Home.
