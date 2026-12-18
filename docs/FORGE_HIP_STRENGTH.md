@@ -54,7 +54,7 @@ Details:
 
 ## Item 2 — Hip slots on Day A and Day C
 
-- [ ] Done
+- [x] Done
 
 ### Day A — new accessory slot "Hip flexors" (after Lateral Raise)
 

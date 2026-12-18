@@ -128,6 +128,7 @@ Format: alternative (setups). H = home, K = home + KB, G = gym. "All" = H K G.
 | Pull (Chest-Supported DB Row / Machine Row) | One-Arm DB Row (All) · Band Row (H K) · Seated Cable Row (G) |
 | Glutes (DB Hip Thrust) | DB Glute Bridge, floor (All) · Single-Leg Hip Thrust (All) · Hip Thrust Machine (G) |
 | Shoulders (Lateral Raise) | Band Lateral Raise (H K) · Seated DB Lateral Raise (All) · Cable Lateral Raise (G) |
+| Hip flexors (Banded Psoas March / Hanging Knee Raise on G), added later | Standing Banded Knee Drive (All) · Seated Hip Flexor Lift-Off (All) · Banded Psoas March (G) · Hanging Knee Raise (H K) |
 | Core 1 (Pallof Press) | Dead Bug (All) · Bird Dog (All) · Side Plank (All, timed) |
 | Core 2 (Plank, timed) | Dead Bug (All) · Bear Plank Hold (All, timed) · Side Plank (All, timed) |
 
@@ -150,6 +151,7 @@ Format: alternative (setups). H = home, K = home + KB, G = gym. "All" = H K G.
 | Pull (One-Arm DB Row / KB Row / Chest-Supported Row) | Chest-Supported DB Row (All) · Band Row (H K) · Seated Cable Row (G) |
 | Arms (Incline DB Curl) | DB Curl (All) · Hammer Curl (All) · Cable Curl (G) |
 | Rear delts (Band Reverse Fly / Reverse Pec Deck) | Chest-Supported DB Reverse Fly (All) · Face Pull, band or cable (All) · Reverse Pec Deck (G) |
+| Hip stability (Side-Lying Hip Abduction), added later | Copenhagen Side Plank, short lever (All, timed per side) · Banded Clamshell (All) · Banded Lateral Walks (All) |
 | Core 1 (Suitcase Carry) | Farmer Carry (All) · Suitcase Hold (All, timed) · Pallof Press (All) |
 | Core 2 (Bird Dog) | Dead Bug (All) · Plank (All, timed) |
 
@@ -158,6 +160,8 @@ An alternative that's the same as the slot's current setup version is hidden fro
 exercise where it has them (Plank `2×30s → 3×30–40s → 3×45s`, Side Plank, Dead Bug, Bird Dog,
 Pallof). New holds: Bear Plank Hold `2×20s → 3×25s → 3×30s`, Suitcase Hold `2×30s/side → 3×30s/side → 3×40s/side`.
 Farmer Carry uses the Suitcase Carry targets.
+
+The two hip slots came later from `docs/FORGE_HIP_STRENGTH.md` (item 2); doses and cues are in `docs/full-body-plan.md` under *Hip slots*.
 
 ## Left to the builder
 

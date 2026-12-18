@@ -47,6 +47,7 @@ Same-movement swaps share one history (e.g. DB Row and KB Row).
 | Pull | Chest-Supported DB Row | Chest-Supported DB Row | Machine Row |
 | Glutes | DB Hip Thrust | DB Hip Thrust | DB Hip Thrust (not in reel; kept for glutes) |
 | Shoulders | Lateral Raise | Lateral Raise | Lateral Raise |
+| Hip flexors (accessory) | Banded Psoas March | Banded Psoas March | Hanging Knee Raise |
 | Core finisher | Pallof Press (band) | Pallof Press (band) | Pallof Press (cable or band) |
 | Core finisher 2 | Plank (forearm) | Plank (forearm) | Plank (forearm) |
 
@@ -73,16 +74,41 @@ Same-movement swaps share one history (e.g. DB Row and KB Row).
 | Arms | Incline DB Curl | Incline DB Curl | Incline Bicep Curls |
 | Rear delts | Band Reverse Fly | Band Reverse Fly | Reverse Pec Deck |
 | Hamstrings (accessory) | Slider Leg Curl | Slider Leg Curl | Lying Leg Curl |
+| Hip stability (accessory) | Side-Lying Hip Abduction | Side-Lying Hip Abduction | Side-Lying Hip Abduction |
 | Core finisher | Suitcase Carry (DB) | Suitcase Carry (KB) | Suitcase Carry |
 | Core finisher 2 | Bird Dog | Bird Dog | Bird Dog |
 
 ## Swaps
 
-Every slot (5 main + 2 core per day) has 2–3 alternatives, matched to the movement and kept
+Every slot (6–7 lifts + 2 core per day) has 2–4 alternatives, matched to the movement and kept
 back-friendly. Tap ⇄ next to the exercise in the plan view or during a workout to swap. A swap is
 remembered per equipment setup (Home / Home + KB / Gym) until you swap back, and each workout records
 the swap it used, so past workouts keep showing what was done. Alternatives keep their own history.
 The full list is in `docs/superpowers/specs/2026-12-03-lift-swaps-and-hold-timers-design.md`.
+
+### Hip slots (from `FORGE_HIP_STRENGTH.md`, item 2)
+
+Neither slot is part of a superset. Both count under the **Hips** muscle group.
+
+**Day A — Hip flexors** (after Lateral Raise): `2 × 8/side` → `3 × 8/side` → `3 × 10/side`.
+
+| Exercise | Setups | Cue |
+|---|---|---|
+| **Banded Psoas March** (default) | Home, Home + KB; swap on Gym | On your back, band around both feet, knees and hips at 90°. Low back flat. Drive one knee toward the chest against the band, hold 2 s, return slowly. |
+| **Hanging Knee Raise** (default) | Gym; swap on Home (pull-up bar) | Hang from the bar, no swinging. Drive both knees to hip height or higher, hold 1 s, lower over 3 s. Don't arch to start the rep. Both legs at once: `2 × 8` → `3 × 8` → `3 × 10`. |
+| Standing Banded Knee Drive (swap) | All | Band anchored low behind you, stand tall, drive the knee to hip height, hold 2 s. |
+| Seated Hip Flexor Lift-Off (swap) | All | Shares history with the Daily Hips move. |
+
+The march and the knee raise are different movements, so each keeps its own history.
+
+**Day C — Hip stability** (after Slider Leg Curl): `2 × 12/side` → `3 × 12/side` → `3 × 15/side`.
+
+| Exercise | Setups | Cue |
+|---|---|---|
+| **Side-Lying Hip Abduction** (default) | All | Lie on your side, hips stacked, bottom knee bent. Lift the top leg slightly behind you, toes pointing forward, without rolling the hips back. 2 s up, 2 s down. |
+| Copenhagen Side Plank, short lever (swap) | All | Top knee on the bench, hold. `2 × 15 sec/side` → `3 × 20` → `3 × 25`, with the per-side hold timer. |
+| Banded Clamshell (swap) | All | Same id and history as the existing clamshell. |
+| Banded Lateral Walks (swap) | All | The lifting version, logged as steps each way; separate from the warm-up walk. |
 
 ## Every training day
 
