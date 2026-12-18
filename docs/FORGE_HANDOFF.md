@@ -257,7 +257,7 @@ Twenty-four changes: three priority tiers plus a design pass. Hand Claude Code t
   - Change: add `inputmode="numeric"` to reps inputs and `inputmode="decimal"` to weight inputs, in workout mode and in log chip editing.
   - Where: `renderSessionExercise`, `openChipEdit`.
   - Done when: tapping a reps or weight field on iPhone opens the number pad.
-- [ ] **3. Reliable rest timer**
+- [x] **3. Reliable rest timer**
   - Why: it's silent on iPhone (`navigator.vibrate` is unsupported) and it pauses or drifts when the screen locks.
   - Change: store an end timestamp in `startSessionRest` and compute what's left from it, including on `visibilitychange`. Call `hipBeep` at zero. Request a screen wake lock (`navigator.wakeLock`) in `startSession`, re-request it on `visibilitychange`, release it in `endSession`. Wrap all of it in try/catch for unsupported browsers.
   - Where: `startSessionRest`, `_updateRestZone`, `startSession`, `endSession`.

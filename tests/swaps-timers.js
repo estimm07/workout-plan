@@ -177,6 +177,55 @@ const tests = {
     ok(c && c[0] === 'numeric' && c[1] === 'decimal', 'chip edit inputs ' + c);
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
+  },
+  async t6(b) {
+    console.log('t6 reliable rest timer');
+    const { page, ctx, errs } = await fresh(b);
+    await page.clock.install();
+    await page.evaluate(() => {
+      window.wl = { req: 0, rel: 0, locks: [] }; window.beeps = 0;
+      Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request: function () { wl.req++; const l = { release: function () { wl.rel++; return Promise.resolve(); }, addEventListener: function (e, cb) { l.cb = cb; } }; wl.locks.push(l); return Promise.resolve(l); } } });
+      hipBeep = function () { window.beeps++; };
+      startSession('d1'); renderSessionNav(1);
+    });
+    await page.waitForTimeout(0);
+    ok(await page.evaluate(() => wl.req === 1 && !!session.wakeLock), 'wake lock requested on start');
+    await page.evaluate(() => startSessionRest(60));
+    await page.clock.runFor(10000);
+    let r = await page.evaluate(() => session.restRemaining);
+    ok(r >= 49 && r <= 51, 'ticking ' + r);
+    // phone locked 30 s: no timers run, then unlock
+    await page.clock.fastForward(30000);
+    await page.evaluate(() => { wl.locks[0].cb(); document.dispatchEvent(new Event('visibilitychange')); });
+    r = await page.evaluate(() => session.restRemaining);
+    ok(r >= 19 && r <= 21, 'time correct after lock ' + r);
+    ok(await page.evaluate(() => document.getElementById('sessionRestCount').textContent) !== '', 'countdown shown');
+    ok(await page.evaluate(() => wl.req === 2 && !!session.wakeLock), 'wake lock re-requested on return');
+    ok(await page.evaluate(() => beeps === 0), 'no beep before zero');
+    await page.clock.runFor(21000);
+    await page.waitForTimeout(0);
+    ok(await page.evaluate(() => beeps >= 1 && session.restRemaining === 0 && !session.restActive), 'beep at zero, rest done');
+    ok(await page.evaluate(() => document.getElementById('sessionRestCount').textContent) === 'GO!', 'shows GO');
+    // rest that ended long ago while locked: no stale beep
+    await page.evaluate(() => { beeps = 0; startSessionRest(20); });
+    await page.clock.fastForward(60000);
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    ok(await page.evaluate(() => beeps === 0 && session.restRemaining === 0), 'no stale beep after long lock');
+    // skip clears the end time
+    await page.evaluate(() => { startSessionRest(30); skipRest(); });
+    ok(await page.evaluate(() => session.restEnd === 0 && !session.restActive), 'skip clears timer');
+    await page.evaluate(() => { endSession(); });
+    ok(await page.evaluate(() => wl.rel >= 1 && !session.wakeLock && !session.wakeWanted), 'wake lock released on finish');
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
+  async t7(b) {
+    console.log('t7 no wake lock support');
+    const { page, ctx, errs } = await fresh(b);
+    await page.evaluate(() => { Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: undefined }); startSession('d1'); renderSessionNav(1); startSessionRest(5); endSession(); });
+    ok(await page.evaluate(() => !session.wakeLock), 'unsupported browser is fine');
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
   }
 };
 (async () => {
