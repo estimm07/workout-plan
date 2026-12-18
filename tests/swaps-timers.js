@@ -1192,7 +1192,7 @@ const tests = {
     }, [yest, before]);
     r = await page.evaluate(([y]) => ({ y: hipsDoneOn(y), streak: hipStreak(), card: document.getElementById('hipsCard').textContent }), [yest]);
     ok(r.y && r.streak === 2, 'old 7-move days stay done, streak 2 ' + r.streak);
-    ok(/Daily Hips · 13 min/.test(r.card), 'card shows 13 min ' + r.card);
+    ok(/Daily Hips · Phase 1 · 13 min/.test(r.card), 'card shows 13 min ' + r.card);
     // ticking eight is not enough; the ninth completes the day and extends the streak
     for (let i = 0; i < 8; i++) await page.click('#hipsList .wu-check >> nth=' + i);
     ok(await page.evaluate(() => !hipsDoneOn(hipDateStr())), 'eight of nine does not complete the day');
@@ -1326,6 +1326,88 @@ const tests = {
     });
     ok(r.n === 2 + 1 + 1 + 1 + 1 && r.bar, 'Hips bar counts clamshell (2 old + 1), Copenhagen, march and knee raise ' + r.n);
     ok(/202, 138, 4|ca8a04/i.test(r.color), 'Hips bar uses its color ' + r.color);
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
+  async t33(b) {
+    console.log('t33 Hip Phase 2: gate on two rechecks, switch, per-day doses, return prompt');
+    const { page, ctx, errs } = await fresh(b);
+    await page.setViewportSize({ width: 390, height: 844 });
+    const ago = n => page.evaluate(n => { var d = new Date(); d.setDate(d.getDate() - n); return hipDateStr(d); }, n);
+    const d28 = await ago(28), d21 = await ago(21), d14 = await ago(7), yest = await ago(1);
+    const view = () => page.evaluate(() => {
+      var rows = [].slice.call(document.querySelectorAll('#hipsList .wu-row'));
+      var dur = i => rows[i].querySelector('.wu-duration').textContent, nm = i => rows[i].querySelector('.wu-name').textContent;
+      return { ready: !!document.querySelector('#hipsPhase .hips-phase.ready'), back: !!document.querySelector('#hipsPhase .hips-phase.back'), panel: document.getElementById('hipsPhase').textContent,
+        card: document.getElementById('hipsCard').textContent, intro: document.getElementById('hipsIntroMins').textContent, couch: dur(1), back90: dur(4), bridge: nm(6) + '|' + dur(6), lift: dur(7), lift90: dur(8), phase: hipsPhase() };
+    });
+    await page.evaluate(() => { openHips(); renderHipsCard(); });
+    let r = await view();
+    ok(!r.ready && /Phase 1/.test(r.panel), 'no prompt with no rechecks ' + r.panel);
+    ok(/Daily Hips · Phase 1 · 13 min/.test(r.card) && r.intro === 'about 13 minutes', 'card shows Phase 1 · 13 min');
+    ok(r.couch === '2 × 45s/side + 45s R' && r.back90 === '45 sec' && r.bridge === 'Glute Bridges|10 reps' && r.lift === '2 × 5/side', 'Phase 1 doses ' + JSON.stringify(r));
+    // one post-baseline recheck at <= 1 is not enough (the baseline doesn't count)
+    await page.evaluate(d => { saveHipChecks([{ date: d, bend: 1, faber: 1.5, stiff: 3 }]); renderHips(); }, d14);
+    r = await view();
+    ok(!r.ready && /One down/.test(r.panel), 'one recheck at 1: no prompt yet ' + r.panel);
+    // two rechecks, but the earlier one was 2: still no prompt
+    await page.evaluate(([a, b]) => { saveHipChecks([{ date: a, bend: 2, faber: 1.5, stiff: 3 }, { date: b, bend: 1, faber: 1.5, stiff: 3 }]); renderHips(); }, [d21, d14]);
+    ok(!(await view()).ready, 'last two not both <= 1: no prompt');
+    // last two at <= 1: prompt, card chip, still Phase 1 until the user taps
+    await page.evaluate(([a, b]) => { saveHipChecks([{ date: a, bend: 1, faber: 1.5, stiff: 3 }, { date: b, bend: 0.5, faber: 1, stiff: 2 }]); renderHips(); renderHipsCard(); }, [d21, d14]);
+    r = await view();
+    ok(r.ready && /Ready for Phase 2/.test(r.panel), 'prompt after two rechecks at <= 1');
+    ok(/Phase 2 ready/.test(r.card) && r.phase === 1, 'card chip, no automatic switch ' + r.card);
+    // a past Phase 1 day and an old day with no phase stored
+    await page.evaluate(([y, o]) => {
+      localStorage.setItem('hips:' + y, JSON.stringify({ d: [true, true, true, true, true, true, true, true, true], c: 1, p: 1 }));
+      localStorage.setItem('hips:' + o, JSON.stringify({ d: [true, true, true, true, true, true, true], c: 1 }));
+    }, [yest, d28]);
+    // today partly done in Phase 1, then switch: cancel keeps Phase 1, confirm switches
+    await page.click('#hipsList .wu-check >> nth=0');
+    await page.click('#hipsPhase .hips-phase-btn');
+    ok(await page.isVisible('#askSheet.open'), 'askConfirm sheet opens');
+    await page.click('#askCancel');
+    ok(await page.evaluate(() => hipsPhase() === 1), 'cancel keeps Phase 1');
+    await page.click('#hipsPhase .hips-phase-btn');
+    await page.click('#askOk');
+    r = await view();
+    ok(r.phase === 2 && (await page.evaluate(() => localStorage.getItem('hipsPhase'))) === '2', 'switched to Phase 2, stored as hipsPhase');
+    ok(r.couch === '1 × 45s/side + 45s R' && r.back90 === '30 sec' && r.bridge === 'Single-Leg Glute Bridge|2 × 8/side' && r.lift === '3 × 6/side' && r.lift90 === '3 × 6/side + 5 R', 'Phase 2 doses ' + JSON.stringify(r));
+    ok(/Daily Hips · Phase 2 · 12 min/.test(r.card) && r.intro === 'about 12 minutes', 'card shows Phase 2 · 12 min ' + r.card);
+    r = await page.evaluate(() => {
+      var st = loadHipDay(hipDateStr()), ph = hipDayPhase(st);
+      var t = id => hipPhasesTotal(hipMove(id, ph).phases.filter(p => !p.sw));
+      return { p: st.p, d0: !!st.d[0], couch: t('couch-stretch'), back: t('hip-90-90-back'), fig: t('figure-4'), lift: !!hipMove('hip-flexor-liftoff', 2).phases, info: !!EX_INFO['sl-glute-bridge'] && MUSCLE_MAP['sl-glute-bridge'] && /pain that runs down a leg/.test(EX_INFO['sl-glute-bridge'].back), cue: /Hold 3 s/.test(hipMove('hip-flexor-liftoff', 2).cue) };
+    });
+    ok(r.p === 2 && r.d0, 'today moved to Phase 2, ticked move kept ' + JSON.stringify(r));
+    ok(r.couch === 135 && r.back === 30 && r.fig === 135 && !r.lift, 'Phase 2 timers: couch 135 s, 90/90 back 30 s, figure-4 unchanged ' + JSON.stringify(r));
+    ok(r.cue && r.info, 'lift-off 3 s hold cue; single-leg bridge info sheet');
+    // the Phase 2 couch timer runs its three holds
+    await page.clock.install();
+    await page.click('#hipsList .wu-row >> nth=1 >> .pt-btn');
+    await page.clock.runFor(147000);
+    ok(await page.evaluate(() => loadHipDay(hipDateStr()).d[1] === true), 'Phase 2 couch timer finishes and ticks the move');
+    // past days keep their own doses
+    r = await page.evaluate(([y, o]) => { var a = hipDayPhase(loadHipDay(y)), b = hipDayPhase(loadHipDay(o)); return { a: a, b: b, ca: hipMove('couch-stretch', a).duration, cb: hipMove('glute-bridges', b).name, done: hipsDoneOn(y) && hipsDoneOn(o), streak: hipStreak() }; }, [yest, d28]);
+    ok(r.a === 1 && r.b === 1 && r.ca === '2 × 45s/side + 45s R' && r.cb === 'Glute Bridges' && r.done, 'Phase 1 days keep Phase 1 doses after the switch ' + JSON.stringify(r));
+    // a finished Phase 1 day, viewed in Phase 2, shows its Phase 1 doses with a note
+    await page.evaluate(() => { localStorage.setItem('hips:' + hipDateStr(), JSON.stringify({ d: [true, true, true, true, true, true, true, true, true], c: 1, p: 1 })); renderHips(); });
+    r = await view();
+    ok(r.couch === '2 × 45s/side + 45s R' && r.bridge === 'Glute Bridges|10 reps' && /done at Phase 1 doses/.test(r.panel), 'finished Phase 1 day renders Phase 1 doses ' + r.panel);
+    // a recheck in Phase 2 at 2: soft prompt to go back; at 1 it goes away
+    await page.evaluate(() => { localStorage.removeItem('hips:' + hipDateStr()); renderHips(); });
+    ok(!(await view()).back, 'no return prompt before a Phase 2 recheck');
+    await page.fill('#hipBendIn', '2'); await page.fill('#hipFaberIn', '1'); await page.fill('#hipStiffIn', '3');
+    await page.click('.hips-save');
+    r = await view();
+    ok(r.back && /back-bend pain at 2/.test(r.panel) && r.phase === 2, 'return prompt after a Phase 2 recheck at 2 ' + r.panel);
+    ok(await page.evaluate(() => { var a = loadHipChecks(); return a[a.length - 1].p === 2; }), 'recheck stores the phase');
+    await page.click('#hipsPhase .hips-phase-btn');
+    ok(await page.isVisible('#askSheet.open'), 'going back asks first');
+    await page.click('#askOk');
+    r = await view();
+    ok(r.phase === 1 && r.couch === '2 × 45s/side + 45s R' && !r.back && !r.ready, 'back to Phase 1: Phase 1 doses, no prompts ' + JSON.stringify(r));
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   },

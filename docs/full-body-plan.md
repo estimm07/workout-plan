@@ -172,6 +172,31 @@ needs all nine moves. Finishing all four hip stretch timers in the workout cool-
 day's Daily Hips without the two strength moves, since lifting days already have strength work (the
 warm-up alone doesn't count). Days completed before the strength finish was added stay complete.
 
+**Hip Phase 2** (from `FORGE_HIP_STRENGTH.md`, item 3): once the hips have opened up, Daily Hips shifts
+from mostly stretching to mostly strength. Same nine moves in the same order, new doses:
+
+| Move | Phase 1 | Phase 2 |
+|---|---|---|
+| Windshield wipers | 15 reps | 15 reps |
+| Couch stretch | 2 × 45 s/side + 45 s R | 1 × 45 s/side + 45 s R |
+| Figure-4 | 45 s/side + 45 s R | unchanged (right hip is still the stiff side) |
+| 90/90 hold, right in front | 30 s | 30 s |
+| 90/90 hold, right back | 45 s | 30 s |
+| Lying band hamstring stretch | 30 s/side + 30 s R | unchanged |
+| Glute bridges | 10 reps | Single-leg glute bridge, 2 × 8/side |
+| Seated hip flexor lift-off | 2 × 5/side, 2 s hold | 3 × 6/side, 3 s hold |
+| 90/90 lift-offs | 2 × 5/side + 5 R | 3 × 6/side + 5 R |
+
+- **Gate:** the Daily Hips page shows "Ready for Phase 2" when the last two rechecks after the baseline both
+  have back-bend pain ≤ 1. Switching is a tap plus a confirm; the app never switches on its own.
+- **Going back:** if a recheck done in Phase 2 has back-bend pain ≥ 2, the page suggests returning to
+  Phase 1. "Back to Phase 1" is always on the page in Phase 2.
+- Stored as the `hipsPhase` preference (`1` default, `2`), synced like the other preferences. Each day keeps the
+  phase it was done at (`p` on `hips:YYYY-MM-DD`; days from before have none and count as Phase 1), so
+  past days show the doses they were done at. Switching moves today along unless today is already done.
+  Each recheck also stores the phase it was taken in.
+- The Daily Hips card shows the phase and length: "Daily Hips · Phase 2 · 12 min".
+
 **Morning reset** (2 min, on the Daily Hips page): windshield wipers plus one couch stretch round per
 side (45 s each). Finishing both counts as that day's Daily Hips and keeps the streak.
 

@@ -100,7 +100,7 @@ Details:
 
 ## Item 3 — Hip Phase 2, gated by the recheck
 
-- [ ] Done
+- [x] Done
 
 The two-week recheck already stores back-bend pain (`bend`, 0–10) and right figure-4 hand-widths (`faber`). Use it to decide when Daily Hips moves from mostly stretching to mostly strength.
 
