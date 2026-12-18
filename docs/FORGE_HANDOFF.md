@@ -338,7 +338,7 @@ Twenty-four changes: three priority tiers plus a design pass. Hand Claude Code t
   - Change: add flat DB bench or push-ups to Day B, and band-assisted Nordic curls or slider leg curls to Day A or C. Both get swaps, `EX_INFO` cues and `MUSCLE_MAP` entries.
 - [ ] **14. Workout notes**
   - Change: a notes field on the workout summary, saved per week and day, shown in the Log tab, synced through `pushPrefToSupabase`.
-- [ ] **15. Replace the 4 `const` declarations with `var`**
+- [x] **15. Replace the 4 `const` declarations with `var`**
   - Where: `PHASE_MAP`, `PHASE_CLS`, `BW_EXERCISES`, `TIMED_EXERCISES`, around lines 1306–1311. `new Set` is also post-ES5; keep it, since every iPhone Safari FORGE runs on supports it.
 - [ ] **16. Put the 35-test regression suite in the repo**
   - Why: it lives outside the repo (`forge-regression-test/scripts/run-tests.js`), so Claude Code can't run it.
