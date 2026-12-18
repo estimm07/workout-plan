@@ -136,26 +136,26 @@ const tests = {
     let v = await vals(1, 0);
     ok(v.w === '' && v.r === '' && !v.wp && !v.rp, 'week 1 first set blank ' + JSON.stringify(v));
     await page.fill('#sinp-goblet-squat-0', '30');
-    await page.fill('#sreps-goblet-squat-0', '10');
+    await page.fill('#sreps-goblet-squat-0', '15');
     await page.click('#sdone-goblet-squat-0');
     await page.evaluate(() => renderSessionNav(1));
     v = await vals(1, 1);
-    ok(v.w === '30' && v.r === '10' && v.wp && v.rp, 'set 2 prefilled from set 1, lighter style ' + JSON.stringify(v));
+    ok(v.w === '30' && v.r === '15' && v.wp && v.rp, 'set 2 prefilled from set 1, lighter style ' + JSON.stringify(v));
     ok(await page.evaluate(() => loadSet(session.week, 'd1', 'goblet-squat', 1).weight === ''), 'prefill not saved until ticked');
     await page.click('#sdone-goblet-squat-1');
     const s1 = await page.evaluate(() => loadSet(session.week, 'd1', 'goblet-squat', 1));
-    ok(s1.done && s1.weight === '30' && String(s1.reps) === '10', 'tap ✓ alone saves shown values ' + JSON.stringify(s1));
+    ok(s1.done && s1.weight === '30' && String(s1.reps) === '15', 'tap ✓ alone saves shown values ' + JSON.stringify(s1));
     ok(await page.evaluate(() => !document.getElementById('sinp-goblet-squat-1').classList.contains('prefilled')), 'logged set no longer lighter');
     await page.evaluate(() => { closeSession(); activeWeek = 2; startSession('d1'); renderSessionNav(1); });
     v = await vals(2, 0);
-    ok(v.w === '35' && v.r === '10' && v.wp && v.rp, 'week 2 weight from suggestion, reps from last time ' + JSON.stringify(v));
+    ok(v.w === '35' && v.r === '15' && v.wp && v.rp, 'week 2 weight from suggestion, reps from last time ' + JSON.stringify(v));
     v = await vals(2, 1);
-    ok(v.w === '35' && v.r === '10', 'week 2 set 2 follows ' + JSON.stringify(v));
+    ok(v.w === '35' && v.r === '15', 'week 2 set 2 follows ' + JSON.stringify(v));
     await page.fill('#sinp-goblet-squat-1', '37.5');
     ok(await page.evaluate(() => !document.getElementById('sinp-goblet-squat-1').classList.contains('prefilled') && document.getElementById('sreps-goblet-squat-1').classList.contains('prefilled')), 'editing weight clears only its own lighter style');
     await page.click('#sdone-goblet-squat-0');
     const w2 = await page.evaluate(() => loadSet(2, 'd1', 'goblet-squat', 0));
-    ok(w2.done && w2.weight === '35' && String(w2.reps) === '10', 'week 2 one-tap saved ' + JSON.stringify(w2));
+    ok(w2.done && w2.weight === '35' && String(w2.reps) === '15', 'week 2 one-tap saved ' + JSON.stringify(w2));
     await page.fill('#sreps-goblet-squat-0', '12');
     ok(await page.evaluate(() => String(loadSet(2, 'd1', 'goblet-squat', 0).reps) === '12'), 'editable afterward');
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
@@ -243,6 +243,51 @@ const tests = {
     // timed hold set
     await page.evaluate(() => { closeSession(); startSession('d3'); const i = session.exercises.findIndex(e => e.id === 'side-plank'); renderSessionNav(i + 1); saveHold('side-plank', 0, 30, true); });
     ok(await page.evaluate(() => !!document.getElementById('rperow-side-plank-0') && session.restActive), 'hold set: chips + rest');
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
+  async t9(b) {
+    console.log('t9 double-progression suggestions');
+    const { page, ctx, errs } = await fresh(b);
+    const sug = (logs, week, setup) => page.evaluate(([logs, week, setup]) => {
+      localStorage.clear(); localStorage.setItem('planTimeline', JSON.stringify([{ plan: 'full-body', start: 1 }])); localStorage.setItem('lastSetup', setup || 'home'); _exCache = {};
+      logs.forEach(l => saveSet(l[0], 'd1', 'goblet-squat', l[1], String(l[2]), l[5] === undefined ? true : l[5], String(l[3] === null ? '' : l[3]), l[4] === undefined ? '' : String(l[4])));
+      return getSuggestedWeight('d1', 'goblet-squat', 3, week);
+    }, [logs, week, setup]);
+    // week 1 range 12-15, 2 sets; week 4-6 range 8-12, 3 sets; week 7-8 range 5-8
+    let r = await sug([[1, 0, 30, 15], [1, 1, 30, 15]], 3);
+    ok(r && r.weight === 35 && /\+5/.test(r.label), '1 uses a session from any week; top of range -> +5 ' + (r && r.label));
+    r = await sug([[1, 0, 30, 15, 8], [1, 1, 30, 15, 8]], 2);
+    ok(r.weight === 35, '2a +5 at RPE 8');
+    r = await sug([[1, 0, 30, 15, 9], [1, 1, 30, 15, 9]], 2);
+    ok(r.weight === 30 && /hard/.test(r.label), '2b holds at RPE 9 ' + r.label);
+    r = await sug([[1, 0, 30, 15], [1, 1, 30, 14]], 2);
+    ok(r.weight === 30 && /aim for 15 reps/.test(r.label), '2c one set short of top -> repeat ' + r.label);
+    r = await sug([[1, 0, 30, 15]], 2);
+    ok(r.weight === 30, '2d a planned set left undone -> repeat');
+    r = await sug([[1, 0, 30, 13], [1, 1, 30, 14]], 2);
+    ok(r.weight === 30 && /aim for 15 reps/.test(r.label), '3 inside range -> repeat + aim for X reps ' + r.label);
+    r = await sug([[1, 0, 30, 15], [1, 1, 30, 11]], 2);
+    ok(r.weight === 30 && /short of 12/.test(r.label), '4a below range -> repeat ' + r.label);
+    r = await sug([[1, 0, 30, 11, 10], [1, 1, 30, 11, 10]], 2);
+    ok(r.weight === 25 && /Drop to 25/.test(r.label), '4b below range and RPE 10 -> drop 5 ' + r.label);
+    r = await sug([[1, 0, 30, 15, 10], [1, 1, 30, 15, 10]], 2);
+    ok(r.weight === 30 && /RPE 10/.test(r.label), '4c RPE 10 alone -> repeat ' + r.label);
+    const six = [[6, 0, 30, 9], [6, 1, 30, 9], [6, 2, 30, 9]];
+    r = await sug(six, 7);
+    ok(r.weight === 35 && /35–40/.test(r.label), '5 range drops in week 7 -> +5 to +10 ' + r.label);
+    const cap = [[6, 0, 55, 12], [6, 1, 55, 12], [6, 2, 55, 12]];
+    r = await sug(cap, 7);
+    ok(r.weight === 55 && /At 55 lb: add reps/.test(r.label) && /aim for 13 reps/.test(r.label), '6a at 55 lb -> add reps first (up to 5 past the range) ' + r.label);
+    const maxed = [[7, 0, 55, 13], [7, 1, 55, 13], [7, 2, 55, 13]];
+    r = await sug(maxed, 8);
+    ok(r.weight === 55 && /4-second lowering/.test(r.label), '6b reps maxed at 55 lb -> next step is a 4-second lowering ' + r.label);
+    r = await sug(maxed, 8, 'gym');
+    ok(r.weight === 60, '6c the 55 lb cap is for dumbbell setups, not gym ' + r.label);
+    r = await sug(six.map(x => [6, x[1], 30, null]), 7);
+    ok(r.weight === 30 && /log your reps/.test(r.label), 'no reps logged -> asks for reps ' + r.label);
+    ok(await page.evaluate(() => BW_EXERCISES.has('pullups') && getSuggestedWeight('d1', 'pullups', 3, 3) === null), 'bodyweight lifts get no suggestion');
+    ok(await page.evaluate(() => parseFloat(getComputedStyle(Object.assign(document.body.appendChild(document.createElement('div')), { className: 'session-suggestion' })).fontSize) >= 14), 'suggestion text is 14px or larger');
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   },

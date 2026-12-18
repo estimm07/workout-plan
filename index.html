@@ -335,7 +335,7 @@ select::-ms-expand{display:none;}
 .session-ex-info-btn{width:28px;height:28px;border-radius:50%;border:1px solid var(--border2);background:var(--bg3);color:var(--text2);font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:4px;font-family:'DM Mono',monospace;transition:border-color 0.15s,color 0.15s;}
 .session-ex-info-btn:hover{border-color:var(--accent);color:var(--accent-text);}
 .session-ex-prescription{font-family:'DM Mono',monospace;font-size:11px;color:var(--text2);letter-spacing:0.04em;margin-bottom:var(--sp-4);}
-.session-suggestion{font-family:'DM Mono',monospace;font-size:11px;color:var(--done-text);letter-spacing:0.03em;margin-bottom:var(--sp-4);padding:var(--sp-2) var(--sp-3);background:var(--done-bg);border-radius:var(--r-sm);border:1px solid var(--done-border);}
+.session-suggestion{font-family:'DM Mono',monospace;font-size:14px;line-height:1.4;color:var(--done-text);letter-spacing:0.03em;margin-bottom:var(--sp-4);padding:var(--sp-2) var(--sp-3);background:var(--done-bg);border-radius:var(--r-sm);border:1px solid var(--done-border);}
 .session-set-cols{display:grid;grid-template-columns:28px 60px 1fr 1fr 40px;gap:var(--sp-2);padding-bottom:var(--sp-2);margin-bottom:var(--sp-1);border-bottom:1px solid var(--border);}
 .session-col-label{font-family:'DM Mono',monospace;font-size:10px;color:var(--text2);letter-spacing:0.08em;text-transform:uppercase;text-align:center;}
 .session-set-row{display:grid;grid-template-columns:28px 60px 1fr 1fr 40px;gap:var(--sp-2);align-items:center;padding:10px var(--sp-2);border-bottom:1px solid var(--border);border-radius:var(--r-sm);transition:background 0.15s,transform 0.15s;}
@@ -1992,13 +1992,59 @@ function dKey(w,day){return 'wdur:w'+w+':'+day;}
 function saveDuration(w,day,mins){var key=dKey(w,day);try{localStorage.setItem(key,String(mins));}catch(e){}pushPrefToSupabase(key,String(mins));}
 function loadDuration(w,day){try{var v=localStorage.getItem(dKey(w,day));return v?parseInt(v,10):null;}catch(e){return null;}}
 function roundTo5(val){return Math.round(val/5)*5;}
-function getSuggestedWeight(day,exId,numSets,week){
-  if(BW_EXERCISES.has(exId))return null;var prevWeek=week-1;if(prevWeek<1)return null;
-  var allDone=true;var totalWeight=0;var setCount=0;
-  for(var s=0;s<numSets+2;s++){var d=loadSet(prevWeek,day,exId,s);if(d.weight&&parseFloat(d.weight)>0){if(!d.done)allDone=false;totalWeight+=parseFloat(d.weight)||0;setCount++;}}
-  if(!setCount)return null;var avgWeight=roundTo5(Math.round(totalWeight/setCount));var increment=5;
-  if(allDone){var next=roundTo5(avgWeight+increment);return {weight:next,label:'Try '+next+' lbs (+5) — own the top of your rep range first'};}
-  else{return {weight:avgWeight,label:'Repeat '+avgWeight+' lbs — hit the full rep range before moving up'};}
+// Rep range from a prescription like "3 × 8–12" -> {lo:8,hi:12}. Timed holds ("30 sec") have none.
+function parseRepRange(text){
+  text=String(text||'');if(/sec/.test(text))return null;
+  var m=/×\s*(\d+)(?:\s*[–-]\s*(\d+))?/.exec(text);if(!m)return null;
+  var lo=parseInt(m[1],10),hi=m[2]?parseInt(m[2],10):lo;return {lo:lo,hi:hi};
+}
+// The most recent earlier session of an exercise, in any week: its logged working sets and that week's plan.
+function lastSessionOf(exId,week,day){
+  for(var w=week-1;w>=1;w--){
+    var exs=exercisesForWeek(w,true),days=Object.keys(exs);
+    if(exs[day])days=[day].concat(days.filter(function(d){return d!==day;}));
+    for(var i=0;i<days.length;i++){
+      var list=exs[days[i]]||[];
+      for(var j=0;j<list.length;j++){
+        if(list[j].id!==exId)continue;
+        var sets=[];for(var s=0;s<list[j].sets+2;s++){var d=loadSet(w,days[i],exId,s);if(d.done&&parseFloat(d.weight)>0)sets.push(d);}
+        if(sets.length)return {week:w,day:days[i],ex:list[j],sets:sets};
+      }
+    }
+  }
+  return null;
+}
+var DB_CEILING=55;
+// Double progression. Add weight only when every planned set hit the top of the rep range and
+// effort was manageable; otherwise hold, or step back when it was a grind.
+function getSuggestedWeight(day,exId,numSets,week,curEx){
+  if(BW_EXERCISES.has(exId))return null;
+  var last=lastSessionOf(exId,week,day);if(!last)return null;
+  // working weight = the weight most sets used (ties go heavier)
+  var counts={},best=0,wt=0;
+  last.sets.forEach(function(d){var w=parseFloat(d.weight);counts[w]=(counts[w]||0)+1;});
+  Object.keys(counts).forEach(function(k){var w=parseFloat(k);if(counts[k]>best||(counts[k]===best&&w>wt)){best=counts[k];wt=w;}});
+  var X=wt;
+  var oldR=parseRepRange(targetText(EX_PRESCRIPTIONS[exId],last.ex,last.week));
+  var newR=parseRepRange(targetText(EX_PRESCRIPTIONS[exId],curEx||last.ex,week));
+  var reps=[],rpes=[];
+  last.sets.forEach(function(d){var r=parseFloat(d.reps),p=parseFloat(d.rpe);if(r>0)reps.push(r);if(p>0)rpes.push(p);});
+  if(!oldR||!newR||!reps.length)return {weight:X,label:'Repeat '+X+' lbs — log your reps so FORGE can tell when to add weight'};
+  var minReps=Math.min.apply(null,reps),avgRpe=rpes.length?rpes.reduce(function(a,b){return a+b;},0)/rpes.length:0;
+  var below=minReps<oldR.lo,tooHard=avgRpe>=9.5,allDone=last.sets.length>=setsFor(last.ex,last.week);
+  var rpeOk=!rpes.length||avgRpe<=8.5,topHit=minReps>=oldR.hi&&allDone,rangeDrop=newR.hi<oldR.hi;
+  if(below&&tooHard)return {weight:Math.max(5,X-5),label:'Drop to '+Math.max(5,X-5)+' lbs — reps fell short of '+oldR.lo+' and it felt like a max effort'};
+  if(below)return {weight:X,label:'Repeat '+X+' lbs — a set fell short of '+oldR.lo+' reps (drop 5 lb if it felt too heavy)'};
+  if(tooHard)return {weight:X,label:'Repeat '+X+' lbs — last time was RPE '+(Math.round(avgRpe*10)/10)+' (drop 5 lb if form slipped)'};
+  var wantsMore=rangeDrop||(topHit&&rpeOk);
+  if(wantsMore&&X>=DB_CEILING&&setupFor(week,day)!=='gym'){
+    if(minReps<newR.hi+5){var aim=Math.min(newR.hi+5,Math.max(minReps,newR.hi)+1);return {weight:X,label:'At '+X+' lb: add reps instead — aim for '+aim+' reps on every set (up to '+(newR.hi+5)+')'};}
+    return {weight:X,label:'At '+X+' lb: next step is a 4-second lowering on every rep'};
+  }
+  if(rangeDrop)return {weight:X+5,label:'Try '+(X+5)+'–'+(X+10)+' lbs — reps drop to '+newR.lo+'–'+newR.hi+' this phase'};
+  if(topHit&&rpeOk)return {weight:X+5,label:'Try '+(X+5)+' lbs (+5) — every set hit '+oldR.hi+' reps'};
+  if(topHit)return {weight:X,label:'Repeat '+X+' lbs — you hit '+oldR.hi+' reps but it was hard (RPE '+(Math.round(avgRpe*10)/10)+'); get it to 8.5 or lower first'};
+  return {weight:X,label:'Repeat '+X+' lbs — aim for '+oldR.hi+' reps on every set'};
 }
 // One-tap logging: what to show in a blank set row. Weight: the suggestion, else the previous set
 // this session, else the same set last time. Reps: the previous set this session, else last time.
@@ -2014,7 +2060,7 @@ function setPrefill(cur,prev,sugg,prevW,prevR){
 function renderSessionExercise(idx){
   try{
     var ex=session.exercises[idx];if(!ex)return;var week=session.week,day=session.day;var prevWeek=Math.max(1,week-1);var navIdx=idx+1;
-    var suggestion=getSuggestedWeight(day,ex.id,setsFor(ex,week),week);var suggHTML=suggestion?'<div class="session-suggestion">'+suggestion.label+'</div>':'';
+    var suggestion=getSuggestedWeight(day,ex.id,setsFor(ex,week),week,ex);var suggHTML=suggestion?'<div class="session-suggestion">'+suggestion.label+'</div>':'';
     var setsHTML='<div class="session-set-cols"><div class="session-col-label">Set</div><div class="session-col-label">Last Wk</div><div class="session-col-label">Reps</div><div class="session-col-label">Weight</div><div class="session-col-label"></div></div>';
     var holdPh=holdPhases(targetText(EX_PRESCRIPTIONS[ex.id],ex,week));
     if(holdPh)setsHTML='<div class="session-set-cols"><div class="session-col-label">Set</div><div class="session-col-label">Last Wk</div><div class="session-col-label">Hold</div><div class="session-col-label">Timer</div><div class="session-col-label"></div></div>';

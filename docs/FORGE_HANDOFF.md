@@ -267,7 +267,7 @@ Twenty-four changes: three priority tiers plus a design pass. Hand Claude Code t
   - Change: start rest the moment ✓ is tapped. Replace the popup with an optional row of 6–10 chips under the just-finished set. Tapping a chip saves RPE; ignoring it is fine.
   - Where: `toggleSessionSet`, `showRpePopup`, `selectRpe`.
   - Done when: rest starts immediately on ✓ and RPE can still be logged with one tap.
-- [ ] **5. Double-progression suggestions**
+- [x] **5. Double-progression suggestions**
   - Why: today it says "+5" whenever every set was ticked, even with missed reps, which contradicts the plan.
   - Change: rewrite `getSuggestedWeight` to:
     - Use the most recent session of this exercise in any week, not only last week.
