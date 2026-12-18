@@ -348,6 +348,10 @@ select::-ms-expand{display:none;}
 .session-weight-input{font-family:'DM Mono',monospace;font-size:17px;width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r-sm);color:var(--text);padding:9px 6px;outline:none;text-align:center;transition:border-color 0.15s;}
 .session-weight-input:focus{border-color:var(--accent);}
 .session-weight-input.prefilled{color:var(--text2);font-style:italic;}
+.rpe-row{display:flex;align-items:center;gap:var(--sp-2);padding:var(--sp-1) 0 var(--sp-3);}
+.rpe-row-label{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:0.08em;color:var(--text2);padding-right:var(--sp-1);}
+.rpe-chip{flex:1;min-height:44px;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r-md);color:var(--text);font-family:'DM Mono',monospace;font-size:17px;cursor:pointer;}
+.rpe-chip.sel{background:var(--accent-dim);border-color:var(--accent);color:var(--accent);}
 .session-weight-input::placeholder{color:rgba(255,255,255,0.35);}
 .session-done-btn{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--border2);background:none;color:var(--text2);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;margin:0 auto;transition:border-color 0.15s,background 0.15s,color 0.15s;}
 .session-done-btn:hover{border-color:var(--done-text);color:var(--done-text);}
@@ -408,14 +412,6 @@ select::-ms-expand{display:none;}
 .summary-done-btn:hover{border-color:var(--done-border);color:var(--done-text);transform:translateY(-1px);}
 .cycle2-dismiss:active,.session-end-btn:active,.rdc-btn:active,.summary-done-btn:active,.more-card:active,.theme-preset-card:active{transform:scale(0.99);}
 .more-card,.theme-preset-card,.rdc-btn,.summary-done-btn{content-visibility:auto;}
-.rpe-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9999;display:flex;align-items:flex-end;justify-content:center;}
-.rpe-card{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r-xl) var(--r-xl) 0 0;padding:var(--sp-5) var(--sp-4) 40px;width:100%;max-width:480px;box-shadow:0 -16px 40px rgba(0,0,0,0.35);}
-.rpe-title{font-family:'Inter Tight',sans-serif;font-size:20px;font-weight:600;letter-spacing:-0.02em;color:var(--text);text-align:center;margin-bottom:4px;}
-.rpe-sub{font-family:'DM Mono',monospace;font-size:10px;color:var(--text2);letter-spacing:0.08em;text-align:center;text-transform:uppercase;margin-bottom:var(--sp-5);}
-.rpe-btns{display:flex;flex-direction:column;gap:var(--sp-2);margin-bottom:var(--sp-3);}
-.rpe-btn{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r-md);padding:13px var(--sp-4);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;color:var(--text);cursor:pointer;text-align:left;transition:border-color 0.15s,background 0.15s;}
-.rpe-btn:hover{border-color:var(--accent);background:var(--accent-dim);}
-.rpe-skip{width:100%;padding:10px;background:none;border:none;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.06em;color:var(--text2);cursor:pointer;text-transform:uppercase;}
 .swap-btn{width:28px;height:28px;border-radius:50%;border:1px solid var(--border2);background:var(--bg3);color:var(--text2);font-size:13px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;font-family:'DM Mono',monospace;vertical-align:middle;margin-left:6px;padding:0;}
 .swap-btn:hover,.swap-btn:focus-visible{border-color:var(--accent);color:var(--accent);}
 .session-ex-name-row .swap-btn{margin-top:4px;margin-left:0;}
@@ -2042,18 +2038,27 @@ function toggleSessionSet(day,exId,setIdx,restSecs,hasNextSet){
   var curSet=loadSet(session.week,day,exId,setIdx),curRpe=curSet.rpe||'';saveSet(session.week,day,exId,setIdx,inp?inp.value:(curSet.weight||''),done,repsInp?repsInp.value:(curSet.reps||''),curRpe);
   if(done){if(inp)inp.classList.remove('prefilled');if(repsInp)repsInp.classList.remove('prefilled');}
   updateSessionVolume();buildSessionNav();var pills=document.querySelectorAll('.session-ex-pill');if(pills[session.currentExIdx])pills[session.currentExIdx].classList.add('active');
-  if(done){showRpePopup(day,exId,setIdx,restSecs,hasNextSet);}
+  if(done){showRpeRow(day,exId,setIdx,restSecs,hasNextSet);}else{var old=document.getElementById('rperow-'+exId+'-'+setIdx);if(old)old.parentNode.removeChild(old);}
 }
-function showRpePopup(day,exId,setIdx,restSecs,hasNextSet){
-  var existing=document.getElementById('rpePopup');if(existing)existing.parentNode.removeChild(existing);
-  var overlay=document.createElement('div');overlay.id='rpePopup';overlay.className='rpe-overlay';var btns='';
-  for(var r=6;r<=10;r++){var label=r===6?'6 — Easy':r===7?'7 — Moderate':r===8?'8 — Hard':r===9?'9 — Very Hard':'10 — Max';btns+='<button class="rpe-btn" onclick="selectRpe(\''+day+'\',\''+exId+'\','+setIdx+','+restSecs+','+hasNextSet+','+r+')">'+label+'</button>';}
-  overlay.innerHTML='<div class="rpe-card"><div class="rpe-title">HOW HARD WAS THAT SET?</div><div class="rpe-sub">Rate of Perceived Exertion</div><div class="rpe-btns">'+btns+'</div><button class="rpe-skip" onclick="skipRpePopup(\''+day+'\',\''+exId+'\','+setIdx+','+restSecs+','+hasNextSet+')">Skip</button></div>';
-  document.body.appendChild(overlay);
+// RPE is optional: rest starts the moment a set is ticked, and a row of 6-10 chips appears under that set.
+function showRpeRow(day,exId,setIdx,restSecs,hasNextSet){
+  if(hasNextSet)startSessionRest(restSecs);
+  clearRpeRows();
+  var row=document.getElementById('srow-'+exId+'-'+setIdx);if(!row)return;
+  var cur=loadSet(session.week,day,exId,setIdx),names={6:'easy',7:'moderate',8:'hard',9:'very hard',10:'max'},chips='';
+  for(var r=6;r<=10;r++){chips+='<button class="rpe-chip'+(String(cur.rpe)===String(r)?' sel':'')+'" aria-label="RPE '+r+', '+names[r]+'" onclick="selectRpe(\''+day+'\',\''+exId+'\','+setIdx+','+r+')">'+r+'</button>';}
+  var el=document.createElement('div');el.className='rpe-row';el.id='rperow-'+exId+'-'+setIdx;
+  el.innerHTML='<span class="rpe-row-label">RPE</span>'+chips;
+  row.parentNode.insertBefore(el,row.nextSibling);
 }
-function selectRpe(day,exId,setIdx,restSecs,hasNextSet,rpe){var cur=loadSet(session.week,day,exId,setIdx);saveSet(session.week,day,exId,setIdx,cur.weight,cur.done,cur.reps,String(rpe));closeRpePopup();if(hasNextSet)startSessionRest(restSecs);}
-function skipRpePopup(day,exId,setIdx,restSecs,hasNextSet){closeRpePopup();if(hasNextSet)startSessionRest(restSecs);}
-function closeRpePopup(){var el=document.getElementById('rpePopup');if(el)el.parentNode.removeChild(el);}
+function clearRpeRows(){var rows=document.querySelectorAll('.rpe-row');for(var i=0;i<rows.length;i++)rows[i].parentNode.removeChild(rows[i]);}
+// Tapping a chip saves that RPE; tapping the chosen one again clears it.
+function selectRpe(day,exId,setIdx,rpe){
+  var cur=loadSet(session.week,day,exId,setIdx),val=String(cur.rpe)===String(rpe)?'':String(rpe);
+  saveSet(session.week,day,exId,setIdx,cur.weight,cur.done,cur.reps,val);
+  var row=document.getElementById('rperow-'+exId+'-'+setIdx);if(!row)return;
+  var chips=row.querySelectorAll('.rpe-chip');for(var i=0;i<chips.length;i++)chips[i].classList.toggle('sel',chips[i].textContent===val);
+}
 // Rest runs off an end timestamp, so it stays right when the phone locks or the app is backgrounded.
 function _primeAudio(){try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!_hipAudio)_hipAudio=new AC();if(_hipAudio.state==='suspended')_hipAudio.resume();}catch(e){}}
 function startSessionRest(secs){clearInterval(session.restInterval);_primeAudio();session.restEnd=Date.now()+secs*1000;session.restRemaining=secs;session.restTotal=secs;session.restActive=true;_renderRestZone();session.restInterval=setInterval(_tickRest,500);}
@@ -2431,13 +2436,13 @@ function holdIdleHTML(ph,cur){var sides=ph.filter(function(p){return !p.sw;}).le
 // Seconds held so far in the running hold timer (switch time excluded).
 function holdElapsed(t){var n=0;for(var i=0;i<t.idx;i++)if(!t.phases[i].sw)n+=t.phases[i].secs;var p=t.phases[t.idx];if(p&&!p.sw)n+=p.secs-t.remaining;return n;}
 function sessionExById(id){var f=null;(session.exercises||[]).forEach(function(e){if(e.id===id)f=e;});return f;}
-// Saves the seconds held. done=true completes the set (RPE prompt, then rest) as tapping ✓ does.
+// Saves the seconds held. done=true completes the set (rest starts, RPE chips appear) as tapping ✓ does.
 function saveHold(exId,setIdx,secs,done){
   var day=session.day,w=session.week,cur=loadSet(w,day,exId,setIdx),ex=sessionExById(exId);
   saveSet(w,day,exId,setIdx,cur.weight||'',done||cur.done,String(secs),cur.rpe||'');
   var vis=session.exercises[session.currentExIdx-1];if(vis&&vis.id===exId)renderSessionExercise(session.currentExIdx-1);
   buildSessionNav();var pills=document.querySelectorAll('.session-ex-pill');if(pills[session.currentExIdx])pills[session.currentExIdx].classList.add('active');
-  if(done&&!cur.done&&ex)showRpePopup(day,exId,setIdx,ex.rest||60,setIdx<setsFor(ex,w)-1);
+  if(done&&!cur.done&&ex)showRpeRow(day,exId,setIdx,ex.rest||60,setIdx<setsFor(ex,w)-1);
 }
 // Stops a running hold timer and keeps the seconds held so far (the set stays open).
 function stopHoldTimer(){var t=phaseTimer;if(!t||String(t.key).indexOf('hold-')!==0)return;

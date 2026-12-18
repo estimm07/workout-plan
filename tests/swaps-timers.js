@@ -114,7 +114,6 @@ const tests = {
     const s = await page.evaluate(() => loadSet(session.week, 'd3', 'side-plank', 0));
     ok(s.done && String(s.reps) === '40', 'set done with 40s ' + JSON.stringify(s));
     // stop early
-    await page.evaluate(() => { const r = document.getElementById('rpePopup'); if (r) skipRpePopup('d3','side-plank',0,45,true); });
     await page.click('[data-timer-key="hold-side-plank-1"] .pt-btn');
     await page.clock.runFor(8000);
     await page.click('[data-timer-key="hold-side-plank-1"] .pt-btn');
@@ -139,13 +138,11 @@ const tests = {
     await page.fill('#sinp-goblet-squat-0', '30');
     await page.fill('#sreps-goblet-squat-0', '10');
     await page.click('#sdone-goblet-squat-0');
-    await page.evaluate(() => closeRpePopup());
     await page.evaluate(() => renderSessionNav(1));
     v = await vals(1, 1);
     ok(v.w === '30' && v.r === '10' && v.wp && v.rp, 'set 2 prefilled from set 1, lighter style ' + JSON.stringify(v));
     ok(await page.evaluate(() => loadSet(session.week, 'd1', 'goblet-squat', 1).weight === ''), 'prefill not saved until ticked');
     await page.click('#sdone-goblet-squat-1');
-    await page.evaluate(() => closeRpePopup());
     const s1 = await page.evaluate(() => loadSet(session.week, 'd1', 'goblet-squat', 1));
     ok(s1.done && s1.weight === '30' && String(s1.reps) === '10', 'tap ✓ alone saves shown values ' + JSON.stringify(s1));
     ok(await page.evaluate(() => !document.getElementById('sinp-goblet-squat-1').classList.contains('prefilled')), 'logged set no longer lighter');
@@ -157,7 +154,6 @@ const tests = {
     await page.fill('#sinp-goblet-squat-1', '37.5');
     ok(await page.evaluate(() => !document.getElementById('sinp-goblet-squat-1').classList.contains('prefilled') && document.getElementById('sreps-goblet-squat-1').classList.contains('prefilled')), 'editing weight clears only its own lighter style');
     await page.click('#sdone-goblet-squat-0');
-    await page.evaluate(() => closeRpePopup());
     const w2 = await page.evaluate(() => loadSet(2, 'd1', 'goblet-squat', 0));
     ok(w2.done && w2.weight === '35' && String(w2.reps) === '10', 'week 2 one-tap saved ' + JSON.stringify(w2));
     await page.fill('#sreps-goblet-squat-0', '12');
@@ -216,6 +212,37 @@ const tests = {
     ok(await page.evaluate(() => session.restEnd === 0 && !session.restActive), 'skip clears timer');
     await page.evaluate(() => { endSession(); });
     ok(await page.evaluate(() => wl.rel >= 1 && !session.wakeLock && !session.wakeWanted), 'wake lock released on finish');
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
+  async t8(b) {
+    console.log('t8 RPE chips');
+    const { page, ctx, errs } = await fresh(b);
+    await page.evaluate(() => { startSession('d1'); renderSessionNav(1); });
+    await page.fill('#sinp-goblet-squat-0', '30');
+    await page.fill('#sreps-goblet-squat-0', '12');
+    await page.click('#sdone-goblet-squat-0');
+    ok(await page.evaluate(() => !document.getElementById('rpePopup') && !document.querySelector('.rpe-overlay')), 'no popup');
+    ok(await page.evaluate(() => session.restActive && session.restRemaining > 0), 'rest started on tick, before any RPE');
+    ok(await page.evaluate(() => document.getElementById('srow-goblet-squat-0').nextElementSibling.id === 'rperow-goblet-squat-0'), 'chip row sits under the finished set');
+    ok((await page.$$eval('#rperow-goblet-squat-0 .rpe-chip', c => c.map(x => x.textContent).join(','))) === '6,7,8,9,10', 'chips 6-10');
+    ok(await page.evaluate(() => Array.from(document.querySelectorAll('.rpe-chip')).every(c => c.getBoundingClientRect().height >= 44)), 'chips are 44px tall');
+    await page.click('#rperow-goblet-squat-0 .rpe-chip:nth-of-type(3)');
+    ok(await page.evaluate(() => loadSet(session.week, 'd1', 'goblet-squat', 0).rpe === '8'), 'one tap saves RPE 8');
+    ok(await page.evaluate(() => document.querySelector('#rperow-goblet-squat-0 .rpe-chip.sel').textContent === '8'), 'chip highlighted');
+    ok(await page.evaluate(() => { const s = loadSet(session.week, 'd1', 'goblet-squat', 0); return s.done && s.weight === '30' && String(s.reps) === '12'; }), 'rest of the set untouched');
+    await page.click('#rperow-goblet-squat-0 .rpe-chip.sel');
+    ok(await page.evaluate(() => loadSet(session.week, 'd1', 'goblet-squat', 0).rpe === ''), 'tapping the chosen chip clears it');
+    // ignoring RPE is fine: next set moves the row on
+    await page.click('#sdone-goblet-squat-1');
+    ok(await page.evaluate(() => { const s = loadSet(session.week, 'd1', 'goblet-squat', 1); return s.done && s.rpe === '' && !document.getElementById('rperow-goblet-squat-0') && !!document.getElementById('rperow-goblet-squat-1'); }), 'ignored RPE saves blank, row moves to new set');
+    // last set of an exercise: no rest, chips still offered
+    ok(await page.evaluate(() => { skipRest(); return !session.restActive; }), 'rest skipped');
+    await page.click('#sdone-goblet-squat-1');
+    ok(await page.evaluate(() => !document.getElementById('rperow-goblet-squat-1')), 'unticking removes the row');
+    // timed hold set
+    await page.evaluate(() => { closeSession(); startSession('d3'); const i = session.exercises.findIndex(e => e.id === 'side-plank'); renderSessionNav(i + 1); saveHold('side-plank', 0, 30, true); });
+    ok(await page.evaluate(() => !!document.getElementById('rperow-side-plank-0') && session.restActive), 'hold set: chips + rest');
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   },

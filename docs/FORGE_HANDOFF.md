@@ -262,7 +262,7 @@ Twenty-four changes: three priority tiers plus a design pass. Hand Claude Code t
   - Change: store an end timestamp in `startSessionRest` and compute what's left from it, including on `visibilitychange`. Call `hipBeep` at zero. Request a screen wake lock (`navigator.wakeLock`) in `startSession`, re-request it on `visibilitychange`, release it in `endSession`. Wrap all of it in try/catch for unsupported browsers.
   - Where: `startSessionRest`, `_updateRestZone`, `startSession`, `endSession`.
   - Done when: lock the phone for 30 s mid-rest and the remaining time is still correct on unlock; a beep plays at zero; the screen stays on during a workout.
-- [ ] **4. RPE out of the way**
+- [x] **4. RPE out of the way**
   - Why: a full-screen popup after every set, and rest doesn't start until you answer it.
   - Change: start rest the moment ✓ is tapped. Replace the popup with an optional row of 6–10 chips under the just-finished set. Tapping a chip saves RPE; ignoring it is fine.
   - Where: `toggleSessionSet`, `showRpePopup`, `selectRpe`.
