@@ -1009,6 +1009,43 @@ const tests = {
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   },
+  async t28(b) {
+    console.log('t28 every tap target is at least 44 px (390px wide)');
+    const { page, ctx, errs } = await fresh(b);
+    const small = () => page.evaluate(() => {
+      var out = [];
+      document.querySelectorAll('button,a[href],input:not([type=hidden]),select,textarea,[onclick],[role=button],summary').forEach(function (e) {
+        var r = e.getBoundingClientRect();
+        if (!e.getClientRects().length || r.width === 0 || r.height === 0) return;
+        var cs = getComputedStyle(e);
+        if (cs.visibility === 'hidden' || cs.pointerEvents === 'none') return;
+        if (e.tagName === 'INPUT' && e.type === 'checkbox') return;
+        if (r.width < 43.5 || r.height < 43.5) out.push(e.tagName.toLowerCase() + '.' + String(e.className && e.className.baseVal !== undefined ? e.className.baseVal : e.className).trim().split(/\s+/).join('.') + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
+      });
+      return out;
+    });
+    const views = [
+      ['Workouts tab', () => { }],
+      ['Nutrition', () => { showSection('nutrition', document.querySelectorAll('.nav-btn')[1]); }],
+      ['Progress', () => { showSection('progress', document.querySelectorAll('.nav-btn')[2]); }],
+      ['More', () => { showSection('more', document.querySelectorAll('.nav-btn')[3]); }],
+      ['Daily Hips', () => { showSection('workouts', document.querySelectorAll('.nav-btn')[0]); openHips(); }],
+      ['warm-up', () => { closeHips(); startSession('d1'); }],
+      ['an exercise', () => { renderSessionNav(2); }],
+      ['the rest timer', () => { startSessionRest(30); }],
+      ['the Finish sheet', () => { requestFinish(); }],
+      ['the confirm sheet', () => { closeFinishSheet(); askConfirm('T', 'x', 'Go'); }],
+      ['the summary', () => { closeAskSheet(); endSession(); }]
+    ];
+    for (const [name, fn] of views) {
+      await page.evaluate(fn);
+      await page.waitForTimeout(100);
+      const s = await small();
+      ok(s.length === 0, name + ': no control under 44 px ' + s.join(', '));
+    }
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
   async t7(b) {
     console.log('t7 no wake lock support');
     const { page, ctx, errs } = await fresh(b);
