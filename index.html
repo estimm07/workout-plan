@@ -1343,12 +1343,12 @@ var EXERCISES = {
   ],
 };
 
-const PHASE_MAP = {1:'Foundation',2:'Foundation',3:'Foundation',4:'Hypertrophy',5:'Hypertrophy',6:'Hypertrophy',7:'Intensification',8:'Intensification'};
-const PHASE_CLS = {Foundation:'p1',Hypertrophy:'p2',Intensification:'p3'};
+var PHASE_MAP = {1:'Foundation',2:'Foundation',3:'Foundation',4:'Hypertrophy',5:'Hypertrophy',6:'Hypertrophy',7:'Intensification',8:'Intensification'};
+var PHASE_CLS = {Foundation:'p1',Hypertrophy:'p2',Intensification:'p3'};
 var DAY_LABELS = {'d1':'Day 1 · Upper A','d2':'Day 2 · Lower A','d3':'Day 3 · Rest','d4':'Day 4 · Upper B','d5':'Day 5 · Lower B','d6':'Day 6 · Optional','d7':'Day 7 · Rest'};
-const BW_EXERCISES = new Set(['pullups','chinups','nordic']);
+var BW_EXERCISES = new Set(['pullups','chinups','nordic']);
 // Holds logged in seconds (the set's reps field holds the seconds).
-const TIMED_EXERCISES = new Set(['plank','side-plank','bear-hold','suitcase-hold']);
+var TIMED_EXERCISES = new Set(['plank','side-plank','bear-hold','suitcase-hold']);
 
 function sKey(w,day,ex,s){return 'wlog:w'+w+':'+day+':'+ex+':s'+s;}
 function saveSet(w,day,ex,s,weight,done,reps,rpe){
