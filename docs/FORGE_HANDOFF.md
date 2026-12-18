@@ -282,7 +282,7 @@ Twenty-four changes: three priority tiers plus a design pass. Hand Claude Code t
 
 ### P2 — Next round
 
-- [ ] **6. Rep PRs and estimated 1RM**
+- [x] **6. Rep PRs and estimated 1RM**
   - Why: PRs count weight only, so reps added at 55 lb never register.
   - Change: track the best reps at each weight plus an estimated 1RM (Epley: weight × (1 + reps / 30)). On the workout summary, show "55 × 14 (was 55 × 12)".
   - Where: `getAllPRs`, `renderPRs`, the PR block in `endSession`.
