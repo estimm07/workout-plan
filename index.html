@@ -220,6 +220,11 @@ select::-ms-expand{display:none;}
 .hips-card-sub{font-size:var(--fs-caption);color:var(--text2);margin-top:2px;}
 .hips-card-arrow{font-size:var(--fs-headline);color:var(--text2);}
 .hips-chip{font-size:var(--fs-caption);padding:4px 8px;border-radius:999px;background:var(--warning-dim);border:1px solid var(--warning-border);color:var(--warning);white-space:nowrap;}
+.hips-phase{margin-bottom:var(--sp-4);padding:var(--sp-4);border-radius:var(--r-lg);background:var(--card);border:1px solid var(--border);}
+.hips-phase.ready{border-color:var(--done-border);background:var(--done-bg);}
+.hips-phase.back{border-color:var(--warning-border);background:var(--warning-dim);}
+.hips-phase-title{font-size:var(--fs-body);font-weight:600;margin-bottom:var(--sp-2);}
+.hips-phase .hips-p:last-child{margin-bottom:0;}
 .hips-panel{background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);padding:var(--sp-2) var(--sp-4);}
 #hipsChecks{padding:var(--sp-4);}
 .hips-done-banner{margin-top:var(--sp-3);padding:var(--sp-3) var(--sp-4);border-radius:var(--r-md);background:var(--done-bg);border:1px solid var(--done-border);color:var(--done-text);font-size:var(--fs-body);font-weight:500;}
@@ -1059,7 +1064,8 @@ ul.info-section-body,.info-section-body ul{list-style:none;padding:0;margin:0;}
 <div id="hips" class="section">
   <button class="section-back-btn btn btn-quiet" onclick="closeHips()">Workouts</button>
   <div class="section-title">Daily Hips</div>
-  <p class="section-intro">Nine moves, about 13 minutes: seven stretches, then two strength moves for the range they open up. Best first thing in the morning on days you don't train. On training days the hip cool-down counts. Extra time goes to the right hip, your stiffer side. Tap Start on a stretch: it times each side, beeps when it's time to switch, and checks itself off at the end.</p>
+  <div id="hipsPhase"></div>
+  <p class="section-intro">Nine moves, <span id="hipsIntroMins">about 13 minutes</span>: seven stretches, then two strength moves for the range they open up. Best first thing in the morning on days you don't train. On training days the hip cool-down counts. Extra time goes to the right hip, your stiffer side. Tap Start on a stretch: it times each side, beeps when it's time to switch, and checks itself off at the end.</p>
   <div class="hips-panel" id="hipsHookPanel" style="display:none;"><div class="wu-list" id="hipsHook"></div></div>
   <div class="hips-panel"><div class="wu-list" id="hipsList"></div></div>
   <div class="section-title" style="margin-top:var(--sp-8);">Morning reset · 2 min</div>
@@ -1524,7 +1530,22 @@ var HIP_COOLDOWN=['couch-stretch-cool','figure-4','hip-90-90-hold','ham-stretch-
 // Baseline from the self-check (before stretching), shown first in the recheck history.
 var HIP_BASELINE={date:'2026-11-29',bend:3,faber:2,note:'Baseline'};
 var HIP_RECHECK_DAYS=14;
-function hipMove(id){if(id==='hip-hook')return hipHookMove();var m=HIP_MOVES[id];return {name:m.name,cue:m.cue,duration:m.duration,video:m.video,info:m.info||id,hip:true,phases:m.timer?hipPhases(m.timer):null,secs:null};}
+// ----- Hip Phase 2 (gated by the recheck) -----
+// Same nine moves in the same order as Phase 1, so a day's d array still lines up; only doses, timers
+// and the bridge variant change. Each day stores the phase it was done at (st.p) and renders with it.
+var HIP_PHASE2={
+  'couch-stretch':{duration:'1 × 45s/side + 45s R',timer:[['L',45],['R',45],['R',45]]},
+  'hip-90-90-back':{duration:'30 sec',timer:[['H',30]]},
+  'glute-bridges':{name:'Single-Leg Glute Bridge',info:'sl-glute-bridge',video:'Single-Leg Glute Bridge',cue:'On your back, one foot flat, the other knee pulled toward you. Drive through the heel, squeeze the glute, keep the hips level, ribs down. Slow lower.',duration:'2 × 8/side'},
+  'hip-flexor-liftoff':{cue:'Sit tall on the floor, legs straight, hands beside the hips. Lift one straight leg up and over a low object (water bottle), set it down on the far side, then bring it back. Hold 3 s at the top. Don\'t lean back. Too hard? Use a lower object or bend the knee.',duration:'3 × 6/side'},
+  'hip-90-90-liftoff':{duration:'3 × 6/side + 5 R'}
+};
+var HIP_PHASE_MINS={1:13,2:12};
+function hipsPhase(){try{return localStorage.getItem('hipsPhase')==='2'?2:1;}catch(e){return 1;}}
+// Days stored before phases existed have no p: they were Phase 1.
+function hipDayPhase(st){return st&&st.p===2?2:1;}
+function hipMoveDef(id,phase){var m=HIP_MOVES[id];return phase===2&&HIP_PHASE2[id]?Object.assign({},m,HIP_PHASE2[id]):m;}
+function hipMove(id,phase){if(id==='hip-hook')return hipHookMove();var m=hipMoveDef(id,phase);return {name:m.name,cue:m.cue,duration:m.duration,video:m.video,info:m.info||id,hip:true,phases:m.timer?hipPhases(m.timer):null,secs:null};}
 function hipPhases(spec){var out=[];spec.forEach(function(p,i){if(i>0)out.push({label:'Switch',secs:HIP_SWITCH_SECS,sw:true});out.push({label:{L:'Left',R:'Right',H:'Hold'}[p[0]]||p[0],secs:p[1]});});return out;}
 // Cool-down timers, read from the duration text: '45 sec/side' -> left then right, '30 sec × 2' -> 2 rounds,
 // '60 sec each' on 'Foam Roll — Quads & Glutes' -> one per area, '60 sec' -> a single hold.
@@ -1589,9 +1610,10 @@ function hipRowHTML(act,key,done,onToggle,onStart){
 // ----- Daily Hips storage: 'hips:YYYY-MM-DD' = {d:[bool...], c:1 when complete} -----
 // d is indexed by HIP_DAILY position; days stored before the strength finish have 7 entries (missing = not ticked).
 // k:1 marks a day completed by the training-day cool-down, r:1 one completed by the morning reset.
+// p is the hip phase the day was done at (1 or 2; missing = 1); a day not stored yet uses the current phase.
 function hipDateStr(d){d=d||new Date();return d.getFullYear()+'-'+(d.getMonth()<9?'0':'')+(d.getMonth()+1)+'-'+(d.getDate()<10?'0':'')+d.getDate();}
-function loadHipDay(ds){try{var v=localStorage.getItem('hips:'+ds);return v?JSON.parse(v):{d:[]};}catch(e){return {d:[]};}}
-function saveHipDay(ds,obj){var v=JSON.stringify(obj);try{localStorage.setItem('hips:'+ds,v);}catch(e){}pushPrefToSupabase('hips:'+ds,v);}
+function loadHipDay(ds){try{var v=localStorage.getItem('hips:'+ds);return v?JSON.parse(v):{d:[],p:hipsPhase()};}catch(e){return {d:[],p:hipsPhase()};}}
+function saveHipDay(ds,obj){if(!obj.p)obj.p=1;var v=JSON.stringify(obj);try{localStorage.setItem('hips:'+ds,v);}catch(e){}pushPrefToSupabase('hips:'+ds,v);}
 function hipsDoneOn(ds){return !!loadHipDay(ds).c;}
 // A finished cool-down is that day's Daily Hips: the stretch moves ticked, day complete. The strength moves keep
 // whatever state they had (not ticked unless done), since the cool-down doesn't include them.
@@ -1612,12 +1634,12 @@ function hipRecheckDue(){var all=hipChecksAll();var last=new Date(all[all.length
 // ----- Workouts-tab card -----
 function renderHipsCard(){
   var el=document.getElementById('hipsCard');if(!el)return;
-  var done=hipsDoneOn(hipDateStr()),streak=hipStreak(),rc=hipRecheckDue();
+  var done=hipsDoneOn(hipDateStr()),streak=hipStreak(),rc=hipRecheckDue(),ph=hipsPhase();
   el.classList.toggle('done',done);
-  el.innerHTML='<div class="hips-card-main"><div class="hips-card-kicker">Daily Hips · 13 min</div>'+
+  el.innerHTML='<div class="hips-card-main"><div class="hips-card-kicker">Daily Hips · Phase '+ph+' · '+HIP_PHASE_MINS[ph]+' min</div>'+
     '<div class="hips-card-title">'+(done?'✓ Done today':'Not done yet today')+'</div>'+
     '<div class="hips-card-sub">'+(streak?streak+' day'+(streak===1?'':'s')+' in a row · ':'')+'On training days the cool-down counts</div></div>'+
-    (rc.isDue?'<span class="hips-chip">Recheck due</span>':'')+'<span class="hips-card-arrow">→</span>';
+    (rc.isDue?'<span class="hips-chip">Recheck due</span>':ph===1&&hipPhase2Ready()?'<span class="hips-chip">Phase 2 ready</span>':'')+'<span class="hips-card-arrow">→</span>';
 }
 function openHips(){showSection('hips',null);document.querySelectorAll('.nav-btn').forEach(function(b){b.classList.toggle('active',b.textContent.trim()==='Workouts');});renderHips();window.scrollTo(0,0);}
 function closeHips(){stopPhaseTimer();showSection('workouts',document.querySelector('.nav-btn'));renderHipsCard();}
@@ -1625,8 +1647,10 @@ function closeHips(){stopPhaseTimer();showSection('workouts',document.querySelec
 // ----- Daily Hips page -----
 function renderHips(){
   var list=document.getElementById('hipsList');if(!list)return;
-  var ds=hipDateStr(),st=loadHipDay(ds);var rows='';
-  HIP_DAILY.forEach(function(id,i){var act=hipMove(id);rows+=hipRowHTML(act,'hips-'+i,!!st.d[i],'toggleHipItem('+i+')','startHipTimer('+i+')');});
+  var ds=hipDateStr(),st=loadHipDay(ds);var rows='',ph=hipDayPhase(st);
+  renderHipsPhase(st);
+  var mins=document.getElementById('hipsIntroMins');if(mins)mins.textContent='about '+HIP_PHASE_MINS[ph]+' minutes';
+  HIP_DAILY.forEach(function(id,i){var act=hipMove(id,ph);rows+=hipRowHTML(act,'hips-'+i,!!st.d[i],'toggleHipItem('+i+')','startHipTimer('+i+')');});
   list.innerHTML=rows;
   HIP_DAILY.forEach(function(id,i){paintPhaseTimer('hips-'+i);});
   var hp=document.getElementById('hipsHookPanel'),hl=document.getElementById('hipsHook');
@@ -1642,8 +1666,40 @@ function renderHips(){
 function toggleHipItem(i){var ds=hipDateStr(),st=loadHipDay(ds);st.d[i]=!st.d[i];
   var all=HIP_DAILY.every(function(_,j){return st.d[j];});if(all)st.c=1;
   saveHipDay(ds,st);renderHips();renderHipsCard();}
-function startHipTimer(i){var act=hipMove(HIP_DAILY[i]);if(!act.phases)return;
+function startHipTimer(i){var act=hipMove(HIP_DAILY[i],hipDayPhase(loadHipDay(hipDateStr())));if(!act.phases)return;
   startPhaseTimer('hips-'+i,act.phases,function(){var ds=hipDateStr(),st=loadHipDay(ds);if(!st.d[i]){st.d[i]=true;if(HIP_DAILY.every(function(_,j){return st.d[j];}))st.c=1;saveHipDay(ds,st);}renderHips();renderHipsCard();});}
+// Phase panel at the top of Daily Hips: the Phase 2 prompt when the last two rechecks (after the baseline)
+// both had back-bend pain <= 1, a soft prompt to go back if a Phase 2 recheck had it >= 2, and the switch.
+// Never switches by itself.
+function hipChecksByDate(){return loadHipChecks().slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0;});}
+function hipPhase2Ready(){var a=hipChecksByDate();return a.length>=2&&a.slice(-2).every(function(c){return c.bend<=1;});}
+function hipPhaseBackSuggested(){var a=hipChecksByDate(),l=a[a.length-1];return !!l&&l.p===2&&l.bend>=2;}
+function setHipsPhase(p){p=p===2?2:1;var v=String(p);try{localStorage.setItem('hipsPhase',v);}catch(e){}pushPrefToSupabase('hipsPhase',v);
+  // Today moves with the switch unless it's already done (a finished day keeps the doses it was done at).
+  var ds=hipDateStr(),stored=null;try{stored=localStorage.getItem('hips:'+ds);}catch(e){}
+  if(stored){var st=loadHipDay(ds);if(!st.c&&st.p!==p){st.p=p;saveHipDay(ds,st);}}
+  stopPhaseTimer();try{renderHips();}catch(e){}try{renderHipsCard();}catch(e){}}
+function askHipsPhase(p){
+  if(p===2)askConfirm('Switch to Phase 2?','Same nine moves, more strength: one couch-stretch round, a shorter 90/90 back hold, single-leg glute bridges and more lift-off reps. You can switch back anytime.','Switch to Phase 2',function(){setHipsPhase(2);},'Not yet');
+  else askConfirm('Back to Phase 1?','Daily Hips goes back to the stretching-focused doses. Phase 2 can come back once two rechecks in a row have back-bend pain at 1 or less.','Back to Phase 1',function(){setHipsPhase(1);},'Stay in Phase 2');}
+function renderHipsPhase(st){
+  var box=document.getElementById('hipsPhase');if(!box)return;
+  var cur=hipsPhase(),day=hipDayPhase(st),a=hipChecksByDate(),last=a[a.length-1],h='';
+  if(cur===1&&hipPhase2Ready()){
+    h='<div class="hips-phase ready"><div class="hips-phase-title">Ready for Phase 2</div><p class="hips-p">Your last two rechecks both had back-bend pain at 1 or less. Phase 2 keeps the same moves but shifts the time from stretching to strength.</p>'+
+      '<button class="btn btn-secondary hips-phase-btn" onclick="askHipsPhase(2)">Switch to Phase 2</button></div>';
+  }else if(cur===1){
+    var n=0;for(var i=a.length-1;i>=0&&a[i].bend<=1;i--)n++;
+    h='<div class="hips-phase"><div class="hips-phase-title">Phase 1 · stretching focus</div><p class="hips-p">Phase 2 (more strength) unlocks when two rechecks in a row have back-bend pain at 1 or less'+(n===1?'. One down, one to go.':'.')+'</p></div>';
+  }else{
+    var back=hipPhaseBackSuggested();
+    h='<div class="hips-phase'+(back?' back':'')+'"><div class="hips-phase-title">Phase 2 · strength focus</div>'+
+      (back?'<p class="hips-p">Your last recheck had back-bend pain at '+last.bend+'. Consider going back to Phase 1 for a while.</p>':'<p class="hips-p">Same moves, strength doses. Go back to Phase 1 anytime if your back flares up.</p>')+
+      '<button class="btn btn-secondary hips-phase-btn" onclick="askHipsPhase(1)">Back to Phase 1</button></div>';
+  }
+  if(day!==cur&&st&&st.c)h+='<p class="hips-p hips-phase-today">Today was done at Phase '+day+' doses. Phase '+cur+' starts with your next session.</p>';
+  box.innerHTML=h;
+}
 function renderHipHookSettings(){
   var box=document.getElementById('hipsHookSettings');if(!box)return;
   var on=hasHipHook(),t=hipHookSecs();
@@ -1690,8 +1746,8 @@ function saveHipCheck(){
   var msg=document.getElementById('hipCheckMsg');
   var k=parseFloat((document.getElementById('hipStiffIn')||{}).value);
   if(isNaN(b)||isNaN(f)||isNaN(k)||b<0||b>10||f<0||k<0||k>10){if(msg)msg.textContent='Enter all three numbers: back-bend pain and morning stiffness from 0 to 10, and hand-widths (0 or more).';return;}
-  var a=loadHipChecks();var ds=hipDateStr();a=a.filter(function(c){return c.date!==ds;});a.push({date:ds,bend:b,faber:f,stiff:k});saveHipChecks(a);
-  renderHipChecks();renderHipsCard();var m=document.getElementById('hipCheckMsg');if(m)m.textContent='Saved.';
+  var a=loadHipChecks();var ds=hipDateStr();a=a.filter(function(c){return c.date!==ds;});a.push({date:ds,bend:b,faber:f,stiff:k,p:hipsPhase()});saveHipChecks(a);
+  renderHipChecks();renderHipsCard();try{renderHipsPhase(loadHipDay(ds));}catch(e){}var m=document.getElementById('hipCheckMsg');if(m)m.textContent='Saved.';
 }
 function saveRestDayComplete(week,day,value){
   var complete=(value===undefined)?true:!!value;
@@ -2551,6 +2607,7 @@ Object.assign(EX_INFO,{
   'floor-press':{cues:['Lie on the floor, knees bent, dumbbells over the chest','Lower until the upper arms touch the floor','Pause for a beat, don\'t bounce','Press straight up and squeeze the chest'],notes:'The floor stops the range, which is kind to the shoulders and keeps the back flat.',back:null},
   'ham-walkout':{cues:['Lie on your back, bridge the hips up','Walk the feet out a step at a time','Keep the hips high and level','Walk them back in with the hamstrings'],notes:'A gentler hamstring move than the slider curl. Log reps.',back:'Ribs down, no arching. Shorten the walk if the lower back takes over.'},
   'leg-curl':{cues:['Hips pressed into the pad','Pad sits just above the heels','Curl the heels toward the glutes','Lower slowly, 3 seconds'],notes:'Use a weight you can lower under control.',back:null},
+  'sl-glute-bridge':{cues:['On your back, one foot flat close to your hips','Pull the other knee toward you, or hold that leg straight up','Drive through the heel and squeeze the glute','Keep the hips level, ribs down','Lower slowly'],notes:'Phase 2 of Daily Hips swaps the two-leg bridge for this one: same job, more load on each glute, and it shows if one side is weaker. 2 × 8 per side. <strong>Easier:</strong> go back to the two-leg bridge, or lift only a little.',back:'Effort and a burning feeling in the working muscle are fine. Stop the set if you feel sharp pain, pain that runs down a leg, or your low back arching or pinching. If your back is worse the next morning, go back a step.'},
   'psoas-march':{cues:['On your back, a band looped around both feet','Hips and knees at 90°, low back flat on the floor','Drive one knee toward your chest against the band','Hold 2 s, then return slowly; the other leg stays still'],notes:'Strengthens the hip flexors at and above 90°, the range the couch stretch opened up. Log reps per side. <strong>Easier:</strong> a lighter band or a smaller range.',back:'Effort and a burning feeling in the working muscle are fine. Stop the set if you feel sharp pain, pain that runs down a leg, or your low back arching or pinching. If your back is worse the next morning, go back a step.'},
   'hanging-knee-raise':{cues:['Hang from the bar, shoulders active, no swinging','Drive both knees to hip height or higher','Hold 1 s at the top','Lower over 3 s'],notes:'Hip flexor strength through the top of the range, with the core holding the pelvis. Log reps. <strong>Easier:</strong> smaller range, or do the banded psoas march on the floor.',back:'Effort and a burning feeling in the working muscle are fine. Stop the set if you feel sharp pain, pain that runs down a leg, or your low back arching or pinching. If your back is worse the next morning, go back a step.'},
   'standing-knee-drive':{cues:['Band anchored low behind you, looped around one foot','Stand tall, hand on a wall if you need it','Drive the knee up to hip height','Hold 2 s, lower slowly'],notes:'A standing version of the psoas march. Log reps per side. <strong>Easier:</strong> a lighter band.',back:'Effort and a burning feeling in the working muscle are fine. Stop the set if you feel sharp pain, pain that runs down a leg, or your low back arching or pinching. If your back is worse the next morning, go back a step.'},
@@ -2562,7 +2619,7 @@ Object.assign(EX_INFO,{
 Object.assign(MUSCLE_MAP,{'db-box-squat':'Quads','leg-press':'Quads','push-up':'Chest','slider-curl':'Hamstrings','floor-press':'Chest','ham-walkout':'Hamstrings','leg-curl':'Hamstrings','machine-press':'Chest','band-row':'Back','cable-row':'Back','glute-bridge':'Glutes','hip-flexor-liftoff':'Hips','hip-90-90-liftoff':'Hips','machine-hip-thrust':'Glutes','band-lat-raise':'Shoulders','seated-lat-raise':'Shoulders','cable-lat-raise':'Shoulders','bear-hold':'Core','band-pull-through':'Glutes','cable-pull-through':'Glutes','arnold-press':'Shoulders','landmine-press':'Shoulders','machine-shoulder-press':'Shoulders','band-pulldown':'Back','assisted-pullup':'Back','step-up':'Quads','band-pushdown':'Arms','cable-pushdown':'Arms','suitcase-hold':'Core','hammer-curl':'Arms','cable-curl':'Arms','cs-rev-fly':'Shoulders','farmer-carry':'Core'});
 // Hips: hip flexor and hip stability work (hip strength items 1-2). Clamshell moved here from Glutes;
 // its logs are untouched and simply count under Hips now.
-Object.assign(MUSCLE_MAP,{'psoas-march':'Hips','hanging-knee-raise':'Hips','standing-knee-drive':'Hips','side-hip-abduction':'Hips','copenhagen-short':'Hips','banded-lateral-walk':'Hips','clamshell':'Hips'});
+Object.assign(MUSCLE_MAP,{'sl-glute-bridge':'Glutes','psoas-march':'Hips','hanging-knee-raise':'Hips','standing-knee-drive':'Hips','side-hip-abduction':'Hips','copenhagen-short':'Hips','banded-lateral-walk':'Hips','clamshell':'Hips'});
 ['psoas-march','hanging-knee-raise','standing-knee-drive','hip-flexor-liftoff','side-hip-abduction','copenhagen-short','banded-lateral-walk'].forEach(function(id){BW_EXERCISES.add(id);});
 ['push-up','slider-curl','ham-walkout','band-row','band-lat-raise','bear-hold','band-pull-through','band-pulldown','band-pushdown','plank','dead-bug'].forEach(function(id){BW_EXERCISES.add(id);});
 // ----- FULL BODY 3x/WEEK (spec: docs/full-body-plan.md) -----
@@ -3266,7 +3323,7 @@ function forceSyncNow(){
   setSyncStatus('hourglass','Syncing...','Pushing all your data to the cloud. This may take a moment.');localStorage.removeItem('supa_migrated');
   var sets=[];allLogKeys().forEach(function(k){try{var val=JSON.parse(localStorage.getItem(k)||'{}');var p=k.replace('wlog:','').split(':');if(p.length<4)return;sets.push({user_id:currentUser.id,week:parseInt(p[0].replace('w',''),10),day:p[1],exercise_id:p[2],set_index:parseInt(p[3].replace('s',''),10),weight:val.weight||'',reps:val.reps||'',done:val.done||false,rpe:val.rpe||'',ts:val.ts||Date.now()});}catch(e){}});
   var bwEntries=[];allBWKeys().forEach(function(k){var val=loadBW(k.replace('bw:',''));if(val)bwEntries.push({user_id:currentUser.id,date:k.replace('bw:',''),value:val});});
-  var prefKeys=['appTheme','appThemeCustom','planTimeline','hasKettlebells','lastSetup','hipChecks','hasHipHook','hipHookSecs'];try{for(var ki=0;ki<localStorage.length;ki++){var kk=localStorage.key(ki);if(kk&&(kk.indexOf('wdur:')==0||kk.indexOf('wnote:')==0||kk.indexOf('wsetup:')==0||kk.indexOf('hips:')==0||kk.indexOf('swap:')==0||kk.indexOf('wswap:')==0))prefKeys.push(kk);}}catch(e){}
+  var prefKeys=['appTheme','appThemeCustom','planTimeline','hasKettlebells','lastSetup','hipChecks','hasHipHook','hipHookSecs','hipsPhase'];try{for(var ki=0;ki<localStorage.length;ki++){var kk=localStorage.key(ki);if(kk&&(kk.indexOf('wdur:')==0||kk.indexOf('wnote:')==0||kk.indexOf('wsetup:')==0||kk.indexOf('hips:')==0||kk.indexOf('swap:')==0||kk.indexOf('wswap:')==0))prefKeys.push(kk);}}catch(e){}
   var prefs=[];prefKeys.forEach(function(k){var v=localStorage.getItem(k);if(v)prefs.push({user_id:currentUser.id,key:k,value:v});});
   var videoMap=loadVideos();var videos=[];Object.keys(videoMap).forEach(function(name){var rec=videoMap[name];if(rec&&rec.url)videos.push({user_id:currentUser.id,exercise_name:name,video_url:rec.url,updated_at:rec.updated_at||new Date().toISOString()});});
   var done=0;var total=(sets.length?1:0)+(bwEntries.length?1:0)+(prefs.length?1:0)+(videos.length?1:0)||1;var hadError=false;
@@ -3447,7 +3504,7 @@ function migrateLocalToSupabase(cb){
   if(!currentUser)return cb&&cb();var migrated=localStorage.getItem('supa_migrated');if(migrated){return cb&&cb();}showSyncIndicator('↑ migrating data...');
   var sets=[];allLogKeys().forEach(function(k){try{var val=JSON.parse(localStorage.getItem(k)||'{}');var p=k.replace('wlog:','').split(':');if(p.length<4)return;sets.push({user_id:currentUser.id,week:parseInt(p[0].replace('w',''),10),day:p[1],exercise_id:p[2],set_index:parseInt(p[3].replace('s',''),10),weight:val.weight||'',reps:val.reps||'',done:val.done||false,rpe:val.rpe||'',ts:val.ts||Date.now()});}catch(e){}});
   var bwEntries=[];allBWKeys().forEach(function(k){var val=loadBW(k.replace('bw:',''));if(val)bwEntries.push({user_id:currentUser.id,date:k.replace('bw:',''),value:val});});
-  var prefKeys=['appTheme','appThemeCustom','planTimeline','hasKettlebells','lastSetup','hipChecks','hasHipHook','hipHookSecs'];try{for(var ki=0;ki<localStorage.length;ki++){var kk=localStorage.key(ki);if(kk&&(kk.indexOf('wdur:')==0||kk.indexOf('wnote:')==0||kk.indexOf('wsetup:')==0||kk.indexOf('hips:')==0||kk.indexOf('swap:')==0||kk.indexOf('wswap:')==0))prefKeys.push(kk);}}catch(e){}
+  var prefKeys=['appTheme','appThemeCustom','planTimeline','hasKettlebells','lastSetup','hipChecks','hasHipHook','hipHookSecs','hipsPhase'];try{for(var ki=0;ki<localStorage.length;ki++){var kk=localStorage.key(ki);if(kk&&(kk.indexOf('wdur:')==0||kk.indexOf('wnote:')==0||kk.indexOf('wsetup:')==0||kk.indexOf('hips:')==0||kk.indexOf('swap:')==0||kk.indexOf('wswap:')==0))prefKeys.push(kk);}}catch(e){}
   var prefs=[];prefKeys.forEach(function(k){var v=localStorage.getItem(k);if(v)prefs.push({user_id:currentUser.id,key:k,value:v});});
   var videoMap=loadVideos();var videos=[];Object.keys(videoMap).forEach(function(name){var rec=videoMap[name];if(rec&&rec.url)videos.push({user_id:currentUser.id,exercise_name:name,video_url:rec.url,updated_at:rec.updated_at||new Date().toISOString()});});
   var done=0;var total=(sets.length?1:0)+(bwEntries.length?1:0)+(prefs.length?1:0)+(videos.length?1:0)||1;
