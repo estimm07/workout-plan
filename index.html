@@ -1098,6 +1098,11 @@ ul.info-section-body,.info-section-body ul{list-style:none;padding:0;margin:0;}
   <button class="section-back-btn btn btn-quiet" onclick="closePosture()">Workouts</button>
   <div class="section-title">Daily Posture</div>
   <div id="postureStatus"></div>
+  <div class="section-title" style="margin-top:var(--sp-8);">Routine · about 6 min</div>
+  <p class="section-intro">Seven moves for the upper back, neck and chest. Tap Start on a timed move: it times it, beeps at the switch, and checks itself off. Tick the rep moves when you finish them.</p>
+  <div id="postureSchedule"></div>
+  <div class="hips-panel"><div class="wu-list" id="postureList"></div></div>
+  <div id="postureDoneNote"></div>
   <div class="section-title" style="margin-top:var(--sp-8);">Posture Check · 3 min</div>
   <p class="section-intro">Four quick tests at home, every 2 weeks. Measure gaps in finger-widths: lay your fingers flat in the gap and count them. A helper makes the shoulder test easier.</p>
   <p class="hips-p posture-disclaimer">These are quick home checks, not a diagnosis. If you have arm numbness or tingling, or shoulder or neck pain that doesn't settle, see a physical therapist.</p>
@@ -1630,12 +1635,12 @@ function paintPhaseTimer(key,doneText){
     var nx=p.sw?t.phases[t.idx+1]:null;disp.innerHTML='<span class="pt-label'+(p.sw?' pt-switch':'')+'">'+(p.sw?(nx&&/^(Left|Right)/.test(nx.label)?'Switch sides':'Next: '+(nx?nx.label:'')):p.label+(parts>1?' · '+n+'/'+parts:''))+'</span><span class="pt-clock">'+fmtSecs(t.remaining)+'</span>';}
   else disp.innerHTML=doneText?'<span class="pt-clock">'+doneText+'</span>':'';
 }
-function hipRowHTML(act,key,done,onToggle,onStart){
+function hipRowHTML(act,key,done,onToggle,onStart,infoFn){
   var vid=getVideo(act.video||act.name);var vname=_exVidEscAttr(act.video||act.name);
   var right='<div class="wu-duration">'+act.duration+'</div>';
   if(act.phases)right+='<button class="wu-timer-btn pt-btn" onclick="'+onStart+'">'+(phaseTimerRunning(key)?'Stop':'Start')+'</button>';
   var links='<div class="hip-links">'+(vid&&vid.url?'<a class="hip-vid" href="'+_exVidEscAttr(vid.url)+'" target="_blank" rel="noopener noreferrer">'+ico('player-play')+' Video</a>':'')+
-    '<button class="hip-info" onclick="showExInfo(\''+(act.info||'')+'\',\''+vname+'\')">'+(vid&&vid.url?'Edit video':'+ Add video')+'</button></div>';
+    '<button class="hip-info" onclick="'+(infoFn||'showExInfo')+'(\''+(act.info||'')+'\',\''+vname+'\')">'+(vid&&vid.url?'Edit video':'+ Add video')+'</button></div>';
   return '<div class="wu-row'+(done?' wu-done':'')+'" data-timer-key="'+key+'"><button class="wu-check'+(done?' done':'')+'" onclick="'+onToggle+'" aria-label="Mark '+act.name+' done">✓</button>'+
     '<div class="wu-content"><div class="wu-name">'+act.name+'</div><div class="wu-cue">'+act.cue+'</div>'+(act.video?links:'')+(act.phases?'<div class="pt-display"></div>':'')+'</div>'+
     '<div class="wu-right">'+right+'</div></div>';
@@ -1814,30 +1819,88 @@ function postureFreqManual(){try{return localStorage.getItem('postureFreqManual'
 function setPostureFreq(f,manual){if(f!=='daily'&&f!=='maint')return;var m=manual?'1':'0';
   try{localStorage.setItem('postureFreq',f);localStorage.setItem('postureFreqManual',m);}catch(e){}
   pushPrefToSupabase('postureFreq',f);pushPrefToSupabase('postureFreqManual',m);
-  try{renderPosture();}catch(e){}try{renderPostureCard();}catch(e){}}
+  try{renderPostureStatus();renderPostureRoutine();}catch(e){}try{renderPostureCard();}catch(e){}}
 // Due 14 days after the newest check by date (not the last one stored). No check yet: nothing is due.
 function postureRecheckDue(){var last=postureLastCheck();if(!last)return null;var due=new Date(last.date+'T12:00:00');due.setDate(due.getDate()+POSTURE_RECHECK_DAYS);return {due:due,isDue:new Date()>=due};}
 function postureDate(ds,opt){return new Date(ds+'T12:00:00').toLocaleDateString(undefined,opt||{month:'short',day:'numeric'});}
 function postureTestName(k){for(var i=0;i<POSTURE_TESTS.length;i++)if(POSTURE_TESTS[i].key===k)return POSTURE_TESTS[i].name;return k;}
 function postureVerdict(n){return n>=2?'Worth working on':'Looks fine';}
 
+// ===== Daily Posture routine (posture item 3) =====
+// Built like Daily Hips: rows with timers for the holds and checkboxes for reps, done once all seven are ticked.
+// Day state 'posture:YYYY-MM-DD' = {d:[bool...], c:1 when complete}, same shape as 'hips:' but its own key, so
+// nothing here reads or writes Daily Hips. d is indexed by POSTURE_DAILY position: append only, never reorder.
+// Frequency (postureFreq): 'daily' = every day; 'maint' = POSTURE_MAINT_DAYS only (the plan's non-training days,
+// Tue/Thu/Sat; the app has no weekday schedule of its own). The streak counts scheduled days only.
+var POSTURE_MOVES={
+  'thoracic-roller':{name:'Foam Roller Thoracic Extension',cue:'Roller across the upper back (shoulder-blade level, never the low back). Hands behind the head, ribs down, gently extend over the roller. Move it up one spot halfway through.',duration:'60 sec',timer:[['First spot',30],['One spot higher',30]]},
+  'open-books':{name:'Open Books',cue:'Lie on your side, knees bent and stacked. Rotate the top arm open toward the floor behind you, eyes follow the hand, knees stay together.',duration:'8/side'},
+  'chin-tucks':{name:'Chin Tucks',cue:'Sit or stand tall. Glide the head straight back (make a double chin) and hold 3 s. Don\'t tip it down.',duration:'10 reps, 3 s hold'},
+  'wall-slides':{name:'Wall Slides',cue:'Same position as the wall angel. Slide from "W" to "Y" only as far as the arms stay on the wall and the low back stays flat.',duration:'10 reps'},
+  'prone-y-t':{name:'Prone Y-T Raises',cue:'Face down, forehead on a towel. Thumbs up, lift the arms into a Y, then a T. Squeeze the shoulder blades back and down, small range, no low-back arch.',duration:'2 × 8 each'},
+  'band-face-pull':{name:'Band Face Pulls',info:'face-pull',video:'Face Pulls (Band)',cue:'Band at face height, pull to the eyes, elbows high, finish with the hands by the ears.',duration:'15 reps'},
+  'doorway-pec-stretch':{name:'Doorway Chest Stretch',cue:UPPER_COOLDOWN[0].cue,duration:'30 sec/side',timer:[['L',30],['R',30]]}
+};
+var POSTURE_DAILY=['thoracic-roller','open-books','chin-tucks','wall-slides','prone-y-t','band-face-pull','doorway-pec-stretch'];
+var POSTURE_MINS=6;
+var POSTURE_MAINT_DAYS=[2,4,6]; // Tue, Thu, Sat (Date.getDay)
+var POSTURE_SAFETY='These should feel like effort and a stretch, never pinching. Stop if you feel tingling or numbness in the arm or hand, or sharp pain in the neck or shoulder.';
+function postureMove(id){var m=POSTURE_MOVES[id];return {name:m.name,cue:m.cue,duration:m.duration,video:m.video||m.name,info:m.info||id,phases:m.timer?hipPhases(m.timer):null,secs:null};}
+function loadPostureDay(ds){try{var v=localStorage.getItem('posture:'+ds);var o=v?JSON.parse(v):null;return o&&Array.isArray(o.d)?o:{d:[]};}catch(e){return {d:[]};}}
+function savePostureDay(ds,obj){var v=JSON.stringify(obj);try{localStorage.setItem('posture:'+ds,v);}catch(e){}pushPrefToSupabase('posture:'+ds,v);}
+function postureDoneOn(ds){return !!loadPostureDay(ds).c;}
+function postureAllTicked(st){return POSTURE_DAILY.every(function(_,j){return !!st.d[j];});}
+// Before the first check there is no frequency yet: the routine behaves as Daily.
+function postureFreqNow(){return postureFreq()||'daily';}
+function postureScheduledOn(ds){if(postureFreqNow()==='daily')return true;return POSTURE_MAINT_DAYS.indexOf(new Date(ds+'T12:00:00').getDay())>=0;}
+// Consecutive scheduled days done, back from today (today still open if not done yet). Unscheduled days are
+// skipped: they never break the streak and never add to it. Uses the current frequency for past days.
+function postureStreak(){var d=new Date(),n=0,i=0,ds;if(!postureDoneOn(hipDateStr(d)))d.setDate(d.getDate()-1);
+  while(i<3650){i++;ds=hipDateStr(d);if(postureScheduledOn(ds)){if(!postureDoneOn(ds))break;n++;}d.setDate(d.getDate()-1);}return n;}
+function postureTick(i){var ds=hipDateStr(),st=loadPostureDay(ds);if(st.d[i])return;st.d[i]=true;if(postureAllTicked(st))st.c=1;savePostureDay(ds,st);}
+function togglePostureItem(i){var ds=hipDateStr(),st=loadPostureDay(ds);st.d[i]=!st.d[i];if(postureAllTicked(st))st.c=1;else delete st.c;
+  savePostureDay(ds,st);renderPostureRoutine();renderPostureCard();}
+function startPostureTimer(i){var act=postureMove(POSTURE_DAILY[i]);if(!act.phases)return;
+  startPhaseTimer('posture-'+i,act.phases,function(){postureTick(i);renderPostureRoutine();renderPostureCard();});}
+// A finished cool-down timer for a move that is also in the routine (the Doorway Chest Stretch) ticks that move only.
+function postureTickFromCooldown(id){var i=POSTURE_DAILY.indexOf(id);if(i<0)return;postureTick(i);try{renderPostureCard();}catch(e){}}
+// Each move's info sheet adds the safety copy (Band Face Pulls reuses the face-pull lift's EX_INFO as is).
+function showPostureInfo(id,label){showExInfo(id,label);var b=document.getElementById('exInfoBody');
+  if(b)b.insertAdjacentHTML('beforeend','<div class="info-section posture-safety"><div class="info-section-label">Safety</div><div class="info-section-body">'+POSTURE_SAFETY+'</div></div>');}
+function renderPostureRoutine(){
+  var list=document.getElementById('postureList');if(!list)return;
+  var ds=hipDateStr(),st=loadPostureDay(ds),f=postureFreqNow(),sched=postureScheduledOn(ds),rows='';
+  var box=document.getElementById('postureSchedule');
+  if(box){var b=function(v){var on=f===v;return '<button type="button" class="posture-opt'+(on?' on':'')+'" aria-pressed="'+(on?'true':'false')+'" data-freq="'+v+'" onclick="setPostureFreq(\''+v+'\',true)">'+POSTURE_FREQ_LABEL[v]+'</button>';};
+    box.innerHTML='<div class="posture-opts" role="group" aria-label="How often">'+b('daily')+b('maint')+'</div>'+
+      '<p class="hips-p">'+(f==='daily'?'Every day. On training days the cool-down\'s Doorway Chest Stretch ticks that move; the rest still needs doing.':'Tue, Thu and Sat, your non-training days. Other days never count for or against the streak.')+
+      (postureFreqManual()?' Set by you: your next Posture Check asks before changing it.':postureLastCheck()?' Set by your Posture Check.':'')+'</p>'+
+      (sched?'':'<p class="hips-p posture-unsched"><strong>Not scheduled today.</strong> You can still do it; it doesn\'t count toward the streak.</p>');}
+  POSTURE_DAILY.forEach(function(id,i){rows+=hipRowHTML(postureMove(id),'posture-'+i,!!st.d[i],'togglePostureItem('+i+')','startPostureTimer('+i+')','showPostureInfo');});
+  list.innerHTML=rows;
+  POSTURE_DAILY.forEach(function(id,i){paintPhaseTimer('posture-'+i);});
+  var note=document.getElementById('postureDoneNote');
+  if(note){var streak=postureStreak();note.innerHTML=st.c?'<div class="hips-done-banner">✓ Done for today'+(streak>1?' · '+streak+' scheduled days in a row':'')+'</div>':'';}
+}
 // ----- Workouts-tab card (under Daily Hips) -----
 function renderPostureCard(){
   var el=document.getElementById('postureCard');if(!el)return;
   var last=postureLastCheck();
-  if(!last){el.innerHTML='<div class="hips-card-main"><div class="hips-card-kicker">Daily Posture</div><div class="hips-card-title">Take your Posture Check (3 min)</div>'+
+  if(!last){el.classList.remove('done');el.innerHTML='<div class="hips-card-main"><div class="hips-card-kicker">Daily Posture</div><div class="hips-card-title">Take your Posture Check (3 min)</div>'+
     '<div class="hips-card-sub">Four quick home tests decide how often you do the posture routine</div></div><span class="hips-card-arrow">→</span>';return;}
-  var n=postureFlagged(last).length,f=postureFreq()||postureFreqFor(n),rc=postureRecheckDue();
-  el.innerHTML='<div class="hips-card-main"><div class="hips-card-kicker">Daily Posture · '+POSTURE_FREQ_LABEL[f]+'</div><div class="hips-card-title">'+postureVerdict(n)+'</div>'+
-    '<div class="hips-card-sub">Last check '+postureDate(last.date)+' · '+n+' of 4 flagged</div></div>'+
+  var n=postureFlagged(last).length,f=postureFreqNow(),rc=postureRecheckDue(),ds=hipDateStr(),done=postureDoneOn(ds),sched=postureScheduledOn(ds),streak=postureStreak();
+  el.classList.toggle('done',done);
+  el.innerHTML='<div class="hips-card-main"><div class="hips-card-kicker">Daily Posture · '+POSTURE_FREQ_LABEL[f]+' · '+POSTURE_MINS+' min</div>'+
+    '<div class="hips-card-title">'+(done?'✓ Done today':sched?'Not done yet today':'Not scheduled today')+'</div>'+
+    '<div class="hips-card-sub">'+(streak?streak+' day'+(streak===1?'':'s')+' in a row · ':'')+(f==='daily'?'Every day':'Tue, Thu, Sat')+' · Last check '+n+' of 4 flagged</div></div>'+
     (rc.isDue?'<span class="hips-chip">Recheck due</span>':'')+'<span class="hips-card-arrow">→</span>';
 }
 var _postureDraft={};
 function openPosture(){showSection('posture',null);document.querySelectorAll('.nav-btn').forEach(function(b){b.classList.toggle('active',b.textContent.trim()==='Workouts');});_postureDraft={};renderPosture();window.scrollTo(0,0);}
-function closePosture(){showSection('workouts',document.querySelector('.nav-btn'));renderPostureCard();}
+function closePosture(){stopPhaseTimer();showSection('workouts',document.querySelector('.nav-btn'));renderPostureCard();}
 
 // ----- Daily Posture page -----
-function renderPosture(){renderPostureStatus();renderPostureCheck();renderPostureHistory();}
+function renderPosture(){renderPostureStatus();renderPostureRoutine();renderPostureCheck();renderPostureHistory();}
 function renderPostureStatus(){
   var box=document.getElementById('postureStatus');if(!box)return;
   var last=postureLastCheck();
@@ -2525,7 +2588,7 @@ function showExInfo(exId,label){
   bodyEl.innerHTML=html;
   overlay.classList.add('open');
 }
-function closeExInfo(e){if(e&&e.target!==document.getElementById('exInfoOverlay'))return;var overlay=document.getElementById('exInfoOverlay');if(overlay)overlay.classList.remove('open');try{var hp=document.getElementById('hips');if(hp&&hp.classList.contains('active'))renderHips();var sm=document.getElementById('sessionModal');if(sm&&sm.classList.contains('open')&&isWarmupIdx(session.currentExIdx))renderWarmup();}catch(err){}}
+function closeExInfo(e){if(e&&e.target!==document.getElementById('exInfoOverlay'))return;var overlay=document.getElementById('exInfoOverlay');if(overlay)overlay.classList.remove('open');try{var hp=document.getElementById('hips');if(hp&&hp.classList.contains('active'))renderHips();var pp=document.getElementById('posture');if(pp&&pp.classList.contains('active'))renderPostureRoutine();var sm=document.getElementById('sessionModal');if(sm&&sm.classList.contains('open')&&isWarmupIdx(session.currentExIdx))renderWarmup();}catch(err){}}
 function dKey(w,day){return 'wdur:w'+w+':'+day;}
 function saveDuration(w,day,mins){var key=dKey(w,day);try{localStorage.setItem(key,String(mins));}catch(e){}pushPrefToSupabase(key,String(mins));}
 function loadDuration(w,day){try{var v=localStorage.getItem(dKey(w,day));return v?parseInt(v,10):null;}catch(e){return null;}}
@@ -2793,6 +2856,16 @@ Object.assign(MUSCLE_MAP,{'db-box-squat':'Quads','leg-press':'Quads','push-up':'
 Object.assign(MUSCLE_MAP,{'sl-glute-bridge':'Glutes','psoas-march':'Hips','hanging-knee-raise':'Hips','standing-knee-drive':'Hips','side-hip-abduction':'Hips','copenhagen-short':'Hips','banded-lateral-walk':'Hips','clamshell':'Hips'});
 // Upper-body cool-down stretches (posture item 1). Cool-down rows aren't logged sets, so these never add to the volume chart.
 Object.assign(MUSCLE_MAP,{'doorway-pec-stretch':'Chest','bench-lat-stretch':'Back'});
+// Daily Posture routine moves (posture item 3). Band Face Pulls reuses 'face-pull'; the chest stretch is from item 1.
+// Routine moves are never logged sets, so these never add to the volume chart.
+Object.assign(MUSCLE_MAP,{'thoracic-roller':'Back','open-books':'Back','chin-tucks':'Back','wall-slides':'Shoulders','prone-y-t':'Back'});
+Object.assign(EX_INFO,{
+  'thoracic-roller':{cues:['Roller across the upper back, at shoulder-blade level','Never on the low back','Hands behind the head, elbows in, ribs down','Gently extend back over the roller, then return','Halfway through, move the roller up one spot'],notes:'Opens up a stiff upper back so the shoulders can sit back. <strong>Easier:</strong> smaller range, or arms crossed on the chest.',back:'Keep the ribs down so the bend comes from the upper back, not the low back.'},
+  'open-books':{cues:['Lie on your side, knees bent and stacked, arms out in front','Rotate the top arm open toward the floor behind you','Eyes follow the hand','Knees stay together the whole time','8 each side, slow'],notes:'Upper-back rotation. Only go as far as the knees stay stacked. <strong>Easier:</strong> a pillow under the head, smaller range.',back:'The turn comes from the upper back; let the knees pin the hips so the low back doesn\'t twist.'},
+  'chin-tucks':{cues:['Sit or stand tall, eyes level','Glide the head straight back, like making a double chin','Don\'t tip the head down or up','Hold 3 s, relax, repeat 10 times'],notes:'Trains the head to sit over the shoulders instead of forward. <strong>Easier:</strong> do it lying on your back, head on the floor.',back:null},
+  'wall-slides':{cues:['Same setup as the wall angel: back on the wall, feet a step out','Low back flat on the wall','Arms in a "W", backs of the wrists and elbows on the wall','Slide up toward a "Y" only as far as they stay on the wall','Slide back down slowly'],notes:'Works the range the wall angel tests. <strong>Easier:</strong> stand a little further from the wall, smaller range.',back:'Keep the low back flat. If it has to arch, stop lower.'},
+  'prone-y-t':{cues:['Face down, forehead on a towel','Thumbs up','Lift the arms into a Y, lower; then into a T, lower','Squeeze the shoulder blades back and down','Small range, no low-back arch'],notes:'Strengthens the mid and lower traps that hold the shoulders back. 2 rounds of 8 of each. <strong>Easier:</strong> fewer reps, or bend the elbows.',back:'Lift with the upper back, not by arching the low back. Keep the legs relaxed on the floor.'}
+});
 // Posture Check tests (posture item 2): steps and what flags, shown from each test's Steps button. Not exercises, so no MUSCLE_MAP.
 Object.assign(EX_INFO,{
   'posture-head':{cues:['Heels, butt and upper back against a wall','Chin level, not tipped up or tucked','Let the head rest back naturally, don\'t force it','If it doesn\'t touch, slide fingers flat into the gap and count them'],notes:'Flags with a gap of 2 or more fingers. A gap can mean the head sits forward of the shoulders.',back:null},
@@ -3444,7 +3517,7 @@ function endSession(){
   updateDayPillStates();renderStreakBanner();
 }
 function startCooldownTimer(i){var c=cooldownList(session.day)[i];var ph=c&&cooldownPhases(c);if(!ph)return;
-  startPhaseTimer('cd-'+i,ph,function(){var row=document.querySelector('[data-timer-key="cd-'+i+'"]');if(row)row.classList.add('cd-done');checkCooldownHips();});}
+  startPhaseTimer('cd-'+i,ph,function(){var row=document.querySelector('[data-timer-key="cd-'+i+'"]');if(row)row.classList.add('cd-done');checkCooldownHips();if(c.id)postureTickFromCooldown(c.id);});}
 // Once every hip stretch in the cool-down has run, the day's Daily Hips is done.
 function checkCooldownHips(){var rows=document.querySelectorAll('.summary-cooldown-row[data-hip="1"]');if(!rows.length)return;for(var i=0;i<rows.length;i++)if(!rows[i].classList.contains('cd-done'))return;completeHipsFromCooldown();}
 function editSummaryDuration(week,day){var valEl=document.getElementById('summaryDurVal');if(!valEl)return;var current=loadDuration(week,day)||0;valEl.innerHTML='<input type="number" class="dur-edit-input" id="durEditInp" value="'+current+'" min="1" max="300" style="width:56px;font-family:\'DM Mono\',monospace;font-size:var(--fs-display);background:transparent;border:none;border-bottom:1px solid var(--accent);color:var(--accent);text-align:center;outline:none;" onblur="saveSummaryDuration('+week+',\''+day+'\')" onkeydown="if(event.key===\'Enter\')saveSummaryDuration('+week+',\''+day+'\')"/>';var inp=document.getElementById('durEditInp');if(inp){inp.focus();inp.select();}}
@@ -3507,7 +3580,7 @@ function forceSyncNow(){
   setSyncStatus('hourglass','Syncing...','Pushing all your data to the cloud. This may take a moment.');localStorage.removeItem('supa_migrated');
   var sets=[];allLogKeys().forEach(function(k){try{var val=JSON.parse(localStorage.getItem(k)||'{}');var p=k.replace('wlog:','').split(':');if(p.length<4)return;sets.push({user_id:currentUser.id,week:parseInt(p[0].replace('w',''),10),day:p[1],exercise_id:p[2],set_index:parseInt(p[3].replace('s',''),10),weight:val.weight||'',reps:val.reps||'',done:val.done||false,rpe:val.rpe||'',ts:val.ts||Date.now()});}catch(e){}});
   var bwEntries=[];allBWKeys().forEach(function(k){var val=loadBW(k.replace('bw:',''));if(val)bwEntries.push({user_id:currentUser.id,date:k.replace('bw:',''),value:val});});
-  var prefKeys=['appTheme','appThemeCustom','planTimeline','hasKettlebells','lastSetup','hipChecks','hasHipHook','hipHookSecs','hipsPhase','postureChecks','postureFreq','postureFreqManual'];try{for(var ki=0;ki<localStorage.length;ki++){var kk=localStorage.key(ki);if(kk&&(kk.indexOf('wdur:')==0||kk.indexOf('wnote:')==0||kk.indexOf('wsetup:')==0||kk.indexOf('hips:')==0||kk.indexOf('swap:')==0||kk.indexOf('wswap:')==0))prefKeys.push(kk);}}catch(e){}
+  var prefKeys=['appTheme','appThemeCustom','planTimeline','hasKettlebells','lastSetup','hipChecks','hasHipHook','hipHookSecs','hipsPhase','postureChecks','postureFreq','postureFreqManual'];try{for(var ki=0;ki<localStorage.length;ki++){var kk=localStorage.key(ki);if(kk&&(kk.indexOf('wdur:')==0||kk.indexOf('wnote:')==0||kk.indexOf('wsetup:')==0||kk.indexOf('hips:')==0||kk.indexOf('posture:')==0||kk.indexOf('swap:')==0||kk.indexOf('wswap:')==0))prefKeys.push(kk);}}catch(e){}
   var prefs=[];prefKeys.forEach(function(k){var v=localStorage.getItem(k);if(v)prefs.push({user_id:currentUser.id,key:k,value:v});});
   var videoMap=loadVideos();var videos=[];Object.keys(videoMap).forEach(function(name){var rec=videoMap[name];if(rec&&rec.url)videos.push({user_id:currentUser.id,exercise_name:name,video_url:rec.url,updated_at:rec.updated_at||new Date().toISOString()});});
   var done=0;var total=(sets.length?1:0)+(bwEntries.length?1:0)+(prefs.length?1:0)+(videos.length?1:0)||1;var hadError=false;
@@ -3524,7 +3597,7 @@ function forcePullNow(){
 }
 // ===== BACKUP / RESTORE =====
 // Only FORGE's own keys are exported or restored (never Supabase login tokens).
-var BACKUP_PREFIXES=['wlog:','wdur:','wnote:','wsetup:','rdc:','bw:','hips:','swap:','wswap:'];
+var BACKUP_PREFIXES=['wlog:','wdur:','wnote:','wsetup:','rdc:','bw:','hips:','posture:','swap:','wswap:'];
 var BACKUP_EXACT_KEYS=['appTheme','appThemeCustom','recoveryMode','planTimeline','hasKettlebells','lastSetup','hipChecks','hasHipHook','hipHookSecs','postureChecks','postureFreq','postureFreqManual',VIDEOS_KEY];
 function isBackupKey(k){
   if(typeof k!=='string')return false;
@@ -3688,7 +3761,7 @@ function migrateLocalToSupabase(cb){
   if(!currentUser)return cb&&cb();var migrated=localStorage.getItem('supa_migrated');if(migrated){return cb&&cb();}showSyncIndicator('↑ migrating data...');
   var sets=[];allLogKeys().forEach(function(k){try{var val=JSON.parse(localStorage.getItem(k)||'{}');var p=k.replace('wlog:','').split(':');if(p.length<4)return;sets.push({user_id:currentUser.id,week:parseInt(p[0].replace('w',''),10),day:p[1],exercise_id:p[2],set_index:parseInt(p[3].replace('s',''),10),weight:val.weight||'',reps:val.reps||'',done:val.done||false,rpe:val.rpe||'',ts:val.ts||Date.now()});}catch(e){}});
   var bwEntries=[];allBWKeys().forEach(function(k){var val=loadBW(k.replace('bw:',''));if(val)bwEntries.push({user_id:currentUser.id,date:k.replace('bw:',''),value:val});});
-  var prefKeys=['appTheme','appThemeCustom','planTimeline','hasKettlebells','lastSetup','hipChecks','hasHipHook','hipHookSecs','hipsPhase','postureChecks','postureFreq','postureFreqManual'];try{for(var ki=0;ki<localStorage.length;ki++){var kk=localStorage.key(ki);if(kk&&(kk.indexOf('wdur:')==0||kk.indexOf('wnote:')==0||kk.indexOf('wsetup:')==0||kk.indexOf('hips:')==0||kk.indexOf('swap:')==0||kk.indexOf('wswap:')==0))prefKeys.push(kk);}}catch(e){}
+  var prefKeys=['appTheme','appThemeCustom','planTimeline','hasKettlebells','lastSetup','hipChecks','hasHipHook','hipHookSecs','hipsPhase','postureChecks','postureFreq','postureFreqManual'];try{for(var ki=0;ki<localStorage.length;ki++){var kk=localStorage.key(ki);if(kk&&(kk.indexOf('wdur:')==0||kk.indexOf('wnote:')==0||kk.indexOf('wsetup:')==0||kk.indexOf('hips:')==0||kk.indexOf('posture:')==0||kk.indexOf('swap:')==0||kk.indexOf('wswap:')==0))prefKeys.push(kk);}}catch(e){}
   var prefs=[];prefKeys.forEach(function(k){var v=localStorage.getItem(k);if(v)prefs.push({user_id:currentUser.id,key:k,value:v});});
   var videoMap=loadVideos();var videos=[];Object.keys(videoMap).forEach(function(name){var rec=videoMap[name];if(rec&&rec.url)videos.push({user_id:currentUser.id,exercise_name:name,video_url:rec.url,updated_at:rec.updated_at||new Date().toISOString()});});
   var done=0;var total=(sets.length?1:0)+(bwEntries.length?1:0)+(prefs.length?1:0)+(videos.length?1:0)||1;
