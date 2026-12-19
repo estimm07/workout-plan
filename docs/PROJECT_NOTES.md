@@ -55,3 +55,11 @@ What is not obvious from the code, the PRs or the handoff docs. Written at the e
 - No built-in videos for the new hip moves (both lift-offs, the single-leg glute bridge, the Day A and Day C hip exercises). Their "+ Add video" slots are left for the user. The same goes for the two upper-body stretches and the Daily Posture moves (Band Face Pulls shares the `Face Pulls (Band)` video slot).
 - The rest-day notes in the Full Body plan still say "Daily Hips (6 min)" (three places in `index.html`). Daily Hips is now about 13 min.
 - The branches `claude/project-thread-sks2rw` (from closed PR #11) and `docs/upper-posture-handoff` (the posture handoff doc, now on `main` via PR #45) still exist on the remote. Delete them from the GitHub branches page.
+
+## Parked ideas
+
+- **FORGE widget for the daily routines** (raised at the end of the posture phase; to talk through once everything else is done). A glanceable widget for both Daily Hips and Daily Posture: done or not today, "Not scheduled today", the streak, and "Recheck due". Open questions:
+  - Where it lives: the phone's home or lock screen, a computer, or a widget-style view inside the app. FORGE is a web app (PWA), and phones mostly don't let web apps put widgets on the home screen, so this decides how it is built.
+  - What it shows, and whether it is look-only or lets you act (open the routine, tick a move, start a timer).
+  - Whether today's workout belongs on it too.
+  - Where it reads its data: the day state is in localStorage (`hips:YYYY-MM-DD`, `posture:YYYY-MM-DD`) and synced to Supabase `user_preferences`, so a widget outside the app would read from Supabase.
