@@ -244,6 +244,26 @@ The check is behind a Daily Posture card under the Daily Hips card. These are ho
 diagnosis: arm numbness or tingling, or shoulder or neck pain that doesn't settle, is for a physical
 therapist.
 
+**Daily Posture routine** (item 3, about 6 min), on the same page as the check:
+
+| Move | Dose |
+|---|---|
+| Foam roller thoracic extension | 60 s (timer: 30 s, then one spot higher for 30 s) |
+| Open books | 8 per side |
+| Chin tucks | 10 reps, 3 s hold |
+| Wall slides | 10 reps |
+| Prone Y-T raises | 2 × 8 each |
+| Band face pulls | 15 reps |
+| Doorway chest stretch | 30 s per side (timer) |
+
+Rep moves are ticked by hand; the timed ones tick themselves. The day is done when all seven are ticked.
+**Daily** (2+ flags): every day; on training days the cool-down's doorway chest stretch ticks that move
+only. **Maintenance** (0–1 flags): Tue, Thu and Sat, the non-training days; on other days the card says
+"Not scheduled today" and the routine still opens. The streak counts scheduled days only, so an
+unscheduled day never breaks it. The frequency can be changed by hand on the page; the next check then
+asks before changing it again. Every move's info sheet carries the safety note: effort and a stretch,
+never pinching; stop for arm or hand tingling or numbness, or sharp neck or shoulder pain.
+
 ## Lower-back care
 
 - Cue *ribs down, squeeze glutes* on hip thrusts, lunges, split squats, presses and carries.

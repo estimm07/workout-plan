@@ -80,7 +80,7 @@ Details:
 
 ## Item 3 — Daily Posture routine
 
-- [ ] Done
+- [x] Done
 
 About 6 minutes, built like Daily Hips: a list of moves, timers for the holds, checkboxes for reps, done for the day once everything is ticked, with a streak.
 

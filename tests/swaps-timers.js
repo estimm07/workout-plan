@@ -1529,7 +1529,7 @@ const tests = {
     await page.click('.posture-opt[data-k="angel"][data-v="partial"]');
     await page.click('.posture-opt[data-k="angel"][data-v="fail"]');
     await page.click('.posture-opt[data-k="knuckles"][data-v="yes"]');
-    r = await page.evaluate(() => ({ pressed: [].map.call(document.querySelectorAll('.posture-opt[aria-pressed="true"]'), x => x.getAttribute('data-k') + '=' + x.getAttribute('data-v')).join(',') }));
+    r = await page.evaluate(() => ({ pressed: [].map.call(document.querySelectorAll('.posture-opt[data-k][aria-pressed="true"]'), x => x.getAttribute('data-k') + '=' + x.getAttribute('data-v')).join(',') }));
     ok(r.pressed === 'angel=fail,knuckles=yes', 'one answer per choice ' + r.pressed);
     await page.click('.posture-save');
     r = await page.evaluate(() => ({ checks: JSON.parse(localStorage.getItem('postureChecks')), f: localStorage.getItem('postureFreq'), m: localStorage.getItem('postureFreqManual'), status: document.getElementById('postureStatus').textContent, msg: document.getElementById('postureCheckMsg').textContent, pushed: window._pushed.slice() }));
@@ -1540,7 +1540,7 @@ const tests = {
     ok(/Saved\. Worth working on: 4 of 4/.test(r.msg), 'saved message ' + r.msg);
     ok(['postureChecks', 'postureFreq', 'postureFreqManual'].every(k => r.pushed.includes(k)), 'synced through pushPrefToSupabase ' + r.pushed.join());
     r = await page.evaluate(() => { closePosture(); return document.getElementById('postureCard').textContent; });
-    ok(/Daily Posture · Daily/.test(r) && /Worth working on/.test(r) && /4 of 4 flagged/.test(r) && !/Recheck due/.test(r), 'card after the check ' + r);
+    ok(/Daily Posture · Daily/.test(r) && /4 of 4 flagged/.test(r) && !/Recheck due/.test(r), 'card after the check (verdict on the page; the card shows today, t37) ' + r);
     // same-day recheck replaces today's; 1 flag (knuckles only) -> Maintenance
     r = await page.evaluate(() => {
       openPosture();
@@ -1588,7 +1588,7 @@ const tests = {
     }, [daysAgo(30), daysAgo(16), daysAgo(2)]);
     ok(r.rows.length === 3 && r.rows.map(x => x[1]).join() === '4,3,0' && /Baseline/.test(r.rows[0][0]) && !/Baseline/.test(r.rows[1][0] + r.rows[2][0]) && r.rows[0][3] === '3 / 1!', 'history oldest first, first check is the baseline ' + JSON.stringify(r.rows));
     ok(r.flagTags === 4 + 3 + 0, 'flagged cells marked ' + r.flagTags);
-    ok(r.chart && /Looks fine/.test(r.card), 'chart canvas present; card follows the newest check ' + r.card);
+    ok(r.chart && /0 of 4 flagged/.test(r.card), 'chart canvas present; card follows the newest check ' + r.card);
     // tap targets on the page
     r = await page.evaluate(() => { var out = []; document.querySelectorAll('#posture button, #posture input').forEach(function (e) { var b = e.getBoundingClientRect(); if (!e.getClientRects().length) return; if (b.width < 43.5 || b.height < 43.5) out.push(e.className + ' ' + Math.round(b.width) + 'x' + Math.round(b.height)); }); return out; });
     ok(r.length === 0, 'posture page tap targets 44 px ' + r.join(', '));
@@ -1599,6 +1599,92 @@ const tests = {
     const hips1 = await hipSnap();
     ok(hips0 === hips1, 'Daily Hips keys and card unchanged');
     ok(await page.evaluate(() => { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^posture/.test(k) && !/^posture(Checks|Freq|FreqManual)$/.test(k)) return false; } return true; }), 'only the three new posture keys written');
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
+  async t37(b) {
+    console.log('t37 Daily Posture routine: seven moves, timers, completion and streak, Maintenance schedule, frequency toggle, cool-down chest stretch');
+    const check = JSON.stringify([{ date: '2026-12-10', head: 3, shL: 3, shR: 1, angel: 'fail', knuckles: 'yes', flags: 4 }]);
+    let { page, ctx, errs } = await fresh(b, [['postureChecks', check], ['postureFreq', 'daily'], ['postureFreqManual', '0']]);
+    // Thu 2026-12-24 (a Maintenance day), before 10 am
+    await page.clock.install({ time: new Date('2026-12-24T09:00:00') });
+    await page.evaluate(() => { window._pushed = []; var orig = window.pushPrefToSupabase; window.pushPrefToSupabase = function (k, v) { window._pushed.push(k); }; renderPostureCard(); openPosture(); });
+    let r = await page.evaluate(() => ({
+      names: [].map.call(document.querySelectorAll('#postureList .wu-row'), x => x.querySelector('.wu-name').textContent),
+      timers: [].map.call(document.querySelectorAll('#postureList .wu-row'), x => !!x.querySelector('.pt-btn')),
+      ph0: postureMove('thoracic-roller').phases.map(p => p.label + p.secs).join(','), ph6: postureMove('doorway-pec-stretch').phases.map(p => p.label + p.secs).join(',')
+    }));
+    ok(r.names.join('|') === 'Foam Roller Thoracic Extension|Open Books|Chin Tucks|Wall Slides|Prone Y-T Raises|Band Face Pulls|Doorway Chest Stretch', 'seven moves in order ' + r.names.join('|'));
+    ok(r.timers.join() === 'true,false,false,false,false,false,true', 'timers on the two timed moves only ' + r.timers.join());
+    ok(r.ph0 === 'First spot30,Switch5,One spot higher30' && r.ph6 === 'Left30,Switch5,Right30', 'timer phases ' + JSON.stringify(r));
+    ok(await page.evaluate(() => ['thoracic-roller', 'open-books', 'chin-tucks', 'wall-slides', 'prone-y-t'].every(id => EX_INFO[id] && EX_INFO[id].cues.length && MUSCLE_MAP[id])), 'EX_INFO and MUSCLE_MAP for the new moves');
+    // info sheets carry the safety copy; face pulls reuse the face-pull EX_INFO
+    r = await page.evaluate(() => { var out = []; document.querySelectorAll('#postureList .hip-info').forEach(function (bt) { bt.click(); var body = document.getElementById('exInfoBody').textContent; out.push(/never pinching\. Stop if you feel tingling or numbness in the arm or hand, or sharp pain in the neck or shoulder\./.test(body) + ':' + /Pull to your face/.test(body)); closeExInfo(); }); return out; });
+    ok(r.length === 7 && r.every(x => /^true/.test(x)) && r[5] === 'true:true', 'every info sheet has the safety copy; face pulls use the face-pull cues ' + r.join());
+    ok(await page.evaluate(() => { showExInfo('face-pull', 'Face Pulls (Band)'); var t = /tingling/.test(document.getElementById('exInfoBody').textContent); closeExInfo(); return !t; }), 'the lift\'s own face-pull sheet is unchanged');
+    // the thoracic timer ticks its move; the rest by hand; six of seven is not done
+    await page.click('[data-timer-key="posture-0"] .pt-btn');
+    await page.clock.runFor(67000);
+    r = await page.evaluate(() => loadPostureDay(hipDateStr()).d[0]);
+    ok(r === true, 'thoracic timer ticks its move');
+    for (let i = 1; i < 6; i++) await page.click('#postureList .wu-check >> nth=' + i);
+    r = await page.evaluate(() => ({ c: postureDoneOn(hipDateStr()), card: document.getElementById('postureCard').textContent }));
+    ok(!r.c && /Not done yet today/.test(r.card), 'six of seven: not done ' + r.card);
+    await page.click('#postureList .wu-check >> nth=6');
+    r = await page.evaluate(() => ({ st: localStorage.getItem('posture:2026-12-24'), streak: postureStreak(), card: document.getElementById('postureCard').textContent, banner: document.getElementById('postureDoneNote').textContent, cls: document.getElementById('postureCard').classList.contains('done'), pushed: window._pushed.indexOf('posture:2026-12-24') >= 0 }));
+    ok(r.st === '{"d":[true,true,true,true,true,true,true],"c":1}', 'all seven complete the day, stored as posture:YYYY-MM-DD ' + r.st);
+    ok(r.streak === 1 && /✓ Done today/.test(r.card) && /1 day in a row/.test(r.card) && r.cls && /Done for today/.test(r.banner), 'card and streak ' + r.card);
+    ok(r.pushed, 'day synced through pushPrefToSupabase');
+    // unticking one makes the day not done again
+    await page.click('#postureList .wu-check >> nth=3');
+    ok(await page.evaluate(() => !postureDoneOn(hipDateStr())), 'unticking undoes the day');
+    await page.click('#postureList .wu-check >> nth=3');
+    // Daily: a missed day breaks the streak
+    r = await page.evaluate(() => {
+      var done = JSON.stringify({ d: [true, true, true, true, true, true, true], c: 1 });
+      ['2026-12-23', '2026-12-22', '2026-12-19', '2026-12-17'].forEach(d => localStorage.setItem('posture:' + d, done));
+      return postureStreak();
+    });
+    ok(r === 3, 'Daily: 24, 23, 22 done, 21 missed -> 3 ' + r);
+    // Maintenance (Tue/Thu/Sat): Sun 20 and Mon 21 are not scheduled and don't break it; Tue 15 missed does
+    await page.click('#postureSchedule .posture-opt[data-freq="maint"]');
+    r = await page.evaluate(() => ({ f: localStorage.getItem('postureFreq'), m: localStorage.getItem('postureFreqManual'), streak: postureStreak(), card: document.getElementById('postureCard').textContent, pushed: window._pushed.filter(k => /^postureFreq/.test(k)).join(), pressed: document.querySelector('#postureSchedule .posture-opt[aria-pressed="true"]').getAttribute('data-freq') }));
+    ok(r.f === 'maint' && r.m === '1' && r.pressed === 'maint', 'toggle sets Maintenance by hand ' + JSON.stringify(r));
+    ok(/postureFreq/.test(r.pushed) && /postureFreqManual/.test(r.pushed), 'frequency synced ' + r.pushed);
+    ok(r.streak === 4 && /Maintenance/.test(r.card) && /4 days in a row/.test(r.card), 'Maintenance: Thu 24, Tue 22, Sat 19, Thu 17 (Wed 23 not counted, gaps not missed) -> 4 ' + r.streak);
+    // an unscheduled day: not shown as missed, still openable, streak kept
+    await page.clock.setSystemTime(new Date('2026-12-25T09:00:00')); // Fri
+    r = await page.evaluate(() => { renderPostureCard(); openPosture(); return { card: document.getElementById('postureCard').textContent, note: document.getElementById('postureSchedule').textContent, rows: document.querySelectorAll('#postureList .wu-row').length, streak: postureStreak() }; });
+    ok(/Not scheduled today/.test(r.card) && !/Not done yet/.test(r.card) && /4 days in a row/.test(r.card), 'Friday: card says not scheduled, streak kept ' + r.card);
+    ok(/Not scheduled today/.test(r.note) && r.rows === 7, 'Friday: page still opens with the routine ' + r.rows);
+    await page.clock.setSystemTime(new Date('2026-12-27T09:00:00')); // Sun, after Sat 26 was missed
+    r = await page.evaluate(() => { renderPostureCard(); return { streak: postureStreak(), card: document.getElementById('postureCard').textContent }; });
+    ok(r.streak === 0 && /Not scheduled today/.test(r.card) && !/in a row/.test(r.card), 'missing scheduled Sat 26 breaks it ' + JSON.stringify(r));
+    // the hand-set frequency survives a reload
+    // the hand-set frequency survives a reload: a second page in the same context (same localStorage, without
+    // fresh()'s init script, which can re-seed storage on a file:// reload)
+    const p2 = await ctx.newPage();
+    p2.on('pageerror', e => { if (!/reading 'auth'/.test(String(e))) errs.push(String(e)); });
+    await p2.route(/jsdelivr/, rt => rt.fulfill({ contentType: 'text/javascript', body: 'window.supabase={createClient:function(){return {auth:{getSession:function(){return Promise.resolve({data:{session:null}});}}};}};' }));
+    await p2.goto(URL); await p2.waitForTimeout(200);
+    r = await p2.evaluate(() => { hideLoginScreen(); initApp(); renderPostureCard(); openPosture(); return { f: postureFreq(), m: postureFreqManual(), day: !!localStorage.getItem('posture:2026-12-24'), pressed: document.querySelector('#postureSchedule .posture-opt[aria-pressed="true"]').getAttribute('data-freq'), card: document.getElementById('postureCard').textContent }; });
+    ok(r.f === 'maint' && r.m === true && r.day && r.pressed === 'maint' && /Maintenance/.test(r.card), 'Maintenance survives a reload ' + JSON.stringify(r));
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+    // cool-down: the Doorway Chest Stretch ticks that move only; the lat stretch and Daily Hips don't touch it
+    ({ page, ctx, errs } = await fresh(b, [['postureChecks', check], ['postureFreq', 'daily']]));
+    await page.clock.install();
+    await page.evaluate(() => { startSession('d1'); endSession(); });
+    await page.click('[data-timer-key="cd-5"] .pt-btn'); await page.clock.runFor(32000);
+    r = await page.evaluate(() => localStorage.getItem('posture:' + hipDateStr()));
+    ok(r === null, 'lat stretch leaves the routine alone ' + r);
+    await page.click('[data-timer-key="cd-4"] .pt-btn'); await page.clock.runFor(67000);
+    r = await page.evaluate(() => ({ st: loadPostureDay(hipDateStr()), hips: localStorage.getItem('hips:' + hipDateStr()), card: document.getElementById('postureCard').textContent }));
+    ok(JSON.stringify(r.st.d) === '[null,null,null,null,null,null,true]' && !r.st.c, 'chest stretch ticks the routine\'s chest stretch only ' + JSON.stringify(r.st));
+    ok(r.hips === null, 'no Daily Hips credit from it ' + r.hips);
+    r = await page.evaluate(() => { closeSession(); openPosture(); return { ticked: document.querySelectorAll('#postureList .wu-check.done').length, last: document.querySelectorAll('#postureList .wu-check')[6].classList.contains('done') }; });
+    ok(r.ticked === 1 && r.last, 'routine shows it ticked ' + JSON.stringify(r));
+    ok(await page.evaluate(() => isBackupKey('posture:2026-12-24') && !isBackupKey('postureX')), 'posture: days in the backup');
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   },
