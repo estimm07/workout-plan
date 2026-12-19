@@ -1030,7 +1030,8 @@ const tests = {
       ['Progress', () => { showSection('progress', document.querySelectorAll('.nav-btn')[2]); }],
       ['More', () => { showSection('more', document.querySelectorAll('.nav-btn')[3]); }],
       ['Daily Hips', () => { showSection('workouts', document.querySelectorAll('.nav-btn')[0]); openHips(); }],
-      ['warm-up', () => { closeHips(); startSession('d1'); }],
+      ['Daily Posture', () => { closeHips(); openPosture(); }],
+      ['warm-up', () => { closePosture(); startSession('d1'); }],
       ['an exercise', () => { renderSessionNav(2); }],
       ['the rest timer', () => { startSessionRest(30); }],
       ['the Finish sheet', () => { requestFinish(); }],
@@ -1491,6 +1492,113 @@ const tests = {
     // volume by muscle unchanged by the cool-down
     const vol1 = await page.evaluate(() => { closeSession(); return JSON.stringify(getMuscleVolume('all')); });
     ok(vol0 === vol1 && !/Chest|Back/.test(vol1), 'volume by muscle unchanged ' + vol0 + ' -> ' + vol1);
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
+  async t36(b) {
+    console.log('t36 Posture Check: card, four tests, save sets the frequency, override asks, 14-day due, history, hips untouched');
+    const daysAgo = n => { const d = new Date(); d.setDate(d.getDate() - n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+    // existing Daily Hips data, to prove it is untouched
+    const today = daysAgo(0);
+    const hipPrep = [['hips:' + today, JSON.stringify({ d: [true, true], p: 1 })], ['hips:' + daysAgo(1), JSON.stringify({ d: [true, true, true, true, true, true, true, true, true], c: 1, p: 1 })], ['hipChecks', JSON.stringify([{ date: daysAgo(3), bend: 1, faber: 1, stiff: 2, p: 1 }])], ['hipsPhase', '1']];
+    const { page, ctx, errs } = await fresh(b, hipPrep);
+    await page.setViewportSize({ width: 390, height: 844 });
+    const hipSnap = () => page.evaluate(() => { var o = {}; for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^hip/.test(k)) o[k] = localStorage.getItem(k); } renderHipsCard(); return JSON.stringify(o) + '#' + document.getElementById('hipsCard').textContent; });
+    const hips0 = await hipSnap();
+    // card under Daily Hips, before any check
+    let r = await page.evaluate(() => { renderPostureCard(); var c = document.getElementById('postureCard'); return { txt: c.textContent, after: document.getElementById('hipsCard').nextElementSibling === c, vis: c.getClientRects().length > 0 }; });
+    ok(r.after && r.vis && /Take your Posture Check \(3 min\)/.test(r.txt), 'card under Daily Hips says take the check ' + r.txt);
+    // record syncs
+    await page.evaluate(() => { window._pushed = []; window.pushPrefToSupabase = function (k, v) { window._pushed.push(k); }; });
+    await page.click('#postureCard');
+    r = await page.evaluate(() => ({ active: document.getElementById('posture').classList.contains('active'), tests: [].map.call(document.querySelectorAll('.posture-test'), x => x.getAttribute('data-test')).join(','), steps: document.querySelectorAll('.posture-test .hip-info').length, disc: /quick home checks, not a diagnosis\. If you have arm numbness or tingling, or shoulder or neck pain that doesn't settle, see a physical therapist\./.test(document.getElementById('posture').textContent), status: document.getElementById('postureStatus').textContent }));
+    ok(r.active && r.tests === 'head,shoulder,angel,knuckles' && r.steps === 4, 'page: four test cards, each with an info button ' + JSON.stringify(r));
+    ok(r.disc, 'disclaimer line on the check page');
+    ok(/No check yet/.test(r.status), 'status before a check: no check yet');
+    // info sheet per test
+    r = await page.evaluate(() => { document.querySelector('.posture-test[data-test="angel"] .hip-info').click(); var o = { t: document.getElementById('exInfoTitle').textContent, open: document.getElementById('exInfoOverlay').classList.contains('open'), body: /Partial/.test(document.getElementById('exInfoBody').textContent) }; closeExInfo(); return o; });
+    ok(r.t === 'Wall angel' && r.open && r.body, 'wall angel info sheet ' + JSON.stringify(r));
+    ok(await page.evaluate(() => ['posture-head', 'posture-shoulder', 'posture-angel', 'posture-knuckles'].every(k => EX_INFO[k] && EX_INFO[k].cues.length)), 'EX_INFO for all four tests');
+    // incomplete: nothing saved
+    await page.fill('#postureHeadIn', '3');
+    await page.click('.posture-save');
+    r = await page.evaluate(() => ({ msg: document.getElementById('postureCheckMsg').textContent, st: localStorage.getItem('postureChecks'), f: localStorage.getItem('postureFreq') }));
+    ok(/Fill in all four tests/.test(r.msg) && !r.st && !r.f, 'incomplete check is not saved ' + JSON.stringify(r));
+    // the user's first check: all four flagged -> Daily (head 3, shoulders 3 / 1, angel fail, knuckles yes)
+    await page.fill('#postureShLIn', '3'); await page.fill('#postureShRIn', '1');
+    await page.click('.posture-opt[data-k="angel"][data-v="partial"]');
+    await page.click('.posture-opt[data-k="angel"][data-v="fail"]');
+    await page.click('.posture-opt[data-k="knuckles"][data-v="yes"]');
+    r = await page.evaluate(() => ({ pressed: [].map.call(document.querySelectorAll('.posture-opt[aria-pressed="true"]'), x => x.getAttribute('data-k') + '=' + x.getAttribute('data-v')).join(',') }));
+    ok(r.pressed === 'angel=fail,knuckles=yes', 'one answer per choice ' + r.pressed);
+    await page.click('.posture-save');
+    r = await page.evaluate(() => ({ checks: JSON.parse(localStorage.getItem('postureChecks')), f: localStorage.getItem('postureFreq'), m: localStorage.getItem('postureFreqManual'), status: document.getElementById('postureStatus').textContent, msg: document.getElementById('postureCheckMsg').textContent, pushed: window._pushed.slice() }));
+    const c0 = r.checks && r.checks[0];
+    ok(r.checks.length === 1 && c0.date === today && c0.head === 3 && c0.shL === 3 && c0.shR === 1 && c0.angel === 'fail' && c0.knuckles === 'yes' && c0.flags === 4, 'check stored {date, head, shL, shR, angel, knuckles, flags} ' + JSON.stringify(c0));
+    ok(r.f === 'daily' && r.m === '0', '4 flags -> Daily ' + r.f);
+    ok(/Worth working on · 4 of 4 flagged/.test(r.status) && /Wall head test, Lying shoulder test, Wall angel, Hands at your sides/.test(r.status) && /Daily/.test(r.status), 'result names every flagged test ' + r.status);
+    ok(/Saved\. Worth working on: 4 of 4/.test(r.msg), 'saved message ' + r.msg);
+    ok(['postureChecks', 'postureFreq', 'postureFreqManual'].every(k => r.pushed.includes(k)), 'synced through pushPrefToSupabase ' + r.pushed.join());
+    r = await page.evaluate(() => { closePosture(); return document.getElementById('postureCard').textContent; });
+    ok(/Daily Posture · Daily/.test(r) && /Worth working on/.test(r) && /4 of 4 flagged/.test(r) && !/Recheck due/.test(r), 'card after the check ' + r);
+    // same-day recheck replaces today's; 1 flag (knuckles only) -> Maintenance
+    r = await page.evaluate(() => {
+      openPosture();
+      document.getElementById('postureHeadIn').value = '0'; document.getElementById('postureShLIn').value = '1'; document.getElementById('postureShRIn').value = '1';
+      setPostureOpt('angel', 'pass'); setPostureOpt('knuckles', 'yes'); savePostureCheck();
+      return { n: loadPostureChecks().length, flags: loadPostureChecks()[0].flags, f: postureFreq(), status: document.getElementById('postureStatus').textContent };
+    });
+    ok(r.n === 1 && r.flags === 1 && r.f === 'maint' && /Looks fine · 1 of 4/.test(r.status) && /Maintenance/.test(r.status), '0-1 flags -> Maintenance, same day replaced ' + JSON.stringify(r));
+    // flag rules: 1.5 everywhere flags nothing; shoulders 0 / 1.5 are under 2 and under 2 apart; 3.5 / 1.5 flags; head 2 flags
+    r = await page.evaluate(() => [postureFlagged({ head: 1.5, shL: 1.5, shR: 1.5, angel: 'pass', knuckles: 'no' }).join(), postureFlagged({ head: 0, shL: 0, shR: 1.5, angel: 'pass', knuckles: 'no' }).join(), postureFlagged({ head: 0, shL: 3.5, shR: 1.5, angel: 'partial', knuckles: 'no' }).join(), postureFlagged({ head: 2, shL: 0, shR: 0, angel: 'pass', knuckles: 'no' }).join()]);
+    ok(JSON.stringify(r) === JSON.stringify(['', '', 'shoulder,angel', 'head']), 'flag rules ' + JSON.stringify(r));
+    // hand-set frequency: the next check asks before changing it
+    await page.evaluate(() => { setPostureFreq('daily', true); });
+    r = await page.evaluate(() => { document.getElementById('postureHeadIn').value = '0'; document.getElementById('postureShLIn').value = '0'; document.getElementById('postureShRIn').value = '0'; setPostureOpt('angel', 'pass'); setPostureOpt('knuckles', 'no'); savePostureCheck(); return { open: document.getElementById('askSheet').classList.contains('open'), title: document.getElementById('askTitle').textContent, keep: document.getElementById('askCancel').textContent, f: postureFreq(), stored: loadPostureChecks()[0].flags }; });
+    ok(r.open && /Switch Daily Posture to Maintenance\?/.test(r.title) && r.keep === 'Keep Daily' && r.f === 'daily' && r.stored === 0, 'override: check saved, asks before switching ' + JSON.stringify(r));
+    await page.click('#askCancel');
+    r = await page.evaluate(() => ({ f: postureFreq(), m: postureFreqManual() }));
+    ok(r.f === 'daily' && r.m === true, 'keep: stays Daily, still set by hand ' + JSON.stringify(r));
+    await page.evaluate(() => { document.getElementById('postureHeadIn').value = '0'; document.getElementById('postureShLIn').value = '0'; document.getElementById('postureShRIn').value = '0'; setPostureOpt('angel', 'pass'); setPostureOpt('knuckles', 'no'); savePostureCheck(); });
+    await page.click('#askOk');
+    r = await page.evaluate(() => ({ f: postureFreq(), m: postureFreqManual(), open: document.getElementById('askSheet').classList.contains('open') }));
+    ok(r.f === 'maint' && r.m === false && !r.open, 'switch: Maintenance, back to check-driven ' + JSON.stringify(r));
+    // due 14 days after the newest check by date (stored out of order on purpose)
+    r = await page.evaluate(([d15, d40, d13]) => {
+      var mk = function (date, head, flags) { return { date: date, head: head, shL: 1, shR: 1, angel: 'pass', knuckles: 'no', flags: flags }; };
+      localStorage.setItem('postureChecks', JSON.stringify([mk(d15, 1, 0), mk(d40, 3, 1)]));
+      renderPostureCard(); openPosture();
+      var o = { due: postureRecheckDue().isDue, card: document.getElementById('postureCard').textContent, page: document.getElementById('postureCheck').textContent };
+      localStorage.setItem('postureChecks', JSON.stringify([mk(d13, 0, 0), mk(d40, 3, 1)]));
+      renderPostureCard(); openPosture();
+      o.due13 = postureRecheckDue().isDue; o.card13 = document.getElementById('postureCard').textContent; o.page13 = document.getElementById('postureCheck').textContent;
+      return o;
+    }, [daysAgo(15), daysAgo(40), daysAgo(13)]);
+    ok(r.due && /Recheck due/.test(r.card) && /Recheck is due/.test(r.page), '15 days after the newest: due ' + r.card);
+    ok(!r.due13 && !/Recheck due/.test(r.card13) && /Next check:/.test(r.page13), '13 days: not due yet ' + r.card13);
+    // history: sorted by date, first is the baseline, flagged cells marked, chart area present
+    r = await page.evaluate(([a, b2, c]) => {
+      localStorage.setItem('postureChecks', JSON.stringify([
+        { date: c, head: 1, shL: 1, shR: 1, angel: 'pass', knuckles: 'no', flags: 0 },
+        { date: a, head: 3, shL: 3, shR: 1, angel: 'fail', knuckles: 'yes', flags: 4 },
+        { date: b2, head: 2, shL: 1.5, shR: 1, angel: 'partial', knuckles: 'yes', flags: 3 }]));
+      openPosture();
+      var rows = [].map.call(document.querySelectorAll('#postureHistory tbody tr'), tr => [].map.call(tr.children, td => td.textContent));
+      return { rows: rows, flagTags: document.querySelectorAll('#postureHistory td.posture-flagged').length, chart: !!document.getElementById('postureChartCanvas'), card: document.getElementById('postureCard').textContent };
+    }, [daysAgo(30), daysAgo(16), daysAgo(2)]);
+    ok(r.rows.length === 3 && r.rows.map(x => x[1]).join() === '4,3,0' && /Baseline/.test(r.rows[0][0]) && !/Baseline/.test(r.rows[1][0] + r.rows[2][0]) && r.rows[0][3] === '3 / 1!', 'history oldest first, first check is the baseline ' + JSON.stringify(r.rows));
+    ok(r.flagTags === 4 + 3 + 0, 'flagged cells marked ' + r.flagTags);
+    ok(r.chart && /Looks fine/.test(r.card), 'chart canvas present; card follows the newest check ' + r.card);
+    // tap targets on the page
+    r = await page.evaluate(() => { var out = []; document.querySelectorAll('#posture button, #posture input').forEach(function (e) { var b = e.getBoundingClientRect(); if (!e.getClientRects().length) return; if (b.width < 43.5 || b.height < 43.5) out.push(e.className + ' ' + Math.round(b.width) + 'x' + Math.round(b.height)); }); return out; });
+    ok(r.length === 0, 'posture page tap targets 44 px ' + r.join(', '));
+    // backup and the sync lists know the new keys
+    ok(await page.evaluate(() => ['postureChecks', 'postureFreq', 'postureFreqManual'].every(isBackupKey)), 'new keys in the backup');
+    // Daily Hips data and card unchanged
+    await page.evaluate(() => { closePosture(); window.pushPrefToSupabase = function () { }; });
+    const hips1 = await hipSnap();
+    ok(hips0 === hips1, 'Daily Hips keys and card unchanged');
+    ok(await page.evaluate(() => { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^posture/.test(k) && !/^posture(Checks|Freq|FreqManual)$/.test(k)) return false; } return true; }), 'only the three new posture keys written');
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   },
