@@ -27,7 +27,7 @@ Read first: `docs/PROJECT_NOTES.md` (ground rules, test commands, how the work i
 
 ## Item 1 — Upper-body stretches in the cool-down
 
-- [ ] Done
+- [x] Done
 
 Add two moves to the Full Body cool-down after the four hip stretches and before the foam rolling:
 

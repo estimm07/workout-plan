@@ -1527,6 +1527,12 @@ function toggleHipHook(){var ds=hipDateStr(),st=loadHipDay(ds);st.h=!st.h;saveHi
 function startHipHook(){startPhaseTimer('hiphook',hipHookPhases(),function(){var ds=hipDateStr(),st=loadHipDay(ds);st.h=true;saveHipDay(ds,st);renderHips();});}
 var HIP_WARMUP=['couch-stretch-warm','hip-90-90','lateral-walks'];
 var HIP_COOLDOWN=['couch-stretch-cool','figure-4','hip-90-90-hold','ham-stretch-band'];
+// Upper-body stretches in the shared Full Body cool-down, after the hip stretches (posture item 1): every session presses.
+// Not hip moves: no hip flag, so their rows carry no data-hip and never count toward Daily Hips (checkCooldownHips).
+// Cool-down rows are not logged sets, so they never reach the volume-by-muscle chart either.
+var UPPER_COOLDOWN=[
+  {id:'doorway-pec-stretch',info:'doorway-pec-stretch',name:'Doorway Chest Stretch',duration:'30 sec/side',cue:'Forearm on the door frame, elbow at shoulder height. Step through with the same-side foot until you feel the chest stretch. Ribs down, don\'t arch.'},
+  {id:'bench-lat-stretch',info:'bench-lat-stretch',name:'Bench Lat Stretch',duration:'30 sec',cue:'Kneel facing the bench, elbows on it, hands together. Sit your hips back toward your heels and let your chest sink.'}];
 // Baseline from the self-check (before stretching), shown first in the recheck history.
 var HIP_BASELINE={date:'2026-11-29',bend:3,faber:2,note:'Baseline'};
 var HIP_RECHECK_DAYS=14;
@@ -2630,6 +2636,12 @@ Object.assign(MUSCLE_MAP,{'db-box-squat':'Quads','leg-press':'Quads','push-up':'
 // Hips: hip flexor and hip stability work (hip strength items 1-2). Clamshell moved here from Glutes;
 // its logs are untouched and simply count under Hips now.
 Object.assign(MUSCLE_MAP,{'sl-glute-bridge':'Glutes','psoas-march':'Hips','hanging-knee-raise':'Hips','standing-knee-drive':'Hips','side-hip-abduction':'Hips','copenhagen-short':'Hips','banded-lateral-walk':'Hips','clamshell':'Hips'});
+// Upper-body cool-down stretches (posture item 1). Cool-down rows aren't logged sets, so these never add to the volume chart.
+Object.assign(MUSCLE_MAP,{'doorway-pec-stretch':'Chest','bench-lat-stretch':'Back'});
+Object.assign(EX_INFO,{
+  'doorway-pec-stretch':{cues:['Forearm on the door frame, elbow at shoulder height','Step through with the same-side foot','Stop at a stretch across the chest and front of the shoulder','Ribs down, don\'t arch the low back','30 s, then the other side'],notes:'Every session presses (incline, flat bench, fly), so this opens the chest back up. <strong>Easier:</strong> a smaller step, or the elbow a little lower.',back:'Keep the ribs down so the stretch stays in the chest, not the low back. Stop if you feel tingling or numbness in the arm or hand.'},
+  'bench-lat-stretch':{cues:['Kneel facing the bench, elbows on it, hands together','Sit the hips back toward the heels','Let the chest sink toward the floor','Breathe out and relax into it for 30 s'],notes:'Stretches the lats and opens the upper back after pulling and pressing. <strong>Easier:</strong> elbows wider, or don\'t sit back as far.',back:'Let the upper back do the work. Don\'t force the low back to sag or arch.'}
+});
 ['psoas-march','hanging-knee-raise','standing-knee-drive','hip-flexor-liftoff','side-hip-abduction','copenhagen-short','banded-lateral-walk'].forEach(function(id){BW_EXERCISES.add(id);});
 ['push-up','slider-curl','ham-walkout','band-row','band-lat-raise','bear-hold','band-pull-through','band-pulldown','band-pushdown','plank','dead-bug'].forEach(function(id){BW_EXERCISES.add(id);});
 // ----- FULL BODY 3x/WEEK (spec: docs/full-body-plan.md) -----
@@ -2662,9 +2674,9 @@ Object.assign(MUSCLE_MAP,{'sl-glute-bridge':'Glutes','psoas-march':'Hips','hangi
     [{name:'Glute Bridges'},'10 reps','Squeeze glutes at the top, ribs down'],
     [{name:'Band Pull-Aparts'},'15 reps','Straight arms, squeeze shoulder blades'],
     [{name:'Bodyweight Box Squats'},'10 reps','Sit back to the box, stand tall']])}}]};
-  var POST={icon:'post-rec',ico:'rotate-clockwise',title:'Post-Workout',meta:'10 min',items:[
-    {note:'<strong>Hip cool-down (about 6 min), same every training day.</strong> Finishing it counts as that day\'s Daily Hips. In workout mode each stretch has a timer; the extra time goes to the right side.'},
-    {table:{head:['Movement','Amount','Cue'],rows:HIP_COOLDOWN.map(function(id){var m=HIP_MOVES[id];return [{name:m.name},m.duration,m.cue];})}},
+  var POST={icon:'post-rec',ico:'rotate-clockwise',title:'Post-Workout',meta:'12 min',items:[
+    {note:'<strong>Hip cool-down (about 6 min), same every training day.</strong> Finishing the four hip stretches counts as that day\'s Daily Hips. Then two upper-body stretches for the chest and lats (about 2 min), since every session presses. In workout mode each stretch has a timer; the extra time goes to the right side.'},
+    {table:{head:['Movement','Amount','Cue'],rows:HIP_COOLDOWN.map(function(id){var m=HIP_MOVES[id];return [{name:m.name},m.duration,m.cue];}).concat(UPPER_COOLDOWN.map(function(m){return [{name:m.name},m.duration,m.cue];}))}},
     {rec:{ico:'cylinder',name:'Foam Roller',detail:'Quads, glutes, upper back and lats, 30–45 sec each.',tags:[['roll','Roll']]}},
     {rec:{ico:'snowflake',name:'Ice (if needed)',detail:'10–15 min on the lower back only if it feels irritated.',tags:[['ice','Ice']]}},
     {note:'<strong>Back check:</strong> stop any exercise that causes back discomfort. Swap to the Home version or skip the set.',tone:'warning'}]};
@@ -2803,7 +2815,7 @@ Object.assign(MUSCLE_MAP,{'sl-glute-bridge':'Glutes','psoas-march':'Hips','hangi
     {name:'Glute Bridges',cue:'Squeeze glutes at the top, ribs down',duration:'10 reps',secs:null},
     {name:'Band Pull-Aparts',cue:'Straight arms, squeeze shoulder blades',duration:'15 reps',secs:null},
     {name:'Bodyweight Box Squats',cue:'Sit back to the box, stand tall',duration:'10 reps',secs:null}]);
-  var cd=HIP_COOLDOWN.map(hipCoolMove).concat([{name:'Foam Roll — Quads & Glutes',duration:'60 sec each',cue:'Slow passes, pause on tight spots'},
+  var cd=HIP_COOLDOWN.map(hipCoolMove).concat(UPPER_COOLDOWN.map(function(m){return Object.assign({},m);})).concat([{name:'Foam Roll — Quads & Glutes',duration:'60 sec each',cue:'Slow passes, pause on tight spots'},
     {name:'Foam Roll — Upper Back & Lats',duration:'60 sec',cue:'Skip the lower back itself'},
     {name:'Child\'s Pose',duration:'60 sec',cue:'Reach long, breathe into the back'}]);
   plan.session={warmup:{d1:wu,d3:wu,d5:wu},cardio:{},cooldown:{d1:cd,d3:cd,d5:cd}};
@@ -3261,7 +3273,7 @@ function endSession(){
   newPRs=sessionPRs();
   var prsHTML=newPRs.length?'<div class="summary-prs"><div class="summary-prs-title">'+ico('trophy')+' New personal records</div>'+newPRs.map(function(pr){return '<div class="summary-pr-row"><div class="summary-pr-name">'+pr.label+'</div><div class="summary-pr-val">'+pr.text+'</div></div>';}).join('')+'</div>':'';
   var cooldowns=cooldownList(session.day);var coolHTML='';
-  if(cooldowns.length){coolHTML='<div class="summary-cooldown"><div class="summary-cooldown-title">'+ico('stretching')+' Cool-down</div>'+cooldowns.map(function(c,i){var ph=cooldownPhases(c);return '<div class="summary-cooldown-row" data-timer-key="cd-'+i+'"'+(c.hip?' data-hip="1"':'')+'><div class="summary-cooldown-name">'+c.name+(c.info?' <button class="hip-info" onclick="showExInfo(\''+c.info+'\',\'Hip Hook\')">Steps &amp; video</button>':'')+(ph?'<div class="pt-display"></div>':'')+'</div><div class="summary-cooldown-meta"><span class="summary-cooldown-dur">'+c.duration+'</span><div class="summary-cooldown-cue">'+c.cue+'</div>'+(ph?'<button class="wu-timer-btn pt-btn cd-btn" onclick="startCooldownTimer('+i+')">Start</button>':'')+'</div></div>';}).join('')+'</div>';}
+  if(cooldowns.length){coolHTML='<div class="summary-cooldown"><div class="summary-cooldown-title">'+ico('stretching')+' Cool-down</div>'+cooldowns.map(function(c,i){var ph=cooldownPhases(c);return '<div class="summary-cooldown-row" data-timer-key="cd-'+i+'"'+(c.hip?' data-hip="1"':'')+'><div class="summary-cooldown-name">'+c.name+(c.info?' <button class="hip-info" onclick="showExInfo(\''+c.info+'\',\''+(c.hook?'Hip Hook':c.name)+'\')">Steps &amp; video</button>':'')+(ph?'<div class="pt-display"></div>':'')+'</div><div class="summary-cooldown-meta"><span class="summary-cooldown-dur">'+c.duration+'</span><div class="summary-cooldown-cue">'+c.cue+'</div>'+(ph?'<button class="wu-timer-btn pt-btn cd-btn" onclick="startCooldownTimer('+i+')">Start</button>':'')+'</div></div>';}).join('')+'</div>';}
   var streakAfter=calcStreak();var streakHTML='';
   if(streakAfter>0){var streakMsgs=['Just getting started — keep showing up','Building the habit — solid work','3 weeks in — you\'re locked in','Halfway there — don\'t stop now','5 weeks strong — this is becoming who you are','6 weeks — the program is working','7 weeks — one more push','8 weeks complete — full program finished'];streakHTML='<div class="summary-streak"><span class="summary-streak-fire">'+ico('flame')+'</span><div><div class="summary-streak-val">WEEK '+streakAfter+' STREAK</div><div class="summary-streak-sub">'+(streakMsgs[streakAfter-1]||'Keep going')+'</div></div></div>';}
   var durHTML='<div class="summary-stat summary-dur-stat" onclick="editSummaryDuration('+session.week+',\''+session.day+'\')"><div class="summary-stat-val" id="summaryDurVal">'+mins+'</div><div class="summary-stat-lbl">Min <span style="font-size:var(--fs-label);color:var(--text2);">✎</span></div></div>';

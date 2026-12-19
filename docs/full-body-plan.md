@@ -144,8 +144,10 @@ the right figure-4 went from 2 to about 1.5 hand-widths. Conclusion: the hips ar
 | Band pull-aparts | 15 reps |
 | Bodyweight box squats | 10 reps |
 
-**Training-day hip cool-down** (~6 min of hip stretches, then foam rolling and Child's Pose; every
-stretch has a timer):
+**Training-day cool-down** (~6 min of hip stretches, ~2 min of upper-body stretches, then foam
+rolling and Child's Pose; every stretch has a timer). The days are all full body and every one presses,
+so the cool-down stays shared and the chest and lats get a stretch too. Only the four hip stretches
+count toward Daily Hips:
 
 | Move | Dose |
 |---|---|
@@ -153,6 +155,8 @@ stretch has a timer):
 | Figure-4 stretch | 45 s per side + 45 s extra on the right |
 | 90/90 hold, right | 30 s |
 | Lying band hamstring stretch | 30 s per side + 30 s extra on the right |
+| Doorway chest stretch | 30 s per side (forearm on the door frame, elbow at shoulder height, step through; ribs down) |
+| Bench lat stretch | 30 s (kneel facing the bench, elbows on it, hands together, sit the hips back) |
 
 **Daily Hips** (nine moves, ~13 min, other days, ideally in the morning): windshield wipers 15 reps,
 couch stretch (2 × 45 s per side + 45 s right), figure-4 (45 s per side + 45 s right), 90/90 hold with

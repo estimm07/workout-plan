@@ -550,7 +550,7 @@ const tests = {
     ok(d.info, 'new moves have info entries');
     ['d1', 'd3', 'd5'].forEach(function (k) {
       var rows = d.cd[k];
-      ok(rows.length === 7 && rows.slice(0, 4).every(function (r) { return /\|true$/.test(r); }) && rows.slice(4).every(function (r) { return /\|false$/.test(r); }), k + ' cool-down: 4 hip stretches then foam rolls and child pose ' + rows.length);
+      ok(rows.length === 9 && rows.slice(0, 4).every(function (r) { return /\|true$/.test(r); }) && rows.slice(4).every(function (r) { return /\|false$/.test(r); }), k + ' cool-down: 4 hip stretches, then the 2 upper-body stretches (t35), foam rolls and child pose ' + rows.length);
     });
     // completing only some hip rows doesn't count; all of them does
     const r = await page.evaluate(() => {
@@ -626,8 +626,8 @@ const tests = {
     const { page, ctx, errs } = await fresh(b);
     await page.evaluate(() => { openHips(); });
     // off: hidden everywhere
-    let r = await page.evaluate(() => { startSession('d1'); endSession(); return { daily: getComputedStyle(document.getElementById('hipsHookPanel')).display, daily7: document.querySelectorAll('#hipsList .wu-row').length, cd: document.querySelectorAll('.summary-cooldown-row').length, hookCd: !!document.querySelector('.summary-cooldown-name .hip-info'), box: !!document.getElementById('hasHipHookIn') && !document.getElementById('hasHipHookIn').checked }; });
-    ok(r.daily === 'none' && r.cd === 7 && !r.hookCd && r.box, 'off: no Hip Hook in Daily Hips or the cool-down ' + JSON.stringify(r));
+    let r = await page.evaluate(() => { startSession('d1'); endSession(); return { daily: getComputedStyle(document.getElementById('hipsHookPanel')).display, daily7: document.querySelectorAll('#hipsList .wu-row').length, cd: document.querySelectorAll('.summary-cooldown-row').length, hookCd: !!document.querySelector('.summary-cooldown-name .hip-info[onclick*="hip-hook"]'), box: !!document.getElementById('hasHipHookIn') && !document.getElementById('hasHipHookIn').checked }; });
+    ok(r.daily === 'none' && r.cd === 9 && !r.hookCd && r.box, 'off: no Hip Hook in Daily Hips or the cool-down ' + JSON.stringify(r));
     // turn on in the setting
     await page.evaluate(() => { closeSession(); openHips(); });
     await page.check('#hasHipHookIn');
@@ -658,7 +658,7 @@ const tests = {
     await page.evaluate(() => closeExInfo && closeExInfo());
     // cool-down: hook row first, not counted
     r = await page.evaluate(() => { localStorage.removeItem('hips:' + hipDateStr()); startSession('d1'); endSession(); var rows = document.querySelectorAll('.summary-cooldown-row'); return { n: rows.length, first: rows[0].querySelector('.summary-cooldown-name').textContent, firstHip: rows[0].getAttribute('data-hip'), hips: document.querySelectorAll('.summary-cooldown-row[data-hip="1"]').length, btn: !!rows[0].querySelector('.pt-btn') }; });
-    ok(r.n === 8 && /Hip Hook/.test(r.first) && r.firstHip === null && r.hips === 4 && r.btn, 'cool-down: optional hook first, still 4 counted hip rows ' + JSON.stringify(r));
+    ok(r.n === 10 && /Hip Hook/.test(r.first) && r.firstHip === null && r.hips === 4 && r.btn, 'cool-down: optional hook first, still 4 counted hip rows ' + JSON.stringify(r));
     r = await page.evaluate(() => { var rows = document.querySelectorAll('.summary-cooldown-row[data-hip="1"]'); for (var i = 0; i < rows.length; i++) rows[i].classList.add('cd-done'); checkCooldownHips(); return !!loadHipDay(hipDateStr()).c; });
     ok(r, 'finishing the four hip stretches completes Daily Hips without the hook');
     // the hook's cool-down timer uses its phases
@@ -670,7 +670,7 @@ const tests = {
     await page.evaluate(() => { closeSession(); openHips(); });
     await page.uncheck('#hasHipHookIn');
     r = await page.evaluate(() => { startSession('d1'); endSession(); return { vis: getComputedStyle(document.getElementById('hipsHookPanel')).display, cd: document.querySelectorAll('.summary-cooldown-row').length }; });
-    ok(r.vis === 'none' && r.cd === 7, 'off again: hidden everywhere ' + JSON.stringify(r));
+    ok(r.vis === 'none' && r.cd === 9, 'off again: hidden everywhere ' + JSON.stringify(r));
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   },
@@ -1449,6 +1449,48 @@ const tests = {
     await page.evaluate(() => { localStorage.setItem(setupKey(1, 'd5'), 'home'); _exCache = {}; showDay('d5', document.querySelector('.week-tab[data-day="d5"]')); document.querySelectorAll('#d5 .block-body').forEach(x => { x.style.display = 'block'; }); openSwapSheet('d5', 'side-hip-abduction', 'plan'); document.querySelector('#swapList .swap-opt[data-ex="copenhagen-short"]').click(); });
     r = await box('d5', 'copenhagen-short');
     ok(r.unit === 's', 'swapped to Copenhagen: seconds box ' + r.unit);
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
+  async t35(b) {
+    console.log('t35 upper-body cool-down: chest and lat stretches after the hips, timed, no Daily Hips credit, no volume');
+    const { page, ctx, errs } = await fresh(b);
+    // shared cool-down: four hip stretches, then the two new moves, then foam rolling (same list on all three days)
+    let r = await page.evaluate(() => ['d1', 'd3', 'd5'].map(d => cooldownList(d).map(c => c.name + (c.hip ? '*' : '')).join('|')));
+    const want = 'Couch Stretch — Round 2*|Figure-4 Stretch*|90/90 Hold — Right*|Lying Band Hamstring Stretch*|Doorway Chest Stretch|Bench Lat Stretch|Foam Roll — Quads & Glutes|Foam Roll — Upper Back & Lats|Child\'s Pose';
+    ok(r.every(x => x === want), 'order: hips, chest, lats, foam roll; only hips marked ' + r[0]);
+    r = await page.evaluate(() => { var l = cooldownList('d1'); return { pec: cooldownPhases(l[4]).map(p => p.label + p.secs).join(','), lat: cooldownPhases(l[5]).map(p => p.label + p.secs).join(',') }; });
+    ok(r.pec === 'Left30,Switch5,Right30' && r.lat === 'Hold30', 'timers: 30 s/side left then right, 30 s hold ' + JSON.stringify(r));
+    r = await page.evaluate(() => ['doorway-pec-stretch', 'bench-lat-stretch'].map(id => !!(EX_INFO[id] && EX_INFO[id].cues.length) + ':' + MUSCLE_MAP[id]).join(','));
+    ok(r === 'true:Chest,true:Back', 'EX_INFO cues and MUSCLE_MAP Chest / Back ' + r);
+    // plan view lists them in the Post-Workout table right after the hip stretches
+    r = await page.evaluate(() => { showDay('d1', document.querySelector('.week-tab[data-day="d1"]')); var t = document.getElementById('d1').textContent; var h = t.indexOf('Lying Band Hamstring Stretch'), p = t.indexOf('Doorway Chest Stretch', h), l = t.indexOf('Bench Lat Stretch', h); return { h: h, p: p, l: l }; });
+    ok(r.h > 0 && r.p > r.h && r.l > r.p, 'plan view: chest then lat stretch after the hamstring stretch ' + JSON.stringify(r));
+    // log a set so the volume chart has something; the cool-down must not change it
+    const vol0 = await page.evaluate(() => { saveSet(getActiveWeek(), 'd1', 'goblet-squat', 0, '35', true, '12', ''); return JSON.stringify(getMuscleVolume('all')); });
+    // workout summary: new rows have timers and no data-hip; running them alone doesn't complete Daily Hips
+    await page.clock.install();
+    r = await page.evaluate(() => { localStorage.removeItem('hips:' + hipDateStr()); startSession('d1'); endSession(); var rows = document.querySelectorAll('.summary-cooldown-row'); return { hip: document.querySelectorAll('.summary-cooldown-row[data-hip="1"]').length, pecHip: rows[4].hasAttribute('data-hip'), latHip: rows[5].hasAttribute('data-hip'), pecBtn: !!rows[4].querySelector('.pt-btn'), latBtn: !!rows[5].querySelector('.pt-btn'), pecName: rows[4].querySelector('.summary-cooldown-name').firstChild.textContent.trim() }; });
+    ok(r.hip === 4 && !r.pecHip && !r.latHip && r.pecBtn && r.latBtn && r.pecName === 'Doorway Chest Stretch', 'summary rows: 4 hip rows, new rows unmarked with timers ' + JSON.stringify(r));
+    await page.click('[data-timer-key="cd-4"] .pt-btn');
+    await page.clock.runFor(67000);
+    await page.click('[data-timer-key="cd-5"] .pt-btn');
+    await page.clock.runFor(32000);
+    r = await page.evaluate(() => ({ pec: document.querySelector('[data-timer-key="cd-4"]').classList.contains('cd-done'), lat: document.querySelector('[data-timer-key="cd-5"]').classList.contains('cd-done'), hips: hipsDoneOn(hipDateStr()), st: localStorage.getItem('hips:' + hipDateStr()) }));
+    ok(r.pec && r.lat, 'both new timers run to done');
+    ok(!r.hips && !r.st, 'new moves alone do not complete Daily Hips ' + r.st);
+    // info button on a new row opens its own sheet (not the Hip Hook one)
+    r = await page.evaluate(() => { document.querySelector('[data-timer-key="cd-4"] .hip-info').click(); var t = document.getElementById('exInfoTitle').textContent, body = document.getElementById('exInfoBody').innerText; closeExInfo(); return { t: t, door: /door frame/i.test(body) }; });
+    ok(r.t === 'Doorway Chest Stretch' && r.door, 'info sheet shows the chest stretch cues ' + JSON.stringify(r));
+    // the four hip timers alone still complete Daily Hips (fresh summary, new moves not run)
+    await page.evaluate(() => { closeSession(); localStorage.removeItem('hips:' + hipDateStr()); startSession('d1'); endSession(); });
+    for (const [i, ms] of [[0, 97000], [1, 147000], [2, 32000], [3, 102000]]) { await page.click('[data-timer-key="cd-' + i + '"] .pt-btn'); await page.clock.runFor(ms); }
+    r = await page.evaluate(() => { var st = loadHipDay(hipDateStr()); return { c: st.c, k: st.k, d: JSON.stringify(st.d), pec: document.querySelector('[data-timer-key="cd-4"]').classList.contains('cd-done') }; });
+    ok(r.c === 1 && r.k === 1 && !r.pec, 'four hip timers complete Daily Hips without the new moves ' + JSON.stringify(r));
+    ok(r.d === '[true,true,true,true,true,true,true,false,false]', 'same hip ticks as before ' + r.d);
+    // volume by muscle unchanged by the cool-down
+    const vol1 = await page.evaluate(() => { closeSession(); return JSON.stringify(getMuscleVolume('all')); });
+    ok(vol0 === vol1 && !/Chest|Back/.test(vol1), 'volume by muscle unchanged ' + vol0 + ' -> ' + vol1);
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   },
