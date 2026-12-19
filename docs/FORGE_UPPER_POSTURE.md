@@ -47,7 +47,7 @@ Add two moves to the Full Body cool-down after the four hip stretches and before
 
 ## Item 2 — Posture Check
 
-- [ ] Done
+- [x] Done
 
 A self-test Evan does at home in about 3 minutes. It works like the hip recheck: a dated history, a "due" reminder every 14 days, and a small chart.
 

@@ -217,6 +217,33 @@ hand-widths from knee to floor, and morning stiffness on waking (0–10, charted
 Built-in videos: 90/90 Hip Switches https://youtu.be/HUZimFZJZWU · Windshield Wipers
 https://youtu.be/Fp10ZKML8WM. Couch stretch and figure-4 videos are added by the user in the app.
 
+## Upper body and posture (from `FORGE_UPPER_POSTURE.md`)
+
+**Cool-down additions** (item 1): every session presses (incline press, flat bench, fly), so the shared
+training-day cool-down adds a Doorway Chest Stretch (30 s per side) and a Bench Lat Stretch (30 s)
+after the four hip stretches, about 2 minutes. Both have timers. They are not hip moves: Daily Hips
+credit still comes from the four hip stretches only, and stretches never count in the volume-by-muscle
+chart.
+
+**Posture Check** (item 2): a 3-minute self-test at home, instead of assuming the shoulders are
+slumped. Each test has its own card and info sheet; gaps are measured in finger-widths.
+
+| Test | How | Flags when |
+|---|---|---|
+| Wall head test | Heels, butt and upper back on the wall, chin level. Does the back of the head touch? | Gap of 2+ fingers |
+| Lying shoulder test | On your back, knees bent, arms relaxed. Gap from the back of each shoulder to the floor (easiest with a helper). | 2+ fingers on either side, or one side 2+ fingers higher |
+| Wall angel | Back on the wall, low back flat, arms "W" to "Y". Do the wrists and elbows stay on the wall? | Partial or fail |
+| Hands at your sides | Standing relaxed, do the knuckles face forward? | Yes |
+
+0–1 flags: "Looks fine", the cool-down stretches are enough, and Daily Posture is set to Maintenance.
+2+ flags: "Worth working on", and Daily Posture is set to Daily. The result always lists which tests
+flagged. There is no fixed baseline: the first saved check is the baseline. Recheck every 14 days
+(due 14 days after the newest check). The history table and chart show the total flags, the head gap
+and the worse shoulder gap. A frequency set by hand is kept: the next check asks before changing it.
+The check is behind a Daily Posture card under the Daily Hips card. These are home checks, not a
+diagnosis: arm numbness or tingling, or shoulder or neck pain that doesn't settle, is for a physical
+therapist.
+
 ## Lower-back care
 
 - Cue *ribs down, squeeze glutes* on hip thrusts, lunges, split squats, presses and carries.
