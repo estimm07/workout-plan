@@ -1688,6 +1688,19 @@ const tests = {
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   },
+  async t38(b) {
+    console.log('t38 rest-day notes give the current Daily Hips length');
+    const { page, ctx, errs } = await fresh(b);
+    const r = await page.evaluate(() => {
+      var txt = [];
+      PLANS['full-body'].days.forEach(function (d) { if (d.start) return; d.blocks.forEach(function (bl) { (bl.items || []).forEach(function (it) { if (it.note && /Daily Hips/.test(it.note)) txt.push(it.note); }); }); });
+      var lo = Math.min(HIP_PHASE_MINS[1], HIP_PHASE_MINS[2]), hi = Math.max(HIP_PHASE_MINS[1], HIP_PHASE_MINS[2]);
+      return { n: txt.length, ok: txt.every(function (x) { return x.indexOf('Daily Hips (' + lo + '–' + hi + ' min)') >= 0; }), old: txt.some(function (x) { return /6 min/.test(x); }) };
+    });
+    ok(r.n >= 3 && r.ok && !r.old, 'rest-day notes (the recovery block is on two days) say Daily Hips (12–13 min) ' + JSON.stringify(r));
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
   async t7(b) {
     console.log('t7 no wake lock support');
     const { page, ctx, errs } = await fresh(b);

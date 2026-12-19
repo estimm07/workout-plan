@@ -9,7 +9,7 @@ What is not obvious from the code, the PRs or the handoff docs. Written at the e
 - Follow-up: plan-view set boxes log reps for bodyweight lifts and seconds for holds instead of always lbs (PR #43).
 - All 3 items in `docs/FORGE_UPPER_POSTURE.md` (upper body and posture) are done and merged: chest and lat stretches in the shared cool-down (PR #45), the Posture Check (PR #46) and the Daily Posture routine (PR #47).
 - The plan today: Day A 6 lifts, Day B 6, Day C 7, each plus 2 core moves. Daily Hips is 9 moves (about 13 min in Phase 1, 12 min in Phase 2). The training-day cool-down is 4 hip stretches, 2 upper-body stretches, then foam rolling and Child's Pose. Daily Posture is 7 moves (about 6 min), Daily or Maintenance as set by the Posture Check.
-- Tests: `node tests/regression.js` (35 checks, about 1 minute) and `node tests/swaps-timers.js t1 … t37` (feature tests; with no names it runs nothing). Both need Playwright with Chromium and stub the CDN scripts, so they run offline. The full t1–t37 run takes about 4–5 minutes.
+- Tests: `node tests/regression.js` (35 checks, about 1 minute) and `node tests/swaps-timers.js t1 … t38` (feature tests; with no names it runs nothing). Both need Playwright with Chromium and stub the CDN scripts, so they run offline. The full t1–t38 run takes about 4–5 minutes.
 - Before every commit: extract the inline script and run `node --check`, then both suites.
 
 ## Ground rules (from the handoff doc, still in force)
@@ -41,7 +41,7 @@ What is not obvious from the code, the PRs or the handoff docs. Written at the e
 - One item per PR: start the branch from the latest `main` (after a merge, reset the same branch to `main`), implement, run the checks, check off the box in the handoff doc (`FORGE_HANDOFF.md`, `FORGE_HIP_STRENGTH.md` or `FORGE_UPPER_POSTURE.md`), commit and push, report, then open and merge the PR on request. Merges use a merge commit.
 - Report anything in the spec that had to be interpreted; those calls are recorded under *Decisions* above.
 - When a change makes an older test's hard-coded count or position wrong (for example the number of Daily Hips moves or Day A's length), update that test in the same PR and say so in the report.
-- A new behavior gets a new test. Test names are numbered `t1 … t37` in `tests/swaps-timers.js`.
+- A new behavior gets a new test. Test names are numbered `t1 … t38` in `tests/swaps-timers.js`.
 
 ## Known gaps
 
@@ -53,7 +53,6 @@ What is not obvious from the code, the PRs or the handoff docs. Written at the e
 - The Daily Posture page, like Daily Hips, only shows today, and its streak uses today's frequency for past days.
 - Chart.js loads from cdnjs, which the test environment can't reach, so the posture and hip charts are never drawn in the tests. The posture chart was checked by hand at 390 px with Chart.js from npm.
 - No built-in videos for the new hip moves (both lift-offs, the single-leg glute bridge, the Day A and Day C hip exercises). Their "+ Add video" slots are left for the user. The same goes for the two upper-body stretches and the Daily Posture moves (Band Face Pulls shares the `Face Pulls (Band)` video slot).
-- The rest-day notes in the Full Body plan still say "Daily Hips (6 min)" (three places in `index.html`). Daily Hips is now about 13 min.
 - The branches `claude/project-thread-sks2rw` (from closed PR #11) and `docs/upper-posture-handoff` (the posture handoff doc, now on `main` via PR #45) still exist on the remote. Delete them from the GitHub branches page.
 
 ## Parked ideas
