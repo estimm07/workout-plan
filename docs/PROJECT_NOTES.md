@@ -63,3 +63,4 @@ What is not obvious from the code, the PRs or the handoff docs. Written at the e
   - What it shows, and whether it is look-only or lets you act (open the routine, tick a move, start a timer).
   - Whether today's workout belongs on it too.
   - Where it reads its data: the day state is in localStorage (`hips:YYYY-MM-DD`, `posture:YYYY-MM-DD`) and synced to Supabase `user_preferences`, so a widget outside the app would read from Supabase.
+- **Equipment library and swaps** (raised while planning `FORGE_RECOVERY.md`). A "My Equipment" screen with a + button; added equipment shows up as swap options for matching exercises. Tentative plan and open questions: `docs/FORGE_EQUIPMENT_DRAFT.md`. Waiting on Evan's list of what the YMCA has.
