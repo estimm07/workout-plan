@@ -12,6 +12,7 @@ What is not obvious from the code, the PRs or the handoff docs. Written at the e
 - The plan today: Day A 6 lifts, Day B 6, Day C 7, each plus 2 core moves. Daily Hips is 9 moves (about 13 min in Phase 1, 12 min in Phase 2). The training-day cool-down is 4 hip stretches, 2 upper-body stretches, then foam rolling and Child's Pose. Daily Posture is 7 moves (about 6 min), Daily or Maintenance as set by the Posture Check.
 - Tests: `node tests/regression.js` (35 checks, about 1 minute) and `node tests/swaps-timers.js t1 … t40` (feature tests; with no names it runs nothing). Both need Playwright with Chromium and stub the CDN scripts, so they run offline. The full t1–t40 run takes about 4–5 minutes.
 - Before every commit: extract the inline script and run `node --check`, then both suites.
+- Widget status function: `supabase/functions/forge-status/index.ts` (a Supabase Edge Function, deployed by hand from the Supabase dashboard; not served by GitHub Pages). Its summary logic is tested with `node tests/forge-status.mjs` (no network). It is the one file outside the single-`index.html` rule, agreed for the Claude iPhone widget.
 
 ## Ground rules (from the handoff doc, still in force)
 
