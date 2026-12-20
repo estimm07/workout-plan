@@ -222,6 +222,20 @@ select::-ms-expand{display:none;}
 .hips-card.done .hips-card-kicker{color:var(--done-text);}
 .hips-card-title{font-size:var(--fs-headline);font-weight:600;margin-top:2px;}
 .hips-card-sub{font-size:var(--fs-caption);color:var(--text2);margin-top:2px;}
+.today-strip{display:flex;align-items:center;gap:var(--sp-4);background:var(--card);border:1px solid var(--border2);border-radius:var(--r-lg);padding:var(--sp-4);margin-bottom:var(--sp-3);}
+.today-strip:empty{display:none;}
+.today-rings{flex:none;width:76px;height:76px;}
+.today-main{flex:1;min-width:0;}
+.today-kicker{font-family:'DM Mono',monospace;font-size:var(--fs-label);letter-spacing:0.1em;text-transform:uppercase;color:var(--text2);}
+.today-title{font-size:var(--fs-title);font-weight:700;margin-top:2px;}
+.today-sub{font-size:var(--fs-caption);color:var(--text2);margin-top:2px;}
+.today-sub .h{color:#F0A33A;}.today-sub .p{color:#6B96FF;}
+.today-week{display:grid;grid-template-columns:auto repeat(7,14px);gap:4px 6px;align-items:center;margin-top:var(--sp-2);font-size:var(--fs-label);color:var(--text2);}
+.today-week .lbl{padding-right:4px;}
+.today-dot{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,0.12);border:1px solid transparent;}
+.today-dot.h{background:#F0A33A;}.today-dot.p{background:#6B96FF;}
+.today-dot.off{background:transparent;border-color:rgba(255,255,255,0.10);}
+.today-dot.now{box-shadow:0 0 0 2px var(--card),0 0 0 3px var(--text);}
 .hips-card-arrow{font-size:var(--fs-headline);color:var(--text2);}
 .hips-chip{font-size:var(--fs-caption);padding:4px 8px;border-radius:999px;background:var(--warning-dim);border:1px solid var(--warning-border);color:var(--warning);white-space:nowrap;}
 .hips-phase{margin-bottom:var(--sp-4);padding:var(--sp-4);border-radius:var(--r-lg);background:var(--card);border:1px solid var(--border);}
@@ -975,6 +989,7 @@ ul.info-section-body,.info-section-body ul{list-style:none;padding:0;margin:0;}
       <button class="recovery-mode-deactivate-btn btn btn-quiet" onclick="deactivateRecoveryMode()">Clear</button>
     </div>
   </div>
+  <div id="todayStrip" class="today-strip" role="group" aria-label="Today's daily routines"></div>
   <button type="button" id="hipsCard" class="hips-card" onclick="openHips()" aria-label="Open Daily Hips"></button>
   <button type="button" id="postureCard" class="hips-card posture-card" onclick="openPosture()" aria-label="Open Daily Posture"></button>
   <div class="week-selector-bar">
@@ -1715,6 +1730,7 @@ function renderHipsCard(){
     '<div class="hips-card-title">'+(done?'✓ Done today':'Not done yet today')+'</div>'+
     '<div class="hips-card-sub">'+(streak?streak+' day'+(streak===1?'':'s')+' in a row · ':'')+'On training days the cool-down counts</div></div>'+
     (rc.isDue?'<span class="hips-chip">Recheck due</span>':ph===1&&hipPhase2Ready()?'<span class="hips-chip">Phase 2 ready</span>':'')+'<span class="hips-card-arrow">→</span>';
+  try{renderTodayStrip();}catch(e){}
 }
 function openHips(){showSection('hips',null);document.querySelectorAll('.nav-btn').forEach(function(b){b.classList.toggle('active',b.textContent.trim()==='Workouts');});renderHips();window.scrollTo(0,0);}
 function closeHips(){stopPhaseTimer();showSection('workouts',document.querySelector('.nav-btn'));renderHipsCard();}
@@ -1920,6 +1936,7 @@ function renderPostureRoutine(){
 }
 // ----- Workouts-tab card (under Daily Hips) -----
 function renderPostureCard(){
+  try{renderTodayStrip();}catch(e){}
   var el=document.getElementById('postureCard');if(!el)return;
   var last=postureLastCheck();
   if(!last){el.classList.remove('done');el.innerHTML='<div class="hips-card-main"><div class="hips-card-kicker">Daily Posture</div><div class="hips-card-title">Take your Posture Check (3 min)</div>'+
@@ -1930,6 +1947,36 @@ function renderPostureCard(){
     '<div class="hips-card-title">'+(done?'✓ Done today':sched?'Not done yet today':'Not scheduled today')+'</div>'+
     '<div class="hips-card-sub">'+(streak?streak+' day'+(streak===1?'':'s')+' in a row · ':'')+(f==='daily'?'Every day':'Tue, Thu, Sat')+' · Last check '+n+' of 4 flagged</div></div>'+
     (rc.isDue?'<span class="hips-chip">Recheck due</span>':'')+'<span class="hips-card-arrow">→</span>';
+}
+// ----- Workouts-tab "Today" strip: the two daily routines as rings (same look as the FORGE widget) -----
+// Reads only: hips: and posture: days, the posture frequency. Writes nothing. Re-drawn by both cards.
+var TODAY_HIPS='#F0A33A',TODAY_POSTURE='#6B96FF';
+function todayRoutines(){
+  var ds=hipDateStr(),hs=loadHipDay(ds),ps=loadPostureDay(ds),cnt=function(a,n){var k=0;for(var i=0;i<n;i++)if(a&&a[i])k++;return k;};
+  var h={done:!!hs.c,ticks:cnt(hs.d,HIP_DAILY.length),moves:HIP_DAILY.length,sched:true};
+  var p={done:!!ps.c,ticks:cnt(ps.d,POSTURE_DAILY.length),moves:POSTURE_DAILY.length,sched:postureScheduledOn(ds)};
+  return {h:h,p:p};
+}
+function todayWord(r){return r.done?'done':!r.sched?'rest':r.ticks+'/'+r.moves;}
+function todayRingsSVG(h,p){
+  var arc=function(r,rad,col){var c=2*Math.PI*rad,f=r.done?1:r.ticks/r.moves;
+    return '<circle cx="38" cy="38" r="'+rad+'" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="9"/>'+
+      (f>0?'<circle class="today-arc" cx="38" cy="38" r="'+rad+'" fill="none" stroke="'+col+'" stroke-width="9" stroke-linecap="round" stroke-dasharray="'+(c*f).toFixed(1)+' '+c.toFixed(1)+'" transform="rotate(-90 38 38)"'+(!r.sched&&!r.done?' opacity="0.35"':'')+'/>':'');};
+  return '<svg class="today-rings" viewBox="0 0 76 76" aria-hidden="true">'+arc(h,32,TODAY_HIPS)+arc(p,20,TODAY_POSTURE)+'</svg>';
+}
+function renderTodayStrip(){
+  var el=document.getElementById('todayStrip');if(!el)return;
+  var t=todayRoutines(),h=t.h,p=t.p,left=(h.sched&&!h.done?1:0)+(p.sched&&!p.done?1:0);
+  var d=new Date(),days=[],i,names='SMTWTFS',row=function(cls,doneOn,schedOn){var out='';days.forEach(function(x,j){var ds=hipDateStr(x);
+    out+='<span class="today-dot'+(doneOn(ds)?' '+cls:!schedOn(ds)?' off':'')+(j===6?' now':'')+'"></span>';});return out;};
+  d.setDate(d.getDate()-6);for(i=0;i<7;i++){days.push(new Date(d));d.setDate(d.getDate()+1);}
+  var head='<span></span>';days.forEach(function(x){head+='<span style="text-align:center">'+names.charAt(x.getDay())+'</span>';});
+  el.setAttribute('aria-label','Today: Daily Hips '+todayWord(h)+', Daily Posture '+todayWord(p));
+  el.innerHTML=todayRingsSVG(h,p)+'<div class="today-main"><div class="today-kicker">Today</div>'+
+    '<div class="today-title">'+(left?left+' to go':'All done')+'</div>'+
+    '<div class="today-sub"><span class="h">Hips '+todayWord(h)+'</span> · <span class="p">Posture '+todayWord(p)+'</span></div>'+
+    '<div class="today-week" aria-hidden="true">'+head+'<span class="lbl">Hips</span>'+row('h',hipsDoneOn,function(){return true;})+
+    '<span class="lbl">Posture</span>'+row('p',postureDoneOn,postureScheduledOn)+'</div></div>';
 }
 var _postureDraft={};
 function openPosture(){showSection('posture',null);document.querySelectorAll('.nav-btn').forEach(function(b){b.classList.toggle('active',b.textContent.trim()==='Workouts');});_postureDraft={};renderPosture();window.scrollTo(0,0);}

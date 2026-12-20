@@ -1812,6 +1812,52 @@ const tests = {
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   },
+  async t41(b) {
+    console.log('t41 Today strip: rings, counts and the last 7 days of both routines');
+    const { page, ctx, errs } = await fresh(b);
+    const r = await page.evaluate(() => {
+      var ds = hipDateStr(), y = new Date(); y.setDate(y.getDate() - 1); var ys = hipDateStr(y);
+      localStorage.setItem('hips:' + ds, JSON.stringify({ d: [true, true, false, true, true], p: 1 }));
+      localStorage.setItem('hips:' + ys, JSON.stringify({ d: [], c: 1, p: 1 }));
+      localStorage.setItem('posture:' + ds, JSON.stringify({ d: [true, false, true] }));
+      var keys = localStorage.length;
+      renderHipsCard();
+      var el = document.getElementById('todayStrip'), out = {};
+      out.title = el.querySelector('.today-title').textContent;
+      out.sub = el.querySelector('.today-sub').textContent;
+      out.arcs = el.querySelectorAll('.today-arc').length;
+      out.hipsDots = el.querySelectorAll('.today-dot.h').length;
+      out.now = el.querySelectorAll('.today-dot.now').length;
+      out.label = el.getAttribute('aria-label');
+      out.wrote = localStorage.length !== keys;
+      out.before = el.compareDocumentPosition(document.getElementById('hipsCard')) & Node.DOCUMENT_POSITION_FOLLOWING;
+      return out;
+    });
+    ok(r.title === '2 to go', 'two routines to go ' + r.title);
+    ok(/Hips 4\/9/.test(r.sub) && /Posture 2\/7/.test(r.sub), 'moves ticked of each ' + r.sub);
+    ok(r.arcs === 2 && r.hipsDots === 1 && r.now === 2, 'two arcs, yesterday\'s hips dot, today marked in both rows ' + JSON.stringify(r));
+    ok(/Daily Hips 4\/9, Daily Posture 2\/7/.test(r.label), 'spoken summary ' + r.label);
+    ok(!r.wrote && r.before, 'writes nothing and sits above the Daily Hips card');
+    const r2 = await page.evaluate(() => {
+      for (var i = 0; i < POSTURE_DAILY.length; i++) { var st = loadPostureDay(hipDateStr()); if (!st.d[i]) togglePostureItem(i); }
+      var a = document.querySelector('#todayStrip .today-title').textContent;
+      markHipsDoneToday();
+      var el = document.getElementById('todayStrip');
+      return { a: a, b: el.querySelector('.today-title').textContent, sub: el.querySelector('.today-sub').textContent, pDots: el.querySelectorAll('.today-dot.p').length };
+    });
+    ok(r2.a === '1 to go' && r2.b === 'All done' && /Hips done/.test(r2.sub) && /Posture done/.test(r2.sub) && r2.pDots === 1, 'ticks update it live ' + JSON.stringify(r2));
+    const r3 = await page.evaluate(() => {
+      localStorage.setItem('postureFreq', 'maint');
+      var off = null, d = new Date();
+      for (var i = 1; i < 7; i++) { d.setDate(d.getDate() - 1); if (POSTURE_MAINT_DAYS.indexOf(d.getDay()) < 0) { off = 6 - i; break; } }
+      renderTodayStrip();
+      var dots = document.querySelectorAll('#todayStrip .today-dot');
+      return { off: off, cls: off === null ? '' : dots[7 + off].className };
+    });
+    ok(/off/.test(r3.cls), 'a day off the Maintenance schedule is an empty dot ' + JSON.stringify(r3));
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
   async t7(b) {
     console.log('t7 no wake lock support');
     const { page, ctx, errs } = await fresh(b);
