@@ -1,0 +1,8 @@
+{"skill": "73165ebf.07be5ab2", "harness": "1.1", "name": "FORGE Daily Routines",
+ "prompt": "A widget for my FORGE workout app that shows the daily routines, Daily Hips and Daily Posture: done today or how many moves are left, each streak, this week, and when each check is due. Dark cards like activity-ring widgets: rings with a streak, a row of week days, a month calendar.",
+ "look": {"level": 3, "style": "Twin rings", "idea": "Are today's hip and posture routines done", "hero": "two activity rings, hips outside, posture inside, filling with moves ticked", "archetype": "ring", "palette": "near-black, amber, blue", "type": "rounded"},
+ "hosts": ["zvcpzvxngfijqzluwyxc.supabase.co"],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "updates": [{"kind": "poll", "origin": "inferred", "minutes": 30}, {"kind": "clock", "origin": "inferred", "every": 1440}]}

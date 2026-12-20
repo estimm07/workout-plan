@@ -10,8 +10,11 @@ What is not obvious from the code, the PRs or the handoff docs. Written at the e
 - All 3 items in `docs/FORGE_UPPER_POSTURE.md` (upper body and posture) are done and merged: chest and lat stretches in the shared cool-down (PR #45), the Posture Check (PR #46) and the Daily Posture routine (PR #47).
 - Both items in `docs/FORGE_RECOVERY.md` (recovery room) are done: the HydroMassage, sauna and RedZone after Gym workouts (PR #50), and the PolarWave cold plunge on walk and rest days (PR #51).
 - The plan today: Day A 6 lifts, Day B 6, Day C 7, each plus 2 core moves. Daily Hips is 9 moves (about 13 min in Phase 1, 12 min in Phase 2). The training-day cool-down is 4 hip stretches, 2 upper-body stretches, then foam rolling and Child's Pose. Daily Posture is 7 moves (about 6 min), Daily or Maintenance as set by the Posture Check.
-- Tests: `node tests/regression.js` (35 checks, about 1 minute) and `node tests/swaps-timers.js t1 … t40` (feature tests; with no names it runs nothing). Both need Playwright with Chromium and stub the CDN scripts, so they run offline. The full t1–t40 run takes about 4–5 minutes.
+- Tests: `node tests/regression.js` (35 checks, about 1 minute) and `node tests/swaps-timers.js t1 … t41` (feature tests; with no names it runs nothing). Both need Playwright with Chromium and stub the CDN scripts, so they run offline. The full t1–t41 run takes about 4–5 minutes.
 - Before every commit: extract the inline script and run `node --check`, then both suites.
+- Widget status function: `supabase/functions/forge-status/index.ts` (a Supabase Edge Function, deployed by hand from the Supabase dashboard; not served by GitHub Pages). Its summary logic is tested with `node tests/forge-status.mjs` (no network). It is the one file outside the single-`index.html` rule, agreed for the Claude iPhone widget.
+- FORGE widget (built): a Claude app iPhone widget, "FORGE Daily Routines", look-only. Source in `widget/` (`widget.js`, `widget.json`; `replies.json` is a sample status reply for the widget checker, never published). It reads `forge-status`, which must be deployed with Verify JWT off and the `FORGE_USER_ID` secret set before the widget is added (the iPhone refuses a widget whose URL answers 4xx). Changes go through Claude with the iphone-widget-builder skill, not by hand.
+- Today strip (Workouts tab, above the Daily Hips card): the same twin rings as the widget (hips outside, posture inside), "n to go", moves ticked, and the last 7 days of each routine. Read-only; re-drawn by `renderHipsCard` and `renderPostureCard`. Test t41.
 
 ## Ground rules (from the handoff doc, still in force)
 
@@ -44,7 +47,7 @@ What is not obvious from the code, the PRs or the handoff docs. Written at the e
 - One item per PR: start the branch from the latest `main` (after a merge, reset the same branch to `main`), implement, run the checks, check off the box in the handoff doc (`FORGE_HANDOFF.md`, `FORGE_HIP_STRENGTH.md` or `FORGE_UPPER_POSTURE.md`), commit and push, report, then open and merge the PR on request. Merges use a merge commit.
 - Report anything in the spec that had to be interpreted; those calls are recorded under *Decisions* above.
 - When a change makes an older test's hard-coded count or position wrong (for example the number of Daily Hips moves or Day A's length), update that test in the same PR and say so in the report.
-- A new behavior gets a new test. Test names are numbered `t1 … t40` in `tests/swaps-timers.js`.
+- A new behavior gets a new test. Test names are numbered `t1 … t41` in `tests/swaps-timers.js`.
 
 ## Known gaps
 
@@ -60,9 +63,5 @@ What is not obvious from the code, the PRs or the handoff docs. Written at the e
 
 ## Parked ideas
 
-- **FORGE widget for the daily routines** (raised at the end of the posture phase; to talk through once everything else is done). A glanceable widget for both Daily Hips and Daily Posture: done or not today, "Not scheduled today", the streak, and "Recheck due". Open questions:
-  - Where it lives: the phone's home or lock screen, a computer, or a widget-style view inside the app. FORGE is a web app (PWA), and phones mostly don't let web apps put widgets on the home screen, so this decides how it is built.
-  - What it shows, and whether it is look-only or lets you act (open the routine, tick a move, start a timer).
-  - Whether today's workout belongs on it too.
-  - Where it reads its data: the day state is in localStorage (`hips:YYYY-MM-DD`, `posture:YYYY-MM-DD`) and synced to Supabase `user_preferences`, so a widget outside the app would read from Supabase.
-- **Equipment library and swaps** (raised while planning `FORGE_RECOVERY.md`). A "My Equipment" screen with a + button; added equipment shows up as swap options for matching exercises. Tentative plan and open questions: `docs/FORGE_EQUIPMENT_DRAFT.md`. Waiting on Evan's list of what the YMCA has.
+- **Equipment library and swaps** (raised while planning `FORGE_RECOVERY.md`). A "My Equipment" screen with a + button; added equipment shows up as swap options for matching exercises. Tentative plan and open questions: `docs/FORGE_EQUIPMENT_DRAFT.md`. The LeClaire YMCA inventory (everything available, nothing ruled out) is in `docs/YMCA_EQUIPMENT.md`; its *To confirm on a visit* list says what to check, then settle the open questions.
+- **Body composition from the SECA scale** (raised with the YMCA equipment list). FORGE only tracks body weight (`bw:`). The Y's SECA scale gives body fat, muscle mass and hydration; logging those could be a small feature of its own.
