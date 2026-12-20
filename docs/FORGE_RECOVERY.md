@@ -48,7 +48,7 @@ He wants these as **optional add-ons at the end of a workout**, after the cool-d
 
 ## Item 1 — Recovery section after Gym workouts
 
-- [ ] Done
+- [x] Done
 
 In workout mode, after the cool-down, add a **"Recovery (optional)"** section with three rows, in this order:
 
