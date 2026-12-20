@@ -1602,6 +1602,80 @@ const tests = {
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   },
+  async t38(b) {
+    console.log('t38 recovery room after Gym workouts: rows, timers, sheets, ticks, Home hidden, plan view');
+    const { page, ctx, errs } = await fresh(b, [['wsetup:w1:d1', 'gym']]);
+    let r = await page.evaluate(() => {
+      startSession('d1'); endSession();
+      var sec = document.querySelector('.recovery-room'), cd = document.querySelector('.summary-cooldown:not(.recovery-room)');
+      var rows = sec ? sec.querySelectorAll('.rec-row') : [];
+      return { sec: !!sec, after: !!(sec && cd && (cd.compareDocumentPosition(sec) & Node.DOCUMENT_POSITION_FOLLOWING)),
+        names: Array.prototype.map.call(rows, x => x.querySelector('.wu-name').textContent).join('|'),
+        durs: Array.prototype.map.call(rows, x => x.querySelector('.wu-duration').textContent).join('|'),
+        timers: Array.prototype.filter.call(rows, x => x.querySelector('.pt-btn')).length,
+        infos: Array.prototype.filter.call(rows, x => x.querySelector('.hip-info')).length,
+        ticks: Array.prototype.filter.call(rows, x => x.querySelector('.wu-check')).length,
+        title: sec ? sec.querySelector('.summary-cooldown-title').textContent : '' };
+    });
+    ok(r.sec && r.after, 'Gym workout shows the recovery section after the cool-down');
+    ok(r.names === 'HydroMassage Bed|Sauna|RedZone Infrared Sauna', 'three machines in order ' + r.names);
+    ok(r.durs === '10–15 min|10–15 min|15–20 min', 'doses ' + r.durs);
+    ok(r.timers === 3 && r.infos === 3 && r.ticks === 3, 'each row has a timer, an info button and a tick box');
+    ok(/optional/i.test(r.title), 'section is marked optional ' + r.title);
+    ok(await page.evaluate(() => !document.querySelector('.recovery-room [data-rec="polarwave"]') && RECOVERY_AFTER_GYM.indexOf('polarwave') < 0), 'no cold plunge after a workout');
+    // info sheet: title, sections, shared footer
+    await page.click('.recovery-room .rec-row >> nth=0 >> .hip-info');
+    r = await page.evaluate(() => ({ open: document.getElementById('exInfoOverlay').classList.contains('open'), title: document.getElementById('exInfoTitle').textContent, body: document.getElementById('exInfoBody').textContent }));
+    ok(r.open && /HydroMassage Bed/.test(r.title), 'sheet opens with the machine name ' + r.title);
+    ok(/When/.test(r.body) && /How/.test(r.body) && /Skip it if/.test(r.body) && /Stop if/.test(r.body) && /do this first/.test(r.body), 'sheet has When / How / Skip it if / Stop if');
+    ok(/check with your doctor first/.test(r.body) && /posted rules/.test(r.body), 'shared footer on the sheet');
+    await page.evaluate(() => { document.getElementById('exInfoOverlay').classList.remove('open'); });
+    r = await page.evaluate(() => { showRecoveryInfo('sauna'); var a = document.getElementById('exInfoBody').textContent; showRecoveryInfo('redzone'); var t = document.getElementById('exInfoTitle').textContent, c = document.getElementById('exInfoBody').textContent; document.getElementById('exInfoOverlay').classList.remove('open'); return { sauna: /16 oz/.test(a) && /Get out if/.test(a) && /not both/.test(a), redzone: /preset/.test(t) && /red lights/.test(c) }; });
+    ok(r.sauna && r.redzone, 'sauna and RedZone sheet copy');
+    // tick by hand: stored, marked done, untick removes
+    r = await page.evaluate(() => {
+      document.querySelector('.recovery-room [data-rec="sauna"] .wu-check').click();
+      var a = localStorage.getItem('rec:w1:d1'), row = document.querySelector('.recovery-room [data-rec="sauna"]').classList.contains('wu-done');
+      document.querySelector('.recovery-room [data-rec="hydromassage"] .wu-check').click();
+      var both = loadRecovery(1, 'd1').slice().sort().join();
+      document.querySelector('.recovery-room [data-rec="hydromassage"] .wu-check').click();
+      return { a: a, row: row, both: both, after: loadRecovery(1, 'd1').join(), backup: isBackupKey('rec:w1:d1') };
+    });
+    ok(r.a === '["sauna"]' && r.row, 'ticking stores the id and marks the row ' + r.a);
+    ok(r.both === 'hydromassage,sauna' && r.after === 'sauna', 'untick removes only that one');
+    ok(r.backup, 'rec: keys are in backups');
+    // finishing the timer ticks the row
+    await page.evaluate(() => { document.querySelector('.recovery-room [data-rec="redzone"] .pt-btn').click(); phaseTimer.remaining = 1; });
+    ok(await page.evaluate(() => phaseTimer && phaseTimer.phases[0].secs === 900), 'RedZone timer is 15 min');
+    await page.waitForTimeout(1300);
+    ok(await page.evaluate(() => loadRecovery(1, 'd1').indexOf('redzone') >= 0 && document.querySelector('.recovery-room [data-rec="redzone"]').classList.contains('wu-done')), 'finished timer ticks the row');
+    ok(await page.evaluate(() => { document.querySelector('.recovery-room [data-rec="hydromassage"] .pt-btn').click(); var s = phaseTimer.phases[0].secs; stopPhaseTimer(); return s === 600; }), 'HydroMassage timer is 10 min');
+    // survives a reload (second page in the same context, as t37 does)
+    const p2 = await ctx.newPage();
+    await p2.goto(URL); await p2.waitForTimeout(200);
+    ok(await p2.evaluate(() => loadRecovery(1, 'd1').slice().sort().join()) === 'redzone,sauna', 'ticks survive a reload');
+    await p2.close();
+    // not exercises: no muscle map, not logged sets, workout still finishes
+    r = await page.evaluate(() => ({ mm: ['hydromassage', 'sauna', 'redzone'].some(id => MUSCLE_MAP[id] || EX_INFO[id]), ex: session.exercises.some(e => RECOVERY_ROOM[e.id]), sets: Object.keys(localStorage).filter(k => /^wlog:/.test(k) && /hydromassage|sauna|redzone/.test(k)).length }));
+    ok(!r.mm && !r.ex && r.sets === 0, 'recovery is not an exercise (no muscle map, no sets)');
+    // Home workout: no section; a day with ticks keeps showing them after a setup change
+    r = await page.evaluate(() => {
+      closeSession(); localStorage.setItem('wsetup:w1:d3', 'home'); startSession('d3'); endSession();
+      var home = !!document.querySelector('.recovery-room'); closeSession();
+      localStorage.setItem('rec:w1:d3', '["sauna"]'); startSession('d3'); endSession();
+      var kept = !!document.querySelector('.recovery-room [data-rec="sauna"].wu-done'); closeSession();
+      return { home: home, kept: kept };
+    });
+    ok(!r.home, 'Home workout has no recovery section');
+    ok(r.kept, 'a day with recovery ticks still shows them after the setup changes');
+    // plan view: a read-only block after the cool-down on Days A, B and C
+    r = await page.evaluate(() => ['d1', 'd3', 'd5'].map(id => { var p = document.getElementById(id), t = Array.prototype.map.call(p.querySelectorAll('.block-title'), x => x.textContent); var i = t.findIndex(x => /Recovery Room/.test(x)); var blk = i >= 0 ? p.querySelectorAll('.workout-block')[i] : null; return i === t.length - 1 && /Post-Workout/.test(t[i - 1]) && blk.querySelectorAll('.recovery-item').length === 3 && blk.querySelectorAll('.recovery-item .hip-info').length === 3 && !blk.querySelector('.wu-check'); }).join());
+    ok(r === 'true,true,true', 'plan view lists the three machines after Post-Workout on A, B and C ' + r);
+    r = await page.evaluate(() => ['d2', 'd4', 'd6', 'd7'].some(id => /Recovery Room/.test(document.getElementById(id).textContent)));
+    ok(!r, 'rest days have no Recovery Room block');
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
   async t37(b) {
     console.log('t37 Daily Posture routine: seven moves, timers, completion and streak, Maintenance schedule, frequency toggle, cool-down chest stretch');
     const check = JSON.stringify([{ date: '2026-12-10', head: 3, shL: 3, shR: 1, angel: 'fail', knuckles: 'yes', flags: 4 }]);

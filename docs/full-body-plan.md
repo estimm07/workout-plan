@@ -274,6 +274,22 @@ never pinching; stop for arm or hand tingling or numbness, or sharp neck or shou
 - Shoulder press seated with back support.
 - Stop any exercise that causes back discomfort; swap to the Home version or skip the set.
 
+## Recovery room (from `FORGE_RECOVERY.md`)
+
+The gym has a recovery room. These machines are optional and never count toward finishing a workout.
+
+**After a Gym workout, after the cool-down.** In workout mode they show only when the workout is set to
+Gym. The plan view lists them on Days A, B and C.
+
+| Machine | Time | Notes |
+|---|---|---|
+| HydroMassage Bed | 10–15 min | Face-up, clothed. Low to medium pressure on the lower back. Do this before any heat. |
+| Sauna | 10–15 min | Water before and after. Lower bench and 5–10 min the first few times. |
+| RedZone Infrared Sauna | 15–20 min (or the unit's preset) | Runs cooler, so the session is longer. |
+
+One heat option per visit: the sauna or the RedZone, not both. Each machine has a tick box, a timer and
+a *When & how* sheet with when to use it, how, when to skip it and when to stop.
+
 ## Build notes for the app
 
 - Use the row-based plan format (`finalizeRowPlan`) in `index.html`; reuse existing exercise ids where

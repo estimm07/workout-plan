@@ -209,6 +209,10 @@ select::-ms-expand{display:none;}
 .rec-tag.gun{background:rgba(139,92,246,0.10);color:#c4b5fd;border:1px solid rgba(139,92,246,0.22);}
 .rec-tag.ball{background:rgba(251,191,36,0.10);color:#fcd34d;border:1px solid rgba(251,191,36,0.22);}
 .rec-tag.optional{background:rgba(255,255,255,0.04);color:var(--text2);border:1px solid var(--border2);}
+.recovery-room{margin-top:var(--sp-4);}
+.recovery-room-sub{font-size:var(--fs-caption);color:var(--text2);margin-bottom:var(--sp-2);}
+.recovery-item .hip-info{margin-top:2px;padding-left:0;}
+.recovery-footer .info-section-body{font-size:var(--fs-caption);color:var(--text2);}
 .rdc-btn{width:100%;cursor:pointer;margin-bottom:var(--sp-4);transition:border-color 0.15s,color 0.15s;}
 .hips-card{display:flex;align-items:center;gap:var(--sp-3);width:100%;text-align:left;font:inherit;color:var(--text);background:var(--card);border:1px solid var(--border2);border-left:3px solid var(--warning);border-radius:var(--r-lg);padding:var(--sp-4);margin-bottom:var(--sp-5);min-height:44px;cursor:pointer;transition:border-color 0.15s;}
 .hips-card:hover{border-color:var(--warning-border);}
@@ -1405,7 +1409,7 @@ function planItemHTML(day,it){
     });
     return h+'</tbody></table>';
   }
-  if(it.rec){var r=it.rec;return '<div class="recovery-item"><div class="rec-icon">'+ico(r.ico)+'</div><div><div class="rec-name">'+r.name+'</div><div class="rec-detail">'+r.detail+'</div>'+(r.tags||[]).map(function(t){return '<span class="rec-tag '+t[0]+'">'+t[1]+'</span>';}).join('')+'</div></div>';}
+  if(it.rec){var r=it.rec;return '<div class="recovery-item"><div class="rec-icon">'+ico(r.ico)+'</div><div><div class="rec-name">'+r.name+'</div><div class="rec-detail">'+r.detail+'</div>'+(r.info?'<button class="hip-info" onclick="showRecoveryInfo(\''+r.info+'\')">When &amp; how</button>':'')+(r.tags||[]).map(function(t){return '<span class="rec-tag '+t[0]+'">'+t[1]+'</span>';}).join('')+'</div></div>';}
   if(it.note!=null)return '<div class="note-box"'+(it.tone?' style="'+NOTE_TONES[it.tone]+'"':'')+'>'+it.note+'</div>';
   if(it.text!=null)return '<p style="font-size:var(--fs-caption);color:var(--text2);">'+it.text+'</p>';
   if(it.warning!=null)return '<div class="warning-box">'+it.warning+'</div>';
@@ -1566,6 +1570,29 @@ var HIP_COOLDOWN=['couch-stretch-cool','figure-4','hip-90-90-hold','ham-stretch-
 var UPPER_COOLDOWN=[
   {id:'doorway-pec-stretch',info:'doorway-pec-stretch',name:'Doorway Chest Stretch',duration:'30 sec/side',cue:'Forearm on the door frame, elbow at shoulder height. Step through with the same-side foot until you feel the chest stretch. Ribs down, don\'t arch.'},
   {id:'bench-lat-stretch',info:'bench-lat-stretch',name:'Bench Lat Stretch',duration:'30 sec',cue:'Kneel facing the bench, elbows on it, hands together. Sit your hips back toward your heels and let your chest sink.'}];
+// ----- Recovery room (docs/FORGE_RECOVERY.md) -----
+// Optional machines at the gym. Not exercises: no MUSCLE_MAP / EX_INFO entries, never logged as sets.
+// Ticks are stored per workout or rest day in 'rec:w<week>:<day>' = JSON array of ids.
+var RECOVERY_FOOTER='Times are starting points. Follow the gym\'s posted rules and the machine\'s own settings. If you have a heart condition, high or low blood pressure, are on medication that affects either, or have any doubt, check with your doctor first.';
+var RECOVERY_ROOM={
+  hydromassage:{name:'HydroMassage Bed',duration:'10–15 min',mins:10,ico:'activity',cue:'Face-up, clothed. Low to medium pressure on the lower back. Do this before any heat.',sheet:[
+    ['When','After the cool-down, on a workout day. If you\'re also doing heat, do this first.'],
+    ['How','Lie face-up, clothed. Keep the pressure low to medium on your lower back. Aim the stronger settings at your glutes and upper back.'],
+    ['Skip it if','Your back is flaring up and the pressure makes it worse, or you have a fresh injury, bruising or swelling.'],
+    ['Stop if','Anything feels sharp or tingly rather than just firm pressure.']]},
+  sauna:{name:'Sauna',duration:'10–15 min',mins:10,ico:'flame',cue:'Water before and after. Lower bench and 5–10 min the first few times. This or the RedZone, not both.',sheet:[
+    ['When','After the cool-down, on a workout day. One heat option per visit: this or the RedZone, not both.'],
+    ['How','Drink about 16 oz of water before and after. The first few times, sit on the lower bench (it\'s cooler) and stay 5–10 min. Sit with your back supported, or lie down if there\'s room. Shower after.'],
+    ['Skip it if','You\'re sick or have a fever, you\'re dehydrated, or you\'ve had alcohol.'],
+    ['Get out if','You feel lightheaded, dizzy, nauseous, or get a headache. Stand up slowly when you leave.']]},
+  redzone:{name:'RedZone Infrared Sauna',duration:'15–20 min',sheetDur:'15–20 min (or the unit\'s preset)',mins:15,ico:'temperature',cue:'Runs cooler than the sauna, so stay longer. Water before and after. Instead of the sauna, not as well.',sheet:[
+    ['When','After the cool-down, instead of the regular sauna. It runs cooler, so the session is longer.'],
+    ['How','Drink about 16 oz of water before and after. Don\'t stare straight into the red lights. Stand or sit as the booth allows, and let your back relax against the wall.'],
+    ['Skip it if','You\'re sick or have a fever, you\'re dehydrated, or you\'ve had alcohol.'],
+    ['Get out if','You feel lightheaded, dizzy, nauseous, or get a headache.']]}
+};
+// Offered after Gym workouts, in this order: the massage bed first, then heat.
+var RECOVERY_AFTER_GYM=['hydromassage','sauna','redzone'];
 // Baseline from the self-check (before stretching), shown first in the recheck history.
 var HIP_BASELINE={date:'2026-11-29',bend:3,faber:2,note:'Baseline'};
 var HIP_RECHECK_DAYS=14;
@@ -2915,11 +2942,14 @@ Object.assign(EX_INFO,{
     {rec:{ico:'cylinder',name:'Foam Roller',detail:'Quads, glutes, upper back and lats, 30–45 sec each.',tags:[['roll','Roll']]}},
     {rec:{ico:'snowflake',name:'Ice (if needed)',detail:'10–15 min on the lower back only if it feels irritated.',tags:[['ice','Ice']]}},
     {note:'<strong>Back check:</strong> stop any exercise that causes back discomfort. Swap to the Home version or skip the set.',tone:'warning'}]};
+  var ROOM={icon:'post-rec',ico:'temperature',title:'Recovery Room (optional, Gym)',meta:'After the cool-down · pick any or none',items:[
+    {note:'<strong>At the gym, after the cool-down.</strong> The massage bed first, then one heat option: the sauna or the RedZone, not both. Skipping them is fine. Tap <em>When &amp; how</em> for timing and when to skip. The cold plunge is for walk and rest days only: cold right after lifting can cut into what you build from the session.'}
+  ].concat(RECOVERY_AFTER_GYM.map(function(id){var m=RECOVERY_ROOM[id];return {rec:{ico:m.ico,name:m.name+' · '+m.duration,detail:m.cue,info:id}};}))};
   function mainBlock(title,meta,rows){return {icon:'main',ico:'barbell',title:title,meta:meta,items:[
     {note:'Weeks 1–3: 2 sets · Weeks 4–6: 3 sets · Weeks 7–8: 3 heavier sets. Hit the top of the rep range on every set, then add weight.'},
     {table:{head:HEAD,rows:rows}}]};}
   function coreBlock(rs){return {icon:'cool',ico:'stretching',title:'Core Finisher — 8–10 min',meta:rs.map(function(r){return r.name;}).join(' · '),items:[{table:{head:HEAD,rows:rs}}]};}
-  function trainingDay(id,tab,start,title,meta,rows){var core=[].slice.call(arguments,6);return {id:id,tab:tab,start:start,blocks:[PRE,WARM,mainBlock(title,meta,rows),coreBlock(core),POST]};}
+  function trainingDay(id,tab,start,title,meta,rows){var core=[].slice.call(arguments,6);return {id:id,tab:tab,start:start,blocks:[PRE,WARM,mainBlock(title,meta,rows),coreBlock(core),POST,ROOM]};}
   function restDay(id,tab,blocks){return {id:id,tab:tab,start:null,blocks:blocks};}
   var RECOVERY=[{icon:'cardio',ico:'walk',title:'Active Recovery',meta:'20–25 min · pick one',items:[
     {note:'<strong>Your daily walk counts.</strong> 30–60 min with the dogs and family covers your cardio. Once or twice a week, make one walk brisk (breathing harder, can still talk) or add hills.'},
@@ -3513,8 +3543,39 @@ function endSession(){
   if(streakAfter>0){var streakMsgs=['Just getting started — keep showing up','Building the habit — solid work','3 weeks in — you\'re locked in','Halfway there — don\'t stop now','5 weeks strong — this is becoming who you are','6 weeks — the program is working','7 weeks — one more push','8 weeks complete — full program finished'];streakHTML='<div class="summary-streak"><span class="summary-streak-fire">'+ico('flame')+'</span><div><div class="summary-streak-val">WEEK '+streakAfter+' STREAK</div><div class="summary-streak-sub">'+(streakMsgs[streakAfter-1]||'Keep going')+'</div></div></div>';}
   var durHTML='<div class="summary-stat summary-dur-stat" onclick="editSummaryDuration('+session.week+',\''+session.day+'\')"><div class="summary-stat-val" id="summaryDurVal">'+mins+'</div><div class="summary-stat-lbl">Min <span style="font-size:var(--fs-label);color:var(--text2);">✎</span></div></div>';
   var nav=document.getElementById('sessionExNav');if(nav)nav.style.display='none';
-  var body=document.getElementById('sessionBody');if(body)body.innerHTML='<div class="session-summary"><div class="summary-title">Workout <span>complete ✓</span></div><div class="summary-stats"><div class="summary-stat"><div class="summary-stat-val">'+Math.round(totalVol).toLocaleString()+'</div><div class="summary-stat-lbl">Total lbs</div></div><div class="summary-stat"><div class="summary-stat-val">'+setsDone+'</div><div class="summary-stat-lbl">Sets Done</div></div><div class="summary-stat"><div class="summary-stat-val">'+session.exercises.length+'</div><div class="summary-stat-lbl">Exercises</div></div>'+durHTML+'</div>'+streakHTML+prsHTML+coolHTML+'<div class="summary-note"><label class="summary-note-lbl" for="summaryNote">Notes (optional)</label><textarea class="log-note-input" id="summaryNote" maxlength="2000" rows="3" placeholder="How did it go? Anything to remember next time?" oninput="saveNote('+session.week+',\''+session.day+'\',this.value,false)" onchange="saveNote('+session.week+',\''+session.day+'\',this.value)">'+_exVidEscAttr(loadNote(session.week,session.day))+'</textarea></div><button class="summary-done-btn btn btn-primary" onclick="closeSession()">Done</button></div>';
+  var body=document.getElementById('sessionBody');if(body)body.innerHTML='<div class="session-summary"><div class="summary-title">Workout <span>complete ✓</span></div><div class="summary-stats"><div class="summary-stat"><div class="summary-stat-val">'+Math.round(totalVol).toLocaleString()+'</div><div class="summary-stat-lbl">Total lbs</div></div><div class="summary-stat"><div class="summary-stat-val">'+setsDone+'</div><div class="summary-stat-lbl">Sets Done</div></div><div class="summary-stat"><div class="summary-stat-val">'+session.exercises.length+'</div><div class="summary-stat-lbl">Exercises</div></div>'+durHTML+'</div>'+streakHTML+prsHTML+coolHTML+recoverySectionHTML(session.week,session.day)+'<div class="summary-note"><label class="summary-note-lbl" for="summaryNote">Notes (optional)</label><textarea class="log-note-input" id="summaryNote" maxlength="2000" rows="3" placeholder="How did it go? Anything to remember next time?" oninput="saveNote('+session.week+',\''+session.day+'\',this.value,false)" onchange="saveNote('+session.week+',\''+session.day+'\',this.value)">'+_exVidEscAttr(loadNote(session.week,session.day))+'</textarea></div><button class="summary-done-btn btn btn-primary" onclick="closeSession()">Done</button></div>';
   updateDayPillStates();renderStreakBanner();
+}
+function recKey(w,day){return 'rec:w'+w+':'+day;}
+function loadRecovery(w,day){try{var v=JSON.parse(localStorage.getItem(recKey(w,day))||'[]');return Array.isArray(v)?v:[];}catch(e){return [];}}
+function setRecoveryDone(w,day,id,on){
+  var k=recKey(w,day),l=loadRecovery(w,day).filter(function(x){return x!==id;});if(on)l.push(id);
+  var v=JSON.stringify(l);try{if(l.length)localStorage.setItem(k,v);else localStorage.removeItem(k);}catch(e){}
+  pushPrefToSupabase(k,v);
+}
+function paintRecoveryRow(id,done){var row=document.querySelector('[data-rec="'+id+'"]');if(!row)return;row.classList.toggle('wu-done',done);var c=row.querySelector('.wu-check');if(c){c.classList.toggle('done',done);c.setAttribute('aria-pressed',done?'true':'false');}}
+function toggleRecovery(w,day,id){var on=loadRecovery(w,day).indexOf(id)<0;setRecoveryDone(w,day,id,on);paintRecoveryRow(id,on);}
+// A single countdown; the machines have their own timers too, so the row can also be ticked by hand.
+function startRecoveryTimer(w,day,id){var m=RECOVERY_ROOM[id];if(!m)return;
+  startPhaseTimer('rec-'+id,[{label:'Session',secs:m.mins*60}],function(){setRecoveryDone(w,day,id,true);paintRecoveryRow(id,true);});}
+function recoveryRowHTML(id,w,day){
+  var m=RECOVERY_ROOM[id],done=loadRecovery(w,day).indexOf(id)>=0,key='rec-'+id;
+  return '<div class="wu-row rec-row'+(done?' wu-done':'')+'" data-timer-key="'+key+'" data-rec="'+id+'"><button class="wu-check'+(done?' done':'')+'" onclick="toggleRecovery('+w+',\''+day+'\',\''+id+'\')" aria-label="Mark '+m.name+' done" aria-pressed="'+(done?'true':'false')+'">✓</button>'+
+    '<div class="wu-content"><div class="wu-name">'+m.name+'</div><div class="wu-cue">'+m.cue+'</div><div class="hip-links"><button class="hip-info" onclick="showRecoveryInfo(\''+id+'\')">When &amp; how</button></div><div class="pt-display"></div></div>'+
+    '<div class="wu-right"><div class="wu-duration">'+m.duration+'</div><button class="wu-timer-btn pt-btn" onclick="startRecoveryTimer('+w+',\''+day+'\',\''+id+'\')">'+(phaseTimerRunning(key)?'Stop':'Start')+'</button></div></div>';
+}
+// Shown after the cool-down when the workout's setup is Gym, or when the day already has recovery ticks.
+function recoverySectionHTML(w,day){
+  var ids=RECOVERY_AFTER_GYM,had=loadRecovery(w,day).some(function(x){return ids.indexOf(x)>=0;});
+  if(setupFor(w,day)!=='gym'&&!had)return '';
+  return '<div class="summary-cooldown recovery-room"><div class="summary-cooldown-title">'+ico('temperature')+' Recovery room (optional)</div><div class="recovery-room-sub">At the gym. Pick any or none; it never affects finishing the workout.</div>'+ids.map(function(id){return recoveryRowHTML(id,w,day);}).join('')+'</div>';
+}
+function showRecoveryInfo(id){
+  var m=RECOVERY_ROOM[id],overlay=document.getElementById('exInfoOverlay'),titleEl=document.getElementById('exInfoTitle'),bodyEl=document.getElementById('exInfoBody');if(!m||!overlay||!titleEl||!bodyEl)return;
+  titleEl.textContent=m.name+' · '+(m.sheetDur||m.duration);
+  bodyEl.innerHTML=m.sheet.map(function(s){return '<div class="info-section"><div class="info-section-label">'+s[0]+'</div><div class="info-section-body">'+s[1]+'</div></div>';}).join('')+
+    '<div class="info-section recovery-footer"><div class="info-section-body">'+RECOVERY_FOOTER+'</div></div>';
+  overlay.classList.add('open');
 }
 function startCooldownTimer(i){var c=cooldownList(session.day)[i];var ph=c&&cooldownPhases(c);if(!ph)return;
   startPhaseTimer('cd-'+i,ph,function(){var row=document.querySelector('[data-timer-key="cd-'+i+'"]');if(row)row.classList.add('cd-done');checkCooldownHips();if(c.id)postureTickFromCooldown(c.id);});}
@@ -3580,7 +3641,7 @@ function forceSyncNow(){
   setSyncStatus('hourglass','Syncing...','Pushing all your data to the cloud. This may take a moment.');localStorage.removeItem('supa_migrated');
   var sets=[];allLogKeys().forEach(function(k){try{var val=JSON.parse(localStorage.getItem(k)||'{}');var p=k.replace('wlog:','').split(':');if(p.length<4)return;sets.push({user_id:currentUser.id,week:parseInt(p[0].replace('w',''),10),day:p[1],exercise_id:p[2],set_index:parseInt(p[3].replace('s',''),10),weight:val.weight||'',reps:val.reps||'',done:val.done||false,rpe:val.rpe||'',ts:val.ts||Date.now()});}catch(e){}});
   var bwEntries=[];allBWKeys().forEach(function(k){var val=loadBW(k.replace('bw:',''));if(val)bwEntries.push({user_id:currentUser.id,date:k.replace('bw:',''),value:val});});
-  var prefKeys=['appTheme','appThemeCustom','planTimeline','hasKettlebells','lastSetup','hipChecks','hasHipHook','hipHookSecs','hipsPhase','postureChecks','postureFreq','postureFreqManual'];try{for(var ki=0;ki<localStorage.length;ki++){var kk=localStorage.key(ki);if(kk&&(kk.indexOf('wdur:')==0||kk.indexOf('wnote:')==0||kk.indexOf('wsetup:')==0||kk.indexOf('hips:')==0||kk.indexOf('posture:')==0||kk.indexOf('swap:')==0||kk.indexOf('wswap:')==0))prefKeys.push(kk);}}catch(e){}
+  var prefKeys=['appTheme','appThemeCustom','planTimeline','hasKettlebells','lastSetup','hipChecks','hasHipHook','hipHookSecs','hipsPhase','postureChecks','postureFreq','postureFreqManual'];try{for(var ki=0;ki<localStorage.length;ki++){var kk=localStorage.key(ki);if(kk&&(kk.indexOf('wdur:')==0||kk.indexOf('wnote:')==0||kk.indexOf('wsetup:')==0||kk.indexOf('hips:')==0||kk.indexOf('posture:')==0||kk.indexOf('swap:')==0||kk.indexOf('wswap:')==0||kk.indexOf('rec:')==0))prefKeys.push(kk);}}catch(e){}
   var prefs=[];prefKeys.forEach(function(k){var v=localStorage.getItem(k);if(v)prefs.push({user_id:currentUser.id,key:k,value:v});});
   var videoMap=loadVideos();var videos=[];Object.keys(videoMap).forEach(function(name){var rec=videoMap[name];if(rec&&rec.url)videos.push({user_id:currentUser.id,exercise_name:name,video_url:rec.url,updated_at:rec.updated_at||new Date().toISOString()});});
   var done=0;var total=(sets.length?1:0)+(bwEntries.length?1:0)+(prefs.length?1:0)+(videos.length?1:0)||1;var hadError=false;
@@ -3597,7 +3658,7 @@ function forcePullNow(){
 }
 // ===== BACKUP / RESTORE =====
 // Only FORGE's own keys are exported or restored (never Supabase login tokens).
-var BACKUP_PREFIXES=['wlog:','wdur:','wnote:','wsetup:','rdc:','bw:','hips:','posture:','swap:','wswap:'];
+var BACKUP_PREFIXES=['wlog:','wdur:','wnote:','wsetup:','rdc:','bw:','hips:','posture:','swap:','wswap:','rec:'];
 var BACKUP_EXACT_KEYS=['appTheme','appThemeCustom','recoveryMode','planTimeline','hasKettlebells','lastSetup','hipChecks','hasHipHook','hipHookSecs','postureChecks','postureFreq','postureFreqManual',VIDEOS_KEY];
 function isBackupKey(k){
   if(typeof k!=='string')return false;
@@ -3761,7 +3822,7 @@ function migrateLocalToSupabase(cb){
   if(!currentUser)return cb&&cb();var migrated=localStorage.getItem('supa_migrated');if(migrated){return cb&&cb();}showSyncIndicator('↑ migrating data...');
   var sets=[];allLogKeys().forEach(function(k){try{var val=JSON.parse(localStorage.getItem(k)||'{}');var p=k.replace('wlog:','').split(':');if(p.length<4)return;sets.push({user_id:currentUser.id,week:parseInt(p[0].replace('w',''),10),day:p[1],exercise_id:p[2],set_index:parseInt(p[3].replace('s',''),10),weight:val.weight||'',reps:val.reps||'',done:val.done||false,rpe:val.rpe||'',ts:val.ts||Date.now()});}catch(e){}});
   var bwEntries=[];allBWKeys().forEach(function(k){var val=loadBW(k.replace('bw:',''));if(val)bwEntries.push({user_id:currentUser.id,date:k.replace('bw:',''),value:val});});
-  var prefKeys=['appTheme','appThemeCustom','planTimeline','hasKettlebells','lastSetup','hipChecks','hasHipHook','hipHookSecs','hipsPhase','postureChecks','postureFreq','postureFreqManual'];try{for(var ki=0;ki<localStorage.length;ki++){var kk=localStorage.key(ki);if(kk&&(kk.indexOf('wdur:')==0||kk.indexOf('wnote:')==0||kk.indexOf('wsetup:')==0||kk.indexOf('hips:')==0||kk.indexOf('posture:')==0||kk.indexOf('swap:')==0||kk.indexOf('wswap:')==0))prefKeys.push(kk);}}catch(e){}
+  var prefKeys=['appTheme','appThemeCustom','planTimeline','hasKettlebells','lastSetup','hipChecks','hasHipHook','hipHookSecs','hipsPhase','postureChecks','postureFreq','postureFreqManual'];try{for(var ki=0;ki<localStorage.length;ki++){var kk=localStorage.key(ki);if(kk&&(kk.indexOf('wdur:')==0||kk.indexOf('wnote:')==0||kk.indexOf('wsetup:')==0||kk.indexOf('hips:')==0||kk.indexOf('posture:')==0||kk.indexOf('swap:')==0||kk.indexOf('wswap:')==0||kk.indexOf('rec:')==0))prefKeys.push(kk);}}catch(e){}
   var prefs=[];prefKeys.forEach(function(k){var v=localStorage.getItem(k);if(v)prefs.push({user_id:currentUser.id,key:k,value:v});});
   var videoMap=loadVideos();var videos=[];Object.keys(videoMap).forEach(function(name){var rec=videoMap[name];if(rec&&rec.url)videos.push({user_id:currentUser.id,exercise_name:name,video_url:rec.url,updated_at:rec.updated_at||new Date().toISOString()});});
   var done=0;var total=(sets.length?1:0)+(bwEntries.length?1:0)+(prefs.length?1:0)+(videos.length?1:0)||1;
