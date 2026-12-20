@@ -102,11 +102,11 @@ widget = {
   render(ctx) {
     const f = ctx.family, h = routine(ctx, "hips"), p = routine(ctx, "posture"), W = ctx.width - 40, card = { ...root, spacing: 0, align: "leading" };
     if (f === "small") {
-      const due = [h, p].filter(r => r.sched && !r.done).length, frac = r => (r.done ? "done" : !r.sched ? "rest" : r.ticks + "/" + r.moves);
+      const open = [h, p].filter(r => r.sched && !r.done), due = open.length, frac = r => (r.done ? "done" : !r.sched ? "rest" : r.ticks + "/" + r.moves);
       return VStack(card, HStack({ maxWidth: "infinity", frameAlign: "leading" }, rings(h, p, 72)), Spacer({ minLength: 4 }),
         VStack({ align: "leading", spacing: 6, maxWidth: "infinity", frameAlign: "leading" },
           t(!h.known ? "–" : due ? due + " to go" : "All done", 20, "bold", { contentTransition: "numericText" }),
-          second(h.known ? frac(h) + " · " + frac(p) + " moves" : "No data yet", 15, { minScale: 0.9, label: "Hips " + frac(h) + ", Posture " + frac(p) })));
+          second(h.known ? (open.length === 2 ? frac(h) + " · " + frac(p) + " moves" : open.length === 1 ? open[0].name + " " + frac(open[0]) + " moves" : "Hips + Posture") : "No data yet", 15, { minScale: 0.9, label: "Hips " + frac(h) + ", Posture " + frac(p) })));
     }
     const top = d => HStack({ spacing: 16, align: "center" }, rings(h, p, d), VStack({ spacing: 12, align: "leading", maxWidth: "infinity" }, pair(h), pair(p)));
     if (f === "medium") return ZStack({ ...card, align: "topTrailing" }, HStack({ ...FULL, frameAlign: "leading" }, top(118)), round("arrow-clockwise", "Refresh", "refresh", undefined, { frameAlign: "topTrailing" }));
