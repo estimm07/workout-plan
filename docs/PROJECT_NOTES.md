@@ -1,6 +1,6 @@
 # FORGE project notes
 
-What is not obvious from the code, the PRs or the handoff docs. Written at the end of the first handoff (`FORGE_HANDOFF.md`, items 1–24 and the follow-ups, PRs #12–#38), updated after the hip strength phase (`FORGE_HIP_STRENGTH.md`, PRs #40–#43) and after the upper-body and posture phase (`FORGE_UPPER_POSTURE.md`, PRs #45–#47).
+What is not obvious from the code, the PRs or the handoff docs. Written at the end of the first handoff (`FORGE_HANDOFF.md`, items 1–24 and the follow-ups, PRs #12–#38), updated after the hip strength phase (`FORGE_HIP_STRENGTH.md`, PRs #40–#43) after the upper-body and posture phase (`FORGE_UPPER_POSTURE.md`, PRs #45–#47) and after the recovery room phase (`FORGE_RECOVERY.md`, PRs #50–#51).
 
 ## State
 
@@ -8,8 +8,9 @@ What is not obvious from the code, the PRs or the handoff docs. Written at the e
 - All 3 items in `docs/FORGE_HIP_STRENGTH.md` (hip strength phase) are done and merged: the Daily Hips strength finish (PR #40), hip slots on Day A and Day C with a new `Hips` muscle group (PR #41), and Hip Phase 2 gated by the recheck (PR #42).
 - Follow-up: plan-view set boxes log reps for bodyweight lifts and seconds for holds instead of always lbs (PR #43).
 - All 3 items in `docs/FORGE_UPPER_POSTURE.md` (upper body and posture) are done and merged: chest and lat stretches in the shared cool-down (PR #45), the Posture Check (PR #46) and the Daily Posture routine (PR #47).
+- Both items in `docs/FORGE_RECOVERY.md` (recovery room) are done: the HydroMassage, sauna and RedZone after Gym workouts (PR #50), and the PolarWave cold plunge on walk and rest days (PR #51).
 - The plan today: Day A 6 lifts, Day B 6, Day C 7, each plus 2 core moves. Daily Hips is 9 moves (about 13 min in Phase 1, 12 min in Phase 2). The training-day cool-down is 4 hip stretches, 2 upper-body stretches, then foam rolling and Child's Pose. Daily Posture is 7 moves (about 6 min), Daily or Maintenance as set by the Posture Check.
-- Tests: `node tests/regression.js` (35 checks, about 1 minute) and `node tests/swaps-timers.js t1 … t37` (feature tests; with no names it runs nothing). Both need Playwright with Chromium and stub the CDN scripts, so they run offline. The full t1–t37 run takes about 4–5 minutes.
+- Tests: `node tests/regression.js` (35 checks, about 1 minute) and `node tests/swaps-timers.js t1 … t39` (feature tests; with no names it runs nothing). Both need Playwright with Chromium and stub the CDN scripts, so they run offline. The full t1–t39 run takes about 4–5 minutes.
 - Before every commit: extract the inline script and run `node --check`, then both suites.
 
 ## Ground rules (from the handoff doc, still in force)
@@ -36,12 +37,14 @@ What is not obvious from the code, the PRs or the handoff docs. Written at the e
 - **Posture Check (posture item 2):** the shoulder test counts as one test, so a check flags 0–4. A hand-set frequency is stored as `postureFreqManual` = `'1'` (next to `postureFreq`); the next check then asks with `askConfirm`, "Keep" leaves it set by hand, "Switch" hands it back to the checks. The wall angel grades are defined in its info sheet (pass: wrists and elbows stay on the wall to the "Y"; partial: they come off partway; fail: they can't touch in the "W", or the low back arches). "Due" counts from the newest check by date, not the last stored, so the `hipRecheckDue` gap isn't repeated.
 - **Daily Posture routine (posture item 3):** the face-pull row is `band-face-pull` with `info:'face-pull'`, so it reuses the lift's EX_INFO and muscle group without being tied to the lift. The safety copy is added when a sheet opens from the routine (`showPostureInfo`, via an optional info handler on `hipRowHTML`), so the face-pull lift's own sheet is unchanged. Maintenance days are a fixed Tue/Thu/Sat (`POSTURE_MAINT_DAYS`): the app has no weekday schedule. Past days are judged by the current frequency. The cool-down chest stretch ticks the routine's chest stretch on any frequency. Before the first check the routine behaves as Daily. Unticking a move undoes the day (unlike Daily Hips, which keeps `c` once set, because hips can also be completed by the cool-down or the morning reset). `POSTURE_DAILY` is append-only, like `HIP_DAILY`. Chin tucks are under Back (there is no Neck group).
 
+- **Recovery room (recovery items 1–2):** the UI says "Recovery room", not "Recovery", because the app already has a Recovery Mode (back flare-ups, key `recoveryMode`). Ticks live in `rec:w<week>:<day>` (JSON array of ids) for both training and rest days; they are prefs (synced, in Sync Now and backups), never sets, and have no `MUSCLE_MAP` / `EX_INFO` entries. After a workout the section sits on the summary screen after the cool-down (no extra summary line), shows when `setupFor` is Gym, and keeps showing on a day that already has ticks. The cold plunge (`RECOVERY_REST_DAY`) is only ever a rest-day block (`restDay` appends it to d2, d4, d6, d7). Plan panels aren't redrawn on every week change, so rest-day rows carry `data-rec-week="active"`, read `getActiveWeek()` when tapped, and are repainted by `paintRestRecovery` from `updateDayPillStates`. Rows and timers are keyed by day (`rec-<day>-<id>`) because every day panel is in the DOM at once. A recovery timer finishing ticks the row; rows can also be ticked by hand.
+
 ## How the work was run
 
 - One item per PR: start the branch from the latest `main` (after a merge, reset the same branch to `main`), implement, run the checks, check off the box in the handoff doc (`FORGE_HANDOFF.md`, `FORGE_HIP_STRENGTH.md` or `FORGE_UPPER_POSTURE.md`), commit and push, report, then open and merge the PR on request. Merges use a merge commit.
 - Report anything in the spec that had to be interpreted; those calls are recorded under *Decisions* above.
 - When a change makes an older test's hard-coded count or position wrong (for example the number of Daily Hips moves or Day A's length), update that test in the same PR and say so in the report.
-- A new behavior gets a new test. Test names are numbered `t1 … t37` in `tests/swaps-timers.js`.
+- A new behavior gets a new test. Test names are numbered `t1 … t39` in `tests/swaps-timers.js`.
 
 ## Known gaps
 

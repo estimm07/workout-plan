@@ -1409,6 +1409,7 @@ function planItemHTML(day,it){
     });
     return h+'</tbody></table>';
   }
+  if(it.recRow)return recoveryRowHTML(it.recRow,'active',day.id);
   if(it.rec){var r=it.rec;return '<div class="recovery-item"><div class="rec-icon">'+ico(r.ico)+'</div><div><div class="rec-name">'+r.name+'</div><div class="rec-detail">'+r.detail+'</div>'+(r.info?'<button class="hip-info" onclick="showRecoveryInfo(\''+r.info+'\')">When &amp; how</button>':'')+(r.tags||[]).map(function(t){return '<span class="rec-tag '+t[0]+'">'+t[1]+'</span>';}).join('')+'</div></div>';}
   if(it.note!=null)return '<div class="note-box"'+(it.tone?' style="'+NOTE_TONES[it.tone]+'"':'')+'>'+it.note+'</div>';
   if(it.text!=null)return '<p style="font-size:var(--fs-caption);color:var(--text2);">'+it.text+'</p>';
@@ -1589,8 +1590,16 @@ var RECOVERY_ROOM={
     ['When','After the cool-down, instead of the regular sauna. It runs cooler, so the session is longer.'],
     ['How','Drink about 16 oz of water before and after. Don\'t stare straight into the red lights. Stand or sit as the booth allows, and let your back relax against the wall.'],
     ['Skip it if','You\'re sick or have a fever, you\'re dehydrated, or you\'ve had alcohol.'],
-    ['Get out if','You feel lightheaded, dizzy, nauseous, or get a headache.']]}
+    ['Get out if','You feel lightheaded, dizzy, nauseous, or get a headache.']]},
+  // Walk and rest days only (never after a workout): cold right after lifting can blunt the gains from it.
+  polarwave:{name:'PolarWave Cold Plunge',duration:'3–5 min',sheetDur:'3–5 min (2–3 min the first few times)',mins:3,ico:'snowflake',cue:'Walk or rest days only, never within about 6 hours after lifting. 2–3 min the first few times. Stay clothed, breathe slowly.',sheet:[
+    ['When','Walk or rest days only. Not within about 6 hours after lifting. Cold right after training can cut into the muscle and strength you build from it.'],
+    ['How','Stay clothed. Breathe slowly and steadily; the first 30 seconds are the hardest. Afterwards, warm up with an easy walk. A sauna afterwards is fine on these days.'],
+    ['Skip it if','You have Raynaud\'s, a heart condition, high blood pressure, or a cold allergy (hives from cold).'],
+    ['Stop if','You feel numbness, sharp pain, or shivering you can\'t control.']]}
 };
+// Offered on the Full Body rest days (walk / optional / rest), in the plan view.
+var RECOVERY_REST_DAY=['polarwave'];
 // Offered after Gym workouts, in this order: the massage bed first, then heat.
 var RECOVERY_AFTER_GYM=['hydromassage','sauna','redzone'];
 // Baseline from the self-check (before stretching), shown first in the recheck history.
@@ -2049,7 +2058,7 @@ function isDayComplete(week,day){
   return (doneCt/total)>=0.5;
 }
 function updateDayPillStates(){
-  var week=getActiveWeek();
+  var week=getActiveWeek();try{paintRestRecovery();}catch(e){}
   document.querySelectorAll('.week-tab').forEach(function(btn){
     var day=btn.getAttribute('data-day') || ((btn.getAttribute('onclick')||'').match(/'([^']+)'/)||[])[1];
     var done=isDayComplete(week,day);
@@ -2950,7 +2959,8 @@ Object.assign(EX_INFO,{
     {table:{head:HEAD,rows:rows}}]};}
   function coreBlock(rs){return {icon:'cool',ico:'stretching',title:'Core Finisher — 8–10 min',meta:rs.map(function(r){return r.name;}).join(' · '),items:[{table:{head:HEAD,rows:rs}}]};}
   function trainingDay(id,tab,start,title,meta,rows){var core=[].slice.call(arguments,6);return {id:id,tab:tab,start:start,blocks:[PRE,WARM,mainBlock(title,meta,rows),coreBlock(core),POST,ROOM]};}
-  function restDay(id,tab,blocks){return {id:id,tab:tab,start:null,blocks:blocks};}
+  var COLD={icon:'cool',ico:'snowflake',title:'Cold Plunge (optional, at the Y)',meta:'3–5 min · walk and rest days only',items:RECOVERY_REST_DAY.map(function(id){return {recRow:id};})};
+  function restDay(id,tab,blocks){return {id:id,tab:tab,start:null,blocks:blocks.concat([COLD])};}
   var RECOVERY=[{icon:'cardio',ico:'walk',title:'Active Recovery',meta:'20–25 min · pick one',items:[
     {note:'<strong>Your daily walk counts.</strong> 30–60 min with the dogs and family covers your cardio. Once or twice a week, make one walk brisk (breathing harder, can still talk) or add hills.'},
     {note:'<strong>Or incline walk:</strong> 20–25 min at 3–5% grade, easy pace.'},
@@ -3553,16 +3563,19 @@ function setRecoveryDone(w,day,id,on){
   var v=JSON.stringify(l);try{if(l.length)localStorage.setItem(k,v);else localStorage.removeItem(k);}catch(e){}
   pushPrefToSupabase(k,v);
 }
-function paintRecoveryRow(id,done){var row=document.querySelector('[data-rec="'+id+'"]');if(!row)return;row.classList.toggle('wu-done',done);var c=row.querySelector('.wu-check');if(c){c.classList.toggle('done',done);c.setAttribute('aria-pressed',done?'true':'false');}}
-function toggleRecovery(w,day,id){var on=loadRecovery(w,day).indexOf(id)<0;setRecoveryDone(w,day,id,on);paintRecoveryRow(id,on);}
+function paintRecoveryRow(day,id,done){var row=document.querySelector('[data-rec="'+id+'"][data-rec-day="'+day+'"]');if(!row)return;row.classList.toggle('wu-done',done);var c=row.querySelector('.wu-check');if(c){c.classList.toggle('done',done);c.setAttribute('aria-pressed',done?'true':'false');}}
+function recWeek(w){return w==='active'?getActiveWeek():w;}
+function toggleRecovery(w,day,id){w=recWeek(w);var on=loadRecovery(w,day).indexOf(id)<0;setRecoveryDone(w,day,id,on);paintRecoveryRow(day,id,on);}
+// Rest-day rows in the plan view aren't redrawn when the week changes, so repaint their ticks for the active week.
+function paintRestRecovery(){var w=getActiveWeek();document.querySelectorAll('[data-rec-week="active"]').forEach(function(row){var day=row.getAttribute('data-rec-day'),id=row.getAttribute('data-rec');paintRecoveryRow(day,id,loadRecovery(w,day).indexOf(id)>=0);});}
 // A single countdown; the machines have their own timers too, so the row can also be ticked by hand.
-function startRecoveryTimer(w,day,id){var m=RECOVERY_ROOM[id];if(!m)return;
-  startPhaseTimer('rec-'+id,[{label:'Session',secs:m.mins*60}],function(){setRecoveryDone(w,day,id,true);paintRecoveryRow(id,true);});}
+function startRecoveryTimer(w,day,id){var m=RECOVERY_ROOM[id];if(!m)return;w=recWeek(w);
+  startPhaseTimer('rec-'+day+'-'+id,[{label:'Session',secs:m.mins*60}],function(){setRecoveryDone(w,day,id,true);paintRecoveryRow(day,id,true);});}
 function recoveryRowHTML(id,w,day){
-  var m=RECOVERY_ROOM[id],done=loadRecovery(w,day).indexOf(id)>=0,key='rec-'+id;
-  return '<div class="wu-row rec-row'+(done?' wu-done':'')+'" data-timer-key="'+key+'" data-rec="'+id+'"><button class="wu-check'+(done?' done':'')+'" onclick="toggleRecovery('+w+',\''+day+'\',\''+id+'\')" aria-label="Mark '+m.name+' done" aria-pressed="'+(done?'true':'false')+'">✓</button>'+
+  var m=RECOVERY_ROOM[id],wa=w==='active'?'\'active\'':w,done=loadRecovery(recWeek(w),day).indexOf(id)>=0,key='rec-'+day+'-'+id;
+  return '<div class="wu-row rec-row'+(done?' wu-done':'')+'" data-timer-key="'+key+'" data-rec="'+id+'" data-rec-day="'+day+'"'+(w==='active'?' data-rec-week="active"':'')+'><button class="wu-check'+(done?' done':'')+'" onclick="toggleRecovery('+wa+',\''+day+'\',\''+id+'\')" aria-label="Mark '+m.name+' done" aria-pressed="'+(done?'true':'false')+'">✓</button>'+
     '<div class="wu-content"><div class="wu-name">'+m.name+'</div><div class="wu-cue">'+m.cue+'</div><div class="hip-links"><button class="hip-info" onclick="showRecoveryInfo(\''+id+'\')">When &amp; how</button></div><div class="pt-display"></div></div>'+
-    '<div class="wu-right"><div class="wu-duration">'+m.duration+'</div><button class="wu-timer-btn pt-btn" onclick="startRecoveryTimer('+w+',\''+day+'\',\''+id+'\')">'+(phaseTimerRunning(key)?'Stop':'Start')+'</button></div></div>';
+    '<div class="wu-right"><div class="wu-duration">'+m.duration+'</div><button class="wu-timer-btn pt-btn" onclick="startRecoveryTimer('+wa+',\''+day+'\',\''+id+'\')">'+(phaseTimerRunning(key)?'Stop':'Start')+'</button></div></div>';
 }
 // Shown after the cool-down when the workout's setup is Gym, or when the day already has recovery ticks.
 function recoverySectionHTML(w,day){
