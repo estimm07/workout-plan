@@ -1,5 +1,6 @@
 // FORGE status for the Claude iPhone widget: a public, read-only summary of Daily Hips and Daily Posture.
 //
+// Deployed 2026-12-20 to project zvcpzvxngfijqzluwyxc (Verify JWT off, FORGE_USER_ID set in Edge Functions > Secrets).
 // Deploy (Supabase dashboard): Edge Functions > Deploy a new function > name it "forge-status", paste this
 // file, and turn OFF "Verify JWT" so the widget can call it with no key. Then Project Settings > Edge Functions
 // > Secrets: add FORGE_USER_ID = your user id (Authentication > Users). SUPABASE_URL and
