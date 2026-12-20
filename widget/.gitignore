@@ -1,0 +1,8 @@
+# Checker output: rebuilt by check.mjs on each run
+*.svg
+index.html
+preview.json
+start.js
+kept/
+review.json
+.rounds.json

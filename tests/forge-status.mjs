@@ -7,7 +7,7 @@ const now = new Date('2026-12-20T15:00:00Z');
 const rows = [
   { key: 'hips:2026-12-20', value: J({ d: [true, true, false, true], p: 1 }) },
   { key: 'hips:2026-12-19', value: J({ d: [true, true, true, true, true, true, true, false, false], c: 1, k: 1, p: 1 }) },
-  { key: 'hips:2026-09-01', value: J({ d: [true], c: 1 }) },
+  { key: 'hips:2025-09-01', value: J({ d: [true], c: 1 }) },
   { key: 'posture:2026-12-20', value: J({ d: [true, null, null, null, null, null, true] }) },
   { key: 'posture:2026-12-19', value: J({ d: [true, true, true, true, true, true, true], c: 1 }) },
   { key: 'posture:bad', value: '{}' },
