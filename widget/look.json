@@ -1,0 +1,12 @@
+{"level": 3, "use": "personal",
+ "core": "Daily Hips and Daily Posture: done today or how many moves left, each streak, this week's days, not-scheduled days, recheck due",
+ "asked": "dark cards like activity-ring widgets: a big number with a row of week days, rings with a streak header and DONE, a month calendar of done days",
+ "theme": false,
+ "build": "pushups",
+ "things": ["activity rings", "week day row", "month calendar", "foam roller", "resistance band", "streak flame"],
+ "ideas": [
+  {"name": "Twin rings", "body": "two thick rings side by side on near-black: hips amber, posture blue, track at 18% ink", "holds": "ring fill = moves ticked of 9 or 7, check in the center when done, streak days under each ring, header with the longer streak", "detail": "no move names, no minutes", "own": false, "ground": "#111216 #1B1D23 #F0A33A #5B8CFF #F4F4F5, dark twin same", "type": "rounded", "rows": "none in medium; large adds the week row and month board", "fit": 5, "calm": false},
+  {"name": "Week strip", "body": "big streak number top left, a row of 7 day tiles below, each tile split amber over blue", "holds": "number = posture streak, each tile half = that routine done that day, dim tile = not scheduled", "detail": "no rings, no per-move progress", "own": false, "ground": "#0F1013 #1C1E24 #F0A33A #5B8CFF #F4F4F5, dark twin same", "type": "rounded", "rows": "one tile row", "fit": 4, "calm": false},
+  {"name": "Month board", "body": "a calendar grid of dots, amber dot and blue dot per day, today ringed", "holds": "dots = routines done that day, header = month and completion rate", "detail": "no today progress", "own": false, "ground": "#101114 #1E2026 #F0A33A #5B8CFF #EDEDED, dark twin same", "type": "default", "rows": "7-column grid", "fit": 3, "calm": false},
+  {"name": "Plain ledger", "body": "white card, ink text, two lines with a small accent bar each", "holds": "routine name, 'Done' or 'n left', streak at the right", "detail": "no rings, no calendar", "own": false, "ground": "#FFFFFF #F2F2F4 #1C1C1E #3B6FE0 #6B6B70, dark twin #1C1C1E", "type": "default", "rows": "2 rows of 1 line", "fit": 3, "calm": true}
+ ]}

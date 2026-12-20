@@ -10,7 +10,7 @@
 // settings) and returns counts and dates, never the raw rows. Anyone with the address can read the result.
 // Dates are the phone's local dates, exactly as FORGE stores them; the widget works out "today" itself.
 
-const DAYS_BACK = 62;
+const DAYS_BACK = 400; // enough for a year-long streak; about 20 KB at most
 const HIP_MOVES = 9; // HIP_DAILY in index.html
 const POSTURE_MOVES = 7; // POSTURE_DAILY in index.html
 const HIP_BASELINE = "2026-11-29"; // HIP_BASELINE in index.html: the recheck clock starts here
