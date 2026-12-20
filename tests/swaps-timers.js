@@ -634,7 +634,7 @@ const tests = {
     r = await page.evaluate(() => ({ pref: localStorage.getItem('hasHipHook'), vis: getComputedStyle(document.getElementById('hipsHookPanel')).display, first: document.querySelector('#hipsHook .wu-name').textContent, daily: document.querySelectorAll('#hipsList .wu-row').length, above: document.getElementById('hipsHookPanel').compareDocumentPosition(document.getElementById('hipsList')) & Node.DOCUMENT_POSITION_FOLLOWING, phases: hipHookPhases().map(function (p) { return p.label + ':' + p.secs; }).join(), fields: document.querySelectorAll('#hipsHookSettings input[type=number]').length }));
     ok(r.pref === '1' && r.vis === 'block' && /Hip Hook/.test(r.first) && r.above, 'on: Hip Hook shows first in Daily Hips ' + JSON.stringify(r));
     ok(r.daily === 9, 'the nine daily moves are unchanged ' + r.daily);
-    ok(r.phases === 'Left · Psoas:90,Left · Iliacus:60,Switch:5,Right · Psoas:90,Right · Iliacus:60,Right · Extra:30', 'phases psoas 90, iliacus 60, switch, right + 30 extra ' + r.phases);
+    ok(r.phases === 'Right · Psoas:90,Right · Iliacus:60,Switch:5,Left · Psoas:90,Left · Iliacus:60,Switch:5,Right · Extra:30', 'phases start right, then left, then the right extra ' + r.phases);
     ok(r.fields === 3, 'three editable durations');
     // editable durations
     await page.fill('#hipHook_psoas', '120'); await page.dispatchEvent('#hipHook_psoas', 'change');
@@ -1855,6 +1855,51 @@ const tests = {
       return { off: off, cls: off === null ? '' : dots[7 + off].className };
     });
     ok(/off/.test(r3.cls), 'a day off the Maintenance schedule is an empty dot ' + JSON.stringify(r3));
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
+  async t42(b) {
+    console.log('t42 per-side timers with an extra right set start on the right; timer rows fit a 320 px phone');
+    const { page, ctx, errs } = await fresh(b, [['hasHipHook', '1']]);
+    const r = await page.evaluate(() => {
+      var seq = function (id) { return hipMove(id).phases.filter(function (p) { return !p.sw; }).map(function (p) { return p.label[0]; }).join(''); };
+      return { couch: seq('couch-stretch'), fig: seq('figure-4'), ham: seq('ham-stretch-band'), warm: seq('couch-stretch-warm'), even: seq('couch-stretch-cool'), p2: hipMove('couch-stretch', 2).phases.filter(function (p) { return !p.sw; }).map(function (p) { return p.label[0]; }).join('') };
+    });
+    ok(r.couch === 'RLRLR' && r.fig === 'RLR' && r.ham === 'RLR' && r.warm === 'RLR' && r.p2 === 'RLR', 'extra-right timers start and end on the right ' + JSON.stringify(r));
+    ok(r.even === 'LR', 'even sets still go left then right ' + r.even);
+    await page.setViewportSize({ width: 320, height: 700 });
+    await page.evaluate(() => { openHips(); document.querySelectorAll('#hipsChecks .pt-btn').forEach(function (x) { x.click(); }); });
+    await page.waitForTimeout(50);
+    const over = await page.evaluate(() => { var out = []; document.querySelectorAll('.wu-row').forEach(function (row) { if (!row.offsetParent) return; var rr = row.getBoundingClientRect(); row.querySelectorAll('*').forEach(function (el) { var rc = el.getBoundingClientRect(); if (rc.width && rc.right > rr.right + 0.5) out.push(el.className + ':' + Math.round(rc.right - rr.right)); }); }); return out; });
+    ok(over.length === 0, 'nothing in a Daily Hips row spills past its row at 320 px ' + over.join());
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
+  async t43(b) {
+    console.log('t43 running timers keep the clock beside the label on a 320 px phone (Daily Hips, warm-up, summary cool-down, recovery)');
+    const { page, ctx, errs } = await fresh(b, [['hasHipHook', '1'], ['wsetup:w1:d1', 'gym']]);
+    await page.setViewportSize({ width: 320, height: 700 });
+    // Starts each visible timer in turn and reports any whose clock sits below its label or spills past its row.
+    const scan = () => page.evaluate(async () => {
+      var bad = [], n = 0, btns = [].filter.call(document.querySelectorAll('.pt-btn'), function (x) { return x.offsetParent; });
+      for (var i = 0; i < btns.length; i++) {
+        var row = btns[i].closest('[data-timer-key]'); btns[i].click(); await new Promise(function (r) { setTimeout(r, 20); });
+        var d = row.querySelector('.pt-display'), l = d && d.querySelector('.pt-label'), c = d && d.querySelector('.pt-clock');
+        if (l && c) { n++; var lr = l.getBoundingClientRect(), cr = c.getBoundingClientRect(), rr = row.getBoundingClientRect();
+          if (cr.top >= lr.bottom || cr.right > rr.right + 0.5 || lr.right > rr.right + 0.5) bad.push(row.getAttribute('data-timer-key') + ' "' + l.textContent + '"'); }
+        btns[i].click();
+      }
+      return { n: n, bad: bad };
+    });
+    await page.evaluate(() => openHips());
+    let r = await scan();
+    ok(r.n >= 7 && r.bad.length === 0, 'Daily Hips timers ' + JSON.stringify(r));
+    await page.evaluate(() => startSession('d1'));
+    r = await scan();
+    ok(r.n >= 1 && r.bad.length === 0, 'workout-mode timers ' + JSON.stringify(r));
+    await page.evaluate(() => endSession());
+    r = await scan();
+    ok(r.n >= 4 && r.bad.length === 0, 'summary cool-down and recovery timers ' + JSON.stringify(r));
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   },
