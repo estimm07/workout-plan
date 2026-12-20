@@ -290,6 +290,11 @@ Gym. The plan view lists them on Days A, B and C.
 One heat option per visit: the sauna or the RedZone, not both. Each machine has a tick box, a timer and
 a *When & how* sheet with when to use it, how, when to skip it and when to stop.
 
+**Walk and rest days only (Tue, Thu, Sat, Sun):** the **PolarWave Cold Plunge**, 3–5 min (2–3 min the first
+few times). Never after a workout and not within about 6 hours after lifting: cold right after training
+can cut into the muscle and strength you build from it. It's a block on each rest day in the plan view,
+with a tick box, a timer and its sheet. It doesn't change the rest day's own "Mark Day Complete".
+
 ## Build notes for the app
 
 - Use the row-based plan format (`finalizeRowPlan`) in `index.html`; reuse existing exercise ids where

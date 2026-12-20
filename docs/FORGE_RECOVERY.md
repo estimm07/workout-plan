@@ -109,7 +109,7 @@ Rules:
 
 ## Item 2 — Cold plunge on walk and rest days
 
-- [ ] Done
+- [x] Done
 
 On the Full Body rest days (`d2`, `d4`, `d6`, `d7`: Tue, Thu, Sat, Sun), add a **"PolarWave Cold Plunge (optional, at the Y)"** row:
 

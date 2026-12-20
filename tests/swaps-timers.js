@@ -1676,6 +1676,43 @@ const tests = {
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   },
+  async t39(b) {
+    console.log('t39 cold plunge on walk and rest days only: row, timer, sheet, ticks per day and week');
+    const { page, ctx, errs } = await fresh(b);
+    const REST = ['d2', 'd4', 'd6', 'd7'];
+    let r = await page.evaluate(rest => rest.map(id => { var p = document.getElementById(id), row = p.querySelector('[data-rec="polarwave"][data-rec-day="' + id + '"]');
+      return !!row && !!row.querySelector('.pt-btn') && !!row.querySelector('.hip-info') && !!row.querySelector('.wu-check') && /PolarWave Cold Plunge/.test(row.querySelector('.wu-name').textContent) && /3–5 min/.test(row.querySelector('.wu-duration').textContent) && Array.prototype.some.call(p.querySelectorAll('.block-title'), x => /Cold Plunge/.test(x.textContent)); }).join(), REST);
+    ok(r === 'true,true,true,true', 'each rest day has the cold plunge row with timer, sheet and tick ' + r);
+    r = await page.evaluate(() => ['d1', 'd3', 'd5'].some(id => document.getElementById(id).querySelector('[data-rec="polarwave"]') || /Cold Plunge \(/.test(document.getElementById(id).textContent)));
+    ok(!r, 'no training day shows it in the plan view');
+    r = await page.evaluate(() => ['home', 'kb', 'gym'].map(st => { localStorage.setItem('wsetup:w1:d5', st); startSession('d5'); endSession(); var x = !!document.querySelector('#sessionBody [data-rec="polarwave"]'); closeSession(); return x; }).some(Boolean));
+    ok(!r, 'no workout summary shows it under Home, Home + KB or Gym');
+    // sheet
+    r = await page.evaluate(() => { document.querySelector('#d2 [data-rec="polarwave"] .hip-info').click(); var o = { open: document.getElementById('exInfoOverlay').classList.contains('open'), t: document.getElementById('exInfoTitle').textContent, b: document.getElementById('exInfoBody').textContent }; document.getElementById('exInfoOverlay').classList.remove('open'); return o; });
+    ok(r.open && r.t === 'PolarWave Cold Plunge · 3–5 min (2–3 min the first few times)', 'sheet title ' + r.t);
+    ok(/6 hours/.test(r.b) && /walk or rest days only/i.test(r.b) && /Raynaud/.test(r.b) && /Stop if/.test(r.b) && /sauna afterwards is fine/.test(r.b), 'sheet copy: timing, skip, stop');
+    ok(/check with your doctor first/.test(r.b), 'shared footer');
+    // tick on d2: stored for that day and week, rest day completion untouched, other days unaffected
+    r = await page.evaluate(() => { var w = getActiveWeek(); document.querySelector('#d2 [data-rec="polarwave"] .wu-check').click();
+      return { w: w, v: localStorage.getItem('rec:w' + w + ':d2'), rdc: loadRestDayComplete(w, 'd2'), d2: document.querySelector('#d2 [data-rec="polarwave"]').classList.contains('wu-done'), d4: document.querySelector('#d4 [data-rec="polarwave"]').classList.contains('wu-done') }; });
+    ok(r.v === '["polarwave"]' && r.d2 && !r.d4, 'ticking d2 stores it and marks only that day ' + r.v);
+    ok(!r.rdc, 'rest day completion is unchanged');
+    r = await page.evaluate(w => { toggleRestDayComplete('d2'); var a = loadRecovery(w, 'd2').join(); toggleRestDayComplete('d2'); return a; }, r.w);
+    ok(r === 'polarwave', 'marking the rest day complete leaves the tick alone');
+    // timer: 3 min, finishing ticks that day only
+    await page.evaluate(() => { document.querySelector('#d4 [data-rec="polarwave"] .pt-btn').click(); });
+    ok(await page.evaluate(() => phaseTimer && phaseTimer.phases[0].secs === 180 && phaseTimer.key === 'rec-d4-polarwave'), 'timer is 3 min, keyed to the day');
+    await page.evaluate(() => { phaseTimer.remaining = 1; });
+    await page.waitForTimeout(1300);
+    r = await page.evaluate(() => { var w = getActiveWeek(); return { d4: loadRecovery(w, 'd4').join(), row: document.querySelector('#d4 [data-rec="polarwave"]').classList.contains('wu-done'), d6: loadRecovery(w, 'd6').length }; });
+    ok(r.d4 === 'polarwave' && r.row && r.d6 === 0, 'finished timer ticks d4 only');
+    // another week: rows show that week's state, ticks land in that week
+    r = await page.evaluate(() => { var sel = document.getElementById('activeWeekSelect'), go = w => { sel.value = String(w); onWeekChange(); }; go(2); var aw = getActiveWeek(); var a = document.querySelector('#d2 [data-rec="polarwave"]').classList.contains('wu-done'); document.querySelector('#d6 [data-rec="polarwave"] .wu-check').click(); var b = loadRecovery(2, 'd6').join(), c = loadRecovery(1, 'd6').length; setActiveWeek(1); var d = document.querySelector('#d2 [data-rec="polarwave"]').classList.contains('wu-done'), e = document.querySelector('#d6 [data-rec="polarwave"]').classList.contains('wu-done'); return { aw: aw, a: a, b: b, c: c, d: d, e: e }; });
+    ok(r.aw === 2 && !r.a && r.d && !r.e, 'rows follow the week picker (week 2 unticked, week 1 ticked) ' + JSON.stringify(r));
+    ok(r.b === 'polarwave' && r.c === 0, 'a tick in week 2 is stored for week 2 only');
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
   async t37(b) {
     console.log('t37 Daily Posture routine: seven moves, timers, completion and streak, Maintenance schedule, frequency toggle, cool-down chest stretch');
     const check = JSON.stringify([{ date: '2026-12-10', head: 3, shL: 3, shR: 1, angel: 'fail', knuckles: 'yes', flags: 4 }]);
