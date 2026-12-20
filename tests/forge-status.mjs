@@ -1,5 +1,5 @@
 // Usage: node tests/forge-status.mjs   (checks the widget status function's summary logic; no network)
-import { buildStatus } from '../supabase/functions/forge-status/index.ts';
+import { buildStatus, applyTick } from '../supabase/functions/forge-status/index.ts';
 let fails = 0;
 const ok = (c, m) => { if (c) console.log('  ok  ' + m); else { fails++; console.log('  FAIL ' + m); } };
 const J = JSON.stringify;
@@ -28,5 +28,25 @@ ok(s.hips.phase === 2 && s.hips.minutes === 12 && s.hips.lastCheck === '2026-12-
 ok(!/goblet|wlog|appTheme|weight/.test(J(s)), 'nothing but routine status is returned');
 const e = buildStatus([], now);
 ok(e.posture.freq === null && e.posture.lastCheck === null && e.hips.lastCheck === '2026-11-29' && J(e.hips.days) === '{}', 'no data: empty days, hips baseline date ' + J(e));
+ok(s.hips.names.length === 9 && s.hips.names[6] === 'Single-Leg Glute Bridge' && e.hips.names[6] === 'Glute Bridges' && s.posture.names.length === 7, 'move names follow the hip phase');
+ok(J(s.hips.ticked['2026-12-20']) === '[1,1,0,1,0,0,0,0,0]' && J(s.posture.ticked['2026-12-20']) === '[1,0,0,0,0,0,1]' && !('2026-12-18' in s.hips.ticked), 'ticked moves for the days around now ' + J(s.hips.ticked));
+
+console.log('forge-status tick');
+const T = (stored, body, ph = 1) => applyTick(stored, body, now, ph);
+const P = r => JSON.parse(r.value);
+let r = T(null, { routine: 'hips', day: '2026-12-20', index: 2, value: true }, 2);
+ok(J(P(r)) === J({ d: [null, null, true], p: 2 }), 'a new hips day gets the current phase ' + r.value);
+r = T(J({ d: [true, true, true, true, true, true, true, true, false], p: 1, k: 1 }), { routine: 'hips', day: '2026-12-20', index: 8, value: true });
+ok(P(r).c === 1 && P(r).k === 1 && P(r).p === 1, 'hips: last tick completes the day, other fields kept');
+r = T(J({ d: [true, true, true, true, true, true, true, true, true], c: 1, p: 1 }), { routine: 'hips', day: '2026-12-20', index: 0, value: false });
+ok(P(r).c === 1 && P(r).d[0] === false, 'hips: unticking keeps c, as the app does');
+r = T(J({ d: [true, true, true, true, true, true, false] }), { routine: 'posture', day: '2026-12-21', index: 6, value: true });
+ok(P(r).c === 1, 'posture: last tick completes the day (tomorrow by UTC is allowed)');
+r = T(r.value, { routine: 'posture', day: '2026-12-21', index: 3, value: false });
+ok(!('c' in P(r)), 'posture: unticking undoes the day, as the app does');
+ok(T(null, { routine: 'hips', day: '2026-12-17', index: 0, value: true }).error === 'day must be today', 'refuses an old day');
+ok(T(null, { routine: 'workout', day: '2026-12-20', index: 0, value: true }).error, 'refuses another routine');
+ok(T(null, { routine: 'hips', day: '2026-12-20', index: 9, value: true }).error && T(null, { routine: 'posture', day: '2026-12-20', index: 1.5, value: true }).error, 'refuses a bad index');
+ok(T(null, { routine: 'hips', day: '2026-12-20', index: 0, value: 'yes' }).error, 'refuses a value that is not true or false');
 console.log(fails ? 'FAILED ' + fails : 'ALL PASS');
 process.exit(fails ? 1 : 0);

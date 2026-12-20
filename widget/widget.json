@@ -1,8 +1,8 @@
 {
- "skill": "870f07ed.08da85cd",
+ "skill": "870f07ed.cf52d1de",
  "harness": "1.1",
  "name": "FORGE Daily Routines",
- "prompt": "A widget for my FORGE workout app that shows the daily routines, Daily Hips and Daily Posture: done today or how many moves are left, each streak, this week, and when each check is due. Dark cards like activity-ring widgets: rings with a streak, a row of week days, a month calendar.",
+ "prompt": "A widget for my FORGE workout app that shows the daily routines, Daily Hips and Daily Posture: done today or how many moves are left, each streak, this week, and when each check is due. Do the daily routines from the widget: tick each move off and save it to FORGE, instead of only tracking. Dark cards like activity-ring widgets: rings with a streak, a row of week days, a month calendar.",
  "look": {
   "level": 3,
   "style": "Twin rings",

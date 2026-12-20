@@ -17,6 +17,31 @@ async function fresh(browser, prep) {
   await page.evaluate(() => { hideLoginScreen(); initApp(); buildTrackers(); renderDay(); });
   return { page, ctx, errs };
 }
+// A signed-in Supabase client backed by an in-memory user_preferences table (window._cloud); upserts are recorded in
+// window._upserts, reads (the key lists asked for) in window._reads. window._fail = true makes reads fail.
+async function cloudStub(page) {
+  await page.evaluate(() => {
+    window._cloud = {}; window._upserts = []; window._reads = []; window._fail = false;
+    var from = function (table) {
+      var f = {};
+      var b = {
+        select: function () { return b; },
+        eq: function (c, v) { f[c] = v; return b; },
+        in: function (c, v) { f.keys = v; return b; },
+        then: function (res, rej) {
+          if (window._fail) return Promise.resolve({ data: null, error: { message: 'offline' } }).then(res, rej);
+          if (table === 'user_preferences') window._reads.push(f.keys || [f.key]);
+          var rows = table !== 'user_preferences' ? [] : Object.keys(window._cloud).filter(function (k) { return f.keys ? f.keys.indexOf(k) >= 0 : !f.key || k === f.key; }).map(function (k) { return { key: k, value: window._cloud[k] }; });
+          return Promise.resolve({ data: rows, error: null }).then(res, rej);
+        },
+        upsert: function (r) { (Array.isArray(r) ? r : [r]).forEach(function (x) { if (table !== 'user_preferences') return; window._upserts.push(x); window._cloud[x.key] = x.value; }); return Promise.resolve({ error: null }); }
+      };
+      return b;
+    };
+    supaClient = { auth: supaClient && supaClient.auth, from: from };
+    currentUser = { id: 'u1', email: 'test@example.com' };
+  });
+}
 const tests = {
   async t1(b) {
     console.log('t1 swap data + resolution');
@@ -1719,6 +1744,7 @@ const tests = {
     let { page, ctx, errs } = await fresh(b, [['postureChecks', check], ['postureFreq', 'daily'], ['postureFreqManual', '0']]);
     // Thu 2026-12-24 (a Maintenance day), before 10 am
     await page.clock.install({ time: new Date('2026-12-24T09:00:00') });
+    await cloudStub(page); // routine days reach the cloud through routineWrite; other prefs through pushPrefToSupabase
     await page.evaluate(() => { window._pushed = []; var orig = window.pushPrefToSupabase; window.pushPrefToSupabase = function (k, v) { window._pushed.push(k); }; renderPostureCard(); openPosture(); });
     let r = await page.evaluate(() => ({
       names: [].map.call(document.querySelectorAll('#postureList .wu-row'), x => x.querySelector('.wu-name').textContent),
@@ -1742,10 +1768,10 @@ const tests = {
     r = await page.evaluate(() => ({ c: postureDoneOn(hipDateStr()), card: document.getElementById('postureCard').textContent }));
     ok(!r.c && /Not done yet today/.test(r.card), 'six of seven: not done ' + r.card);
     await page.click('#postureList .wu-check >> nth=6');
-    r = await page.evaluate(() => ({ st: localStorage.getItem('posture:2026-12-24'), streak: postureStreak(), card: document.getElementById('postureCard').textContent, banner: document.getElementById('postureDoneNote').textContent, cls: document.getElementById('postureCard').classList.contains('done'), pushed: window._pushed.indexOf('posture:2026-12-24') >= 0 }));
+    r = await page.evaluate(() => ({ st: localStorage.getItem('posture:2026-12-24'), streak: postureStreak(), card: document.getElementById('postureCard').textContent, banner: document.getElementById('postureDoneNote').textContent, cls: document.getElementById('postureCard').classList.contains('done'), pushed: _upserts.some(function (u) { return u.key === 'posture:2026-12-24' && u.value === localStorage.getItem('posture:2026-12-24'); }) }));
     ok(r.st === '{"d":[true,true,true,true,true,true,true],"c":1}', 'all seven complete the day, stored as posture:YYYY-MM-DD ' + r.st);
     ok(r.streak === 1 && /✓ Done today/.test(r.card) && /1 day in a row/.test(r.card) && r.cls && /Done for today/.test(r.banner), 'card and streak ' + r.card);
-    ok(r.pushed, 'day synced through pushPrefToSupabase');
+    ok(r.pushed, 'day synced to the cloud (routineWrite)');
     // unticking one makes the day not done again
     await page.click('#postureList .wu-check >> nth=3');
     ok(await page.evaluate(() => !postureDoneOn(hipDateStr())), 'unticking undoes the day');
@@ -1900,6 +1926,112 @@ const tests = {
     await page.evaluate(() => endSession());
     r = await scan();
     ok(r.n >= 4 && r.bad.length === 0, 'summary cool-down and recovery timers ' + JSON.stringify(r));
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
+  async t44(b) {
+    console.log('t44 routine days refresh from the cloud when the app comes back on screen');
+    const { page, ctx, errs } = await fresh(b);
+    await cloudStub(page);
+    const r = await page.evaluate(async () => {
+      var ds = hipDateStr(), all = HIP_DAILY.map(function () { return true; }), eight = all.slice(); eight[8] = false;
+      localStorage.setItem('hips:' + ds, JSON.stringify({ d: eight, p: 1 }));
+      localStorage.setItem('posture:' + ds, JSON.stringify({ d: [] }));
+      _cloud['hips:' + ds] = JSON.stringify({ d: all, p: 1, c: 1 });
+      _cloud['posture:' + ds] = JSON.stringify({ d: [true, true] });
+      renderHipsCard(); renderPostureCard();
+      var out = { before: document.querySelector('#todayStrip .today-sub').textContent, cardBefore: document.querySelector('#hipsCard .hips-card-title').textContent };
+      document.dispatchEvent(new Event('visibilitychange'));
+      await new Promise(function (r) { setTimeout(r, 50); });
+      out.vis = document.visibilityState;
+      out.card = document.querySelector('#hipsCard .hips-card-title').textContent;
+      out.sub = document.querySelector('#todayStrip .today-sub').textContent;
+      out.local = JSON.parse(localStorage.getItem('hips:' + ds)).c;
+      out.reads = _reads.slice();
+      out.upserts = _upserts.length;
+      // pageshow from the back/forward cache (iOS resuming from memory) does the same, and redraws an open page
+      _cloud['posture:' + ds] = JSON.stringify({ d: [true, true, true] });
+      openPosture();
+      window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+      await new Promise(function (r) { setTimeout(r, 50); });
+      out.page = document.querySelectorAll('#postureList .wu-check.done').length;
+      return out;
+    });
+    ok(r.vis === 'visible' && r.cardBefore === 'Not done yet today' && /Hips 8\/9/.test(r.before), 'starts with the older local copy ' + JSON.stringify(r));
+    ok(r.card === '✓ Done today' && r.local === 1, 'Daily Hips card shows the cloud tick ' + r.card);
+    ok(/Hips done/.test(r.sub) && /Posture 2\/7/.test(r.sub), 'Today strip shows the cloud ticks ' + r.sub);
+    ok(r.reads.length === 1 && r.reads[0].length === 4 && r.upserts === 0, 'one small read of today and yesterday, nothing written ' + JSON.stringify(r.reads));
+    ok(r.page === 3, 'pageshow (persisted) refreshes the open Daily Posture page ' + r.page);
+    const off = await page.evaluate(async () => {
+      var ds = hipDateStr(), keep = localStorage.getItem('hips:' + ds);
+      _fail = true; document.dispatchEvent(new Event('visibilitychange'));
+      await new Promise(function (r) { setTimeout(r, 50); });
+      return localStorage.getItem('hips:' + ds) === keep;
+    });
+    ok(off, 'a failed read leaves localStorage as it is');
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
+  async t45(b) {
+    console.log('t45 a tick in the app merges into the fresh cloud copy before it is saved');
+    const { page, ctx, errs } = await fresh(b);
+    await cloudStub(page);
+    const r = await page.evaluate(async () => {
+      var ds = hipDateStr(), wait = function () { return new Promise(function (r) { setTimeout(r, 80); }); };
+      localStorage.setItem('hips:' + ds, JSON.stringify({ d: [], p: 1 }));
+      _cloud['hips:' + ds] = JSON.stringify({ d: [false, true], p: 1 });   // ticked in the widget
+      openHips();
+      toggleHipItem(3);
+      var out = { instant: JSON.parse(localStorage.getItem('hips:' + ds)).d[3] === true };
+      await wait();
+      var up = _upserts.filter(function (u) { return u.key === 'hips:' + ds; });
+      out.n = up.length; out.d = up.length ? JSON.parse(up[up.length - 1].value).d : null;
+      out.page = document.querySelectorAll('#hipsList .wu-check.done').length;
+      // quick taps never race: both land, with the widget tick kept
+      toggleHipItem(4); toggleHipItem(5); toggleHipItem(3);
+      await wait();
+      out.after = JSON.parse(_cloud['hips:' + ds]).d;
+      out.local = localStorage.getItem('hips:' + ds) === _cloud['hips:' + ds];
+      // posture: an untick drops c, as applyTick does; a stale local tick never flips a cloud untick back
+      _cloud['posture:' + ds] = JSON.stringify({ d: POSTURE_DAILY.map(function () { return true; }), c: 1 });
+      localStorage.setItem('posture:' + ds, JSON.stringify({ d: [] }));
+      togglePostureItem(0);   // local had 0 unticked, so this is a tick: the cloud copy stays all ticked
+      await wait();
+      out.p1 = JSON.parse(_cloud['posture:' + ds]);
+      togglePostureItem(1);   // now an untick
+      await wait();
+      out.p2 = JSON.parse(_cloud['posture:' + ds]);
+      return out;
+    });
+    ok(r.instant, 'the app shows its own tick at once');
+    ok(r.n === 1 && r.d[1] === true && r.d[3] === true, 'the upserted row has both ticks ' + JSON.stringify(r.d));
+    ok(r.page === 2, 'the open Daily Hips page is redrawn with the widget tick ' + r.page);
+    ok(r.after[1] === true && !r.after[3] && r.after[4] === true && r.after[5] === true && r.local, 'quick taps are queued, none lost ' + JSON.stringify(r.after));
+    ok(r.p1.c === 1 && r.p1.d.every(Boolean), 'posture tick on a stale copy keeps the cloud day complete ' + JSON.stringify(r.p1));
+    ok(!r.p2.c && r.p2.d[1] === false && r.p2.d[0] === true, 'posture untick drops c ' + JSON.stringify(r.p2));
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
+  async t46(b) {
+    console.log('t46 Sync Now refreshes routine days before it pushes');
+    const { page, ctx, errs } = await fresh(b);
+    await cloudStub(page);
+    const r = await page.evaluate(async () => {
+      var ds = hipDateStr(), old = new Date(); old.setDate(old.getDate() - 5); var os = hipDateStr(old);
+      var newer = JSON.stringify({ d: [true, true, true], p: 1 });
+      localStorage.setItem('hips:' + ds, JSON.stringify({ d: [true], p: 1 }));
+      localStorage.setItem('posture:' + ds, JSON.stringify({ d: [true] }));   // no cloud row yet
+      localStorage.setItem('hips:' + os, JSON.stringify({ d: [], c: 1, k: 1, p: 1 }));
+      _cloud['hips:' + ds] = newer;
+      forceSyncNow();
+      await new Promise(function (r) { setTimeout(r, 100); });
+      var keys = _upserts.map(function (u) { return u.key; });
+      return { pushedToday: keys.indexOf('hips:' + ds) >= 0, cloud: _cloud['hips:' + ds] === newer, local: localStorage.getItem('hips:' + ds) === newer,
+        posture: keys.indexOf('posture:' + ds) >= 0, old: keys.indexOf('hips:' + os) >= 0, sub: document.querySelector('#todayStrip .today-sub').textContent };
+    });
+    ok(!r.pushedToday && r.cloud, 'the older local copy is not upserted over the newer cloud day');
+    ok(r.local && /Hips 3\/9/.test(r.sub), 'the app takes the cloud copy and redraws ' + r.sub);
+    ok(r.posture && r.old, 'days with no fresh cloud row are still pushed');
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   },

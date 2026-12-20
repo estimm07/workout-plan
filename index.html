@@ -1582,8 +1582,8 @@ function hipHookDuration(){var t=hipHookSecs();return t.psoas+'s+'+t.iliacus+'s/
 function hipHookMove(){return {name:'Hip Hook (optional)',info:'hip-hook',video:'Hip Hook',cue:'Psoas, then iliacus, on each side. Hold each spot until the pressure starts to ease. Stop if you feel a pulse, sharp pain or tingling.',duration:hipHookDuration(),phases:hipHookPhases(),hook:true,secs:null};}
 function setHasHipHook(on){var v=on?'1':'0';try{localStorage.setItem('hasHipHook',v);}catch(e){}pushPrefToSupabase('hasHipHook',v);try{renderHips();}catch(e){}}
 function setHipHookSecs(key,val){var t=hipHookSecs();var n=parseInt(val,10);if(isNaN(n)||n<0||n>600)n=HIP_HOOK_DEFAULT[key];t[key]=n;var v=JSON.stringify(t);try{localStorage.setItem('hipHookSecs',v);}catch(e){}pushPrefToSupabase('hipHookSecs',v);try{renderHips();}catch(e){}}
-function toggleHipHook(){var ds=hipDateStr(),st=loadHipDay(ds);st.h=!st.h;saveHipDay(ds,st);renderHips();}
-function startHipHook(){startPhaseTimer('hiphook',hipHookPhases(),function(){var ds=hipDateStr(),st=loadHipDay(ds);st.h=true;saveHipDay(ds,st);renderHips();});}
+function toggleHipHook(){var ds=hipDateStr(),v=!loadHipDay(ds).h;routineWrite('hips',ds,function(st){st.h=v;});renderHips();}
+function startHipHook(){startPhaseTimer('hiphook',hipHookPhases(),function(){var ds=hipDateStr();routineWrite('hips',ds,function(st){if(st.h)return false;st.h=true;});renderHips();});}
 var HIP_WARMUP=['couch-stretch-warm','hip-90-90','lateral-walks'];
 var HIP_COOLDOWN=['couch-stretch-cool','figure-4','hip-90-90-hold','ham-stretch-band'];
 // Upper-body stretches in the shared Full Body cool-down, after the hip stretches (posture item 1): every session presses.
@@ -1711,20 +1711,21 @@ function hipRowHTML(act,key,done,onToggle,onStart,infoFn){
 // d is indexed by HIP_DAILY position; days stored before the strength finish have 7 entries (missing = not ticked).
 // k:1 marks a day completed by the training-day cool-down, r:1 one completed by the morning reset.
 // p is the hip phase the day was done at (1 or 2; missing = 1); a day not stored yet uses the current phase.
+// Every write goes through routineWrite (merges with the cloud copy, which the iPhone widget also ticks).
 function hipDateStr(d){d=d||new Date();return d.getFullYear()+'-'+(d.getMonth()<9?'0':'')+(d.getMonth()+1)+'-'+(d.getDate()<10?'0':'')+d.getDate();}
-function loadHipDay(ds){try{var v=localStorage.getItem('hips:'+ds);return v?JSON.parse(v):{d:[],p:hipsPhase()};}catch(e){return {d:[],p:hipsPhase()};}}
-function saveHipDay(ds,obj){if(!obj.p)obj.p=1;var v=JSON.stringify(obj);try{localStorage.setItem('hips:'+ds,v);}catch(e){}pushPrefToSupabase('hips:'+ds,v);}
+function parseHipDay(v){try{var o=v?JSON.parse(v):null;if(o&&typeof o==='object'&&!Array.isArray(o)){if(!Array.isArray(o.d))o.d=[];return o;}}catch(e){}return {d:[],p:hipsPhase()};}
+function loadHipDay(ds){var v=null;try{v=localStorage.getItem('hips:'+ds);}catch(e){}return parseHipDay(v);}
 function hipsDoneOn(ds){return !!loadHipDay(ds).c;}
 // A finished cool-down is that day's Daily Hips: the stretch moves ticked, day complete. The strength moves keep
 // whatever state they had (not ticked unless done), since the cool-down doesn't include them.
-function completeHipsFromCooldown(){var ds=hipDateStr(),st=loadHipDay(ds);if(st.c)return;st.d=st.d||[];
+function completeHipsFromCooldown(){var ds=hipDateStr();routineWrite('hips',ds,function(st){if(st.c)return false;
   HIP_DAILY.forEach(function(id,i){if(HIP_DAILY_STRENGTH.indexOf(id)<0)st.d[i]=true;else st.d[i]=!!st.d[i];});
-  st.c=1;st.k=1;saveHipDay(ds,st);try{renderHipsCard();}catch(e){}}
-function toggleMorningItem(i){var ds=hipDateStr(),st=loadHipDay(ds);st.m=st.m||[];st.m[i]=!st.m[i];morningCheck(st);saveHipDay(ds,st);renderHips();renderHipsCard();}
+  st.c=1;st.k=1;});try{renderHipsCard();}catch(e){}}
+function toggleMorningItem(i){var ds=hipDateStr(),cur=loadHipDay(ds),v=!(cur.m&&cur.m[i]);routineWrite('hips',ds,function(st){st.m=st.m||[];st.m[i]=v;morningCheck(st);});renderHips();renderHipsCard();}
 function morningCheck(st){if(HIP_MORNING.every(function(_,j){return st.m&&st.m[j];})){st.c=1;st.r=1;}}
 function startMorningTimer(i){var act=hipMove(HIP_MORNING[i]);if(!act.phases)return;
-  startPhaseTimer('hipsm-'+i,act.phases,function(){var ds=hipDateStr(),st=loadHipDay(ds);st.m=st.m||[];if(!st.m[i]){st.m[i]=true;morningCheck(st);saveHipDay(ds,st);}renderHips();renderHipsCard();});}
-function markHipsDoneToday(){var ds=hipDateStr();var o=loadHipDay(ds);if(o.c)return;o.c=1;saveHipDay(ds,o);try{renderHipsCard();}catch(e){}}
+  startPhaseTimer('hipsm-'+i,act.phases,function(){routineWrite('hips',hipDateStr(),function(st){st.m=st.m||[];if(st.m[i])return false;st.m[i]=true;morningCheck(st);});renderHips();renderHipsCard();});}
+function markHipsDoneToday(){routineWrite('hips',hipDateStr(),function(o){if(o.c)return false;o.c=1;});try{renderHipsCard();}catch(e){}}
 function hipStreak(){var d=new Date();if(!hipsDoneOn(hipDateStr(d)))d.setDate(d.getDate()-1);var n=0;while(hipsDoneOn(hipDateStr(d))&&n<3650){n++;d.setDate(d.getDate()-1);}return n;}
 function loadHipChecks(){try{var v=localStorage.getItem('hipChecks');var a=v?JSON.parse(v):[];return Array.isArray(a)?a:[];}catch(e){return [];}}
 function saveHipChecks(a){var v=JSON.stringify(a);try{localStorage.setItem('hipChecks',v);}catch(e){}pushPrefToSupabase('hipChecks',v);}
@@ -1764,11 +1765,11 @@ function renderHips(){
   if(note){var streak=hipStreak();var allD=HIP_DAILY.every(function(_,j){return st.d[j];});note.innerHTML=st.c?'<div class="hips-done-banner">✓ Done for today'+(allD?'':st.r?' (morning reset)':st.k?' (cool-down)':'')+(streak>1?' · '+streak+' days in a row':'')+'</div>':'';}
   renderHipChecks();
 }
-function toggleHipItem(i){var ds=hipDateStr(),st=loadHipDay(ds);st.d[i]=!st.d[i];
-  var all=HIP_DAILY.every(function(_,j){return st.d[j];});if(all)st.c=1;
-  saveHipDay(ds,st);renderHips();renderHipsCard();}
+// Hips keeps c once set (the cool-down and the morning reset can also complete a day); same rule as applyTick in forge-status.
+function hipTickOp(i,v){return function(st){st.d[i]=v;if(HIP_DAILY.every(function(_,j){return st.d[j];}))st.c=1;};}
+function toggleHipItem(i){var ds=hipDateStr();routineWrite('hips',ds,hipTickOp(i,!loadHipDay(ds).d[i]));renderHips();renderHipsCard();}
 function startHipTimer(i){var act=hipMove(HIP_DAILY[i],hipDayPhase(loadHipDay(hipDateStr())));if(!act.phases)return;
-  startPhaseTimer('hips-'+i,act.phases,function(){var ds=hipDateStr(),st=loadHipDay(ds);if(!st.d[i]){st.d[i]=true;if(HIP_DAILY.every(function(_,j){return st.d[j];}))st.c=1;saveHipDay(ds,st);}renderHips();renderHipsCard();});}
+  startPhaseTimer('hips-'+i,act.phases,function(){routineWrite('hips',hipDateStr(),function(st){if(st.d[i])return false;return hipTickOp(i,true)(st);});renderHips();renderHipsCard();});}
 // Phase panel at the top of Daily Hips: the Phase 2 prompt when the last two rechecks (after the baseline)
 // both had back-bend pain <= 1, a soft prompt to go back if a Phase 2 recheck had it >= 2, and the switch.
 // Never switches by itself.
@@ -1778,7 +1779,7 @@ function hipPhaseBackSuggested(){var a=hipChecksByDate(),l=a[a.length-1];return 
 function setHipsPhase(p){p=p===2?2:1;var v=String(p);try{localStorage.setItem('hipsPhase',v);}catch(e){}pushPrefToSupabase('hipsPhase',v);
   // Today moves with the switch unless it's already done (a finished day keeps the doses it was done at).
   var ds=hipDateStr(),stored=null;try{stored=localStorage.getItem('hips:'+ds);}catch(e){}
-  if(stored){var st=loadHipDay(ds);if(!st.c&&st.p!==p){st.p=p;saveHipDay(ds,st);}}
+  if(stored)routineWrite('hips',ds,function(st){if(st.c||st.p===p)return false;st.p=p;});
   stopPhaseTimer();try{renderHips();}catch(e){}try{renderHipsCard();}catch(e){}}
 function askHipsPhase(p){
   if(p===2)askConfirm('Switch to Phase 2?','Same nine moves, more strength: one couch-stretch round, a shorter 90/90 back hold, single-leg glute bridges and more lift-off reps. You can switch back anytime.','Switch to Phase 2',function(){setHipsPhase(2);},'Not yet');
@@ -1908,8 +1909,8 @@ var POSTURE_MINS=6;
 var POSTURE_MAINT_DAYS=[2,4,6]; // Tue, Thu, Sat (Date.getDay)
 var POSTURE_SAFETY='These should feel like effort and a stretch, never pinching. Stop if you feel tingling or numbness in the arm or hand, or sharp pain in the neck or shoulder.';
 function postureMove(id){var m=POSTURE_MOVES[id];return {name:m.name,cue:m.cue,duration:m.duration,video:m.video||m.name,info:m.info||id,phases:m.timer?hipPhases(m.timer):null,secs:null};}
-function loadPostureDay(ds){try{var v=localStorage.getItem('posture:'+ds);var o=v?JSON.parse(v):null;return o&&Array.isArray(o.d)?o:{d:[]};}catch(e){return {d:[]};}}
-function savePostureDay(ds,obj){var v=JSON.stringify(obj);try{localStorage.setItem('posture:'+ds,v);}catch(e){}pushPrefToSupabase('posture:'+ds,v);}
+function parsePostureDay(v){try{var o=v?JSON.parse(v):null;return o&&Array.isArray(o.d)?o:{d:[]};}catch(e){return {d:[]};}}
+function loadPostureDay(ds){var v=null;try{v=localStorage.getItem('posture:'+ds);}catch(e){}return parsePostureDay(v);}
 function postureDoneOn(ds){return !!loadPostureDay(ds).c;}
 function postureAllTicked(st){return POSTURE_DAILY.every(function(_,j){return !!st.d[j];});}
 // Before the first check there is no frequency yet: the routine behaves as Daily.
@@ -1919,9 +1920,11 @@ function postureScheduledOn(ds){if(postureFreqNow()==='daily')return true;return
 // skipped: they never break the streak and never add to it. Uses the current frequency for past days.
 function postureStreak(){var d=new Date(),n=0,i=0,ds;if(!postureDoneOn(hipDateStr(d)))d.setDate(d.getDate()-1);
   while(i<3650){i++;ds=hipDateStr(d);if(postureScheduledOn(ds)){if(!postureDoneOn(ds))break;n++;}d.setDate(d.getDate()-1);}return n;}
-function postureTick(i){var ds=hipDateStr(),st=loadPostureDay(ds);if(st.d[i])return;st.d[i]=true;if(postureAllTicked(st))st.c=1;savePostureDay(ds,st);}
-function togglePostureItem(i){var ds=hipDateStr(),st=loadPostureDay(ds);st.d[i]=!st.d[i];if(postureAllTicked(st))st.c=1;else delete st.c;
-  savePostureDay(ds,st);renderPostureRoutine();renderPostureCard();}
+// Posture drops c on an untick; same rule as applyTick in forge-status.
+function postureTickOp(i,v){return function(st){st.d[i]=v;if(postureAllTicked(st))st.c=1;else delete st.c;};}
+function postureTick(i){routineWrite('posture',hipDateStr(),function(st){if(st.d[i])return false;return postureTickOp(i,true)(st);});}
+function togglePostureItem(i){var ds=hipDateStr();routineWrite('posture',ds,postureTickOp(i,!loadPostureDay(ds).d[i]));
+  renderPostureRoutine();renderPostureCard();}
 function startPostureTimer(i){var act=postureMove(POSTURE_DAILY[i]);if(!act.phases)return;
   startPhaseTimer('posture-'+i,act.phases,function(){postureTick(i);renderPostureRoutine();renderPostureCard();});}
 // A finished cool-down timer for a move that is also in the routine (the Doorway Chest Stretch) ticks that move only.
@@ -2862,7 +2865,9 @@ function acquireWakeLock(){try{if(session.wakeLock||!navigator.wakeLock||!naviga
     try{l.addEventListener('release',function(){if(session.wakeLock===l)session.wakeLock=null;});}catch(e){}
   }).catch(function(){});}catch(e){}}
 function releaseWakeLock(){session.wakeWanted=false;try{var l=session.wakeLock;session.wakeLock=null;if(l)l.release();}catch(e){}}
-document.addEventListener('visibilitychange',function(){try{if(document.visibilityState!=='visible')return;if(session.restEnd)_tickRest();if(session.wakeWanted)acquireWakeLock();}catch(e){}});
+document.addEventListener('visibilitychange',function(){try{if(document.visibilityState!=='visible')return;refreshRoutineDays(routineRedraw);if(session.restEnd)_tickRest();if(session.wakeWanted)acquireWakeLock();}catch(e){}});
+// iOS can resume the home-screen app from memory with no reload: pick up widget ticks made meanwhile.
+window.addEventListener('pageshow',function(ev){if(ev&&ev.persisted)refreshRoutineDays(routineRedraw);});
 function _renderRestZone(){var zone=document.getElementById('sessionRestZone');if(!zone)return;var r=session.restRemaining;var nx=session.restNext,onIt=session.exercises[session.currentExIdx-1];var nextBtn=(nx&&!(onIt&&onIt.id===nx.id))?'<button class="session-rest-next" onclick="renderSessionNav('+nx.nav+')"><span>Next:</span> '+nx.text+' →</button>':'';var countText=r>0?(r>=60?Math.floor(r/60)+':'+(r%60<10?'0':'')+r%60:r):'GO!';var pct=session.restTotal>0?(r/session.restTotal)*100:0;zone.innerHTML='<div class="session-rest-strip" id="sessionRestStrip"'+(r<=0?' style="border-color:var(--done-border);background:var(--done-bg);"':'')+'>'+
   '<div><div class="session-rest-label">REST</div><div class="session-rest-bar-wrap"><div class="session-rest-bar-fill" id="sessionRestFill" style="width:'+pct+'%;"></div></div>'+nextBtn+'<div class="session-rest-actions"><button class="session-rest-skip btn btn-quiet" onclick="skipRest()">Skip →</button></div></div>'+
   '<div class="session-rest-countdown" id="sessionRestCount"'+(r<=0?' style="color:var(--done-text);"':'')+'>'+countText+'</div></div>';}
@@ -3709,10 +3714,15 @@ function forceSyncNow(){
   if(!supaClient||!currentUser){setSyncStatus('alert-triangle','Not logged in','Please log in first to sync data.');return;}
   var btn=document.getElementById('syncNowBtn');var pullBtn=document.getElementById('syncPullBtn');if(btn)btn.disabled=true;if(pullBtn)pullBtn.disabled=true;
   setSyncStatus('hourglass','Syncing...','Pushing all your data to the cloud. This may take a moment.');localStorage.removeItem('supa_migrated');
+  // Routine days first: the widget may have ticked moves since the app last read them. A day just read from the
+  // cloud is already current there, so it is not pushed back.
+  refreshRoutineDays(function(read){routineRedraw();forceSyncPush(read,btn,pullBtn);});
+}
+function forceSyncPush(read,btn,pullBtn){
   var sets=[];allLogKeys().forEach(function(k){try{var val=JSON.parse(localStorage.getItem(k)||'{}');var p=k.replace('wlog:','').split(':');if(p.length<4)return;sets.push({user_id:currentUser.id,week:parseInt(p[0].replace('w',''),10),day:p[1],exercise_id:p[2],set_index:parseInt(p[3].replace('s',''),10),weight:val.weight||'',reps:val.reps||'',done:val.done||false,rpe:val.rpe||'',ts:val.ts||Date.now()});}catch(e){}});
   var bwEntries=[];allBWKeys().forEach(function(k){var val=loadBW(k.replace('bw:',''));if(val)bwEntries.push({user_id:currentUser.id,date:k.replace('bw:',''),value:val});});
   var prefKeys=['appTheme','appThemeCustom','planTimeline','hasKettlebells','lastSetup','hipChecks','hasHipHook','hipHookSecs','hipsPhase','postureChecks','postureFreq','postureFreqManual'];try{for(var ki=0;ki<localStorage.length;ki++){var kk=localStorage.key(ki);if(kk&&(kk.indexOf('wdur:')==0||kk.indexOf('wnote:')==0||kk.indexOf('wsetup:')==0||kk.indexOf('hips:')==0||kk.indexOf('posture:')==0||kk.indexOf('swap:')==0||kk.indexOf('wswap:')==0||kk.indexOf('rec:')==0))prefKeys.push(kk);}}catch(e){}
-  var prefs=[];prefKeys.forEach(function(k){var v=localStorage.getItem(k);if(v)prefs.push({user_id:currentUser.id,key:k,value:v});});
+  var prefs=[];prefKeys.forEach(function(k){if(read.indexOf(k)>=0)return;var v=localStorage.getItem(k);if(v)prefs.push({user_id:currentUser.id,key:k,value:v});});
   var videoMap=loadVideos();var videos=[];Object.keys(videoMap).forEach(function(name){var rec=videoMap[name];if(rec&&rec.url)videos.push({user_id:currentUser.id,exercise_name:name,video_url:rec.url,updated_at:rec.updated_at||new Date().toISOString()});});
   var done=0;var total=(sets.length?1:0)+(bwEntries.length?1:0)+(prefs.length?1:0)+(videos.length?1:0)||1;var hadError=false;
   function checkDone(err){if(err)hadError=true;done++;if(done>=total){localStorage.setItem('supa_migrated','1');if(btn)btn.disabled=false;if(pullBtn)pullBtn.disabled=false;if(hadError){setSyncStatus('alert-triangle','Sync issue','Some data may not have synced. Try again.');}else{setSyncStatus('circle-check','Sync complete','All '+sets.length+' sets, '+(bwEntries.length)+' body weight entries, '+videos.length+' videos pushed to cloud.');}}}
@@ -3928,6 +3938,62 @@ function pullFromSupabase(cb){
 function pushSetToSupabase(w,day,exId,setIdx,data){if(!supaClient||!currentUser)return;supaClient.from('workout_sets').upsert({user_id:currentUser.id,week:w,day:day,exercise_id:exId,set_index:setIdx,weight:data.weight||'',reps:data.reps||'',done:data.done||false,rpe:data.rpe||'',ts:data.ts||Date.now()},{onConflict:'user_id,week,day,exercise_id,set_index'}).then(function(){});}
 function pushBWToSupabase(dateStr,val){if(!supaClient||!currentUser)return;supaClient.from('body_weight').upsert({user_id:currentUser.id,date:dateStr,value:val},{onConflict:'user_id,date'}).then(function(){});}
 function pushPrefToSupabase(key,value){if(!supaClient||!currentUser)return;supaClient.from('user_preferences').upsert({user_id:currentUser.id,key:key,value:value},{onConflict:'user_id,key'}).then(function(){});}
+// ----- Routine days (hips:<ds>, posture:<ds>) kept in step with the cloud -----
+// The iPhone widget ticks moves straight into Supabase (forge-status POST), so the app's copy of a day can be old,
+// above all when iOS resumes the app from memory. Reads: refreshRoutineDays on resume and before Sync Now.
+// Writes: routineWrite applies a change to the local copy at once, then re-reads that day's cloud row, applies the
+// same change to it and saves that (per-key queue, so quick taps never race each other).
+var _routineQ={},_routineGen={};
+function routineParse(kind,v){return kind==='hips'?parseHipDay(v):parsePostureDay(v);}
+function routineFinish(kind,st){if(kind==='hips'&&!st.p)st.p=1;return JSON.stringify(st);}
+function routineApply(kind,v,op){var st=routineParse(kind,v),before=JSON.stringify(st);if(op(st)===false)return null;var after=routineFinish(kind,st);return after===before&&v?null:after;}
+function routineKeysNear(){var y=new Date();y.setDate(y.getDate()-1);var t=hipDateStr(),ys=hipDateStr(y);return ['hips:'+t,'posture:'+t,'hips:'+ys,'posture:'+ys];}
+function routineRedraw(){try{renderHipsCard();}catch(e){}try{renderPostureCard();}catch(e){}
+  var on=function(id){var el=document.getElementById(id);return !!(el&&el.classList.contains('active'));};
+  if(on('hips'))try{renderHips();}catch(e){}
+  if(on('posture'))try{renderPostureRoutine();}catch(e){}}
+// Today's and yesterday's routine rows only (the widget can tick either). Offline or on an error localStorage is left
+// as it is. A key with a write queued or started since the read began is skipped: that write carries the newer copy.
+// cb gets the keys whose cloud row was read.
+function refreshRoutineDays(cb){
+  var done=function(read){if(cb)try{cb(read||[]);}catch(e){}};
+  if(!supaClient||!currentUser){done([]);return;}
+  var keys=routineKeysNear(),gen={};keys.forEach(function(k){gen[k]=_routineGen[k]||0;});
+  try{supaClient.from('user_preferences').select('key,value').eq('user_id',currentUser.id).in('key',keys).then(function(res){
+    if(!res||res.error||!res.data){done([]);return;}var read=[];
+    res.data.forEach(function(r){if(!r||keys.indexOf(r.key)<0||typeof r.value!=='string')return;read.push(r.key);
+      if(_routineQ[r.key]||(_routineGen[r.key]||0)!==gen[r.key])return;
+      try{localStorage.setItem(r.key,r.value);}catch(e){}});
+    done(read);
+  },function(){done([]);});}catch(e){done([]);}
+}
+// op(st) changes a day in place (return false for "nothing to do"). It must set values, never flip them, because it
+// runs twice: on the local copy now and on the fresh cloud copy after.
+function routineWrite(kind,ds,op){
+  var key=kind+':'+ds,v=null;try{v=localStorage.getItem(key);}catch(e){}
+  var nv=routineApply(kind,v,op);if(nv!==null)try{localStorage.setItem(key,nv);}catch(e){}
+  _routineGen[key]=(_routineGen[key]||0)+1;
+  if(!supaClient||!currentUser)return;
+  (_routineQ[key]=_routineQ[key]||[]).push(op);
+  if(_routineQ[key].length===1)routineFlush(kind,ds);
+}
+function routineFlush(kind,ds){
+  var key=kind+':'+ds,q=_routineQ[key];if(!q||!q.length)return;
+  var next=function(){q.shift();if(q.length)routineFlush(kind,ds);else delete _routineQ[key];};
+  var upsert=function(val){try{supaClient.from('user_preferences').upsert({user_id:currentUser.id,key:key,value:val},{onConflict:'user_id,key'}).then(next,next);}catch(e){next();}};
+  var local=function(){var v=null;try{v=localStorage.getItem(key);}catch(e){}return v;};
+  // No cloud row, or the read failed: push the local copy (it already holds every queued change), as before.
+  var fallback=function(){var v=local();if(v)upsert(v);else next();};
+  try{supaClient.from('user_preferences').select('key,value').eq('user_id',currentUser.id).eq('key',key).then(function(res){
+    var row=res&&!res.error&&res.data&&res.data[0];
+    if(!row||typeof row.value!=='string'){fallback();return;}
+    var cv=routineApply(kind,row.value,q[0]),fresh=cv===null?row.value:cv;
+    // The local copy is the fresh one plus the changes still waiting in the queue.
+    var view=fresh;for(var i=1;i<q.length;i++){var w=routineApply(kind,view,q[i]);if(w!==null)view=w;}
+    if(view!==local()){try{localStorage.setItem(key,view);}catch(e){}routineRedraw();}
+    if(cv===null)next();else upsert(cv);
+  },fallback);}catch(e){fallback();}
+}
 function pushVideoToSupabase(name,url,updatedAt){if(!supaClient||!currentUser)return;supaClient.from('exercise_videos').upsert({user_id:currentUser.id,exercise_name:name,video_url:url,updated_at:updatedAt||new Date().toISOString()},{onConflict:'user_id,exercise_name'}).then(function(){});}
 function deleteVideoFromSupabase(name){if(!supaClient||!currentUser)return;supaClient.from('exercise_videos').delete().eq('user_id',currentUser.id).eq('exercise_name',name).then(function(){});}
 function initApp(){buildSchedule();document.querySelectorAll('.block-body').forEach(function(b){if(b.style.display!=='block')b.style.display='none';});loadSavedTheme();initUI();}
