@@ -20,23 +20,23 @@ Viewing never erases anything; only a tick in the app or Sync Now does.
 
 ## Item 1: routine days stay in step with the cloud
 
-- [ ] Add `refreshRoutineDays(cb)`: when signed in, fetch only the `user_preferences` rows for `hips:<ds>` and `posture:<ds>` for today and yesterday (`hipDateStr()` and the day before), write each value into localStorage, then call `cb`. Offline or on an error: leave localStorage as it is and still call `cb`. One small query, not `pullFromSupabase`.
-- [ ] Call it when the app comes back to the screen: in the existing `visibilitychange` handler (when `visible`) and on `pageshow` with `persisted`, then redraw the Daily Hips card, the Daily Posture card, the Today strip and the open Daily Hips / Daily Posture page if one is showing (`renderHipsCard`, `renderPostureCard`, `renderHips` and the posture page's render; check which exist).
-- [ ] Merge on write instead of replacing: for a single-move change (`toggleHipItem`, `togglePostureItem`, `postureTick`, the timer finishes in `startHipTimer` / `startPostureTimer`, `postureTickFromCooldown`), first refresh that one day from the cloud, then apply the change to the fresh copy, then save. Keep the UI instant: update localStorage and redraw right away as now, and do the cloud read-merge-write after; if the cloud copy had ticks the local one lacked, redraw again. Whole-day writes (cool-down completion `k`, morning reset `r`, `markHipsDoneToday`, hip hook `h`) do the same: start from the fresh cloud copy and only add their own fields.
-- [ ] Sync Now: call `refreshRoutineDays` first, then push. Do not push a `hips:` / `posture:` key whose cloud row was just read (it is already current).
-- [ ] Keep every rule in PROJECT_NOTES: ES5 only, no new keys renamed, no dialogs. The tick rules (`c` kept for hips, dropped for posture on untick) must match `applyTick` in `supabase/functions/forge-status/index.ts`.
+- [x] Add `refreshRoutineDays(cb)`: when signed in, fetch only the `user_preferences` rows for `hips:<ds>` and `posture:<ds>` for today and yesterday (`hipDateStr()` and the day before), write each value into localStorage, then call `cb`. Offline or on an error: leave localStorage as it is and still call `cb`. One small query, not `pullFromSupabase`.
+- [x] Call it when the app comes back to the screen: in the existing `visibilitychange` handler (when `visible`) and on `pageshow` with `persisted`, then redraw the Daily Hips card, the Daily Posture card, the Today strip and the open Daily Hips / Daily Posture page if one is showing (`renderHipsCard`, `renderPostureCard`, `renderHips` and the posture page's render; check which exist).
+- [x] Merge on write instead of replacing: for a single-move change (`toggleHipItem`, `togglePostureItem`, `postureTick`, the timer finishes in `startHipTimer` / `startPostureTimer`, `postureTickFromCooldown`), first refresh that one day from the cloud, then apply the change to the fresh copy, then save. Keep the UI instant: update localStorage and redraw right away as now, and do the cloud read-merge-write after; if the cloud copy had ticks the local one lacked, redraw again. Whole-day writes (cool-down completion `k`, morning reset `r`, `markHipsDoneToday`, hip hook `h`) do the same: start from the fresh cloud copy and only add their own fields.
+- [x] Sync Now: call `refreshRoutineDays` first, then push. Do not push a `hips:` / `posture:` key whose cloud row was just read (it is already current).
+- [x] Keep every rule in PROJECT_NOTES: ES5 only, no new keys renamed, no dialogs. The tick rules (`c` kept for hips, dropped for posture on untick) must match `applyTick` in `supabase/functions/forge-status/index.ts`.
 
 ### Tests
 
-- [ ] New test in `tests/swaps-timers.js` (next number after t41): stub the Supabase client so the cloud row for today's `hips:` has a move ticked that localStorage does not; fire `visibilitychange` to visible; the Daily Hips card and the Today strip show the cloud tick.
-- [ ] Second new test: same stubbed cloud tick, then tick a different move in the app; the row the app upserts has both ticks.
-- [ ] Third: Sync Now with a newer cloud routine day does not upsert the older local copy over it.
-- [ ] Run `node --check` on the extracted inline script, `node tests/regression.js`, the full `node tests/swaps-timers.js t1 … t44`, and `node tests/forge-status.mjs`.
+- [x] New test in `tests/swaps-timers.js` (next number after t41; done as t44, since t42 and t43 already existed, with the next two as t45 and t46): stub the Supabase client so the cloud row for today's `hips:` has a move ticked that localStorage does not; fire `visibilitychange` to visible; the Daily Hips card and the Today strip show the cloud tick.
+- [x] Second new test: same stubbed cloud tick, then tick a different move in the app; the row the app upserts has both ticks.
+- [x] Third: Sync Now with a newer cloud routine day does not upsert the older local copy over it.
+- [x] Run `node --check` on the extracted inline script, `node tests/regression.js`, the full `node tests/swaps-timers.js t1 … t44`, and `node tests/forge-status.mjs`.
 
 ### Docs
 
-- [ ] Update `docs/PROJECT_NOTES.md`: the widget now ticks moves (not look-only); `forge-status` takes POST ticks; routine days refresh on resume and merge on write; the move-name copy in the function must follow `HIP_DAILY` / `POSTURE_DAILY`; record any judgment calls under *Decisions*. Update `widget/README.md` the same way.
-- [ ] Tick the boxes in this file.
+- [x] Update `docs/PROJECT_NOTES.md`: the widget now ticks moves (not look-only); `forge-status` takes POST ticks; routine days refresh on resume and merge on write; the move-name copy in the function must follow `HIP_DAILY` / `POSTURE_DAILY`; record any judgment calls under *Decisions*. Update `widget/README.md` the same way.
+- [x] Tick the boxes in this file.
 
 ## Done when
 
