@@ -2,13 +2,19 @@
 
 **Status: draft, not ready to build.** This captures the idea and the discussion so far (Dec 2026, while planning `FORGE_RECOVERY.md`). Before building, finish the open questions below, then turn this into a handoff doc in the usual format (one item per PR, tick boxes), like `FORGE_RECOVERY.md`.
 
-**Next step:** Evan finds out exactly what equipment the new YMCA has (machine names, cable stations, free weights, benches, racks, etc.). That list drives the rest.
+**Next step:** the LeClaire YMCA inventory is in `docs/YMCA_EQUIPMENT.md`. It isn't complete yet (the Y hasn't published a machine-by-machine list); its *To confirm on a visit* list says what to check. Then settle the open questions.
 
 ## The idea (in Evan's words, summarized)
 
 - The new YMCA has pretty much any gym equipment he'd need. The swaps were written when he didn't know what equipment he'd have, so they only cover a few machines.
 - Open swaps up to "pretty much any equipment imaginable". He can always rule things out.
 - A place in the app to **add equipment, with a + button**. When he adds a piece of equipment, and the muscle group it works matches an exercise in the plan, it **pops up as a swap option** for that exercise.
+- **Nothing ruled out.** The equipment list is an inventory of everything available, not a filtered list. (Dec 2026, after the YMCA list.)
+- **For building his own plans later.** The catalog is also a place in the app to see exactly what equipment the YMCA has, so future plans can be built from it, not only a source of swaps.
+
+## What the YMCA has
+
+The full inventory lives in `docs/YMCA_EQUIPMENT.md`: everything at the LeClaire YMCA, with what's seen, announced or still to confirm. Nothing in it is ruled out.
 
 ## How swaps work today (for whoever builds this)
 
@@ -22,15 +28,16 @@
 
 1. **Matching by muscle group alone is too loose.** A squat slot and a leg extension are both "Quads", but they're very different movements. The current swaps are matched by movement *and* checked for the back. The new feature probably needs a movement tag as well as the muscle group, e.g. squat, hinge, lunge, horizontal push, incline push, vertical push, horizontal pull, vertical pull, fly, curl, triceps, lateral raise, rear delt, hip thrust, hamstring curl, hip flexor, hip abduction, core. Then a slot only offers equipment exercises with the same movement.
 2. **Where the exercises for added equipment come from.** Two ways were sketched:
-   - **A. Built-in catalog.** Search a list of common gym equipment and toggle on what the gym has. Each item already has its exercise(s), cues, muscle group, movement tag and a back-safety flag. Quick to add, and every option is vetted, but it's a big list to write up front.
-   - **B. Add your own.** Type the machine, the exercise, the muscle group (and movement) and a cue. Handles anything, but there are no built-in cues and nothing checks it against the back.
+   - **A. Built-in catalog.** Search a list of common gym equipment and toggle on what the gym has. Each item already has its exercise(s), cues, muscle group and movement tag. Quick to add, with cues ready, but it's a big list to write up front. It can be seeded from `docs/YMCA_EQUIPMENT.md`.
+   - **B. Add your own.** Type the machine, the exercise, the muscle group (and movement) and a cue. Handles anything, but you write the cues yourself.
    - Recommendation so far: **A, with B as a fallback** ("Add your own" at the bottom of the catalog). **Not decided yet.**
-3. **Back safety for custom equipment.** If B is in, decide whether custom exercises get a warning, a "back-friendly?" toggle, or nothing.
+3. **Nothing is ruled out of the inventory** (Evan, Dec 2026). Everything the gym has is listed. Whether the swap sheet shows any back notes on top of that is a separate, later choice.
 4. **Recovery machines are separate.** The sauna, RedZone, HydroMassage and PolarWave are handled by `FORGE_RECOVERY.md`, not by this feature.
 
 ## Open questions (to settle before building)
 
 - **Catalog, custom, or both?** (See 2.)
+- **EGYM and existing ids:** do the EGYM stations reuse the current Gym alternative ids (`machine-press`, `cable-row`, `lat-pulldown`, `machine-shoulder-press`, `leg-press`, `leg-curl`), so history carries over, or get their own?
 - **Is the equipment list per place?** For example, "YMCA" vs. "Home". Or does added equipment just widen the existing **Gym** setup? Per-place lists would fit if he ever trains at more than one gym or travels. Widening Gym is simpler.
 - **Does added equipment replace the hand-picked Gym alternatives, or add to them?** If it adds to them, the ⇄ sheet could get long mid-workout. Maybe show the curated ones first and "More from your equipment…" below.
 - **Where does the + live?** Likely a new "My Equipment" screen under More (or Settings), and maybe a shortcut from the ⇄ sheet ("Don't see it? Add equipment").
@@ -40,7 +47,7 @@
 
 ## Rough shape (tentative, depends on the answers)
 
-1. **Data.** An equipment catalog: equipment → exercises, each with `ex` id, name, cue, `EX_INFO`, `MUSCLE_MAP` group, movement tag, back-safe flag, and `BW_EXERCISES` / timed where relevant. Tag every existing plan slot with its movement.
-2. **My Equipment screen.** The list of equipment he has, a + button to add from the catalog (search), and "Add your own" if B is in. Stored in a new key (for example `myEquipment`), synced through `pushPrefToSupabase` and included in backups. No existing keys renamed.
-3. **Swaps.** The ⇄ sheet adds exercises from his equipment whose movement matches the slot (and that are back-safe, or flagged if not), on top of or below the curated list. Everything about remembering swaps and per-workout history stays as it is today.
+1. **Data.** An equipment catalog seeded from `docs/YMCA_EQUIPMENT.md`: equipment → exercises, each with `ex` id, name, cue, `EX_INFO`, `MUSCLE_MAP` group, movement tag, and `BW_EXERCISES` / timed where relevant. Tag every existing plan slot with its movement.
+2. **My Equipment screen** (the inventory in the app: browse everything the YMCA has, by area and muscle group, as a reference for building plans). The list of equipment he has, a + button to add from the catalog (search), and "Add your own" if B is in. Stored in a new key (for example `myEquipment`), synced through `pushPrefToSupabase` and included in backups. No existing keys renamed.
+3. **Swaps.** The ⇄ sheet adds exercises from his equipment whose movement matches the slot, on top of or below the curated list. Everything about remembering swaps and per-workout history stays as it is today.
 4. **Tests and docs**, as usual: new tests continuing the numbering in `tests/swaps-timers.js`, and a section in `full-body-plan.md`.
