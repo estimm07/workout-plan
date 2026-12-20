@@ -235,7 +235,7 @@ select::-ms-expand{display:none;}
 .hip-links{display:flex;gap:var(--sp-3);align-items:center;margin-top:6px;flex-wrap:wrap;}
 .hip-vid{display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box;font-size:var(--fs-caption);color:var(--accent-text);text-decoration:none;padding:3px 12px;border:1px solid var(--accent-border);border-radius:var(--r-sm);background:var(--accent-dim);}
 .hip-info{display:inline-flex;align-items:center;min-height:44px;min-width:44px;font-size:var(--fs-caption);color:var(--text2);background:none;border:none;padding:3px 6px;cursor:pointer;text-decoration:underline;}
-.pt-display{display:flex;align-items:baseline;gap:var(--sp-3);margin-top:6px;min-height:0;}
+.pt-display{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--sp-1) var(--sp-3);margin-top:6px;min-height:0;}
 .pt-display:empty{display:none;}
 .pt-label{white-space:nowrap;font-family:'DM Mono',monospace;font-size:var(--fs-label);letter-spacing:0.08em;text-transform:uppercase;color:var(--done-text);}
 .pt-label.pt-switch{color:var(--warning);}
@@ -280,11 +280,12 @@ select::-ms-expand{display:none;}
 .wu-check{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--border2);background:none;color:var(--text2);font-size:var(--fs-headline);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:0;transition:all 0.15s;}
 .wu-check:hover{border-color:var(--done-text);color:var(--done-text);}
 .wu-check.done{background:var(--done-text);border-color:var(--done-text);color:#0a0a0b;}
-.wu-content{flex:1;}
+.wu-content{flex:1;min-width:0;}
 .wu-name{font-size:var(--fs-body);font-weight:500;color:var(--text);}
 .wu-cue{font-size:var(--fs-caption);color:var(--text2);margin-top:2px;font-style:italic;}
-.wu-right{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0;min-width:64px;}
-.wu-duration{font-family:'DM Mono',monospace;font-size:var(--fs-caption);color:var(--warning);}
+/* Long durations ("2 × 45s/side + 45s R") wrap inside the column instead of pushing it off narrow phones. */
+.wu-right{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0;min-width:64px;max-width:38%;}
+.wu-duration{font-family:'DM Mono',monospace;font-size:var(--fs-caption);color:var(--warning);text-align:right;overflow-wrap:anywhere;}
 .wu-timer-btn{font-size:var(--fs-caption);min-height:44px;min-width:64px;padding:0 var(--sp-3);border-radius:var(--r-sm);border:1px solid var(--done-border);background:var(--done-bg);color:var(--done-text);cursor:pointer;transition:background 0.15s;}
 .wu-timer-btn:hover{background:rgba(52,211,153,0.15);}
 .wu-countdown{font-family:'DM Mono',monospace;font-size:var(--fs-title);color:var(--done-text);line-height:1;min-height:24px;}
@@ -743,11 +744,11 @@ ul.info-section-body,.info-section-body ul{list-style:none;padding:0;margin:0;}
 .rm-ex-check{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--border2);background:none;color:transparent;font-size:var(--fs-caption);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;transition:all 0.15s;touch-action:manipulation;}
 .rm-ex-check:hover{border-color:var(--recovery-text);}
 .rm-ex-check.done{background:var(--recovery-accent);border-color:var(--recovery-accent);color:#fff;}
-.rm-ex-content{flex:1;}
+.rm-ex-content{flex:1;min-width:0;}
 .rm-ex-name{font-size:var(--fs-body);font-weight:600;color:var(--text);line-height:1.2;}
 .rm-ex-detail{font-size:var(--fs-caption);color:var(--text2);margin-top:4px;line-height:1.55;font-style:italic;}
-.rm-ex-right{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0;}
-.rm-ex-duration{font-family:'DM Mono',monospace;font-size:var(--fs-caption);color:var(--recovery-text);}
+.rm-ex-right{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0;max-width:38%;}
+.rm-ex-duration{font-family:'DM Mono',monospace;font-size:var(--fs-caption);color:var(--recovery-text);text-align:right;overflow-wrap:anywhere;}
 .rm-timer-btn{font-size:var(--fs-caption);padding:5px 10px;border-radius:var(--r-sm);border:1px solid var(--recovery-border);background:var(--recovery-dim);color:var(--recovery-text);cursor:pointer;transition:background 0.15s;touch-action:manipulation;}
 .rm-timer-btn:hover{background:rgba(249,115,22,0.20);}
 .rm-timer-display{font-family:'DM Mono',monospace;font-size:var(--fs-title);color:var(--recovery-text);line-height:1;min-height:26px;}
@@ -1551,11 +1552,11 @@ var HIP_HOOK_DEFAULT={psoas:90,iliacus:60,extra:30};
 function hasHipHook(){try{return localStorage.getItem('hasHipHook')==='1';}catch(e){return false;}}
 function hipHookSecs(){var o={psoas:HIP_HOOK_DEFAULT.psoas,iliacus:HIP_HOOK_DEFAULT.iliacus,extra:HIP_HOOK_DEFAULT.extra};
   try{var v=JSON.parse(localStorage.getItem('hipHookSecs')||'{}');['psoas','iliacus','extra'].forEach(function(k){var n=parseInt(v[k],10);if(n>=0&&n<=600)o[k]=n;});}catch(e){}return o;}
-function hipHookPhases(){var t=hipHookSecs(),out=[];
-  out.push({label:'Left · Psoas',secs:t.psoas});out.push({label:'Left · Iliacus',secs:t.iliacus});
-  out.push({label:'Switch',secs:HIP_SWITCH_SECS,sw:true});
-  out.push({label:'Right · Psoas',secs:t.psoas});out.push({label:'Right · Iliacus',secs:t.iliacus});
-  if(t.extra>0)out.push({label:'Right · Extra',secs:t.extra});
+function hipHookPhases(){var t=hipHookSecs(),out=[],sw={label:'Switch',secs:HIP_SWITCH_SECS,sw:true};
+  var side=function(s){out.push({label:s+' · Psoas',secs:t.psoas});out.push({label:s+' · Iliacus',secs:t.iliacus});};
+  // With an extra right hold, start on the right (right, left, then the right extra), like the other stretches.
+  if(t.extra>0){side('Right');out.push(sw);side('Left');out.push(sw);out.push({label:'Right · Extra',secs:t.extra});}
+  else{side('Left');out.push(sw);side('Right');}
   return out.filter(function(p){return p.secs>0;});}
 function hipHookDuration(){var t=hipHookSecs();return t.psoas+'s+'+t.iliacus+'s/side'+(t.extra>0?' + '+t.extra+'s R':'');}
 function hipHookMove(){return {name:'Hip Hook (optional)',info:'hip-hook',video:'Hip Hook',cue:'Psoas, then iliacus, on each side. Hold each spot until the pressure starts to ease. Stop if you feel a pulse, sharp pain or tingling.',duration:hipHookDuration(),phases:hipHookPhases(),hook:true,secs:null};}
@@ -1621,7 +1622,11 @@ function hipsPhase(){try{return localStorage.getItem('hipsPhase')==='2'?2:1;}cat
 function hipDayPhase(st){return st&&st.p===2?2:1;}
 function hipMoveDef(id,phase){var m=HIP_MOVES[id];return phase===2&&HIP_PHASE2[id]?Object.assign({},m,HIP_PHASE2[id]):m;}
 function hipMove(id,phase){if(id==='hip-hook')return hipHookMove();var m=hipMoveDef(id,phase);return {name:m.name,cue:m.cue,duration:m.duration,video:m.video,info:m.info||id,hip:true,phases:m.timer?hipPhases(m.timer):null,secs:null};}
-function hipPhases(spec){var out=[];spec.forEach(function(p,i){if(i>0)out.push({label:'Switch',secs:HIP_SWITCH_SECS,sw:true});out.push({label:{L:'Left',R:'Right',H:'Hold'}[p[0]]||p[0],secs:p[1]});});return out;}
+// When the right side gets an extra set (stiffer right hip), the sides alternate starting and ending on the right:
+// [L,R,L,R,R] runs R,L,R,L,R, so the extra right set isn't two right holds in a row.
+function rightFirst(spec){var L=spec.filter(function(p){return p[0]==='L';}),R=spec.filter(function(p){return p[0]==='R';});
+  if(R.length<=L.length||L.length+R.length!==spec.length)return spec;var out=[];while(L.length||R.length){if(R.length)out.push(R.shift());if(L.length)out.push(L.shift());}return out;}
+function hipPhases(spec){var out=[];rightFirst(spec).forEach(function(p,i){if(i>0)out.push({label:'Switch',secs:HIP_SWITCH_SECS,sw:true});out.push({label:{L:'Left',R:'Right',H:'Hold'}[p[0]]||p[0],secs:p[1]});});return out;}
 // Cool-down timers, read from the duration text: '45 sec/side' -> left then right, '30 sec × 2' -> 2 rounds,
 // '60 sec each' on 'Foam Roll — Quads & Glutes' -> one per area, '60 sec' -> a single hold.
 function cooldownPhases(c){if(c.hook)return hipHookPhases();if(c.timer)return hipPhases(c.timer);var m=/(\d+)\s*sec/.exec(c.duration||'');if(!m)return null;var n=parseInt(m[1],10),d=c.duration;
