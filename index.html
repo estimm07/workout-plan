@@ -249,11 +249,16 @@ select::-ms-expand{display:none;}
 .hip-links{display:flex;gap:var(--sp-3);align-items:center;margin-top:6px;flex-wrap:wrap;}
 .hip-vid{display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box;font-size:var(--fs-caption);color:var(--accent-text);text-decoration:none;padding:3px 12px;border:1px solid var(--accent-border);border-radius:var(--r-sm);background:var(--accent-dim);}
 .hip-info{display:inline-flex;align-items:center;min-height:44px;min-width:44px;font-size:var(--fs-caption);color:var(--text2);background:none;border:none;padding:3px 6px;cursor:pointer;text-decoration:underline;}
-.pt-display{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--sp-1) var(--sp-3);margin-top:6px;min-height:0;}
+.pt-display{display:flex;align-items:baseline;gap:var(--sp-3);margin-top:6px;min-height:0;}
+/* The running timer gets its own full-width line under the row, so "RIGHT · 1/5" and the clock stay side by side
+   on narrow phones. It lines up with the exercise name (44 px check + 12 px gap). A long label wraps; the clock never moves. */
+.wu-row,.summary-cooldown-row{flex-wrap:wrap;}
+.wu-row>.pt-display{flex-basis:100%;margin:0 0 0 56px;}
+.summary-cooldown-row>.pt-display{flex-basis:100%;margin:0;}
 .pt-display:empty{display:none;}
-.pt-label{white-space:nowrap;font-family:'DM Mono',monospace;font-size:var(--fs-label);letter-spacing:0.08em;text-transform:uppercase;color:var(--done-text);}
+.pt-label{min-width:0;font-family:'DM Mono',monospace;font-size:var(--fs-label);letter-spacing:0.08em;text-transform:uppercase;color:var(--done-text);}
 .pt-label.pt-switch{color:var(--warning);}
-.pt-clock{font-family:'DM Mono',monospace;font-size:var(--fs-title);color:var(--text);font-variant-numeric:tabular-nums;line-height:1;}
+.pt-clock{flex-shrink:0;font-family:'DM Mono',monospace;font-size:var(--fs-title);color:var(--text);font-variant-numeric:tabular-nums;line-height:1;}
 .wu-row.pt-running{opacity:1;}
 .wu-row.pt-running .pt-btn{border-color:var(--warning-border);background:var(--warning-dim);color:var(--warning);}
 .hips-p{font-size:var(--fs-caption);color:var(--text2);line-height:1.6;margin:0 0 var(--sp-3);}
@@ -294,7 +299,7 @@ select::-ms-expand{display:none;}
 .wu-check{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--border2);background:none;color:var(--text2);font-size:var(--fs-headline);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:0;transition:all 0.15s;}
 .wu-check:hover{border-color:var(--done-text);color:var(--done-text);}
 .wu-check.done{background:var(--done-text);border-color:var(--done-text);color:#0a0a0b;}
-.wu-content{flex:1;min-width:0;}
+.wu-content{flex:1 1 0;min-width:0;}
 .wu-name{font-size:var(--fs-body);font-weight:500;color:var(--text);}
 .wu-cue{font-size:var(--fs-caption);color:var(--text2);margin-top:2px;font-style:italic;}
 /* Long durations ("2 × 45s/side + 45s R") wrap inside the column instead of pushing it off narrow phones. */
@@ -448,7 +453,7 @@ select::-ms-expand{display:none;}
 .summary-cooldown-title{font-family:'DM Mono',monospace;font-size:var(--fs-label);letter-spacing:0.1em;text-transform:uppercase;color:var(--text2);margin-bottom:var(--sp-3);}
 .summary-cooldown-row{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--sp-3);padding:var(--sp-3) 0;border-bottom:1px solid var(--border);}
 .summary-cooldown-row:last-child{border-bottom:none;}
-.summary-cooldown-name{font-size:var(--fs-body);font-weight:500;color:var(--text);flex:1;}
+.summary-cooldown-name{font-size:var(--fs-body);font-weight:500;color:var(--text);flex:1 1 0;min-width:0;}
 .summary-cooldown-meta{text-align:right;flex:0 1 55%;min-width:0;overflow-wrap:anywhere;}
 .summary-cooldown-dur{font-family:'DM Mono',monospace;font-size:var(--fs-caption);color:var(--warning);display:block;margin-bottom:2px;}
 .summary-cooldown-cue{font-size:var(--fs-caption);color:var(--text2);font-style:italic;}
@@ -1698,8 +1703,8 @@ function hipRowHTML(act,key,done,onToggle,onStart,infoFn){
   var links='<div class="hip-links">'+(vid&&vid.url?'<a class="hip-vid" href="'+_exVidEscAttr(vid.url)+'" target="_blank" rel="noopener noreferrer">'+ico('player-play')+' Video</a>':'')+
     '<button class="hip-info" onclick="'+(infoFn||'showExInfo')+'(\''+(act.info||'')+'\',\''+vname+'\')">'+(vid&&vid.url?'Edit video':'+ Add video')+'</button></div>';
   return '<div class="wu-row'+(done?' wu-done':'')+'" data-timer-key="'+key+'"><button class="wu-check'+(done?' done':'')+'" onclick="'+onToggle+'" aria-label="Mark '+act.name+' done">✓</button>'+
-    '<div class="wu-content"><div class="wu-name">'+act.name+'</div><div class="wu-cue">'+act.cue+'</div>'+(act.video?links:'')+(act.phases?'<div class="pt-display"></div>':'')+'</div>'+
-    '<div class="wu-right">'+right+'</div></div>';
+    '<div class="wu-content"><div class="wu-name">'+act.name+'</div><div class="wu-cue">'+act.cue+'</div>'+(act.video?links:'')+'</div>'+
+    '<div class="wu-right">'+right+'</div>'+(act.phases?'<div class="pt-display"></div>':'')+'</div>';
 }
 
 // ----- Daily Hips storage: 'hips:YYYY-MM-DD' = {d:[bool...], c:1 when complete} -----
@@ -3600,7 +3605,7 @@ function endSession(){
   newPRs=sessionPRs();
   var prsHTML=newPRs.length?'<div class="summary-prs"><div class="summary-prs-title">'+ico('trophy')+' New personal records</div>'+newPRs.map(function(pr){return '<div class="summary-pr-row"><div class="summary-pr-name">'+pr.label+'</div><div class="summary-pr-val">'+pr.text+'</div></div>';}).join('')+'</div>':'';
   var cooldowns=cooldownList(session.day);var coolHTML='';
-  if(cooldowns.length){coolHTML='<div class="summary-cooldown"><div class="summary-cooldown-title">'+ico('stretching')+' Cool-down</div>'+cooldowns.map(function(c,i){var ph=cooldownPhases(c);return '<div class="summary-cooldown-row" data-timer-key="cd-'+i+'"'+(c.hip?' data-hip="1"':'')+'><div class="summary-cooldown-name">'+c.name+(c.info?' <button class="hip-info" onclick="showExInfo(\''+c.info+'\',\''+(c.hook?'Hip Hook':c.name)+'\')">Steps &amp; video</button>':'')+(ph?'<div class="pt-display"></div>':'')+'</div><div class="summary-cooldown-meta"><span class="summary-cooldown-dur">'+c.duration+'</span><div class="summary-cooldown-cue">'+c.cue+'</div>'+(ph?'<button class="wu-timer-btn pt-btn cd-btn" onclick="startCooldownTimer('+i+')">Start</button>':'')+'</div></div>';}).join('')+'</div>';}
+  if(cooldowns.length){coolHTML='<div class="summary-cooldown"><div class="summary-cooldown-title">'+ico('stretching')+' Cool-down</div>'+cooldowns.map(function(c,i){var ph=cooldownPhases(c);return '<div class="summary-cooldown-row" data-timer-key="cd-'+i+'"'+(c.hip?' data-hip="1"':'')+'><div class="summary-cooldown-name">'+c.name+(c.info?' <button class="hip-info" onclick="showExInfo(\''+c.info+'\',\''+(c.hook?'Hip Hook':c.name)+'\')">Steps &amp; video</button>':'')+'</div><div class="summary-cooldown-meta"><span class="summary-cooldown-dur">'+c.duration+'</span><div class="summary-cooldown-cue">'+c.cue+'</div>'+(ph?'<button class="wu-timer-btn pt-btn cd-btn" onclick="startCooldownTimer('+i+')">Start</button>':'')+'</div>'+(ph?'<div class="pt-display"></div>':'')+'</div>';}).join('')+'</div>';}
   var streakAfter=calcStreak();var streakHTML='';
   if(streakAfter>0){var streakMsgs=['Just getting started — keep showing up','Building the habit — solid work','3 weeks in — you\'re locked in','Halfway there — don\'t stop now','5 weeks strong — this is becoming who you are','6 weeks — the program is working','7 weeks — one more push','8 weeks complete — full program finished'];streakHTML='<div class="summary-streak"><span class="summary-streak-fire">'+ico('flame')+'</span><div><div class="summary-streak-val">WEEK '+streakAfter+' STREAK</div><div class="summary-streak-sub">'+(streakMsgs[streakAfter-1]||'Keep going')+'</div></div></div>';}
   var durHTML='<div class="summary-stat summary-dur-stat" onclick="editSummaryDuration('+session.week+',\''+session.day+'\')"><div class="summary-stat-val" id="summaryDurVal">'+mins+'</div><div class="summary-stat-lbl">Min <span style="font-size:var(--fs-label);color:var(--text2);">✎</span></div></div>';
@@ -3626,8 +3631,8 @@ function startRecoveryTimer(w,day,id){var m=RECOVERY_ROOM[id];if(!m)return;w=rec
 function recoveryRowHTML(id,w,day){
   var m=RECOVERY_ROOM[id],wa=w==='active'?'\'active\'':w,done=loadRecovery(recWeek(w),day).indexOf(id)>=0,key='rec-'+day+'-'+id;
   return '<div class="wu-row rec-row'+(done?' wu-done':'')+'" data-timer-key="'+key+'" data-rec="'+id+'" data-rec-day="'+day+'"'+(w==='active'?' data-rec-week="active"':'')+'><button class="wu-check'+(done?' done':'')+'" onclick="toggleRecovery('+wa+',\''+day+'\',\''+id+'\')" aria-label="Mark '+m.name+' done" aria-pressed="'+(done?'true':'false')+'">✓</button>'+
-    '<div class="wu-content"><div class="wu-name">'+m.name+'</div><div class="wu-cue">'+m.cue+'</div><div class="hip-links"><button class="hip-info" onclick="showRecoveryInfo(\''+id+'\')">When &amp; how</button></div><div class="pt-display"></div></div>'+
-    '<div class="wu-right"><div class="wu-duration">'+m.duration+'</div><button class="wu-timer-btn pt-btn" onclick="startRecoveryTimer('+wa+',\''+day+'\',\''+id+'\')">'+(phaseTimerRunning(key)?'Stop':'Start')+'</button></div></div>';
+    '<div class="wu-content"><div class="wu-name">'+m.name+'</div><div class="wu-cue">'+m.cue+'</div><div class="hip-links"><button class="hip-info" onclick="showRecoveryInfo(\''+id+'\')">When &amp; how</button></div></div>'+
+    '<div class="wu-right"><div class="wu-duration">'+m.duration+'</div><button class="wu-timer-btn pt-btn" onclick="startRecoveryTimer('+wa+',\''+day+'\',\''+id+'\')">'+(phaseTimerRunning(key)?'Stop':'Start')+'</button></div><div class="pt-display"></div></div>';
 }
 // Shown after the cool-down when the workout's setup is Gym, or when the day already has recovery ticks.
 function recoverySectionHTML(w,day){

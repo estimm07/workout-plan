@@ -1875,6 +1875,34 @@ const tests = {
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   },
+  async t43(b) {
+    console.log('t43 running timers keep the clock beside the label on a 320 px phone (Daily Hips, warm-up, summary cool-down, recovery)');
+    const { page, ctx, errs } = await fresh(b, [['hasHipHook', '1'], ['wsetup:w1:d1', 'gym']]);
+    await page.setViewportSize({ width: 320, height: 700 });
+    // Starts each visible timer in turn and reports any whose clock sits below its label or spills past its row.
+    const scan = () => page.evaluate(async () => {
+      var bad = [], n = 0, btns = [].filter.call(document.querySelectorAll('.pt-btn'), function (x) { return x.offsetParent; });
+      for (var i = 0; i < btns.length; i++) {
+        var row = btns[i].closest('[data-timer-key]'); btns[i].click(); await new Promise(function (r) { setTimeout(r, 20); });
+        var d = row.querySelector('.pt-display'), l = d && d.querySelector('.pt-label'), c = d && d.querySelector('.pt-clock');
+        if (l && c) { n++; var lr = l.getBoundingClientRect(), cr = c.getBoundingClientRect(), rr = row.getBoundingClientRect();
+          if (cr.top >= lr.bottom || cr.right > rr.right + 0.5 || lr.right > rr.right + 0.5) bad.push(row.getAttribute('data-timer-key') + ' "' + l.textContent + '"'); }
+        btns[i].click();
+      }
+      return { n: n, bad: bad };
+    });
+    await page.evaluate(() => openHips());
+    let r = await scan();
+    ok(r.n >= 7 && r.bad.length === 0, 'Daily Hips timers ' + JSON.stringify(r));
+    await page.evaluate(() => startSession('d1'));
+    r = await scan();
+    ok(r.n >= 1 && r.bad.length === 0, 'workout-mode timers ' + JSON.stringify(r));
+    await page.evaluate(() => endSession());
+    r = await scan();
+    ok(r.n >= 4 && r.bad.length === 0, 'summary cool-down and recovery timers ' + JSON.stringify(r));
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
   async t7(b) {
     console.log('t7 no wake lock support');
     const { page, ctx, errs } = await fresh(b);
