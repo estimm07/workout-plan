@@ -14,7 +14,9 @@ Status: **draft** (2026-12-21). Not designed in full and not approved to build. 
 - **One way only.** The Watch already writes each workout to Health, so FORGE writing its own workouts back to Health would add a duplicate. Health → FORGE is all that's needed.
 - **Not per-set data.** The Watch records the session as a whole (type, times, calories, heart rate, distance), not sets and reps. FORGE stays the record of lifts; Health adds the numbers around them.
 
-**To check on the phone before planning:** that *Find Health Samples* offers **Workouts** in the current iOS, and which fields it returns (duration, active energy, heart rate, distance). No Apple docs confirmed the exact field list; a third-party setup guide shows the Workouts type working.
+**Checked on the phone (2026-12-21, iOS 27):** *Find Health Samples* does **not** offer a Workouts type (the W–Z end of its Type list is Waist Circumference, Walking + Running Distance, Walking Asymmetry, Walking Heart Rate Average, Walking Speed, Walking Steadiness, Walking Step Length, Water, Water Temperature, Weight, Wheelchair Distance, Wheezing, Wrist Temperature, Zinc). The third-party guide that showed it was out of date for iOS 27. Still to check: whether any other action (searching actions for "Workout") can read Watch workouts.
+
+**Fallback if no action reads workouts:** read the raw samples instead (Heart Rate, Active Energy, Walking + Running Distance, all in the Type list). FORGE already knows each workout's start and finish, so it can total calories, average and max heart rate and distance over that window. Lost: the Watch's own workout record (type, exact start and end), so a Watch-only workout with no FORGE session (a walk, an EGYM visit) can only show as day totals. Heart rate during a workout is sampled every few seconds, so the shortcut should limit or average it rather than send a whole day of raw samples.
 
 ## What FORGE could get from each Watch workout
 
