@@ -1,0 +1,42 @@
+# Idea: Apple Health workouts in FORGE
+
+Status: **draft** (2026-12-21). Not designed in full and not approved to build. Captures the idea, what's feasible and what's still open.
+
+## The idea (in Evan's words, summarized)
+
+- Every workout is tracked on the Apple Watch, so it ends up in the Health app.
+- It would be good if FORGE knew that data too: everything the Watch logs during a workout.
+
+## Feasibility: yes, one way (Health → FORGE), through Apple Shortcuts
+
+- **FORGE can't read Health on its own.** It's a web app (single `index.html` on GitHub Pages). Apple's Health data (HealthKit) is only open to native iPhone apps, and Safari / Home Screen web apps get no access. Making FORGE a native app would break the ground rules, so that's not the route.
+- **Apple Shortcuts can read Health and send it on.** The *Find Health Samples* action can be set to type **Workouts**, filtered by start date. A shortcut can then send the results with *Get Contents of URL* to a Supabase Edge Function, like `forge-status`. A **personal automation** can run that shortcut on a schedule without asking each time.
+- **One way only.** The Watch already writes each workout to Health, so FORGE writing its own workouts back to Health would add a duplicate. Health → FORGE is all that's needed.
+- **Not per-set data.** The Watch records the session as a whole (type, times, calories, heart rate, distance), not sets and reps. FORGE stays the record of lifts; Health adds the numbers around them.
+
+**To check on the phone before planning:** that *Find Health Samples* offers **Workouts** in the current iOS, and which fields it returns (duration, active energy, heart rate, distance). No Apple docs confirmed the exact field list; a third-party setup guide shows the Workouts type working.
+
+## What FORGE could get from each Watch workout
+
+- Workout type (Traditional Strength Training, Walking, etc.), start and end time, duration.
+- Active and total calories.
+- Average and max heart rate.
+- Distance, for walks.
+
+## How it might work (tentative)
+
+1. **Shortcut + automation on the iPhone.** Runs once a day in the evening (and could be run by hand). Finds Watch workouts from the last 2–3 days, then POSTs them to a new endpoint. Sending a few days each time covers a missed run; the function ignores workouts it already has.
+2. **Edge Function** (a sibling of `forge-status`, or a new POST route on it). Checks a secret in the request, then stores each workout keyed by its start time so a re-send doesn't duplicate it. Deployed by hand from the Supabase dashboard, like `forge-status`.
+3. **Storage.** A new key or table (for example `hk:YYYY-MM-DD`), never renaming existing keys or tables. The app reads it on start, Pull Latest and resume, like `refreshRoutineDays`.
+4. **In the app.** Match a Watch workout to the FORGE workout on the same date, and show its duration, calories and heart rate in that day's summary and history. A Watch walk on a walk or rest day could show there too.
+
+## Still open
+
+- **The trigger.** A nightly time-of-day automation is the safe choice. iOS keeps Health data locked while the phone is locked, so a run at night with the phone locked may find nothing; check on the phone, or pick a time the phone is usually unlocked.
+- **What FORGE does with it.** Only show it, or also count a Watch walk as the day's walk, or show weekly totals?
+- **Which workout types to import.** Everything, or only strength, walking and the like?
+- **Matching.** What if there are two Watch workouts on one day (for example a strength session and a walk)?
+- **Securing the endpoint.** `forge-status` runs with Verify JWT off and a fixed `FORGE_USER_ID`; a write endpoint needs at least a shared secret the shortcut sends.
+- **Other Health data** (sleep, resting heart rate, body weight from a smart scale). Out of scope for now; the same shortcut route could carry them later.
+
+Sources checked (Dec 2026): Apple's Shortcuts guide on Find actions (support.apple.com/guide/shortcuts/apd3c845e881/ios) and a third-party HealthKit-to-server shortcut guide (glama.ai, healthkit-mcp `docs/ios_shortcut.md`).
