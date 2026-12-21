@@ -64,7 +64,7 @@ Plate-loaded, Precor Glute Builder line. Identified from Evan's photos (Dec 2026
 |---|---|---|---|
 | Hip thrust | Seen (photos 1, 2) | Back pad, a padded roller across the hips on guide rods, foot platform, plate horns, pegs with orange resistance bands. | Hip thrust |
 | Probably a kickback / hip extension lever | Seen (photo 3) | Open frame, one long lever arm with a pad, low knee and chest pads, V-shaped handles, plate horn low on the lever. | Hip extension (one leg) |
-| Unidentified, low to the floor | Seen (photo 4) | Low frame with plate horns on both sides, ankle-height roller pads with pin adjustment, lever arms ending near the floor with a D-handle. | To confirm |
+| Probably a deadlift / hip-hinge machine | Seen (photo 4) | Low frame with plate horns on both sides, roller pads with pin adjustment (likely shin or thigh braces), lever arms ending near the floor with D-handles you grab. | Hinge |
 | Unidentified, platform with ankle rollers | Seen (photo 5) | Long foot platform, ankle rollers at floor level, a thigh/hip pad, two tall upright grab bars, plate-loaded lever with band pegs. Possibly a standing hip extension. | To confirm |
 | Probably a 45° hip extension | Seen (background, photo 4) | Glute Builder label on the base, angled pad with foot rollers. | Hip extension |
 
