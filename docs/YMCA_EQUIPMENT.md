@@ -4,7 +4,7 @@ Everything available at the LeClaire YMCA, for building workout plans and the FO
 
 **Status key.** **Seen** = Evan saw it. **Announced** = named in the Y's opening announcements. **Likely** = typical for this setup at other YMCA of the Iowa Mississippi Valley branches, not yet confirmed at LeClaire. The Y hasn't published a machine-by-machine list, so update this file as things are confirmed (see *To confirm on a visit*).
 
-Last updated: Dec 2026 (Evan's walk-through list and first photos).
+Last updated: Dec 2026 (Evan's walk-through list and photos).
 
 ## Free weights and open floor
 
@@ -17,10 +17,14 @@ Last updated: Dec 2026 (Evan's walk-through list and first photos).
 | Weight racks with barbells | Seen | Full racks with Olympic plates (UMAX, rubber-coated; 45, 35 and 25 lb seen). |
 | Flat benches | Seen | |
 | Incline benches | Seen | |
-| Decline benches | Seen | |
-| Plyo boxes | Seen | Listed as "tag boxes, 20x30 inch": likely a box with 20 and 30 inch heights. To confirm. |
+| Adjustable benches | Seen | Flat to incline (photos). |
+| Decline / ab bench | Seen | Precor, adjustable, with leg rollers (photo). |
+| 45° back extension (hyperextension) | Seen | Precor, freestanding (photo). Separate from the pin-stack Back Extension machine and the Glute Builder one. See *Back care* in `FORGE_EQUIPMENT_DRAFT.md`. |
+| Plyo boxes | Seen | TAG soft plyo boxes; a 24" side is labeled in the photo, so probably 20 / 24 / 30 inch boxes (one box, three heights). |
 | BOSU balls | Seen | |
-| TRX suspension trainers | Seen | |
+| TRX suspension trainers | Seen | Hung on a functional rack (photo). |
+| Resistance bands | Seen | Loop bands, several colors, on the functional rack and the cable towers (photos). |
+| Slam ball | Seen | With the medicine balls on the cable tower shelf (photo). |
 | Personal Workout Bays | Announced | Self-contained strength and functional stations, so you don't share a rack. Contents to confirm. |
 
 ## Precor selectorized (pin-stack) machines
@@ -53,8 +57,9 @@ All seen.
 | 3D multi abductor | Seen | Name as written; probably a multi-hip machine. To confirm. |
 | Leg raise station | Seen | Captain's chair: hanging knee and leg raises, likely dips too. |
 | Precor multi-station: lat pulldown, low row, adjustable pulley | Seen | |
-| Other Precor multi-stations | Seen | Assume every option is available. |
-| Precor dual adjustable-pulley cable stations | Seen | Several, in the background of the photos. |
+| Precor multi-station towers | Seen | About 4. A central weight-stack tower with several adjustable-height pulley columns around it (photo 6 shows one). Assume every option of the Precor multi-station range is available: high and low cable work, pulldowns, rows, presses, flys, cable crossover. |
+| Precor functional trainers with pull-up bar | Seen | Two variations (photos 7, 8). Two weight stacks with adjustable-height pulleys, a multi-grip pull-up bar on top (wide, narrow and neutral grips), foot plates, and an attachment shelf in the middle. |
+| Cable attachments | Seen | Rope, D-handles, V-bar (close-grip row/pulldown), ankle straps, straight bars (on the functional-trainer shelves and the towers). |
 
 ## Glute Builder machines
 
@@ -80,7 +85,7 @@ Plate-loaded, Precor Glute Builder line. Identified from Evan's photos (Dec 2026
 
 | Equipment | Status | Notes |
 |---|---|---|
-| Rower (RowErg) | Seen | |
+| Rower (RowErg) | Seen | Concept2, at least two (photo). |
 | Ski machine (SkiErg) | Seen | Standing; pull down with both arms. |
 | Precor treadmills | Seen | A long row by the windows (photos). |
 | Precor ellipticals / cross-trainers | Seen | In the cardio area (photos). |
@@ -111,6 +116,6 @@ Plate-loaded, Precor Glute Builder line. Identified from Evan's photos (Dec 2026
 - The plate-loaded machines, by name.
 - What's in a Personal Workout Bay.
 - Racks: how many, and what's with them (plates, pull-up bars, landmine, bands).
-- Cable attachments on the multi-stations (rope, straight bar, D-handles, ankle strap).
+- Whether there's a lat-pulldown bar (long bar) as well as the short straight bars.
 - The lightest dumbbell, and any sleds, battle ropes or fixed straight barbells.
 - Any other cardio (stair steppers, assault bikes), and whether there's any Matrix cardio at all.

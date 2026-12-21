@@ -32,7 +32,14 @@ The full inventory lives in `docs/YMCA_EQUIPMENT.md`: everything at the LeClaire
    - **B. Add your own.** Type the machine, the exercise, the muscle group (and movement) and a cue. Handles anything, but you write the cues yourself.
    - Recommendation so far: **A, with B as a fallback** ("Add your own" at the bottom of the catalog). **Not decided yet.**
 3. **Nothing is ruled out of the inventory** (Evan, Dec 2026). Everything the gym has is listed. Whether the swap sheet shows any back notes on top of that is a separate, later choice.
-4. **Recovery machines are separate.** The sauna, RedZone, HydroMassage and PolarWave are handled by `FORGE_RECOVERY.md`, not by this feature.
+4. **Back care: visible with notes, gated for defaults** (decided Dec 2026). The hip strength phase cut back pain a lot, which points to the hips more than the lower back, though it hasn't been ruled out and the pain isn't gone. Back care shouldn't keep useful machines out. So:
+   - **Nothing is hidden.** Every machine and exercise shows in the inventory and as a swap option.
+   - **Hinge and back-extension moves carry a short note** on the swap sheet (for example "Back-bend gate: pain 0–1 for 4 weeks" or "ribs down, don't arch past straight"). This covers the Glute Builder deadlift machine and hip extensions, the 45° back extension and the pin-stack Back Extension.
+   - **They become plan defaults only after the gate** the KB swing and squat clean already use: back-bend pain at 0–1 for 4 weeks. Before that, Evan can swap them in by choice.
+   - **The rule follows the symptom, not the diagnosis:** pain shows with arching, so arching under load is what the notes and the gate are about. Hip-focused versions (45° extension with the upper back slightly rounded, glutes squeezed, stopping at a straight line) suit that better than a flat ban.
+   - **Cheap safeguards stay:** seated, supported shoulder press; the ribs-down cue; stop any exercise that causes back discomfort.
+   - This replaces the flat bans for the new equipment. The current plan's *Lower-back care* section and the hip phase's "no back extensions" stay as they are until a plan change says otherwise.
+5. **Recovery machines are separate.** The sauna, RedZone, HydroMassage and PolarWave are handled by `FORGE_RECOVERY.md`, not by this feature.
 
 ## Open questions (to settle before building)
 
