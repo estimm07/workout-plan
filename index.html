@@ -2668,7 +2668,9 @@ var Y_CATALOG=(function(){
     tgu:['2 × 2/side','3 × 2/side','3 × 3/side'],ohCarry:['2 × 20 m','3 × 20 m','3 × 30 m'],climb:['2 × 10/side','3 × 12/side','3 × 15/side'],
     cop:['2 × 15 sec/side','3 × 20 sec/side','3 × 25 sec/side'],hang:['2 × 20 sec','3 × 30 sec','3 × 30 sec'],extHold:['2 × 10 sec','3 × 15 sec','3 × 20 sec'],
     // Both sides at once, for entries matching a slot dosed per side (hip abduction / adduction, hip flexion, bird dog).
-    abd:['2 × 12','3 × 12','3 × 15'],knee:['2 × 8','3 × 8','3 × 10'],ext:['2 × 10','3 × 10','3 × 12']};
+    abd:['2 × 12','3 × 12','3 × 15'],knee:['2 × 8','3 × 8','3 × 10'],ext:['2 × 10','3 × 10','3 × 12'],
+    // One side at a time, where the slot's Gym version has a both-sides dose the entry would otherwise inherit.
+    hf:['2 × 8/side','3 × 8/side','3 × 10/side']};
   function m(machine,rows){rows.forEach(function(r){
     var e={ex:r[0],name:r[1],area:area,machine:machine,group:r[2],move:r[3],primary:r[4],secondary:r[5],cue:area==='EGYM'?r[6]+'. '+EGYM_MODE:r[6]},o=r[7]||{};
     if(o.back)e.back=o.back;if(o.bw)e.bw=true;if(o.targets)e.targets=o.targets;out.push(e);});}
@@ -2895,7 +2897,7 @@ var Y_CATALOG=(function(){
     ['cable-hip-abduction','Standing Cable Hip Abduction','Hips','hip-abduction','Glute med, glute min','','Ankle strap on the far leg, lift it out to the side, stay tall'],
     ['cable-lying-hip-abduction','Lying Cable Hip Abduction','Hips','hip-abduction','Glute med','','Side-lying, strap on the top leg, lift without rolling back'],
     ['cable-hip-adduction','Standing Cable Hip Adduction','Hips','hip-adduction','Adductors','','Strap on the near leg, sweep it across in front of the other'],
-    ['cable-knee-drive','Cable Knee Drive','Hips','hip-flexion','Hip flexors (psoas, rectus femoris)','Core','Ankle strap, facing away, drive the knee to hip height, stand tall'],
+    ['cable-knee-drive','Cable Knee Drive','Hips','hip-flexion','Hip flexors (psoas, rectus femoris)','Core','Ankle strap, facing away, drive the knee to hip height, stand tall',{targets:TG.hf}],
     ['cable-lateral-walk','Cable Lateral Walk','Hips','hip-abduction','Glute med','Core','Hold the cable at the chest, soft knees, side-step away and back']]);
   m('Cable station (legs)',[
     ['cable-goblet-squat','Cable Goblet Squat','Quads','squat','Quads, glute max','Adductors','Handle at the chest, sit down between the heels'],
@@ -3847,11 +3849,11 @@ function yTopFor(r,w,day){
   return out;
 }
 // "More at the Y": the slot's catalog matches minus r.alts, the setup version, exercises other slots use that day,
-// hidden ones and the top list. Gym setup only.
-function yMoreFor(r,w,day){
+// hidden ones and the top list (top: yTopFor's result, when the caller already has it). Gym setup only.
+function yMoreFor(r,w,day,top){
   if(!r||!r.alts||setupFor(w,day)!=='gym')return [];
   var skip=Object.assign(yHiddenSet(),usedBySlots(r,w,day));skip[resolveVersion(r,w,day).ex]=1;
-  r.alts.forEach(function(a){skip[a.ex]=1;});yTopFor(r,w,day).forEach(function(o){skip[o.ex]=1;});
+  r.alts.forEach(function(a){skip[a.ex]=1;});(top||yTopFor(r,w,day)).forEach(function(o){skip[o.ex]=1;});
   return catalogForSlot(r).filter(function(c){return !skip[c.ex];});
 }
 // Swap a slot ('' or null = back to the setup version): remembered for this setup and recorded for this workout.
@@ -3870,8 +3872,8 @@ function openSwapSheet(day,slotEx,ctx){
   _swapCtx={day:day,slot:slotEx,ctx:ctx};
   var ver=resolveVersion(r,w,day),cur=resolveRow(r,w,day).ex;
   var opt=function(a){return {ex:a.ex,name:a.name,cue:a.cue,back:a.back,tag:a.notSeen?'Not seen at the Y':'',on:cur===a.ex};};
-  var opts=[{ex:'',name:ver.name,cue:ver.cue,tag:'Original',on:cur===ver.ex}].concat(swapAltsFor(r,w,day).concat(yTopFor(r,w,day)).map(opt));
-  var more=yMoreFor(r,w,day),area='',mh='';
+  var top=yTopFor(r,w,day),opts=[{ex:'',name:ver.name,cue:ver.cue,tag:'Original',on:cur===ver.ex}].concat(swapAltsFor(r,w,day).concat(top).map(opt));
+  var more=yMoreFor(r,w,day,top),area='',mh='';
   more.forEach(function(c){if(c.area!==area){area=c.area;mh+='<div class="swap-area">'+area+'</div>';}mh+=swapOptHTML(opt(catalogOption(c,w,day)));});
   document.getElementById('swapTitle').textContent='Swap: '+ver.name;
   document.getElementById('swapList').innerHTML=opts.map(swapOptHTML).join('')+(more.length?'<div class="swap-more"><button type="button" class="swap-more-btn" aria-expanded="false" aria-controls="swapMoreList" onclick="toggleSwapMore(this)">More at the Y ('+more.length+')</button><div class="swap-more-list" id="swapMoreList" hidden>'+mh+'</div></div>':'');

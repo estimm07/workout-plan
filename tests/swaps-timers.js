@@ -2280,6 +2280,8 @@ const tests = {
       setSlotSwap(1, 'd5', 'side-hip-abduction', 'precor-hip-abduction'); _exCache = {};
       out.dose = (exercisesForWeek(1).d5.filter(function (e) { return e.id === 'precor-hip-abduction'; })[0] || {}).targets;
       out.cue = catalogEntry('cable-hip-thrust').cue;
+      setSlotSwap(1, 'd1', 'psoas-march', 'cable-knee-drive'); _exCache = {};
+      out.knee = (exercisesForWeek(1).d1.filter(function (e) { return e.id === 'cable-knee-drive'; })[0] || {}).targets;
       return out;
     });
     ok(r.back && r.back.length === 2 && r.back[0] === r.want[0] && r.back[1] === r.want[1], 'd3 RDL: the machine RDL shows its cue and its back note ' + JSON.stringify(r.back));
@@ -2289,6 +2291,7 @@ const tests = {
     ok(r.names.hip === 'Hip Thrust Elite' && r.names.curl === 'Prone Leg Curl', 'Gym options reusing a catalog id carry the Y\'s names ' + JSON.stringify(r.names));
     ok(r.side.length === 0 && r.dose && r.dose[0] === '2 × 12', 'bilateral catalog entries in "/side" slots have doses without /side ' + r.side.join() + ' ' + (r.dose || []).join());
     ok(!/bench/i.test(r.cue) && /floor/i.test(r.cue), 'cable hip thrust cue is on the floor: ' + r.cue);
+    ok(r.knee && r.knee.length === 3 && r.knee.every(t => /\/side/.test(t)), 'one-side catalog entry in a slot whose Gym version is both legs keeps a /side dose ' + (r.knee || []).join());
     // A video saved under the old Gym name still shows for the renamed exercise; saving or removing goes under the new name.
     r = await page.evaluate(() => {
       localStorage.setItem(VIDEOS_KEY, JSON.stringify({ 'Hip Thrust Machine': { url: 'https://youtu.be/abc123', updated_at: '2026-12-01T00:00:00.000Z' } }));
