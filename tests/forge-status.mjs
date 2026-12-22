@@ -44,6 +44,10 @@ r = T(J({ d: [true, true, true, true, true, true, false] }), { routine: 'posture
 ok(P(r).c === 1, 'posture: last tick completes the day (tomorrow by UTC is allowed)');
 r = T(r.value, { routine: 'posture', day: '2026-12-21', index: 3, value: false });
 ok(!('c' in P(r)), 'posture: unticking undoes the day, as the app does');
+r = T(J({ d: [null, null, null, null, null, null, true], c: 1, k: 1 }), { routine: 'posture', day: '2026-12-20', index: 2, value: true });
+ok(P(r).c === 1 && P(r).k === 1 && P(r).d[2] === true, 'posture: a day the workout covered stays done when another move is ticked');
+r = T(r.value, { routine: 'posture', day: '2026-12-20', index: 2, value: false });
+ok(P(r).c === 1, 'and when it is unticked');
 ok(T(null, { routine: 'hips', day: '2026-12-17', index: 0, value: true }).error === 'day must be today', 'refuses an old day');
 ok(T(null, { routine: 'workout', day: '2026-12-20', index: 0, value: true }).error, 'refuses another routine');
 ok(T(null, { routine: 'hips', day: '2026-12-20', index: 9, value: true }).error && T(null, { routine: 'posture', day: '2026-12-20', index: 1.5, value: true }).error, 'refuses a bad index');

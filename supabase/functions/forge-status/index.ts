@@ -95,7 +95,7 @@ export function applyTick(stored: string | null, body: any, now: Date, hipsPhase
   st.d[body.index] = body.value;
   const all = Array.from({ length: moves }, (_, i) => !!st.d[i]).every(Boolean);
   if (body.routine === "hips") { if (all) st.c = 1; if (!st.p) st.p = 1; }
-  else if (all) st.c = 1; else delete st.c;
+  else if (all) st.c = 1; else if (!st.k) delete st.c; // k: a day the workout covered stays done
   return { value: JSON.stringify(st) };
 }
 
