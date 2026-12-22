@@ -1,6 +1,6 @@
 # LeClaire YMCA — equipment inventory
 
-Everything available at the LeClaire YMCA, for building workout plans and the FORGE equipment catalog. Nothing here is ruled out: this is a list of what exists, not of what to use.
+Everything available at the LeClaire YMCA, for building workout plans and the FORGE equipment catalog. Nothing here is ruled out: this is a list of what exists, not of what to use. What each machine does (exercises, muscles, FORGE group, movement) is in `docs/EQUIPMENT_CATALOG.md`.
 
 **Status key.** **Seen** = Evan saw it. **Announced** = named in the Y's opening announcements. **Likely** = typical for this setup at other YMCA of the Iowa Mississippi Valley branches, not yet confirmed at LeClaire. The Y hasn't published a machine-by-machine list, so update this file as things are confirmed (see *To confirm on a visit*).
 
@@ -10,7 +10,7 @@ Last updated: Dec 2026 (Evan's walk-through list and photos).
 
 | Equipment | Status | Notes |
 |---|---|---|
-| Dumbbells | Seen | Wide range, up to 100 lb. Lightest to confirm. |
+| Dumbbells | Seen | 5 to 100 lb. |
 | Curl bars (EZ bars) | Seen | Fixed-weight, up to 110 lb. |
 | Kettlebells | Seen | Up to 25 lb. |
 | Medicine balls | Seen | Up to 15 lb. |
@@ -53,7 +53,7 @@ All seen.
 | Equipment | Status | Notes |
 |---|---|---|
 | Glute Builder plate-loaded line | Seen | All 10 machines; see *Glute Builder machines* below. |
-| Squat machine | Seen | Probably the Glute Builder Glute Squat or Belt Squat (below). To confirm. |
+| Squat machine | Seen | Probably the Glute Builder Glute Squat (below). |
 | Leg raise station | Seen | Captain's chair: hanging knee and leg raises, likely dips too. |
 | Precor multi-station: lat pulldown, low row, adjustable pulley | Seen | |
 | Precor multi-station towers | Seen | About 4. A central weight-stack tower with several adjustable-height pulley columns around it (photo 6 shows one). Assume every option of the Precor multi-station range is available: high and low cable work, pulldowns, rows, presses, flys, cable crossover. |
@@ -62,20 +62,20 @@ All seen.
 
 ## Glute Builder machines
 
-Plate-loaded. Evan: the gym has the whole plate-loaded range from glute-builder.com's *GLUTEBUILDER© Plate-Loaded Machines* page (10 machines, checked Dec 2026). The site gives names but few descriptions, so the exercise column is from the name and the photos. The *Photo* column matches Evan's photos (Dec 2026) to the range by shape; "probably" means the label wasn't visible.
+Plate-loaded. Evan: the gym has the whole plate-loaded range from glute-builder.com (10 machines, checked Dec 2026). The *Photo* column matches Evan's photos to the range from the site's descriptions. Exercises and muscles for each are in `EQUIPMENT_CATALOG.md`.
 
-| Machine (Glute Builder name) | Photo | Main exercise | Movement |
-|---|---|---|---|
-| Hip Thrust Elite | Photos 1, 2 (probably) | Hip thrust: back on the pad, roller across the hips, feet on the platform; band pegs for extra resistance at the top. | Hip thrust |
-| Glute Press | | Glute-focused press with the legs (hip extension from a supported position). Details to confirm. | Hip thrust / press |
-| Dual 45 Hip Extension Pro | Photo 4 background (probably) | 45° hip extension, plate-loaded, with room for one or two legs. | Hip extension |
-| Pendulum Kick Back | Photo 3 (probably) | Standing kickback on a swinging lever, chest on the pad, hands on the handles. | Hip extension (one leg) |
-| Kneeling Glute Isolator | | Kneeling kickback, one leg at a time. | Hip extension (one leg) |
-| Deadlift / Bulgarian Squat Pro | Photo 4 (probably) | Plate-loaded deadlift / RDL with low handles; also set up for Bulgarian split squats. | Hinge; lunge |
-| Belt Squat / Step Up | | Belt squat (load on a hip belt, not the spine) and a plate-loaded step-up, in one machine. | Squat; lunge |
-| Glute Squat | Photo 5 (possibly) | Glute-biased squat machine. Details to confirm. | Squat |
-| Glute Lunge | Photo 5 (possibly) | Plate-loaded lunge / split squat. | Lunge |
-| 3D Multi Abductor | | Hip abduction through several angles (Evan's "3D multi abductor"). | Hip abduction |
+| Machine | Photo | In short |
+|---|---|---|
+| Hip Thrust Elite | Photos 1, 2 | Hip thrust and glute bridge; bench height adjusts. |
+| Glute Press | | Seated press on a downward curve: glute-focused, or quad-focused reclined. |
+| Dual 45 Hip Extension Pro | Photo 4 (background) | Loaded 45° hip / back extension, legs straight or knees bent. |
+| Pendulum Kick Back | Photo 3 | Kneeling kickback on a swinging lever. |
+| Kneeling Glute Isolator | | Kneeling hip thrust with the knees at 90°. |
+| Deadlift / Bulgarian Squat Pro | Photo 4 | Deadlift and RDL with low handles; Bulgarian split squat. |
+| Belt Squat / Step Up | | Belt squat (no spinal load) and loaded step-ups. |
+| Glute Squat | | Glute- or quad-focused squat on a straight path. Probably the squat machine Evan saw. |
+| Glute Lunge | Photo 5 | Reverse lunges, split squats, sissy squats, RDLs. |
+| 3D Multi Abductor | | Seated hip abduction in an arc; 7 backrest angles. |
 
 ## EGYM and other machines
 
@@ -94,7 +94,9 @@ Plate-loaded. Evan: the gym has the whole plate-loaded range from glute-builder.
 | Precor treadmills | Seen | A long row by the windows (photos). |
 | Precor ellipticals / cross-trainers | Seen | In the cardio area (photos). |
 | Precor upright bikes | Seen | In the cardio area (photos). |
-| Matrix cardio (treadmills, stair steppers, ellipticals, bikes) | Likely | Typical at other branches; the cardio in the photos is Precor, so this may not apply at LeClaire. |
+| Stair steppers | Seen | |
+| Assault bikes (air bikes) | Seen | |
+| Other cardio | Seen | Evan: pretty much every common cardio machine is there. |
 
 ## Assessment
 
@@ -113,9 +115,8 @@ Plate-loaded. Evan: the gym has the whole plate-loaded range from glute-builder.
 
 ## To confirm on a visit
 
-- Which photo is which Glute Builder machine (the instruction placard settles it), and what the Glute Press and Glute Squat do.
+- Which photo is which Glute Builder machine (the instruction placard settles it). What each one does is in `EQUIPMENT_CATALOG.md`.
 - Whether the squat machine Evan saw is the Glute Squat, the Belt Squat or something else.
 - Any plate-loaded machines besides the Glute Builder line.
 - Racks: how many Personal Workout Bays, and whether they have pull-up bars, landmines or bands.
-- The lightest dumbbell, and any sleds, battle ropes or fixed straight barbells.
-- Any other cardio (stair steppers, assault bikes), and whether there's any Matrix cardio at all.
+- Any sleds, battle ropes or fixed straight barbells.
