@@ -2386,6 +2386,12 @@ const tests = {
     ok(r.link === 'Don\'t see it? Add to the Y', 'the sheet ends with "Don\'t see it? Add to the Y" ' + r.link);
     ok(r.mm === 'Glutes' && r.cue === 'Test cue' && r.cloud, 'MUSCLE_MAP, EX_INFO cue, synced to the cloud');
     ok(r.w1 && r.logged && r.label === 'Barbell Hip Thrust', 'a set logs under it ' + r.label);
+    const firstId = r.id;
+    // "Don't see it?" opens the add sheet prefilled with the slot's group and move.
+    await page.evaluate(() => openSwapSheet('d1', 'hip-thrust', 'plan'));
+    await page.click('#swapList .swap-add-link');
+    r = await page.evaluate(() => { var o = { open: document.getElementById('yAddSheet').classList.contains('open'), swap: document.getElementById('swapSheet').classList.contains('open'), title: document.getElementById('yAddTitle').textContent, g: document.getElementById('yAddGroup').value, m: document.getElementById('yAddMove').value, name: document.getElementById('yAddName').value }; closeYAdd(); return o; });
+    ok(r.open && !r.swap && r.title === 'Add to the Y' && r.g === 'Glutes' && r.m === 'hip-thrust' && r.name === '', 'the swap sheet link opens the add sheet prefilled: Glutes / hip-thrust ' + JSON.stringify(r));
     // Edit: same id, new cue shown.
     r = await page.evaluate(id => {
       var e = Object.assign({}, yCustomList().filter(function (x) { return x.ex === id; })[0], { cue: 'New cue' });
@@ -2393,7 +2399,7 @@ const tests = {
       openSwapSheet('d1', 'hip-thrust', 'plan'); var o = document.querySelector('#swapList > .swap-opt.current[data-ex="' + id + '"] .swap-opt-cue'); out.sheet = o && o.textContent; closeSwapSheet();
       showSubSection('thy'); var row = document.querySelector('#thy .y-ex[data-ex="' + id + '"]'); out.screen = row ? row.textContent : '';
       return out;
-    }, r.id);
+    }, firstId);
     ok(r.same && r.n === 2 && r.info === 'New cue' && r.sheet === 'New cue' && /New cue/.test(r.screen), 'edit keeps the id; the new cue shows in EX_INFO, the sheet and the screen ' + JSON.stringify(r));
     // The add sheet from the screen's +, with a name that looks like markup (it renders as text everywhere).
     await page.click('#thy .y-add-btn');
@@ -2432,6 +2438,10 @@ const tests = {
     r = await page.evaluate(id => { showSubSection('thy'); var row = document.querySelector('#thy .y-ex[data-ex="' + id + '"]'); row.querySelector('.y-edit').click();
       return { open: document.getElementById('yAddSheet').classList.contains('open'), name: document.getElementById('yAddName').value, cue: document.getElementById('yAddCue').value, group: document.getElementById('yAddGroup').value, bw: document.getElementById('yAddBw').checked, del: !!document.querySelector('#yAddSheet .y-delete') }; }, r.id);
     ok(r.open && r.name === '<b>x</b>' && /<img/.test(r.cue) && r.group === 'Glutes' && r.bw && r.del, 'Edit opens the sheet filled in, with Delete ' + JSON.stringify(r));
+    await page.click('#yAddSheet .y-delete');
+    await page.click('#askCancel');
+    r = await page.evaluate(() => ({ open: document.getElementById('yAddSheet').classList.contains('open'), ask: document.getElementById('askSheet').classList.contains('open'), kept: yCustomList().filter(function (x) { return x.name === '<b>x</b>' && !x.del; }).length }));
+    ok(r.open && !r.ask && r.kept === 1, 'Delete then Keep: nothing deleted, the edit sheet stays open ' + JSON.stringify(r));
     await page.evaluate(() => closeYAdd());
     // Delete (confirm accepted): gone from swaps and the screen; history keeps the name.
     const first = await page.evaluate(() => yCustomList()[0].ex);
@@ -2449,6 +2459,27 @@ const tests = {
     }, first);
     ok(r.del === 1 && !r.inAll && !r.more && !r.sheet && !r.screen, 'deleted: kept with del:1, gone from the catalog, swaps and the screen');
     ok(r.label === 'Barbell Hip Thrust' && r.weeks === 1 && r.mm === 'Glutes' && /Barbell Hip Thrust/.test(r.log), 'the logged set still shows in history with its name');
+    // The info sheet's video button with a quote in the name: from workout mode for one of yours, and the catalog's Captain's Chair.
+    const quoted = 'Ann\'s x\');window._xss=1;(\'';
+    const qid = await page.evaluate(n => saveYCustom({ name: n, group: 'Glutes', move: 'hip-thrust', cue: 'Quote test' }), quoted);
+    await page.evaluate(id => { setSlotSwap(1, 'd1', 'hip-thrust', id); _exCache = {}; applyPlanForWeek(1, true); startSession('d1'); var i = session.exercises.findIndex(function (e) { return e.id === id; }); renderSessionNav(i + 1); }, qid);
+    await page.click('.session-ex-info-btn');
+    const vid = async () => {
+      await page.click('#exVideoBlock .ex-video-btn-ghost');
+      const open = await page.isVisible('#exVideoInput');
+      if (open) { await page.fill('#exVideoInput', 'https://youtu.be/q1'); await page.click('#exVideoSaveBtn'); }
+      return open;
+    };
+    r = { title: await page.textContent('#exInfoTitle'), editor: await vid() };
+    r.saved = await page.evaluate(n => (getVideo(n) || {}).url, quoted);
+    await page.evaluate(() => { closeExInfo(); closeSession(); showExInfo('captains-chair-knee-raise', 'Captain\'s Chair Knee Raise'); });
+    r.capEditor = await vid();
+    r.capSaved = await page.evaluate(() => (getVideo('Captain\'s Chair Knee Raise') || {}).url);
+    await page.evaluate(() => closeExInfo());
+    r.xss = await page.evaluate(() => !!window._xss);
+    ok(r.title === quoted && r.editor && r.saved === 'https://youtu.be/q1', 'a name with quotes: the "+ Add Form Video" button opens the editor and saves under the name ' + JSON.stringify(r));
+    ok(r.capEditor && r.capSaved === 'https://youtu.be/q1', 'Captain\'s Chair Knee Raise: the video button works');
+    ok(!r.xss && errs.length === 0, 'no script ran and no page errors ' + errs.join('|'));
     // A reload keeps the additions; bad stored data loads as empty (Review Focus 3).
     const reload = async (prep) => {
       const p2 = await ctx.newPage(); const e2 = [];
@@ -2460,7 +2491,7 @@ const tests = {
     };
     let { p2, e2 } = await reload();
     r = await p2.evaluate(id => ({ n: catalogAll().length - Y_CATALOG.length, mm: MUSCLE_MAP[id], label: exLabelFor(id) }), first);
-    ok(r.n === 2 && r.mm === 'Glutes' && r.label === 'Barbell Hip Thrust', 'after a reload: additions are in the catalog, the deleted one keeps its history ' + JSON.stringify(r));
+    ok(r.n === 3 && r.mm === 'Glutes' && r.label === 'Barbell Hip Thrust', 'after a reload: additions are in the catalog, the deleted one keeps its history ' + JSON.stringify(r));
     await p2.close();
     ({ p2, e2 } = await reload(() => { localStorage.setItem('planTimeline', JSON.stringify([{ plan: 'full-body', start: 1 }])); localStorage.setItem('lastSetup', 'gym'); localStorage.setItem('yCustom', '{bad'); localStorage.setItem('yHidden', 'nope'); }));
     r = await p2.evaluate(() => { hideLoginScreen(); initApp(); showSubSection('thy'); var w = getActiveWeek(); localStorage.setItem(setupKey(w, 'd1'), 'gym'); _exCache = {}; openSwapSheet('d1', 'hip-thrust', 'plan');
@@ -2532,6 +2563,16 @@ const tests = {
       return { mm: MUSCLE_MAP['y-cloud-row'], cat: !!catalogEntry('y-cloud-row'), hist: exLabelFor('y-cloud-row') };
     });
     ok(r.mm === 'Back' && r.cat && r.hist === 'Cloud Row', 'an addition from the cloud joins the catalog after initUI ' + JSON.stringify(r));
+    // Start-up with a saved session: the pull's own callback (not initUI) must bring in an addition from another device.
+    const p2 = await ctx.newPage(), e2 = [];
+    p2.on('pageerror', e => e2.push(String(e)));
+    const rows = { user_preferences: [{ key: 'planTimeline', value: JSON.stringify([{ plan: 'full-body', start: 1 }]) }, { key: 'yCustom', value: JSON.stringify([{ ex: 'y-start-row', name: 'Start Row', machine: '', group: 'Back', move: 'horizontal-pull', cue: 'Pulled at start-up' }]) }] };
+    await p2.route(/jsdelivr/, x => x.fulfill({ contentType: 'text/javascript', body: 'window.supabase={createClient:function(){var rows=' + JSON.stringify(rows) + ';return {auth:{getSession:function(){return Promise.resolve({data:{session:{user:{id:"u1",email:"t@example.com"}}}});}},from:function(t){var b={select:function(){return b;},eq:function(){return b;},order:function(){return b;},range:function(){return b;},in:function(){return b;},upsert:function(){return Promise.resolve({error:null});},then:function(res,rej){return Promise.resolve({data:rows[t]||[],error:null}).then(res,rej);}};return b;}};}};' }));
+    await p2.addInitScript(() => { localStorage.removeItem('yCustom'); });
+    await p2.goto(URL); await p2.waitForTimeout(600);
+    r = await p2.evaluate(() => ({ user: !!currentUser, raw: !!localStorage.getItem('yCustom'), mm: MUSCLE_MAP['y-start-row'], cue: EX_INFO['y-start-row'] && EX_INFO['y-start-row'].cues[0], hist: exLabelFor('y-start-row') }));
+    ok(r.user && r.raw && r.mm === 'Back' && r.cue === 'Pulled at start-up' && r.hist === 'Start Row' && e2.length === 0, 'start-up pull: the addition gets its muscle group, cue and history label without initUI ' + JSON.stringify(r) + e2.join('|'));
+    await p2.close();
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   },

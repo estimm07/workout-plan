@@ -1388,6 +1388,14 @@ ul.info-section-body,.info-section-body ul{list-style:none;padding:0;margin:0;}
     </div>
   </div>
 </div>
+<div class="info-modal-overlay" id="yAddSheet" onclick="if(event.target===this)closeYAdd()">
+  <div class="info-modal" role="dialog" aria-modal="true" aria-labelledby="yAddTitle">
+    <div class="info-modal-handle"></div>
+    <button class="info-modal-close" onclick="closeYAdd()" aria-label="Close">✕</button>
+    <div class="info-modal-title" id="yAddTitle"></div>
+    <div id="yAddBody"></div>
+  </div>
+</div>
 <div class="info-modal-overlay" id="askSheet" onclick="if(event.target===this)closeAskSheet()">
   <div class="info-modal" role="alertdialog" aria-modal="true" aria-labelledby="askTitle" aria-describedby="askText">
     <div class="info-modal-handle"></div>
@@ -1421,14 +1429,6 @@ ul.info-section-body,.info-section-body ul{list-style:none;padding:0;margin:0;}
     <button class="info-modal-close" onclick="closeExInfo()" aria-label="Close">✕</button>
     <div class="info-modal-title" id="exInfoTitle"></div>
     <div id="exInfoBody"></div>
-  </div>
-</div>
-<div class="info-modal-overlay" id="yAddSheet" onclick="if(event.target===this)closeYAdd()">
-  <div class="info-modal" role="dialog" aria-modal="true" aria-labelledby="yAddTitle">
-    <div class="info-modal-handle"></div>
-    <button class="info-modal-close" onclick="closeYAdd()" aria-label="Close">✕</button>
-    <div class="info-modal-title" id="yAddTitle"></div>
-    <div id="yAddBody"></div>
   </div>
 </div>
 
@@ -2458,7 +2458,7 @@ function exerciseHistory(exId){
   var recent=Object.keys(sessions).map(function(k){return sessions[k];}).sort(function(a,b){return (b.week-a.week)||(a.day<b.day?1:-1);}).slice(0,5);
   return {weeks:list,sessions:recent,hasWeight:list.some(function(x){return x.top>0;}),timed:TIMED_EXERCISES.has(exId)};
 }
-function exLabelFor(exId){var f=null;historyExercises().forEach(function(e){if(e.id===exId&&!f)f=e.label;});return f||exId;}
+function exLabelFor(exId){var f=null;historyExercises().forEach(function(e){if(e.id===exId&&!f)f=e.label;});return f||esc(exId);}
 function histSetText(st,timed){if(st.w>0)return st.r>0?st.w+' × '+st.r:st.w+' lb';return timed?st.r+'s':st.r+' reps';}
 var _chartWaiting=null,_exHistChart=null;
 // Chart.js loads on first use from the same CDN as the Progress tab.
@@ -3232,10 +3232,13 @@ function applyCatalog(){catalogAll(true).forEach(function(c){
   if(c.bw)BW_EXERCISES.add(c.ex);
   if(c.targets&&/sec/.test(c.targets[0]))TIMED_EXERCISES.add(c.ex);});}
 function _exVidEscAttr(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'&#39;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+// A label as a JS string inside an onclick attribute: JS-quoted first, then attribute-escaped (the browser decodes
+// the attribute before the JS runs, so an entity alone would turn back into a bare quote).
+function _exVidJsAttr(s){return _exVidEscAttr(jsq(s));}
 function _exVidIsValidUrl(s){if(!s)return false;try{var u=new URL(s);return u.protocol==='http:'||u.protocol==='https:';}catch(e){return false;}}
 function _exVidIsYouTube(hostname){if(!hostname)return false;var h=hostname.toLowerCase();return h==='youtube.com'||h==='www.youtube.com'||h==='m.youtube.com'||h==='youtu.be';}
 function _exVidBlockContentHTML(label){
-  var rec=getVideo(label);var lab=_exVidEscAttr(label);
+  var rec=getVideo(label);var lab=_exVidJsAttr(label);
   if(rec&&rec.url){
     return '<div class="ex-video-actions"><a class="ex-video-btn-primary" href="'+_exVidEscAttr(rec.url)+'" target="_blank" rel="noopener noreferrer">'+ico('player-play')+' Watch form video</a><button class="ex-video-edit-link btn btn-quiet" onclick="showVideoEditor(\''+lab+'\')">Edit</button></div>';
   }
@@ -3244,7 +3247,7 @@ function _exVidBlockContentHTML(label){
 function _exVidBlockHTML(label){return '<div class="ex-video-block" id="exVideoBlock">'+_exVidBlockContentHTML(label)+'</div>';}
 function showVideoEditor(label){
   var block=document.getElementById('exVideoBlock');if(!block)return;
-  var rec=getVideo(label);var cur=rec&&rec.url?rec.url:'';var hasExisting=!!(rec&&rec.url);var lab=_exVidEscAttr(label);
+  var rec=getVideo(label);var cur=rec&&rec.url?rec.url:'';var hasExisting=!!(rec&&rec.url);var lab=_exVidJsAttr(label);
   var html='';
   html+='<input type="url" class="ex-video-input" id="exVideoInput" placeholder="https://youtube.com/watch?v=..." value="'+_exVidEscAttr(cur)+'" autocomplete="off" oninput="onVideoInputChange()"/>';
   html+='<div class="ex-video-edit-actions">';
@@ -3266,7 +3269,7 @@ function attemptSaveVideo(label){
   var url=(inp.value||'').trim();if(!_exVidIsValidUrl(url))return;
   var host='';try{host=new URL(url).hostname;}catch(e){}
   if(!_exVidIsYouTube(host)){
-    var warn=document.getElementById('exVideoWarn');var lab=_exVidEscAttr(label);
+    var warn=document.getElementById('exVideoWarn');var lab=_exVidJsAttr(label);
     if(warn){
       warn.innerHTML='<div class="ex-video-warn">This isn\'t a YouTube URL — it\'ll still open in a browser when tapped. Save anyway?<div class="ex-video-warn-actions"><button class="ex-video-save btn btn-primary" onclick="confirmSaveVideo(\''+lab+'\')">Save anyway</button><button class="ex-video-cancel btn btn-secondary" onclick="dismissVideoWarn()">Cancel</button></div></div>';
       return;
@@ -3972,9 +3975,9 @@ function saveYCustom(entry){var e=entry||{},name=String(e.name||'').trim(),cue=S
   var slots=ySlotsUsing(id);if(at>=0)list[at]=rec;else list.push(rec);
   lsSet('yCustom',JSON.stringify(list));yChanged(slots);return id;}
 // Deletes one of your exercises after askConfirm. It stays in yCustom with del:1, so sets logged with it keep their name.
-function deleteYCustom(ex){var c=yCustomList().filter(function(x){return x.ex===ex&&!x.del;})[0];if(!c)return;closeYAdd();
+function deleteYCustom(ex){var c=yCustomList().filter(function(x){return x.ex===ex&&!x.del;})[0];if(!c)return;
   askConfirm('Delete \u201c'+c.name+'\u201d?','It leaves The Y and the swap sheets. Sets you logged with it stay in your history.','Delete',function(){
-    var slots=ySlotsUsing(ex),list=yCustomList();list.forEach(function(x){if(x.ex===ex)x.del=1;});lsSet('yCustom',JSON.stringify(list));yChanged(slots);},'Keep');}
+    var slots=ySlotsUsing(ex),list=yCustomList();list.forEach(function(x){if(x.ex===ex)x.del=1;});lsSet('yCustom',JSON.stringify(list));closeYAdd();yChanged(slots);},'Keep');}
 var _yGroup='';
 // The screen: filter chips (All + the 9 groups), a count, then areas → machines → exercises, then "Your additions".
 function renderYScreen(group){
@@ -4702,7 +4705,7 @@ function fetchAllRows(table,orderCols,cb){
   page(0);
 }
 function pullFromSupabase(cb){
-  if(!supaClient||!currentUser){cb&&cb();return;}showSyncIndicator('↓ syncing...');var done=0;function checkDone(){done++;if(done>=4){hideSyncIndicator();cb&&cb();}}
+  if(!supaClient||!currentUser){cb&&cb();return;}showSyncIndicator('↓ syncing...');var done=0;function checkDone(){done++;if(done>=4){hideSyncIndicator();try{if(yCatalogRefresh())applyPlanForWeek(getActiveWeek());}catch(e){}cb&&cb();}}
   fetchAllRows('workout_sets',['week','day','exercise_id','set_index'],function(data){var res={data:data};if(res.data){res.data.forEach(function(r){if(r.exercise_id==='_rest'){if(r.done)try{localStorage.setItem('rdc:w'+r.week+':'+r.day,'1');}catch(e){}return;}var k=sKey(r.week,r.day,r.exercise_id,r.set_index);var existing=null;try{existing=JSON.parse(localStorage.getItem(k));}catch(e){}if(!existing||(r.ts&&(!existing.ts||r.ts>existing.ts))){try{localStorage.setItem(k,JSON.stringify({weight:r.weight,done:r.done,reps:r.reps,rpe:r.rpe,ts:r.ts}));}catch(e){}}});}checkDone();});
   fetchAllRows('body_weight',['date'],function(data){var res={data:data};if(res.data){res.data.forEach(function(r){saveBW(r.date,r.value);});}checkDone();});
   fetchAllRows('user_preferences',['key'],function(data){var res={data:data};if(res.data){res.data.forEach(function(r){try{localStorage.setItem(r.key,r.value);}catch(e){}});}checkDone();});
