@@ -35,7 +35,7 @@
 
 ## Task 1 — Catalog data and movement tags (no visible change)
 
-- [ ] Done
+- [x] Done
 
 **Files:**
 - Modify: `index.html` (new block after the `EX_INFO` definition, about line 2605; `SLOT_MOVES` next to `ALTS`, about line 3117; `finalizeRowPlan`, about line 3332)

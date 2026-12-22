@@ -2035,6 +2035,100 @@ const tests = {
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   },
+  async t47(b) {
+    console.log('t47 catalog data');
+    const { page, ctx, errs } = await fresh(b);
+    const r = await page.evaluate(() => {
+      var groups = ['Chest', 'Back', 'Shoulders', 'Arms', 'Quads', 'Hamstrings', 'Glutes', 'Hips', 'Core'], seen = {}, out = { dup: [], bad: [], core: [] };
+      Y_CATALOG.forEach(function (c) {
+        if (seen[c.ex]) out.dup.push(c.ex); seen[c.ex] = 1;
+        if (groups.indexOf(c.group) < 0 || Y_MOVES.indexOf(c.move) < 0 || Y_AREAS.indexOf(c.area) < 0 || typeof c.cue !== 'string' || !c.cue.trim()) out.bad.push(c.ex);
+        if (c.group === 'Core' && !(Array.isArray(c.targets) && c.targets.length === 3 && c.targets.every(function (t) { return typeof t === 'string' && t; }))) out.core.push(c.ex);
+      });
+      out.n = Y_CATALOG.length; out.moves = Y_MOVES.length; out.areas = Y_AREAS.join();
+      var name = function (id) { var e = catalogEntry(id); return e ? e.name : null; };
+      out.elite = name('machine-hip-thrust'); out.latMachine = (catalogEntry('lat-pulldown') || {}).machine;
+      out.missing = ['machine-press', 'machine-shoulder-press', 'leg-press', 'leg-curl', 'cable-row', 'cable-pushdown', 'cable-lat-raise', 'cable-pull-through', 'landmine-press'].filter(function (id) { return !catalogEntry(id); });
+      out.none = catalogEntry('no-such-exercise');
+      var egym = Y_CATALOG.filter(function (c) { return c.area === 'EGYM'; });
+      out.egym = egym.length; out.egymIds = egym.every(function (c) { return c.ex.indexOf('egym-') === 0; });
+      out.egymElsewhere = Y_CATALOG.filter(function (c) { return c.area !== 'EGYM' && c.ex.indexOf('egym-') === 0; }).length;
+      out.walking = name('walking-lunge');
+      out.forward = Y_CATALOG.filter(function (c) { return /Forward Lunge/.test(c.name) && c.area === 'Dumbbells'; }).map(function (c) { return c.ex; });
+      var plan = PLANS['full-body'], slots = [];
+      planRows(plan, function (d, row) { if (row.alts) slots.push(row.ex); });
+      out.slots = slots.length;
+      out.badSlots = slots.filter(function (s) { var m = SLOT_MOVES[s]; return !Array.isArray(m) || !m.length || m.some(function (t) { return Y_MOVES.indexOf(t) < 0; }); });
+      var slot = function (d, ex) { var f; planRows(plan, function (day, row) { if (day.id === d && row.ex === ex) f = row; }); return f; };
+      out.hip = catalogForSlot(slot('d1', 'hip-thrust')).map(function (c) { return c.name; });
+      out.hipMoves = catalogForSlot(slot('d1', 'hip-thrust')).every(function (c) { return c.move === 'hip-thrust'; });
+      // in Y_AREAS order, then catalog order
+      var core = catalogForSlot(slot('d1', 'pallof-press')), ai = core.map(function (c) { return Y_AREAS.indexOf(c.area); });
+      out.ordered = ai.every(function (a, i) { return i === 0 || a > ai[i - 1] || (a === ai[i - 1] && Y_CATALOG.indexOf(core[i]) > Y_CATALOG.indexOf(core[i - 1])); });
+      out.coreMoves = core.every(function (c) { return c.move === 'anti-rotation' || c.move === 'anti-extension'; });
+      return out;
+    });
+    ok(r.n >= 385, 'catalog has ' + r.n + ' entries (every non-cardio row of EQUIPMENT_CATALOG.md, slash rows split)');
+    ok(r.dup.length === 0, 'ids are unique ' + r.dup.join());
+    ok(r.bad.length === 0, 'every entry has a known group, move, area and a cue ' + r.bad.join());
+    ok(r.core.length === 0, 'every Core entry has its own 3-phase targets ' + r.core.join());
+    ok(r.moves === 29 && r.areas === 'Glute Builder,Precor,EGYM,Cables,Racks & barbells,Benches & stations,Dumbbells,Curl bars,Kettlebells,Balls,TRX,Bands,BOSU & boxes', 'Y_MOVES has 29 tags, Y_AREAS in display order');
+    ok(/Hip Thrust Elite/.test(r.elite) && /Diverging Lat Pulldown/.test(r.latMachine), 'reused ids are named for the Y machines: ' + r.elite + ' / ' + r.latMachine);
+    ok(r.missing.length === 0 && r.none === null, 'reused ids found ' + r.missing.join());
+    ok(r.egym >= 21 && r.egymIds && r.egymElsewhere === 0, 'EGYM entries all have egym- ids (' + r.egym + ')');
+    ok(/Walking Lunge/.test(r.walking || '') && r.forward.length === 1 && r.forward[0] !== 'walking-lunge', 'walking-lunge is the walking lunge, the forward lunge has its own id ' + r.walking + ' / ' + r.forward);
+    ok(r.slots === 25 && r.badSlots.length === 0, 'every Full Body slot has movement tags (' + r.slots + ') ' + r.badSlots.join());
+    ok(['Glute Press', 'Kneeling Glute Isolation', 'Barbell Hip Thrust'].every(function (n) { return r.hip.some(function (x) { return x.indexOf(n) >= 0; }); }) && r.hipMoves, 'hip-thrust slot matches the Y hip-thrust exercises (' + r.hip.length + ')');
+    ok(r.ordered && r.coreMoves, 'slot matches come in area order, then catalog order');
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
+  async t48(b) {
+    console.log('t48 catalog wiring and old history');
+    const { page, ctx, errs } = await fresh(b);
+    let r = await page.evaluate(() => ({
+      mm: MUSCLE_MAP['egym-chest-press'], cues: EX_INFO['egym-chest-press'] && EX_INFO['egym-chest-press'].cues.length,
+      rdl: EX_INFO['rdl'].cues.length, rdl0: EX_INFO['rdl'].cues[0], trx: BW_EXERCISES.has('trx-row'), trxCat: !!(catalogEntry('trx-row') || {}).bw,
+      notBw: BW_EXERCISES.has('egym-chest-press'),
+      d1: PLANS['full-body'].session.exercises.d1.map(function (e) { return e.id; }),
+      pres: PLANS['full-body'].session.prescriptions['gb-glute-press'], slotPres: PLANS['full-body'].session.prescriptions['hip-thrust'], corePres: PLANS['full-body'].session.prescriptions['cable-dead-bug'],
+      label: PLANS['full-body'].session.exercises.d1.filter(function (e) { return e.id === 'machine-hip-thrust'; })[0].label
+    }));
+    ok(r.mm === 'Chest' && r.cues === 1, 'catalog entries are in MUSCLE_MAP and EX_INFO');
+    ok(r.rdl === 5 && r.rdl0 === 'Soft bend in the knees throughout', 'existing EX_INFO is kept (rdl: ' + r.rdl + ' cues)');
+    ok(r.trx && r.trxCat && !r.notBw, 'weightless catalog entries are in BW_EXERCISES, weighted ones are not');
+    ok(['gb-glute-press', 'gb-kneeling-glute-isolation', 'barbell-hip-thrust'].every(function (id) { return r.d1.indexOf(id) >= 0; }), 'the hip-thrust slot\'s catalog ids are in session.exercises (history can see them)');
+    ok(r.pres && r.pres === r.slotPres, 'catalog entry takes the slot prescription ' + r.pres);
+    ok(/^2 × /.test(r.corePres || ''), 'core catalog entry takes its own targets ' + r.corePres);
+    ok(r.label === 'Hip Thrust Machine', 'a reused id keeps its existing label in history ' + r.label);
+    // An old set under a reused id: history, volume chart and weight suggestion still find it after a reload.
+    await page.evaluate(() => { saveSet(1, 'd1', 'machine-hip-thrust', 0, '135', true, '10', ''); });
+    const p2 = await ctx.newPage(); const errs2 = [];
+    p2.on('pageerror', e => { if (!/reading 'auth'/.test(String(e))) errs2.push(String(e)); });
+    await p2.route(/jsdelivr/, x => x.fulfill({ contentType: 'text/javascript', body: 'window.supabase={createClient:function(){return {auth:{getSession:function(){return Promise.resolve({data:{session:null}});}}};}};' }));
+    await p2.goto(URL); await p2.waitForTimeout(200);
+    r = await p2.evaluate(() => {
+      hideLoginScreen(); initApp();
+      var s = getSuggestedWeight('d1', 'machine-hip-thrust', 3, 2, null);
+      return { hist: historyExercises().some(function (e) { return e.id === 'machine-hip-thrust'; }), vol: getWeekVolume(1), glutes: getMuscleVolume('all').Glutes,
+        sugg: s && s.weight, set: loadSet(1, 'd1', 'machine-hip-thrust', 0).weight, label: exLabelFor('machine-hip-thrust'), prs: (getAllPRs()['machine-hip-thrust'] || {}).val };
+    });
+    ok(r.set === '135' && r.hist, 'the old set is still in history after a reload');
+    ok(r.vol === 1350 && r.glutes === 1, 'volume chart counts it (week volume ' + r.vol + ', Glutes sets ' + r.glutes + ')');
+    ok(r.sugg === 135, 'weight suggestion reads it (' + r.sugg + ')');
+    ok(r.prs === 135 && r.label === 'Hip Thrust Machine', 'PRs and the history sheet name it as before ' + r.label);
+    await p2.close();
+    // The info sheet for a catalog exercise: its cue and an empty video slot.
+    r = await page.evaluate(() => {
+      showExInfo('egym-chest-press', 'EGYM Chest Press');
+      var body = document.getElementById('exInfoBody');
+      return { open: document.getElementById('exInfoOverlay').classList.contains('open'), cue: body.textContent.indexOf(catalogEntry('egym-chest-press').cue) >= 0,
+        add: !!body.querySelector('.ex-video-btn-ghost'), watch: !!body.querySelector('.ex-video-btn-primary') };
+    });
+    ok(r.open && r.cue && r.add && !r.watch, 'info sheet shows the cue and an "+ Add video" slot');
+    ok(errs.length === 0 && errs2.length === 0, 'no page errors ' + errs.concat(errs2).join('|'));
+    await ctx.close();
+  },
   async t7(b) {
     console.log('t7 no wake lock support');
     const { page, ctx, errs } = await fresh(b);
