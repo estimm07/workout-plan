@@ -3,7 +3,7 @@
 Status: **built into the app** as the `full-body` plan in `index.html`. This file remains the source of truth for its content.
 
 Based on our earlier Full Body draft merged with a reel by @darrenliufitness ("Busy job? Kids? No problem"):
-3 full-body days, 2–3 working sets of 5–15 reps, add a little weight each week, finish with core, under 50 minutes.
+3 full-body days, 2–3 working sets of 5–15 reps, add a little weight each week, finish with core, about 45–50 minutes at Medium length.
 
 ## Schedule
 
@@ -25,6 +25,34 @@ the dogs and family already cover easy cardio; make one or two a week brisk or h
 
 Progression: double progression. Hit the top of the rep range on every set, then add weight
 (5 lb with dumbbells; smaller jumps where equipment allows, as in the reel's "at least 1 lb a week").
+
+**When a set is added** (week 4, or going from a shorter length to a longer one), the weight stays the same the
+first time a lift gets that many sets; the extra set is the step up. After that the rule above applies, going by
+the sets that workout asked for: both sets at the top on a 2-set day earns +5 lb.
+
+## Workout length (chosen per workout)
+
+From `docs/superpowers/specs/2026-12-22-shorter-workouts-design.md`. The Phases table is **Full**. Evan usually has
+about an hour, so **Medium is the default** (then whatever was used last). It can be changed mid-workout.
+
+| Length | Main lifts (first 3 slots) | Accessories and core | Ending |
+|---|---|---|---|
+| Full | 3 sets | 3 sets | Whole cool-down, then the recovery room |
+| **Medium** | 3 sets | 2 sets | Short cool-down |
+| Short | 2 sets | 2 sets | Short cool-down |
+
+- Weeks 1–3 are 2 sets anyway, so only Full and Medium are offered and they differ only in the ending.
+- **Skip last set** (last round on a superset) drops one more for that workout, down to one set.
+- **Short cool-down (about 3 min):** Figure-4 and Doorway Chest Stretch. The rest, and at the Y the recovery
+  room, sit under *If you have time*.
+- **Rest between exercises:** 90 s to or from a main lift, 60 s between accessories and core.
+- The warm-up is never shortened: the hip work before squatting is what eases the back.
+
+**Lifting days cover the daily routines.** Hips: the warm-up couch stretch plus the cool-down Figure-4. Posture,
+when set to Daily: every set of the day's row or pulldown plus the Doorway Chest Stretch. The other four days do
+Daily Hips and Daily Posture (about 19 min). It goes by the workout done, not the weekday. If the last Posture Check
+flagged the head test, add 10 chin tucks on lifting days. If a two-week recheck gets worse, put the dropped
+stretches back into lifting days.
 
 ## Equipment setups (chosen per workout)
 
@@ -137,8 +165,8 @@ The march and the knee raise are different movements, so each keeps its own hist
   band pull-aparts, bodyweight box squats. See *Hip mobility* below.
 - Main work: the lifts above (Day A 6, Day B 6, Day C 7, including the hip slots on A and C).
   Three pairs are supersets in workout mode: incline press + chest-supported row (A), shoulder press +
-  pull-ups (B), DB fly + one-arm row (C). The two alternate set by set (set 1 of each, then set 2 of
-  each) with one rest after each round, the longer of the two rests. Pairs follow the slot, so a swapped
+  pull-ups (B), DB fly + one-arm row (C). Each pair is one card in workout mode, laid out by round (set 1 of
+  each, then set 2 of each) with one rest after each round, the longer of the two rests. Pairs follow the slot, so a swapped
   lift keeps its partner.
 - Core finisher (8–10 min): the day's two core slots. Plank 2×30 s → 3×45 s; side plank 2×20 s/side →
   3×30 s/side; bird dog 2×6/side → 3×8/side (5 s holds).
@@ -193,9 +221,9 @@ the range the stretches opened:
 The lift-off is hard because the hip flexors are weakest near the top of their range (above 90°);
 struggling is expected. Both are rep-based (tick when done); their video slots are left for the user.
 Daily Hips lives behind a card at the top of the Workouts tab, with a daily streak; the full session
-needs all nine moves. Finishing all four hip stretch timers in the workout cool-down also counts as that
-day's Daily Hips without the two strength moves, since lifting days already have strength work (the
-warm-up alone doesn't count). Days completed before the strength finish was added stay complete.
+needs all nine moves. On a lifting day the workout counts instead: the warm-up couch stretch plus the
+cool-down Figure-4 (or all four cool-down hip stretches), without the two strength moves, since lifting
+days already have strength work (the warm-up alone doesn't count). Days completed before the strength finish was added stay complete.
 
 **Hip Phase 2** (from `FORGE_HIP_STRENGTH.md`, item 3): once the hips have opened up, Daily Hips shifts
 from mostly stretching to mostly strength. Same nine moves in the same order, new doses:
@@ -243,7 +271,7 @@ https://youtu.be/Fp10ZKML8WM. Couch stretch and figure-4 videos are added by the
 **Cool-down additions** (item 1): every session presses (incline press, flat bench, fly), so the shared
 training-day cool-down adds a Doorway Chest Stretch (30 s per side) and a Bench Lat Stretch (30 s)
 after the four hip stretches, about 2 minutes. Both have timers. They are not hip moves: Daily Hips
-credit still comes from the four hip stretches only, and stretches never count in the volume-by-muscle
+credit still comes from the hip stretches only, and stretches never count in the volume-by-muscle
 chart.
 
 **Posture Check** (item 2): a 3-minute self-test at home, instead of assuming the shoulders are
@@ -278,8 +306,8 @@ therapist.
 | Doorway chest stretch | 30 s per side (timer) |
 
 Rep moves are ticked by hand; the timed ones tick themselves. The day is done when all seven are ticked.
-**Daily** (2+ flags): every day; on training days the cool-down's doorway chest stretch ticks that move
-only. **Maintenance** (0–1 flags): Tue, Thu and Sat, the non-training days; on other days the card says
+**Daily** (2+ flags): every day; on lifting days the workout covers it (see *Workout length*), and without the
+pulling lift the cool-down's doorway chest stretch ticks that move only. **Maintenance** (0–1 flags): Tue, Thu and Sat, the non-training days; on other days the card says
 "Not scheduled today" and the routine still opens. The streak counts scheduled days only, so an
 unscheduled day never breaks it. The frequency can be changed by hand on the page; the next check then
 asks before changing it again. Every move's info sheet carries the safety note: effort and a stretch,
@@ -341,5 +369,6 @@ Kept out of the current plan (from `FORGE_GYM_AT_THE_Y.md`); for the next 8-week
   (`home`, `kb`, `gym`), each with its own `ex` id when it is a different movement.
 - Add a Home / Home + KB / Gym picker to Start Workout; store the choice per workout
   (e.g. a preference key per week and day) and show it in the workout log.
-- `extraSets` and per-phase `targets` follow the Phases table above (2 sets in weeks 1–3, 3 after).
+- `extraSets` and per-phase `targets` follow the Phases table above (2 sets in weeks 1–3, 3 after); the workout's
+  length and skips then cut that count (`setsFor`).
 - Add form cues (`EX_INFO`) and muscle groups (`MUSCLE_MAP`) for every new exercise.

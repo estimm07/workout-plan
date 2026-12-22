@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** in progress.
+**Status:** built. `forge-status` still has to be redeployed by Evan (see *After merging*).
 
 **Goal:** A normal Full Body workout fits in about 45–50 minutes, supersets are logged on one card, and lifting days cover Daily Hips and Daily Posture.
 
@@ -34,30 +34,42 @@
 
 ### Task 1 — Lengths, skips and set counts (t63, t64)
 
-- [ ] `lengthFor(w, day)`, `setWorkoutLength(day, id, w)`, `lockWorkoutLength(w, day)`; `planSetsFor(ex, w)`, `setsFor(ex, w)`, `shownSets(ex, w)`
-- [ ] `skipCount(w, day, slot)`, `skipLastSet(slots)`, `undoSkip(slots)`
-- [ ] Length picker on the plan page; length button and sheet in the workout
-- [ ] Target text follows the count (fixes the back extension's 3 rows for "2 × 10")
-- [ ] Sync, Sync Now, migration and backup lists
+- [x] `lengthFor(w, day)`, `setWorkoutLength(day, id, w)`, `lockWorkoutLength(w, day)`; `planSetsFor(ex, w)`, `setsFor(ex, w)`, `shownSets(ex, w)`
+- [x] `skipCount(w, day, slot)`, `skipLastSet(slots)`, `undoSkip(slots)`
+- [x] Length picker on the plan page; length button and sheet in the workout
+- [x] Target text follows the count (fixes the back extension's 3 rows for "2 × 10")
+- [x] Sync, Sync Now, migration and backup lists
 
 ### Task 2 — Weight suggestions (t65)
 
-- [ ] Stay at the weight the first time a lift gets that many sets
-- [ ] "Every set hit the top" uses that workout's own count
-- [ ] Later rows take the weight used today, live
+- [x] Stay at the weight the first time a lift gets that many sets
+- [x] "Every set hit the top" uses that workout's own count
+- [x] Later rows take the weight used today, live
 
 ### Task 3 — One card per superset, rest between exercises (t19 rewritten, t14, t66)
 
-- [ ] `ssFirstIdx(idx)`, card with rounds, next-row highlight, one pill, one stop
-- [ ] Rest once both sides of a round are ticked
-- [ ] 60 s between accessories and core, 90 s otherwise
+- [x] `ssFirstIdx(idx)`, card with rounds, next-row highlight, one pill, one stop
+- [x] Rest once both sides of a round are ticked
+- [x] 60 s between accessories and core, 90 s otherwise
 
 ### Task 4 — Short ending, hips and posture credit (t67, t68)
 
-- [ ] Short cool-down with "If you have time"
-- [ ] Hips credit (warm-up couch stretch + figure-4), posture credit (pulling lift + chest stretch)
-- [ ] Card copy; `forge-status` keeps a day the workout covered
+- [x] Short cool-down with "If you have time"
+- [x] Hips credit (warm-up couch stretch + figure-4), posture credit (pulling lift + chest stretch)
+- [x] Card copy; `forge-status` keeps a day the workout covered
 
 ### Task 5 — Docs
 
-- [ ] `full-body-plan.md`, `PROJECT_NOTES.md`, this file
+- [x] `full-body-plan.md`, `PROJECT_NOTES.md`, this file
+
+## After merging (Evan)
+
+Redeploy the widget's function so a day covered by the workout stays done when a posture move is ticked on the widget:
+Supabase dashboard → Edge Functions → `forge-status` → Code → replace everything with
+`supabase/functions/forge-status/index.ts` from `main` → Deploy. Keep Verify JWT off.
+
+## Deferred
+
+- Pairing two accessories as a superset, if Medium still runs over after a week or two.
+- Main lifts rest 90 s in weeks 7–8; the plan text says 2 min.
+- Blank sets still start at last time's reps, even when the phase's rep range is lower.

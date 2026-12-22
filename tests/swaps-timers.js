@@ -8,10 +8,11 @@ function ok(cond, msg) { if (cond) console.log('  ok  ' + msg); else { fails++; 
 async function fresh(browser, prep) {
   const ctx = await browser.newContext();
   const page = await ctx.newPage();
+  page.setDefaultTimeout(8000); // a missing element fails fast
   const errs = [];
   page.on('pageerror', e => { if (!/reading 'auth'/.test(String(e))) errs.push(String(e)); });
   await page.route(/jsdelivr/, r => r.fulfill({ contentType: 'text/javascript', body: 'window.supabase={createClient:function(){return {auth:{getSession:function(){return Promise.resolve({data:{session:null}});}}};}};' }));
-  await page.addInitScript(p => { if (!sessionStorage.getItem('init')) { localStorage.clear(); localStorage.setItem('planTimeline', JSON.stringify([{ plan: 'full-body', start: 1 }])); localStorage.setItem('lastSetup', 'home'); (p || []).forEach(([k, v]) => localStorage.setItem(k, v)); sessionStorage.setItem('init', '1'); } }, prep);
+  await page.addInitScript(p => { if (!sessionStorage.getItem('init')) { localStorage.clear(); localStorage.setItem('planTimeline', JSON.stringify([{ plan: 'full-body', start: 1 }])); localStorage.setItem('lastLength', 'full'); localStorage.setItem('lastSetup', 'home'); (p || []).forEach(([k, v]) => localStorage.setItem(k, v)); sessionStorage.setItem('init', '1'); } }, prep);
   await page.goto(URL);
   await page.waitForTimeout(200);
   await page.evaluate(() => { hideLoginScreen(); initApp(); buildTrackers(); renderDay(); });
@@ -106,19 +107,19 @@ const tests = {
     const idx = await page.evaluate(() => session.exercises.findIndex(e => e.id === 'one-arm-row'));
     ok(idx === 2, 'session uses swap, idx ' + idx);
     await page.evaluate(i => renderSessionNav(i + 1), idx);
-    ok((await page.textContent('.session-ex-name')).includes('One-Arm DB Row'), 'session name');
+    ok((await page.textContent('.session-ex-name >> nth=1')).includes('One-Arm DB Row'), 'session name');
     await page.evaluate(() => { saveSet(session.week, 'd3', 'one-arm-row', 0, '30', true, '10', ''); startSessionRest(90); });
-    await page.click('.session-ex-card .swap-btn');
+    await page.click('.ss-ex .swap-btn >> nth=1');
     await page.click('.swap-opt[data-ex="chest-row"]');
-    const st = await page.evaluate(() => ({ rest: session.restActive && session.restRemaining > 0, name: document.querySelector('.session-ex-name').textContent, pill: document.querySelector('.session-ex-pill.active').textContent, logged: loadSet(session.week, 'd3', 'one-arm-row', 0).done, open: document.getElementById('sessionModal').classList.contains('open') }));
+    const st = await page.evaluate(() => ({ rest: session.restActive && session.restRemaining > 0, name: document.querySelectorAll('.session-ex-name')[1].textContent, pill: document.querySelector('.session-ex-pill.active').textContent, logged: loadSet(session.week, 'd3', 'one-arm-row', 0).done, open: document.getElementById('sessionModal').classList.contains('open') }));
     ok(st.rest, 'rest still running');
     ok(st.name.includes('Chest-Supported Row') && st.pill.includes('Chest-Supported'), 'name + pill updated ' + st.pill);
     ok(st.logged, 'earlier logged set kept');
     ok(st.open, 'session still open');
-    await page.click('.session-ex-card .swap-btn');
+    await page.click('.ss-ex .swap-btn >> nth=1');
     await page.click('.swap-opt[data-ex=""]');
-    ok((await page.textContent('.session-ex-name')).includes('Pull-Ups'), 'back to original');
-    await page.click('.session-ex-card .swap-btn');
+    ok((await page.textContent('.session-ex-name >> nth=1')).includes('Pull-Ups'), 'back to original');
+    await page.click('.ss-ex .swap-btn >> nth=1');
     await page.keyboard.press('Escape');
     ok(!(await page.isVisible('.swap-sheet.open')), 'escape closes');
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
@@ -321,7 +322,7 @@ const tests = {
     console.log('t10 rep PRs and estimated 1RM');
     const { page, ctx, errs } = await fresh(b);
     const seed = (logs, week) => page.evaluate(([logs, week]) => {
-      localStorage.clear(); localStorage.setItem('planTimeline', JSON.stringify([{ plan: 'full-body', start: 1 }])); localStorage.setItem('lastSetup', 'home'); _exCache = {};
+      localStorage.clear(); localStorage.setItem('planTimeline', JSON.stringify([{ plan: 'full-body', start: 1 }])); localStorage.setItem('lastLength', 'full'); localStorage.setItem('lastSetup', 'home'); _exCache = {};
       logs.forEach(l => saveSet(l[0], 'd1', 'goblet-squat', l[1], String(l[2]), true, String(l[3]), ''));
       activeWeek = week;
     }, [logs, week]);
@@ -359,7 +360,7 @@ const tests = {
     // Chart.js comes from a CDN: stub it and record what the sheet asks it to draw.
     await page.route(/cdnjs/, r => r.fulfill({ contentType: 'text/javascript', body: 'window.__charts=[];window.__destroyed=0;window.Chart=function(el,cfg){window.__charts.push(cfg);this.destroy=function(){window.__destroyed++;};};' }));
     const seed = logs => page.evaluate(logs => {
-      localStorage.clear(); localStorage.setItem('planTimeline', JSON.stringify([{ plan: 'full-body', start: 1 }])); localStorage.setItem('lastSetup', 'home'); _exCache = {};
+      localStorage.clear(); localStorage.setItem('planTimeline', JSON.stringify([{ plan: 'full-body', start: 1 }])); localStorage.setItem('lastLength', 'full'); localStorage.setItem('lastSetup', 'home'); _exCache = {};
       logs.forEach(l => saveSet(l[0], l[4] || 'd1', l[5] || 'goblet-squat', l[1], l[2] === null ? '' : String(l[2]), true, String(l[3]), ''));
       activeWeek = 7;
     }, logs);
@@ -413,7 +414,7 @@ const tests = {
     const c2 = await b.newContext(); const p2 = await c2.newPage();
     await p2.route(/jsdelivr/, r => r.fulfill({ contentType: 'text/javascript', body: 'window.supabase={createClient:function(){return {auth:{getSession:function(){return Promise.resolve({data:{session:null}});}}};}};' }));
     await p2.route(/cdnjs/, r => r.abort());
-    await p2.addInitScript(() => { if (!sessionStorage.getItem('init')) { localStorage.clear(); localStorage.setItem('planTimeline', JSON.stringify([{ plan: 'full-body', start: 1 }])); localStorage.setItem('lastSetup', 'home'); sessionStorage.setItem('init', '1'); } });
+    await p2.addInitScript(() => { if (!sessionStorage.getItem('init')) { localStorage.clear(); localStorage.setItem('planTimeline', JSON.stringify([{ plan: 'full-body', start: 1 }])); localStorage.setItem('lastLength', 'full'); localStorage.setItem('lastSetup', 'home'); sessionStorage.setItem('init', '1'); } });
     await p2.goto(URL); await p2.waitForTimeout(200);
     await p2.evaluate(() => { hideLoginScreen(); initApp(); buildTrackers(); renderDay(); saveSet(1, 'd1', 'goblet-squat', 0, '30', true, '12', ''); openExHistory('goblet-squat'); });
     await p2.waitForSelector('#exHistChartWrap.hist-note');
@@ -537,14 +538,14 @@ const tests = {
     r = await rest();
     ok(r.nav === 2 && r.on && r.next === '', 'tapping goes to the next exercise, rest continues, no repeat preview');
     ok((await page.textContent('.session-ex-name')).includes('Incline DB Press'), 'now on the next exercise');
-    // transition is 90 s even when the exercise's own rest is shorter
+    // between accessories and core the transition is 60 s
     await page.evaluate(() => { skipRest(); renderSessionNav(session.exercises.findIndex(e => e.id === 'pallof-press') + 1); });
     await page.click('#sdone-pallof-press-0');
     r = await rest();
     ok(r.on && r.total === 45 && r.next === '', 'pallof between-set rest is its own 45 s ' + r.total);
     await page.click('#sdone-pallof-press-1');
     r = await rest();
-    ok(r.on && r.total === 90 && /Plank/.test(r.next), 'after its last set: 90 s and Plank is next ' + r.total + ' ' + r.next);
+    ok(r.on && r.total === 60 && /Plank/.test(r.next), 'core to core: 60 s and Plank is next ' + r.total + ' ' + r.next);
     // the final exercise has nothing to rest before
     await page.evaluate(() => { skipRest(); renderSessionNav(session.exercises.findIndex(e => e.id === 'plank') + 1); saveHold('plank', 1, 30, true); });
     r = await rest();
@@ -606,7 +607,7 @@ const tests = {
     page.on('pageerror', e => { if (!/reading 'auth'/.test(String(e))) errs.push(String(e)); });
     await page.route(/jsdelivr/, r => r.fulfill({ contentType: 'text/javascript', body: 'window.supabase={createClient:function(){return {auth:{getSession:function(){return Promise.resolve({data:{session:null}});}}};}};' }));
     await page.route(/cdnjs/, r => r.fulfill({ contentType: 'text/javascript', body: 'window.__charts=[];window.Chart=function(el,cfg){window.__charts.push(cfg);this.destroy=function(){};};' }));
-    await page.addInitScript(() => { if (!sessionStorage.getItem('init')) { localStorage.clear(); localStorage.setItem('planTimeline', JSON.stringify([{ plan: 'full-body', start: 1 }])); localStorage.setItem('lastSetup', 'home'); sessionStorage.setItem('init', '1'); } });
+    await page.addInitScript(() => { if (!sessionStorage.getItem('init')) { localStorage.clear(); localStorage.setItem('planTimeline', JSON.stringify([{ plan: 'full-body', start: 1 }])); localStorage.setItem('lastLength', 'full'); localStorage.setItem('lastSetup', 'home'); sessionStorage.setItem('init', '1'); } });
     await page.goto(URL); await page.waitForTimeout(200);
     await page.evaluate(() => { hideLoginScreen(); initApp(); buildTrackers(); renderDay(); openHips(); });
     // nine moves (seven stretches + the t31 strength finish) with timers where they should have them
@@ -743,48 +744,47 @@ const tests = {
   async t19(b) {
     console.log('t19 supersets');
     const { page, ctx, errs } = await fresh(b);
-    const st = () => page.evaluate(() => ({ rest: session.restActive, total: session.restTotal, next: session.restNext, ss: document.querySelector('.session-ss-next') ? document.querySelector('.session-ss-next').textContent : '', tag: document.querySelector('.session-ss-tag') ? document.querySelector('.session-ss-tag').textContent : '', name: document.querySelector('.session-ex-name').textContent }));
+    const st = () => page.evaluate(() => { const q = s => document.querySelector(s), all = (s, f) => [].map.call(document.querySelectorAll(s), f), tx = n => n.textContent; return { rest: session.restActive, total: session.restTotal, next: session.restNext, tag: q('.session-ss-tag') ? tx(q('.session-ss-tag')) : '', names: all('.session-ex-name', tx), count: tx(q('.session-ex-count')), pill: tx(q('.session-ex-pill.active')), pillDone: q('.session-ex-pill.active').classList.contains('done'), pills: document.querySelectorAll('.session-ex-pill').length, rows: all('.session-set-row', n => n.id.slice(5)), rounds: all('.ss-round', tx), nextRow: q('.next-row') ? q('.next-row').id.slice(5) : '', rpe: q('.rpe-row') ? q('.rpe-row').id : '', note: q('.session-rest-note') ? tx(q('.session-rest-note')) : '' }; });
     // pairs exist on all three days, nothing else is paired
     const pairs = await page.evaluate(() => { var out = {}; ['d1', 'd3', 'd5'].forEach(function (d) { out[d] = exercisesForWeek(1, true)[d].filter(function (e) { return e.pair; }).map(function (e) { return e.slot + '>' + e.pair; }).filter(function (x, i, arr) { return arr.indexOf(x) === i; }).join(); }); return out; });
     ok(pairs.d1 === 'incline-press>chest-row' && pairs.d3 === 'shoulder-press>pullups' && pairs.d5 === 'db-fly>one-arm-row', 'pairs defined ' + JSON.stringify(pairs));
     await page.evaluate(() => { startSession('d1'); renderSessionNav(2); });
     let r = await st();
-    ok(/Superset/.test(r.tag) && /Chest-Supported/.test(r.tag), 'first lift shows the superset tag ' + r.tag);
-    ok(await page.evaluate(() => { renderSessionNav(1); return !document.querySelector('.session-ss-tag'); }), 'unpaired lift has no tag');
-    await page.evaluate(() => renderSessionNav(2));
-    // set 1 of the first lift: no rest, a "next: partner set 1" prompt
+    ok(/Superset/.test(r.tag) && r.names.length === 2 && /Incline/.test(r.names[0]) && /Chest-Supported/.test(r.names[1]), 'one card shows both lifts ' + r.names);
+    ok(r.count === 'Exercises 2–3 of 8' && /Incline.* \+ .*Chest-Supported/.test(r.pill) && r.pills === 8, 'one stop, one pill ' + r.count + ' ' + r.pill + ' ' + r.pills);
+    ok(r.rows.join() === 'incline-press-0,chest-row-0,incline-press-1,chest-row-1' && r.rounds.join() === 'Round 1,Round 2', 'rows run round by round ' + r.rows);
+    ok(r.nextRow === 'incline-press-0', 'first row is next');
+    ok(await page.evaluate(() => { renderSessionNav(3); return session.currentExIdx === 2 && !!document.querySelector('.ss-card'); }), 'the second lift\'s position leads to the same card');
+    ok(await page.evaluate(() => { renderSessionNav(1); return !document.querySelector('.session-ss-tag') && /Incline.* \+ .*Row/.test(document.querySelector('.session-next-name').textContent); }), 'unpaired lift has no tag; Up next names the pair');
+    await page.click('.session-ex-arrow >> nth=1');
     await page.click('#sdone-incline-press-0');
     r = await st();
-    ok(!r.rest && /Chest-Supported/.test(r.ss) && /set 1/.test(r.ss), 'A set 1: no rest, prompt for partner set 1 ' + JSON.stringify(r));
-    // untick clears the prompt
-    await page.click('#sdone-incline-press-0');
-    ok(!(await st()).ss, 'unticking removes the prompt');
-    await page.click('#sdone-incline-press-0');
-    await page.click('.session-ss-next');
-    r = await st();
-    ok(/Chest-Supported/.test(r.name) && /Superset/.test(r.tag), 'prompt goes to the partner ' + r.name);
-    // partner set 1: one rest for the round, then back to the first lift's set 2
+    ok(!r.rest && r.nextRow === 'chest-row-0' && r.rpe === 'rperow-incline-press-0', 'A set 1: no rest, B is next, RPE under A ' + JSON.stringify(r));
     await page.click('#sdone-chest-row-0');
     r = await st();
-    ok(r.rest && r.total === 90 && r.next && r.next.id === 'incline-press' && /set 2/.test(r.next.text), 'round rest 90 s, next is lift A set 2 ' + JSON.stringify(r.next));
-    ok(!r.ss, 'no leftover prompt');
-    await page.click('.session-rest-next');
-    r = await st();
-    ok(/Incline/.test(r.name), 'rest button returns to lift A ' + r.name);
-    await page.click('#sdone-incline-press-1');
-    r = await st();
-    ok(!r.rest && /set 2/.test(r.ss), 'A set 2 prompts partner set 2 ' + r.ss);
-    await page.click('.session-ss-next');
+    ok(r.rest && r.total === 90 && r.note === 'Next: Round 2' && r.nextRow === 'incline-press-1', 'round done: one 90 s rest naming round 2 ' + r.note);
+    // the other way round: B first, rest still comes once the round is complete
     await page.click('#sdone-chest-row-1');
     r = await st();
-    ok(r.rest && r.total === 90 && r.next && r.next.id === 'hip-thrust', 'last round: transition rest to the next exercise ' + JSON.stringify(r.next));
-    // logged sets are saved as usual
+    ok(!r.rest && r.nextRow === 'incline-press-1', 'B ticked first: no rest yet, A still next');
+    await page.click('#sdone-incline-press-1');
+    r = await st();
+    ok(r.rest && r.total === 90 && r.next && r.next.id === 'hip-thrust' && r.nextRow === '', 'last round: rest leads to the next exercise ' + JSON.stringify(r.next));
+    ok(r.pillDone, 'pill is done when both lifts are');
     ok(await page.evaluate(() => loadSet(1, 'd1', 'incline-press', 1).done && loadSet(1, 'd1', 'chest-row', 1).done), 'sets log normally');
+    await page.click('.session-rest-next');
+    ok(await page.evaluate(() => session.currentExIdx === 4), 'goes past the pair');
+    await page.click('.session-ex-arrow >> nth=0');
+    ok(await page.evaluate(() => session.currentExIdx === 2 && document.querySelectorAll('.ss-card').length === 1), 'back arrow returns to the pair');
     // other days
     for (const [day, a, bb] of [['d3', 'Shoulder Press', 'Pull-Ups'], ['d5', 'Fly', 'Row']]) {
-      r = await page.evaluate((d) => { startSession(d); renderSessionNav(2); return document.querySelector('.session-ss-tag') ? document.querySelector('.session-ss-tag').textContent : ''; }, day);
-      ok(/Superset/.test(r), day + ' first lift is paired ' + r);
+      r = await page.evaluate((d) => { startSession(d); renderSessionNav(2); return [].map.call(document.querySelectorAll('.ss-card .session-ex-name'), n => n.textContent).join('|'); }, day);
+      ok(r.indexOf(a) >= 0 && r.indexOf(bb) > r.indexOf(a), day + ' pair on one card ' + r);
     }
+    // a timed hold inside a pair keeps its timer, and finishing it counts as that side of the round
+    r = await page.evaluate(() => { startSession('d1'); var e = session.exercises[2]; session.exercises[2] = Object.assign({}, e, { id: 'plank', label: 'Plank', targets: ['2 × 30 sec', '3 × 30 sec', '3 × 45 sec'] }); renderSessionNav(2);
+      var o = { btn: document.querySelectorAll('.ss-card .hold-row .pt-btn').length }; toggleSessionSet('d1', 'incline-press', 0, 90, true); o.rest0 = session.restActive; saveHold('plank', 0, 30, true); o.rest1 = session.restActive; o.card = !!document.querySelector('.ss-card'); o.done = document.getElementById('sdone-plank-0').classList.contains('done'); return o; });
+    ok(r.btn === 2 && !r.rest0 && r.rest1 && r.card && r.done, 'timed hold in a pair ' + JSON.stringify(r));
     // a swapped lift keeps its pairing (pairs follow the slot)
     r = await page.evaluate(() => { startSession('d1'); var e = session.exercises[1]; var copy = Object.assign({}, e, { id: 'push-up', label: 'Push-Ups' }); session.exercises[1] = copy; var pt = ssPartner(copy); return pt ? pt.ex.slot : null; });
     ok(r === 'chest-row', 'swapped lift still finds its partner ' + r);
@@ -805,7 +805,7 @@ const tests = {
       const page = await ctx.newPage();
       page.on('pageerror', e => { if (!/reading 'auth'/.test(String(e))) errs.push(String(e)); });
       await ctx.route(/jsdelivr|cdnjs|googleapis|gstatic|supabase\.co/, r => r.fulfill({ contentType: /css/.test(r.request().url()) ? 'text/css' : 'text/javascript', body: /jsdelivr/.test(r.request().url()) ? 'window.supabase={createClient:function(){return {auth:{getSession:function(){return Promise.resolve({data:{session:null}});}}};}};' : '' }));
-      await page.addInitScript(() => { if (!sessionStorage.getItem('init')) { localStorage.clear(); localStorage.setItem('planTimeline', JSON.stringify([{ plan: 'full-body', start: 1 }])); localStorage.setItem('lastSetup', 'home'); sessionStorage.setItem('init', '1'); } });
+      await page.addInitScript(() => { if (!sessionStorage.getItem('init')) { localStorage.clear(); localStorage.setItem('planTimeline', JSON.stringify([{ plan: 'full-body', start: 1 }])); localStorage.setItem('lastLength', 'full'); localStorage.setItem('lastSetup', 'home'); sessionStorage.setItem('init', '1'); } });
       await page.goto(base); await page.waitForTimeout(200);
       // manifest is linked and valid
       let r = await page.evaluate(async () => { var l = document.querySelector('link[rel=manifest]'); var m = l ? await (await fetch(l.href)).json() : null; return { link: !!l, name: m && m.name, display: m && m.display, icons: m && m.icons.map(function (i) { return i.sizes; }).join(), start: m && m.start_url }; });
@@ -966,7 +966,7 @@ const tests = {
     const errs2 = [];
     page2.on('pageerror', e => { if (!/reading 'auth'/.test(String(e))) errs2.push(String(e)); });
     await page2.route(/jsdelivr/, x => x.fulfill({ contentType: 'text/javascript', body: 'window.supabase={createClient:function(){return {auth:{getSession:function(){return Promise.resolve({data:{session:null}});}}};}};' }));
-    await page2.addInitScript(() => { if (!sessionStorage.getItem('init')) { localStorage.clear(); localStorage.setItem('planTimeline', JSON.stringify([{ plan: 'full-body', start: 1 }])); localStorage.setItem('lastSetup', 'home'); sessionStorage.setItem('init', '1'); } });
+    await page2.addInitScript(() => { if (!sessionStorage.getItem('init')) { localStorage.clear(); localStorage.setItem('planTimeline', JSON.stringify([{ plan: 'full-body', start: 1 }])); localStorage.setItem('lastLength', 'full'); localStorage.setItem('lastSetup', 'home'); sessionStorage.setItem('init', '1'); } });
     await page2.goto(URL); await page2.waitForTimeout(200);
     await page2.evaluate(() => { hideLoginScreen(); initApp(); buildTrackers(); renderDay(); });
     r = await page2.evaluate(probe);
@@ -1169,7 +1169,7 @@ const tests = {
           openSwapSheet(session.day, a.slot, 'session');
           var opt = document.querySelectorAll('#swapList .swap-opt')[1]; var want = opt.querySelector('.swap-opt-name').firstChild.textContent; opt.click();
           var plan = document.querySelector('#' + session.day + ' tr[data-slot="' + a.slot + '"] .ex-name');
-          var r = { nm: document.querySelector('.session-ex-name').textContent === want, idx: session.currentExIdx === idx0, rest: session.restActive === true && session.restRemaining > 50, t: session.startTime === t0, el: session.elapsedInterval === elapsed, pills: document.querySelectorAll('.session-ex-pill').length === pills, planNm: !!plan && plan.firstChild.textContent === want, sheet: document.getElementById('swapSheet').classList.contains('open') };
+          var r = { nm: [].some.call(document.querySelectorAll('.session-ex-name'), function (n) { return n.textContent === want; }), idx: session.currentExIdx === idx0, rest: session.restActive === true && session.restRemaining > 50, t: session.startTime === t0, el: session.elapsedInterval === elapsed, pills: document.querySelectorAll('.session-ex-pill').length === pills, planNm: !!plan && plan.firstChild.textContent === want, sheet: document.getElementById('swapSheet').classList.contains('open') };
           openSwapSheet(session.day, a.slot, 'session'); document.querySelectorAll('#swapList .swap-opt')[0].click();
           return r;
         }, info);
@@ -1244,7 +1244,7 @@ const tests = {
     });
     ok(r.n === 4 && r.c === 1 && r.k === 1, 'cool-down completes Daily Hips ' + JSON.stringify(r));
     ok(r.d === '[true,true,true,true,true,true,true,false,false]' && r.ticked === 7, 'cool-down ticks the stretches, not the lift-offs ' + r.d);
-    ok(/\(cool-down\)/.test(r.banner), 'banner says cool-down ' + r.banner);
+    ok(/\(workout\)/.test(r.banner), 'banner says workout ' + r.banner);
     // morning reset unchanged: two moves complete the day without ticking any of the nine
     r = await page.evaluate(() => { localStorage.removeItem('hips:' + hipDateStr()); renderHips(); toggleMorningItem(0); toggleMorningItem(1); var st = loadHipDay(hipDateStr()); return { c: st.c, r: st.r, d: st.d.length }; });
     ok(r.c === 1 && r.r === 1 && r.d === 0, 'morning reset unchanged ' + JSON.stringify(r));
@@ -3011,6 +3011,216 @@ const tests = {
     ok(mins === 70, 'workout length not counted past the finish ' + mins);
     await page.evaluate(() => { startSession('d1'); });
     ok(await page.textContent('#sessionModal .session-end-btn') === 'Finish' && await page.isVisible('#sessionPauseBtn'), 'next workout has Finish and pause again');
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
+  async t63(b) {
+    console.log('t63 workout length: set counts, target text, default, picker, past workouts, change mid-workout');
+    const { page, ctx, errs } = await fresh(b);
+    let r = await page.evaluate(() => {
+      localStorage.removeItem('lastLength'); localStorage.setItem('lastSetup', 'gym'); _exCache = {};
+      var c = function (w, d) { return exercisesForWeek(w)[d].map(function (e) { return setsFor(e, w); }).join(''); }, o = { def: lengthFor(4, 'd1') };
+      ['full', 'medium', 'short'].forEach(function (l) { localStorage.setItem('lastLength', l); o[l] = [1, 4, 7].map(function (w) { return ['d1', 'd3', 'd5'].map(function (d) { return c(w, d); }).join('/'); }).join(' '); });
+      var ext = exercisesForWeek(4).d5[8], hip = exercisesForWeek(4).d1[3], sq = exercisesForWeek(4).d1[0];
+      localStorage.setItem('lastLength', 'medium'); o.txt = [sq, hip, ext].map(function (e) { return targetText('', e, 4); }).join('|');
+      localStorage.setItem('lastLength', 'full'); o.txtF = [sq, hip, ext].map(function (e) { return targetText('', e, 4); }).join('|');
+      return o;
+    });
+    ok(r.def === 'medium', 'Medium the first time ' + r.def);
+    ok(r.full === '22222222/22222222/222222222 33333333/33333333/333333332 33333333/33333333/333333333', 'Full: the plan, back extension 2 in weeks 4-6 ' + r.full);
+    ok(r.medium === '22222222/22222222/222222222 33322222/33322222/333222222 33322222/33322222/333222222', 'Medium: 3 on the first three lifts ' + r.medium);
+    ok(r.short === '22222222/22222222/222222222 22222222/22222222/222222222 22222222/22222222/222222222', 'Short: 2 of everything ' + r.short);
+    ok(r.txt === '3 × 8–12|2 × 10–12|2 × 10' && r.txtF === '3 × 8–12|3 × 10–12|2 × 10', 'target text follows ' + r.txt + ' / ' + r.txtF);
+    // picker on the plan page
+    r = await page.evaluate(() => {
+      localStorage.removeItem('lastLength'); activeWeek = 1; applyPlanForWeek(1); renderPlanPages(planForWeek(1), 1); buildTrackers();
+      var opts = function () { return [].map.call(document.querySelectorAll('#d1 .length-picker .setup-opt'), function (x) { return x.dataset.length + (x.classList.contains('active') ? '*' : ''); }).join(); }, o = { w1: opts() };
+      activeWeek = 4; applyPlanForWeek(4); buildTrackers(); o.w4 = opts(); o.t4 = document.querySelectorAll('#trk-d1-lat-raise .set-bubble').length;
+      document.querySelector('#d1 .length-picker [data-length="full"]').click(); o.after = opts(); o.t4f = document.querySelectorAll('#trk-d1-lat-raise .set-bubble').length; o.other = document.querySelectorAll('#trk-d3-oh-tricep .set-bubble').length;
+      o.cell = document.getElementById('trk-d1-lat-raise').closest('tr').previousElementSibling.querySelector('.ex-sets').textContent; o.keys = [localStorage.getItem('wlen:w4:d1'), localStorage.getItem('wlen:w4:d3'), localStorage.getItem('lastLength')];
+      localStorage.setItem('lastLength', 'short'); o.w1short = lengthFor(1, 'd1'); return o;
+    });
+    ok(r.w1 === 'full,medium*' && r.w4 === 'full,medium*,short' && r.after === 'full*,medium,short', 'picker: Short only from week 4 ' + JSON.stringify(r));
+    ok(r.t4 === 2 && r.t4f === 3 && r.other === 3 && /^3 ×/.test(r.cell), 'plan page follows, other days too ' + JSON.stringify(r));
+    ok(r.keys[0] === 'full' && r.keys[1] === null && r.keys[2] === 'full' && r.w1short === 'medium', 'saved with that workout; last used is the default; Short falls back to Medium in week 1');
+    // a workout logged before lengths existed
+    r = await page.evaluate(() => {
+      ['lastLength', 'wlen:w4:d1'].forEach(function (k) { localStorage.removeItem(k); });
+      exercisesForWeek(4).d1.forEach(function (e) { for (var s = 0; s < 3; s++) localStorage.setItem(sKey(4, 'd1', e.id, s), JSON.stringify({ weight: '30', done: s < 2 || e.kind === 'main', reps: '10', rpe: '' })); });
+      var o = { len: lengthFor(4, 'd1'), n: setsFor(exercisesForWeek(4).d1[4], 4), done: isDayComplete(4, 'd1'), other: lengthFor(4, 'd3') };
+      saveSet(4, 'd1', 'lat-raise', 0, '35', true, '10', ''); o.lock = localStorage.getItem('wlen:w4:d1'); return o;
+    });
+    ok(r.len === 'full' && r.n === 3 && r.done && r.lock === 'full' && r.other === 'medium', 'past workout stays Full, also when edited ' + JSON.stringify(r));
+    // mid-workout
+    r = await page.evaluate(() => {
+      Object.keys(localStorage).forEach(function (k) { if (/^(wlog|wlen|wskip)/.test(k)) localStorage.removeItem(k); }); localStorage.setItem('lastLength', 'full');
+      startSession('d1'); var o = { lock: localStorage.getItem('wlen:w4:d1'), btn: document.getElementById('sessionLenBtn').textContent };
+      saveSet(4, 'd1', 'lat-raise', 2, '15', true, '12', ''); renderSessionNav(5); o.before = document.querySelectorAll('.session-set-row').length; return o;
+    });
+    ok(r.lock === 'full' && r.btn === 'Full ▾' && r.before === 3, 'recorded at the start ' + JSON.stringify(r));
+    await page.click('#sessionLenBtn'); await page.click('#lengthSheet [data-length="short"]');
+    r = await page.evaluate(() => { var o = { rows: document.querySelectorAll('.session-set-row').length, third: loadSet(4, 'd1', 'lat-raise', 2).done, idx: session.currentExIdx, btn: document.getElementById('sessionLenBtn').textContent, left: setsLeft(), open: document.getElementById('lengthSheet').classList.contains('open') }; renderSessionNav(1); o.sq = document.querySelectorAll('.session-set-row').length; endSession(); o.hid = document.getElementById('sessionLenBtn').hidden; return o; });
+    ok(r.rows === 3 && r.third && r.idx === 5 && r.btn === 'Short ▾' && !r.open, 'shorter keeps the ticked third set on screen ' + JSON.stringify(r));
+    ok(r.sq === 2 && r.left === 16 && r.hid, 'the rest go to 2 sets; no length button on the summary ' + JSON.stringify(r));
+    // other plan: no lengths
+    r = await page.evaluate(() => { closeSession(); localStorage.setItem('planTimeline', JSON.stringify([{ plan: 'forge-ul', start: 1 }])); localStorage.setItem('lastLength', 'short'); _exCache = {}; applyPlanForWeek(4); return [setsFor(exercisesForWeek(4).d1[0], 4) - setsFor(exercisesForWeek(1).d1[0], 1), document.querySelectorAll('.length-picker').length, localStorage.getItem('wlen:w4:d1')]; });
+    ok(r[0] === 1 && r[1] === 0, 'Upper / Lower plan is untouched ' + r);
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
+  async t64(b) {
+    console.log('t64 skip the last set or round, undo, Finish, sync and backup of the new keys');
+    const { page, ctx, errs } = await fresh(b);
+    await page.evaluate(() => { activeWeek = 4; applyPlanForWeek(4); startSession('d1'); renderSessionNav(1); });
+    const st = () => page.evaluate(() => ({ rows: document.querySelectorAll('.session-set-row').length, txt: (document.querySelector('.set-skip') || {}).textContent || '', left: setsLeft(), rpe: (document.querySelector('.rpe-row') || {}).id || '', next: session.restNext && session.restNext.id, rest: session.restActive }));
+    let r = await st(); const all = r.left;
+    ok(r.rows === 3 && r.txt === 'Skip last set', 'skip offered ' + r.txt);
+    await page.click('#sdone-goblet-squat-0'); await page.click('#sdone-goblet-squat-1');
+    await page.click('.set-skip-btn');
+    r = await st();
+    ok(r.rows === 2 && r.txt === '1 set skippedUndo' && r.left === all - 3, 'row gone, not left over ' + JSON.stringify(r));
+    ok(r.rpe === 'rperow-goblet-squat-1' && r.rest && r.next === 'incline-press', 'RPE chips stay; the rest now leads to the next exercise');
+    ok(await page.evaluate(() => document.querySelectorAll('.session-ex-pill')[1].classList.contains('done') && /^2 ×/.test(document.querySelector('.session-ex-prescription').textContent)), 'exercise done, target says 2');
+    await page.click('.set-skip-btn');
+    r = await st();
+    ok(r.rows === 3 && r.txt === 'Skip last set' && r.left === all - 2, 'undo brings it back');
+    await page.click('#sdone-goblet-squat-2');
+    ok((await st()).txt === '', 'no skip once the last set is ticked');
+    await page.click('#sdone-goblet-squat-2');
+    ok((await st()).txt === 'Skip last set', 'offered again after unticking');
+    // superset: the round
+    await page.evaluate(() => renderSessionNav(2));
+    await page.click('.set-skip-btn');
+    r = await st();
+    ok(r.rows === 4 && /1 round skipped/.test(r.txt), 'last round goes for both ' + r.txt);
+    await page.click('.set-skip-btn >> nth=0');
+    r = await st();
+    ok(r.rows === 2 && r.txt === '2 rounds skippedUndo', 'down to one, no further ' + r.txt);
+    ok(await page.evaluate(() => setsFor(exercisesForWeek(4).d1[0], 4) === 3 && skipCount(4, 'd3', 'incline-press') === 0), 'other lifts and days untouched');
+    await page.evaluate(() => setWorkoutLength(4, 'd1', 'full'));
+    ok(await page.evaluate(() => setsFor(session.exercises[1], 4) === 1), 'picking the same length keeps skips');
+    await page.evaluate(() => { pickSessionLength('medium'); });
+    r = await st();
+    ok(r.rows === 6, 'changing the length clears skips ' + r.rows);
+    // sync lists and backup
+    r = await page.evaluate(() => {
+      skipLastSet(); var sent = []; supaClient = { from: function (tb) { return { upsert: function (x) { [].concat(x).forEach(function (y) { if (y.key) sent.push(y.key); }); return { then: function (f) { f({}); } }; } }; } }; currentUser = { id: 'u' };
+      forceSyncPush([], null, null); supaClient = null; currentUser = null;
+      return ['wlen:w4:d1', 'wskip:w4:d1', 'lastLength'].map(function (k) { return isBackupKey(k) + ':' + (sent.indexOf(k) >= 0); }).join();
+    });
+    ok(r === 'true:true,true:true,true:true', 'Sync Now and backups carry the new keys ' + r);
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
+  async t65(b) {
+    console.log('t65 weight suggestions with lengths and skips; later rows take the weight used');
+    const { page, ctx, errs } = await fresh(b);
+    const sug = (hist, week, len, id) => page.evaluate(a => {
+      Object.keys(localStorage).forEach(function (k) { if (/^(wlog|wlen|wskip)/.test(k)) localStorage.removeItem(k); });
+      a.hist.forEach(function (h) { localStorage.setItem('wlen:w' + h.w + ':d1', h.len || 'full'); if (h.skip) localStorage.setItem('wskip:w' + h.w + ':d1', JSON.stringify(h.skip)); h.sets.forEach(function (x, s) { localStorage.setItem(sKey(h.w, 'd1', a.id, s), JSON.stringify({ weight: '35', done: true, reps: String(x[0]), rpe: String(x[1] || '') })); }); });
+      localStorage.setItem('wlen:w' + a.week + ':d1', a.len); var e = exercisesForWeek(a.week).d1.filter(function (x) { return x.id === a.id; })[0]; var s = getSuggestedWeight('d1', a.id, setsFor(e, a.week), a.week, e); return s.weight + '|' + s.label;
+    }, { hist, week, len, id: id || 'incline-press' });
+    const two = [[15, 7], [15, 7]];
+    let r = await sug([{ w: 3, sets: two }], 4, 'medium');
+    ok(r === "35|Stay at 35 lbs — you're adding a 3rd set this week", 'week 4, third set added: stay ' + r);
+    r = await sug([{ w: 3, sets: two }], 4, 'short');
+    ok(/^40\|Try 40–45 lbs — reps drop to 8–12/.test(r), 'Short in week 4: same sets, fewer reps, so heavier ' + r);
+    r = await sug([{ w: 3, sets: [[9, 10], [9, 10]] }], 4, 'full');
+    ok(/^30\|Drop to 30/.test(r), 'too heavy last time still wins ' + r);
+    r = await sug([{ w: 4, len: 'short', sets: [[12, 8], [12, 8]] }], 5, 'short');
+    ok(/^40\|Try 40 lbs \(\+5\) — every set hit 12 reps/.test(r), '2-set day at the top earns +5 ' + r);
+    r = await sug([{ w: 4, len: 'full', skip: { 'incline-press': 1 }, sets: [[12, 8], [12, 8]] }], 5, 'short');
+    ok(/^40\|/.test(r), 'so does a day with the third set skipped ' + r);
+    r = await sug([{ w: 4, len: 'full', sets: [[12, 8], [12, 8]] }], 5, 'short');
+    ok(/^35\|Repeat/.test(r), 'an unticked set (not skipped) does not ' + r);
+    r = await sug([{ w: 4, sets: [[12, 8], [12, 8], [12, 8]] }, { w: 5, len: 'short', sets: [[12, 8], [12, 8]] }], 6, 'full');
+    ok(/^40\|Try 40/.test(r), 'back to 3 sets after a 2-set day: 3 sets are not new ' + r);
+    r = await sug([{ w: 6, sets: [[12, 8], [12, 8], [12, 8]] }], 7, 'medium');
+    ok(/^40\|Try 40–45 lbs — reps drop to 5–8/.test(r), 'week 7 still goes heavier ' + r);
+    // later rows
+    await sug([{ w: 6, sets: [[12, 8], [12, 8], [12, 8]] }], 7, 'medium', 'goblet-squat');
+    await page.evaluate(() => { activeWeek = 7; applyPlanForWeek(7); startSession('d1'); renderSessionNav(1); });
+    const w = () => page.evaluate(() => [0, 1, 2].map(s => document.getElementById('sinp-goblet-squat-' + s).value).join());
+    ok(await w() === '40,40,40', 'all rows start at the suggestion ' + await w());
+    await page.fill('#sinp-goblet-squat-0', '35');
+    ok(await w() === '35,35,35', 'typing a weight fills the rows below');
+    await page.click('#sdone-goblet-squat-0');
+    await page.evaluate(() => { renderSessionNav(2); renderSessionNav(1); });
+    ok(await w() === '35,35,35' && await page.evaluate(() => document.getElementById('sinp-goblet-squat-1').classList.contains('prefilled') && !loadSet(7, 'd1', 'goblet-squat', 1).weight), 'still there after a redraw, not saved until used');
+    await page.fill('#sinp-goblet-squat-1', '45'); await page.fill('#sinp-goblet-squat-0', '30');
+    ok(await w() === '30,45,45', 'a row with its own weight is left alone ' + await w());
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
+  async t66(b) {
+    console.log('t66 rest between exercises: 60 s between accessories and core, 90 s around main lifts');
+    const { page, ctx, errs } = await fresh(b);
+    const r = await page.evaluate(() => { startSession('d1'); return session.exercises.map(function (e) { var t = transitionTo(e.id); return e.id + ':' + (t ? t.secs + '>' + t.id : '-'); }); });
+    ok(r.join(' ') === 'goblet-squat:90>incline-press incline-press:90>hip-thrust chest-row:90>hip-thrust hip-thrust:60>lat-raise lat-raise:60>psoas-march psoas-march:60>pallof-press pallof-press:60>plank plank:-', 'transitions ' + r.join(' '));
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
+  async t67(b) {
+    console.log('t67 short cool-down and "If you have time"');
+    const { page, ctx, errs } = await fresh(b, [['lastLength', 'medium'], ['wsetup:w1:d1', 'gym'], ['wsetup:w1:d3', 'gym']]);
+    let r = await page.evaluate(() => { startSession('d1'); endSession(); var n = function (s) { return [].map.call(document.querySelectorAll(s), function (x) { return x.querySelector('.summary-cooldown-name').firstChild.textContent.trim(); }); }; return { all: n('.summary-cooldown-row'), more: n('.cooldown-more-body .summary-cooldown-row').length, rec: !!document.querySelector('.cooldown-more-body .recovery-room'), hid: document.querySelector('.cooldown-more-body').hidden }; });
+    ok(r.all[0] === 'Figure-4 Stretch' && r.all[1] === 'Doorway Chest Stretch' && r.all.length - r.more === 2, 'two stretches first ' + r.all.slice(0, 3));
+    ok(r.more === 7 && r.rec && r.hid, 'the rest and the recovery room are folded ' + r.more);
+    ok(!(await page.isVisible('.recovery-room')), 'not visible');
+    await page.click('.cooldown-more-btn');
+    ok(await page.isVisible('.recovery-room') && await page.getAttribute('.cooldown-more-btn', 'aria-expanded') === 'true', 'opens on tap');
+    await page.click('.recovery-room .wu-check >> nth=0');
+    ok(await page.evaluate(() => { closeSession(); startSession('d1'); endSession(); return !document.querySelector('.cooldown-more-body').hidden; }), 'opens by itself when something in it was ticked');
+    ok(await page.evaluate(() => { closeSession(); setWorkoutLength(1, 'd3', 'full'); startSession('d3'); endSession(); return !document.querySelector('.cooldown-more') && document.querySelectorAll('.summary-cooldown-row').length === 9 && !!document.querySelector('.recovery-room'); }), 'Full shows everything');
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
+  async t68(b) {
+    console.log('t68 a workout covers Daily Hips and Daily Posture');
+    const check = JSON.stringify([{ date: '2026-12-22', head: 3, shL: 3, shR: 1, angel: 'fail', knuckles: 'yes', flags: 4 }]);
+    const { page, ctx, errs } = await fresh(b, [['lastLength', 'medium'], ['postureChecks', check], ['postureFreq', 'daily']]);
+    await page.clock.install({ time: new Date('2026-12-23T22:30:00') }); // a Wednesday
+    const cards = () => page.evaluate(() => { renderHipsCard(); renderPostureCard(); return { h: document.getElementById('hipsCard').textContent, p: document.getElementById('postureCard').textContent }; });
+    const day = ds => page.evaluate(d => [localStorage.getItem('hips:' + d), localStorage.getItem('posture:' + d)], ds);
+    let r = await cards();
+    ok(/Lifting today\? Your workout covers this/.test(r.h) && /Lifting today\?/.test(r.p) && !/chin tucks/.test(r.p), 'Wednesday hint ' + r.h);
+    // cool-down alone: nothing counts but the chest stretch move
+    const figure4 = async () => { await page.click('[data-timer-key="cd-1"] .pt-btn'); await page.clock.runFor(147000); }, chest = async () => { await page.click('[data-timer-key="cd-4"] .pt-btn'); await page.clock.runFor(67000); };
+    await page.evaluate(() => { startSession('d1'); endSession(); });
+    await figure4(); await chest();
+    r = await day('2026-12-23');
+    ok(r[0] === null && JSON.parse(r[1]).d[6] === true && !JSON.parse(r[1]).c, 'figure-4 without the warm-up, chest without the pulling lift: neither counts ' + r);
+    // warm-up couch stretch, then a reload
+    await page.evaluate(() => { closeSession(); startSession('d1'); });
+    await page.click('#sessionBody .wu-check >> nth=0');
+    r = await day('2026-12-23');
+    ok(JSON.parse(r[0]).w === 1 && !JSON.parse(r[0]).c, 'warm-up stretch is remembered, not enough alone ' + r[0]);
+    r = await cards();
+    ok(/Covered by today's workout/.test(r.h) && /Figure-4 to go/.test(r.h) && /Pulling lift and chest stretch to go/.test(r.p), 'cards mid-workout ' + r.h + ' | ' + r.p);
+    await page.evaluate(() => { session.warmupStates = {}; startSession('d1'); saveSet(1, 'd1', 'chest-row', 0, '30', true, '12', ''); endSession(); });
+    await chest();
+    ok(!JSON.parse((await day('2026-12-23'))[1]).c, 'pulling lift half done: posture not covered');
+    // past midnight: still the day it started
+    await page.clock.runFor(100 * 60000);
+    await page.evaluate(() => { saveSet(1, 'd1', 'chest-row', 1, '30', true, '12', ''); });
+    await figure4(); await page.evaluate(() => document.querySelector('[data-timer-key="cd-4"]').classList.remove('cd-done')); await chest();
+    r = await day('2026-12-23'); const next = await day('2026-12-24');
+    const h = JSON.parse(r[0]), p = JSON.parse(r[1]);
+    ok(h.c === 1 && h.k === 1 && h.d.filter(Boolean).length === 2 && h.d[1] && h.d[2], 'hips done, two moves ticked ' + r[0]);
+    ok(p.c === 1 && p.k === 1 && p.d.filter(Boolean).length === 1 && p.d[6], 'posture done, one move ticked ' + r[1]);
+    ok(next[0] === null && next[1] === null, 'nothing on the next day');
+    // unticking keeps the day; cards
+    r = await page.evaluate(() => { var o = {}; session.ds = null; var d = hipDateStr(); localStorage.setItem('hips:' + d, localStorage.getItem('hips:2026-12-23')); localStorage.setItem('posture:' + d, localStorage.getItem('posture:2026-12-23')); togglePostureItem(2); togglePostureItem(2); o.c = postureDoneOn(d); renderHipsCard(); renderPostureCard(); o.h = document.getElementById('hipsCard').textContent; o.p = document.getElementById('postureCard').textContent; return o; });
+    ok(r.c && /✓ Done · workout/.test(r.h) && /✓ Done · workout/.test(r.p) && /10 chin tucks/.test(r.p), 'stays done; cards say workout; chin tucks when the head test was flagged ' + r.p);
+    // a cloud copy without the warm-up mark still gets the credit
+    r = await page.evaluate(() => { session.ds = '2026-12-23'; localStorage.setItem('hips:2026-12-23', '{"d":[],"w":1,"p":1}'); var seen = null, orig = routineWrite; routineWrite = function (k, ds, op) { var c = { d: [] }; op(c); seen = c; return orig(k, ds, op); }; creditHipsFromWorkout(); routineWrite = orig; return seen.c === 1; });
+    ok(r, 'credit does not depend on the cloud copy');
+    // Maintenance: only the move
+    r = await page.evaluate(() => { localStorage.setItem('postureFreq', 'maint'); return creditPostureFromWorkout(); });
+    ok(r === false, 'Maintenance: unchanged');
+    // finished and closed without the figure-4
+    r = await page.evaluate(() => { localStorage.clear(); localStorage.setItem('planTimeline', JSON.stringify([{ plan: 'full-body', start: 1 }])); startSession('d1'); endSession(); closeSession(); renderHipsCard(); return document.getElementById('hipsCard').textContent; });
+    ok(/Not done yet today/.test(r) && !/Covered/.test(r), 'a finished workout without them leaves hips to do ' + r);
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   }
