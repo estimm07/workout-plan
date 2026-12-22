@@ -1582,7 +1582,9 @@ var VIDEOS_KEY='forge_exercise_videos';
 function loadVideos(){try{var r=localStorage.getItem(VIDEOS_KEY);return r?JSON.parse(r):{};}catch(e){return {};}}
 function saveVideos(obj){try{localStorage.setItem(VIDEOS_KEY,JSON.stringify(obj||{}));}catch(e){}}
 // Built-in videos the user picked; a saved link (or a removal) overrides them.
-var DEFAULT_VIDEOS={'90/90 Hip Switches':'https://youtu.be/HUZimFZJZWU','Windshield Wipers':'https://youtu.be/Fp10ZKML8WM'};
+var DEFAULT_VIDEOS={'90/90 Hip Switches':'https://youtu.be/HUZimFZJZWU','Windshield Wipers':'https://youtu.be/Fp10ZKML8WM',
+  // Full Body Gym versions at the Y from week 4 (approved Dec 22 2026): Glute Builder's own videos; the back extension one stops at straight.
+  'Glute Squat, Quad Setup (Front Squat)':'https://youtu.be/kT5XwFnfgY8','Hip Thrust Elite':'https://youtu.be/L_QnpO3jcbg','45° Back Extension':'https://youtu.be/H8Swl1N-uis'};
 // Gym exercises renamed after the Y's machines (ids kept): a video saved under an old name still shows until one is
 // saved (or removed) under the new name.
 var VIDEO_OLD_NAMES={'Hip Thrust Elite':['Hip Thrust Machine'],'Prone Leg Curl':['Lying Leg Curl'],'Machine Lat Pulldown':['Lat Pulldown'],
@@ -1590,7 +1592,7 @@ var VIDEO_OLD_NAMES={'Hip Thrust Elite':['Hip Thrust Machine'],'Prone Leg Curl':
   'Machine Shoulder Press (Neutral Grip)':['Machine Shoulder Press'],'Cable Pushdown (Bar)':['Cable Pushdown'],'Cable Fly (Chest Height)':['Cable Fly','Chest Fly (Machine or Cable)'],
   'Machine Rear Delt Fly (Neutral Grip)':['Reverse Pec Deck'],'Machine Row (Neutral Grip)':['Machine Row']};
 function oldNameVideo(name,all){var olds=VIDEO_OLD_NAMES[name]||[];for(var i=0;i<olds.length;i++){var r=all[olds[i]];if(r&&r.url)return r;}return null;}
-function getVideo(name){if(!name)return null;var all=loadVideos();if(all[name])return all[name].url?all[name]:null;return DEFAULT_VIDEOS[name]?{url:DEFAULT_VIDEOS[name]}:oldNameVideo(name,all);}
+function getVideo(name){if(!name)return null;var all=loadVideos();if(all[name])return all[name].url?all[name]:null;return oldNameVideo(name,all)||(DEFAULT_VIDEOS[name]?{url:DEFAULT_VIDEOS[name]}:null);}
 function setVideo(name,url){if(!name)return null;var all=loadVideos();var rec={url:url,updated_at:new Date().toISOString()};all[name]=rec;saveVideos(all);pushVideoToSupabase(name,rec.url,rec.updated_at);return rec;}
 function removeVideo(name){if(!name)return;if(DEFAULT_VIDEOS[name]||oldNameVideo(name,loadVideos())){setVideo(name,'');return;}var all=loadVideos();if(all[name]){delete all[name];saveVideos(all);}deleteVideoFromSupabase(name);}
 // ===== DAILY HIPS =====
@@ -3633,10 +3635,13 @@ function catalogForSlot(r,withDeleted){
   }
   // Accessory row with its own per-phase targets (hip slots: per-side reps).
   function tg(r,t){r.targets=t;r.sets=t[0];return r;}
+  // A Gym version that takes over from plan week `week` (the Y's equipment, from week 4).
+  function gymFrom(week,ver,r){r.gymFrom={week:week,ver:ver};return r;}
   var HF=['2 × 8/side','3 × 8/side','3 × 10/side'],HKR=['2 × 8','3 × 8','3 × 10'],
     HA=['2 × 12/side','3 × 12/side','3 × 15/side'],COP=['2 × 15 sec/side','3 × 20 sec/side','3 × 25 sec/side'];
   var CUE={march:'On your back, band around both feet, knees and hips at 90°. Low back flat. Drive one knee toward the chest against the band, hold 2 s, return slowly',
     hkr:'Hang from the bar, no swinging. Drive both knees to hip height or higher, hold 1 s, lower over 3 s. Don\'t arch to start the rep',
+    hte:'Belt across the hips, shoulders on the pad, ribs down. Squeeze at the top, stop at a straight line',
     abd:'Lie on your side, hips stacked, bottom knee bent. Lift the top leg slightly behind you, toes forward, without rolling the hips back. 2 s up, 2 s down'};
   // Superset: the first row of a pair names its partner's slot. The two alternate set by set with one rest per round.
   function pr(partner,r){r.pair=partner;return r;}
@@ -3680,12 +3685,14 @@ function catalogForSlot(r,withDeleted){
     restDays:['d2','d4','d6','d7'],extraSets:[0,1,1],
     days:[
       trainingDay('d1','Day 1 · Full Body A','Day 1 · Full Body A','Main Workout — Full Body A','Squat · Push · Pull · Glutes · Shoulders · Hip flexors',[
-        row('goblet-squat','Goblet Squat (Heels Raised)','Heels on a plate or wedge, elbows inside knees','main','3-1-1',
-          {name:'KB Goblet Squat',cue:'Hold the bell by the horns at your chest'},{ex:'hack-squat',name:'Hack Squat',cue:'Feet mid-platform, control the bottom'}),
+        gymFrom(4,{ex:'gb-quad-squat',name:'Glute Squat, Quad Setup (Front Squat)',cue:'Feet forward, torso upright, let the knees travel forward'},
+          row('goblet-squat','Goblet Squat (Heels Raised)','Heels on a plate or wedge, elbows inside knees','main','3-1-1',
+          {name:'KB Goblet Squat',cue:'Hold the bell by the horns at your chest'},{ex:'hack-squat',name:'Hack Squat',cue:'Feet mid-platform, control the bottom'})),
         pr('chest-row',row('incline-press','Incline DB Press','Bench at 30°, shoulder blades pinned','main','3-1-1')),
         row('chest-row','Chest-Supported DB Row','Chest on the incline bench, pull to the hips','main','2-1-2',null,
           {ex:'machine-row',name:'Machine Row (Neutral Grip)',cue:'Chest on the pad, squeeze shoulder blades'}),
-        row('hip-thrust','DB Hip Thrust','Upper back on the bench, chin tucked, ribs down. Finish with the glutes, don\'t arch the low back','acc','2-1-2'),
+        gymFrom(4,{ex:'machine-hip-thrust',name:'Hip Thrust Elite',cue:CUE.hte},
+          row('hip-thrust','DB Hip Thrust','Upper back on the bench, chin tucked, ribs down. Finish with the glutes, don\'t arch the low back','acc','2-1-2')),
         row('lat-raise','Lateral Raise','Lead with the elbows, stop at shoulder height','acc','2-0-2'),
         tg(row('psoas-march','Banded Psoas March',CUE.march,'acc','—',null,
           {ex:'hanging-knee-raise',name:'Hanging Knee Raise',cue:CUE.hkr,targets:HKR}),HF)],
@@ -3724,7 +3731,8 @@ function catalogForSlot(r,withDeleted){
         tg(row('side-hip-abduction','Side-Lying Hip Abduction',CUE.abd,'acc','2-0-2'),HA)],
         row('suitcase-carry','Suitcase Carry (DB)','Walk tall with one weight, ribs down, don\'t lean',['2 × 30 m/side','3 × 30 m/side','3 × 40 m/side'],'—',
           {name:'Suitcase Carry (KB)'},{name:'Suitcase Carry'}),
-        row('bird-dog','Bird Dog','On all fours, reach opposite arm and leg long, hold 5 sec. Back stays flat, no arching',['2 × 6/side','3 × 8/side','3 × 8/side'],'—')),
+        gymFrom(4,{ex:'back-extension-45',name:'45° Back Extension',cue:'Hips on the pad, lower slowly, rise until your body is straight, not past. Squeeze the glutes at the top.',targets:['2 × 10','2 × 10','3 × 10']},
+          row('bird-dog','Bird Dog','On all fours, reach opposite arm and leg long, hold 5 sec. Back stays flat, no arching',['2 × 6/side','3 × 8/side','3 × 8/side'],'—'))),
       restDay('d6','Day 6 · Optional',[{icon:'cardio',ico:'walk',title:'Saturday — Optional',meta:'Only if you feel recovered',items:[
         {note:'<strong>Option A:</strong> 20–30 min incline walk at 3–5% grade.'},
         {note:'<strong>Option B:</strong> 15 min mobility, or a family walk / bike ride. Nothing hard.'},
@@ -3761,7 +3769,7 @@ function catalogForSlot(r,withDeleted){
     d1:{'goblet-squat':[alt('db-box-squat','DB Box Squat','Dumbbell at the chest, sit back to the box',ALL),alt('split-squat','Split Squat','Both feet on the floor, drop straight down',ALL),A.legPress,alt('goblet-squat','Goblet Squat','Dumbbell at the chest, elbows inside the knees',G)],
       'incline-press':[A.bench,A.pushup,alt('machine-press','Machine Chest Press (Horizontal Grip)','Handles at mid-chest, shoulder blades back',G)],
       'chest-row':[A.oneArm,A.bandRow,A.cableRow],
-      'hip-thrust':[A.bridge,alt('sl-hip-thrust','Single-Leg Hip Thrust','Upper back on the bench, one foot down, ribs down',ALL),alt('machine-hip-thrust','Hip Thrust Elite','Belt across the hips, squeeze at the top',G)],
+      'hip-thrust':[A.bridge,alt('sl-hip-thrust','Single-Leg Hip Thrust','Upper back on the bench, one foot down, ribs down',ALL),alt('machine-hip-thrust','Hip Thrust Elite',CUE.hte,G)],
       'lat-raise':[alt('band-lat-raise','Band Lateral Raise','Stand on the band, raise to shoulder height',HK),alt('seated-lat-raise','Seated DB Lateral Raise','Sit tall, lead with the elbows',ALL),alt('cable-lat-raise','Cable Lateral Raise','Side-on to the cable, raise to shoulder height',G)],
       'pallof-press':[A.bug,A.bird,A.side],
       'plank':[A.bug,alt('bear-hold','Bear Plank Hold','On all fours, knees an inch off the floor, back flat',ALL,T.bear),A.side],
@@ -3785,7 +3793,8 @@ function catalogForSlot(r,withDeleted){
       'slider-curl':[alt('nordic','Band-Assisted Nordic Curl','Anchor the feet, hold a band for help, lower as slowly as you can',ALL),alt('ham-walkout','Hamstring Walk-Out','Bridge up, walk the feet out and back, hips stay high',ALL),alt('leg-curl','Prone Leg Curl','Hips down on the pad, curl the heels to the glutes',G)],
       'band-rev-fly':[alt('cs-rev-fly','Chest-Supported DB Reverse Fly','Chest on the incline bench, sweep the arms out',ALL),alt('face-pull','Face Pull','Band or rope at face height, pull to the eyes',ALL),alt('rev-pec-deck','Machine Rear Delt Fly (Neutral Grip)','Handles at shoulder height, squeeze the rear delts',G)],
       'suitcase-carry':[alt('farmer-carry','Farmer Carry','A weight in each hand, walk tall',ALL,T.farmer),A.shold,A.pallof],
-      'bird-dog':[A.bug,A.plank],
+      // Bird Dog: the swap back from the Gym back extension (weeks 4+); hidden wherever it is the version itself.
+      'bird-dog':[A.bug,A.plank,A.bird],
       'side-hip-abduction':[alt('copenhagen-short','Copenhagen Side Plank (Short Lever)','Top knee on the bench, bottom leg free, hips high in a straight line. Hold',ALL,COP),
         alt('clamshell','Banded Clamshell','Side-lying, band above the knees, open the top knee without rolling the hips back',ALL),
         alt('banded-lateral-walk','Banded Lateral Walks','Band above the knees, soft knees, step sideways without the knees caving in. Reps = steps each way',ALL)]}};
@@ -3831,9 +3840,11 @@ function phaseForWeek(w){
 }
 function dayLabelForWeek(w,day){var d=planForWeek(w).days.filter(function(x){return x.id===day;})[0];return d?d.tab:day;}
 // ----- Plans written as rows (Full Body etc.) -----
-// A main-table row is {ex,label,name,cue,sets,rest,tempo,n,secs,main?,targets?,kb?,kbWeeks?,gym?}.
+// A main-table row is {ex,label,name,cue,sets,rest,tempo,n,secs,main?,targets?,kb?,kbWeeks?,gym?,gymFrom?}.
 // The row itself is the Home version. kb / gym are {ex?,label,name,cue?}: the Home + KB and Gym
 // versions, used when that setup is picked for the workout (kb only in kbWeeks of the plan, if set).
+// gymFrom {week,ver} replaces the Gym version from that plan week on (earlier weeks keep gym, or the
+// Home version where there is none), so past workouts keep what they showed. Read it only through gymVersion.
 // A version with its own ex id is a different movement and keeps its own history; without one it
 // logs as the same exercise (e.g. DB Row and KB Row share one history).
 // Plans list their setups in plan.setups; the setup is chosen per workout (week + day).
@@ -3851,9 +3862,11 @@ function setupFor(w,day){
   return v;
 }
 function savedSetupFor(w,day){try{return localStorage.getItem(setupKey(w,day));}catch(e){return null;}}
+// The row's Gym version in week w: gymFrom.ver from its plan week on, else gym (null = the Home version).
+function gymVersion(r,w){return r.gymFrom&&localWeek(w)>=r.gymFrom.week?r.gymFrom.ver:(r.gym||null);}
 function rowVersion(r,w,day){
   var st=setupFor(w,day);
-  if(st==='gym'&&r.gym)return r.gym;
+  if(st==='gym')return gymVersion(r,w);
   if(st==='kb'&&r.kb&&(!r.kbWeeks||r.kbWeeks.indexOf(localWeek(w))>=0))return r.kb;
   return null;
 }
@@ -3873,7 +3886,8 @@ function hasLoggedSet(w,day,ex){for(var s=0;s<6;s++){var d=loadSet(w,day,ex,s);i
 // The alternative with this ex id that fits the workout's setup and isn't the setup version itself.
 // At the Y (Gym setup) that can also be a catalog exercise for the slot's movement that isn't one of r.alts
 // (those keep their own setups). One of your exercises you deleted still fits a workout that logged it.
-function fittingAlt(r,w,day,ex){if(!ex||!r.alts)return null;var st=setupFor(w,day),verEx=resolveVersion(r,w,day).ex;
+function fittingAlt(r,w,day,ex){if(!ex||!r.alts)return null;var st=setupFor(w,day),verEx=resolveVersion(r,w,day).ex,old=preGymFrom(r,w,day);
+  if(old&&old.ex===ex&&ex!==verEx)return old;
   var a=r.alts.filter(function(a){return a.ex===ex&&a.ex!==verEx&&a.setups.indexOf(st)>=0;})[0];if(a)return a;
   if(st!=='gym'||ex===verEx||r.alts.some(function(x){return x.ex===ex;}))return null;
   var c=catalogEntry(ex)||(hasLoggedSet(w,day,ex)?catalogEntry(ex,true):null);return c&&(SLOT_MOVES[r.ex]||[]).indexOf(c.move)>=0?catalogOption(c,w,day):null;}
@@ -3883,9 +3897,16 @@ function catalogOption(c,w,day){var lab=null;((planForWeek(w).session.exercises|
 // Swap in effect for a slot: the workout's own record (stored as 'setup|ex', used only under that
 // setup); else the setup version if it was logged (workouts from before swaps existed); else the
 // standing swap for its setup. null = the setup version. Logging a set records the workout's swaps.
+// The Gym version a row had before its gymFrom week (r.gym, else the Home version), as a swap option, in a Gym
+// workout from that week on; else null. A workout logged on it before the change keeps it (slotSwap).
+function preGymFrom(r,w,day){if(!r.gymFrom||localWeek(w)<r.gymFrom.week||setupFor(w,day)!=='gym')return null;
+  var v=r.gym||{},o={ex:v.ex||r.ex,name:v.name||r.name,cue:v.cue||r.cue,old:true},t=v.targets||r.targets;if(t)o.targets=t;return o;}
 function slotSwap(r,w,day){
   if(!r.alts)return null;
-  var rec=lsGet(wswapKey(w,day,r.ex)),st=setupFor(w,day);
+  var rec=lsGet(wswapKey(w,day,r.ex)),st=setupFor(w,day),p=rec===null?null:rec.split('|'),old=preGymFrom(r,w,day);
+  // No explicit choice for this Gym workout ('gym|' is what lockWorkoutSwaps writes for the version): sets logged on the
+  // old version and none on the new one mean the workout was done before the change, so it keeps the old version.
+  if(old&&(!p||p.length!==2||p[0]!==st||p[1]==='')&&hasLoggedSet(w,day,old.ex)&&!hasLoggedSet(w,day,resolveVersion(r,w,day).ex))return old;
   if(rec!==null){var p=rec.split('|');if(p.length===2&&p[0]===st)return fittingAlt(r,w,day,p[1]);}
   if(hasLoggedSet(w,day,resolveVersion(r,w,day).ex))return null;
   return fittingAlt(r,w,day,lsGet(swapKey(planForWeek(w).id,st,day,r.ex)));
@@ -3931,9 +3952,13 @@ function yMoreFor(r,w,day,top){
   return catalogForSlot(r).filter(function(c){return !skip[c.ex];});
 }
 // Swap a slot ('' or null = back to the setup version): remembered for this setup and recorded for this workout.
+// Original chosen where a gymFrom version applies: the workout records the version's id ('gym|<id>', an explicit
+// choice) so a workout logged on the old version switches; the standing swap stays '' so weeks before gymFrom don't move.
 function setSlotSwap(w,day,slotEx,altEx){var v=altEx||'';
-  var st=setupFor(w,day);
-  lsSet(swapKey(planForWeek(w).id,st,day,slotEx),v);lsSet(wswapKey(w,day,slotEx),st+'|'+v);_exCache={};}
+  var st=setupFor(w,day),r=findSlot(w,day,slotEx),old=r&&preGymFrom(r,w,day),rv=!v&&old?resolveVersion(r,w,day).ex:v,c=catalogEntry(v);
+  // The old version itself (e.g. Hack Squat, offered only to the workout logged on it) is never a standing swap.
+  var sv=old&&v===old.ex&&!r.alts.some(function(a){return a.ex===v;})&&!(c&&(SLOT_MOVES[r.ex]||[]).indexOf(c.move)>=0)?'':v;
+  lsSet(swapKey(planForWeek(w).id,st,day,slotEx),sv);lsSet(wswapKey(w,day,slotEx),st+'|'+rv);_exCache={};}
 // Records every slot's swap when a workout starts, so it stays put if the standing swap changes later.
 function lockWorkoutSwaps(w,day){var plan=planForWeek(w);if(!plan.fromRows)return;
   planRows(plan,function(d,r){if(d.id!==day||!r.alts||(lsGet(wswapKey(w,day,r.ex))||'').split('|')[0]===setupFor(w,day))return;var a=slotSwap(r,w,day);lsSet(wswapKey(w,day,r.ex),setupFor(w,day)+'|'+(a?a.ex:''));});}
@@ -3946,8 +3971,11 @@ function openSwapSheet(day,slotEx,ctx){
   _swapCtx={day:day,slot:slotEx,ctx:ctx};
   var ver=resolveVersion(r,w,day),cur=resolveRow(r,w,day).ex;
   var opt=function(a){return {ex:a.ex,name:a.name,cue:a.cue,back:a.back,tag:a.notSeen?'Not seen at the Y':'',on:cur===a.ex};};
-  var top=yTopFor(r,w,day),opts=[{ex:'',name:ver.name,cue:ver.cue,tag:'Original',on:cur===ver.ex}].concat(swapAltsFor(r,w,day).concat(top).map(opt));
-  var more=yMoreFor(r,w,day,top),area='',mh='';
+  var top=yTopFor(r,w,day),alts=swapAltsFor(r,w,day).concat(top),cs=slotSwap(r,w,day);
+  // The pre-gymFrom version a workout was logged on is listed (once, at the top) so it shows as current.
+  if(cs&&cs.old&&!alts.some(function(a){return a.ex===cs.ex;}))alts.unshift(cs);
+  var opts=[{ex:'',name:ver.name,cue:ver.cue,tag:'Original',on:cur===ver.ex}].concat(alts.map(opt));
+  var more=yMoreFor(r,w,day,top).filter(function(c){return !(cs&&cs.old&&c.ex===cs.ex);}),area='',mh='';
   more.forEach(function(c){if(c.area!==area){area=c.area;mh+='<div class="swap-area">'+area+'</div>';}mh+=swapOptHTML(opt(catalogOption(c,w,day)));});
   document.getElementById('swapTitle').textContent='Swap: '+ver.name;
   document.getElementById('swapList').innerHTML=opts.map(swapOptHTML).join('')+(more.length?'<div class="swap-more"><button type="button" class="swap-more-btn" aria-expanded="false" aria-controls="swapMoreList" onclick="toggleSwapMore(this)">More at the Y ('+more.length+')</button><div class="swap-more-list" id="swapMoreList" hidden>'+mh+'</div></div>':'')+
@@ -4113,7 +4141,7 @@ function finalizeRowPlan(plan){
   plan.days.forEach(function(d){all[d.id]=[];if(d.start)titles[d.id]=d.start;});
   planRows(plan,function(day,r){
     all[day.id].push(rowExercise(r));pres[r.ex]=r.sets+(r.tempo&&r.tempo!=='—'?' · Tempo '+r.tempo:'');
-    [r.kb,r.gym].forEach(function(v){if(v&&v.ex&&v.ex!==r.ex&&!all[day.id].some(function(e){return e.id===v.ex;})){all[day.id].push(rowExercise(r,v));pres[v.ex]=v.targets?v.targets[0]:pres[r.ex];}});
+    [r.kb,r.gym,r.gymFrom&&r.gymFrom.ver].forEach(function(v){if(v&&v.ex&&v.ex!==r.ex&&!all[day.id].some(function(e){return e.id===v.ex;})){all[day.id].push(rowExercise(r,v));pres[v.ex]=v.targets?v.targets[0]:pres[r.ex];}});
     (r.alts||[]).forEach(function(a){if(!all[day.id].some(function(e){return e.id===a.ex;}))all[day.id].push(rowExercise(r,{ex:a.ex,name:a.name,targets:a.targets}));
       if(!pres[a.ex])pres[a.ex]=a.targets?a.targets[0]:pres[r.ex];});
   });
