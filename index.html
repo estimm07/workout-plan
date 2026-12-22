@@ -1750,20 +1750,39 @@ function hipBeep(freq,ms){try{var AC=window.AudioContext||window.webkitAudioCont
 function fmtSecs(s){return Math.floor(s/60)+':'+(s%60<10?'0':'')+s%60;}
 function phaseTimerRunning(key){return !!(phaseTimer&&phaseTimer.key===key);}
 function stopPhaseTimer(){if(phaseTimer){clearInterval(phaseTimer.interval);var k=phaseTimer.key;phaseTimer=null;paintPhaseTimer(k);}}
+// iOS stops a page's ticks while it is in the background, so every timer counts to an end time, never by ticks.
+// step(secondsLeft, endTime) runs each time the shown second changes. Returns the interval id.
+function countdown(secs,step,from){
+  var end=(from||Date.now())+secs*1000,last=secs;
+  var id=setInterval(function(){var left=Math.max(0,Math.ceil((end-Date.now())/1000));if(left===last)return;last=left;if(!left)clearInterval(id);step(left,end);},250);
+  return id;
+}
+var _timerEndedAt=0; // set while a finished phase timer runs onDone: when it really ended
 function startPhaseTimer(key,phases,onDone){
   if(phaseTimerRunning(key)){stopPhaseTimer();return;}
   stopPhaseTimer();hipBeep(660,80);
-  phaseTimer={key:key,phases:phases,idx:0,remaining:phases[0].secs,onDone:onDone};
-  phaseTimer.interval=setInterval(function(){
-    var t=phaseTimer;if(!t)return;t.remaining--;
-    if(t.remaining<=0){
-      t.idx++;
-      if(t.idx>=t.phases.length){clearInterval(t.interval);phaseTimer=null;hipBeep(988,400);paintPhaseTimer(key,'Done!');if(onDone)onDone();return;}
-      t.remaining=t.phases[t.idx].secs;hipBeep(t.phases[t.idx].sw?520:880,t.phases[t.idx].sw?250:150);
-    }
-    paintPhaseTimer(key);
-  },1000);
+  phaseTimer={key:key,phases:phases,idx:0,remaining:phases[0].secs,end:Date.now()+phases[0].secs*1000,onDone:onDone};
+  phaseTimer.interval=setInterval(_tickPhase,250);
   paintPhaseTimer(key);
+}
+// Catches up through every phase that ended since the last tick.
+function _tickPhase(){
+  var t=phaseTimer;if(!t)return;
+  var now=Date.now(),moved=false;
+  while(now>=t.end){
+    t.idx++;
+    if(t.idx>=t.phases.length){
+      clearInterval(t.interval);phaseTimer=null;if(now-t.end<3000)hipBeep(988,400);paintPhaseTimer(t.key,'Done!');
+      if(t.onDone){_timerEndedAt=t.end;try{t.onDone();}finally{_timerEndedAt=0;}}
+      return;
+    }
+    t.end+=t.phases[t.idx].secs*1000;moved=true;
+  }
+  var left=Math.ceil((t.end-now)/1000);
+  if(!moved&&left===t.remaining)return;
+  t.remaining=left;
+  if(moved)hipBeep(t.phases[t.idx].sw?520:880,t.phases[t.idx].sw?250:150);
+  paintPhaseTimer(t.key);
 }
 // Timer rows carry data-timer-key; their display and button are found by class inside the row.
 function paintPhaseTimer(key,doneText){
@@ -2351,14 +2370,14 @@ function createRestTimer(restSecs){
   function start(){
     if(activeTimer&&activeTimer!==wrap)activeTimer.dispatchEvent(new CustomEvent('forcestop'));
     activeTimer=wrap;running=true;wrap.classList.add('running');wrap.classList.remove('done-timer');btn.textContent='Stop';
-    interval=setInterval(function(){
-      remaining--;updateDisplay();
+    interval=countdown(remaining,function(left){
+      remaining=left;updateDisplay();
       if(remaining<=0){
-        clearInterval(interval);running=false;wrap.classList.remove('running');wrap.classList.add('done-timer');
+        running=false;wrap.classList.remove('running');wrap.classList.add('done-timer');
         display.textContent='GO!';progressBar.style.width='0%';btn.textContent='RESET';activeTimer=null;
         try{if(navigator.vibrate)navigator.vibrate([200,100,200]);}catch(e){}
       }
-    },1000);
+    });
   }
   function reset(){clearInterval(interval);running=false;remaining=restSecs;wrap.classList.remove('running','done-timer');btn.textContent='Start';updateDisplay();}
   btn.addEventListener('click',function(e){e.stopPropagation();if(wrap.classList.contains('done-timer'))reset();else if(running)stop();else start();});
@@ -2668,7 +2687,7 @@ function startWarmupTimer(idx,totalSecs){
   var remaining=totalSecs;if(btn){btn.dataset.running='1';btn.textContent='Stop';}
   function fmt(s){return s>=60?Math.floor(s/60)+':'+(s%60<10?'0':'')+s%60:'0:'+(s<10?'0':'')+s;}
   display.textContent=fmt(remaining);
-  var interval=setInterval(function(){remaining--;var d=document.getElementById('wu-timer-'+idx);if(!d){clearInterval(interval);return;}d.textContent=remaining>0?fmt(remaining):'Done!';if(remaining<=0){clearInterval(interval);try{if(navigator.vibrate)navigator.vibrate([200,100,200]);}catch(e){}session.warmupStates[idx]=true;buildSessionNav();renderWarmup();if(isWarmupComplete())setTimeout(function(){renderSessionNav(1);},400);}},1000);if(btn)btn._interval=interval;
+  var interval=countdown(totalSecs,function(remaining){var d=document.getElementById('wu-timer-'+idx);if(!d){clearInterval(interval);return;}d.textContent=remaining>0?fmt(remaining):'Done!';if(remaining<=0){clearInterval(interval);try{if(navigator.vibrate)navigator.vibrate([200,100,200]);}catch(e){}session.warmupStates[idx]=true;buildSessionNav();renderWarmup();if(isWarmupComplete())setTimeout(function(){renderSessionNav(1);},400);}});if(btn)btn._interval=interval;
 }
 function isCardioComplete(){var intervals=CARDIO_DATA[session.day]||[];if(!intervals.length)return false;for(var i=0;i<intervals.length;i++){if(!session.cardioStates[i])return false;}return true;}
 function renderCardio(){
@@ -2680,11 +2699,11 @@ function renderCardio(){
   }catch(e){console.error('renderCardio error:',e);}
 }
 function toggleCardioItem(idx){var wasComplete=session.cardioStates[idx]?true:false;session.cardioStates[idx]=!wasComplete;clearInterval(session.cardioInterval);buildSessionNav();renderCardio();if(!wasComplete){var intervals=CARDIO_DATA[session.day]||[];var nextIdx=idx+1;if(nextIdx<intervals.length&&!session.cardioStates[nextIdx]){setTimeout(function(){startCardioChain(nextIdx);},300);}}}
-function startCardioChain(idx){
-  var intervals=CARDIO_DATA[session.day]||[];if(idx>=intervals.length)return;clearInterval(session.cardioInterval);var iv=intervals[idx];var remaining=iv.secs;
+function startCardioChain(idx,from){
+  var intervals=CARDIO_DATA[session.day]||[];if(idx>=intervals.length)return;clearInterval(session.cardioInterval);var iv=intervals[idx];var remaining=from?Math.max(0,Math.ceil((from+iv.secs*1000-Date.now())/1000)):iv.secs;
   function fmt(s){return s>=60?Math.floor(s/60)+':'+(s%60<10?'0':'')+s%60:'0:'+(s<10?'0':'')+s;}
   var d=document.getElementById('cd-timer-'+idx);if(d)d.textContent=fmt(remaining);
-  session.cardioInterval=setInterval(function(){remaining--;var el=document.getElementById('cd-timer-'+idx);if(!el){clearInterval(session.cardioInterval);return;}el.textContent=remaining>0?fmt(remaining):'Done!';if(remaining<=0){clearInterval(session.cardioInterval);try{if(navigator.vibrate)navigator.vibrate([200,100,200]);}catch(e){}session.cardioStates[idx]=true;buildSessionNav();renderCardio();var nextIdx=idx+1;if(nextIdx<intervals.length){setTimeout(function(){startCardioChain(nextIdx);},800);}}},1000);
+  session.cardioInterval=countdown(iv.secs,function(remaining,end){var el=document.getElementById('cd-timer-'+idx);if(!el){clearInterval(session.cardioInterval);return;}el.textContent=remaining>0?fmt(remaining):'Done!';if(remaining<=0){clearInterval(session.cardioInterval);try{if(navigator.vibrate)navigator.vibrate([200,100,200]);}catch(e){}session.cardioStates[idx]=true;buildSessionNav();renderCardio();var nextIdx=idx+1;if(nextIdx<intervals.length){setTimeout(function(){startCardioChain(nextIdx,end);},800);}}},from);
 }
 function isExerciseDone(ex){for(var s=0;s<setsFor(ex,session.week);s++){var d=loadSet(session.week,session.day,ex.id,s);if(!d.done)return false;}return setsFor(ex,session.week)>0;}
 var EX_INFO={'bench-press':{cues:['Plant feet flat on floor throughout','Retract and depress shoulder blades into bench','Lower to lower chest — bar path slightly diagonal','Press in a slight arc back toward the rack','Keep wrists stacked over elbows'],notes:'Dumbbells allow a more natural arc than barbell. Squeeze the chest at the top — don\'t just lock the elbows.',back:null},'incline-press':{cues:['Set bench at 30° — no higher or you shift load to shoulders','Shoulder blades pinched and pulled down before you unrack','Lower to upper chest, elbows at roughly 45° from torso','You should feel this in your upper chest, NOT your front delts','If shoulders are taking over — drop the weight and reset your setup'],notes:'Shoulder check: if you feel it in the front of your shoulder rather than upper chest, your bench angle is too steep.',back:null},'pullups':{cues:['Dead hang to start — full shoulder elevation','Initiate by depressing the shoulder blades, then pull','Drive elbows down and back toward your hips','Chin clears bar at top — no neck craning','Lower with control — 2–3 second descent'],notes:'Think "elbows to back pockets" rather than pulling with your hands.',back:'Keep your core slightly braced — don\'t hyperextend the lower back at the bottom.'},'chinups':{cues:['Supinated grip (palms toward you), shoulder-width','Initiate from shoulder blades, not biceps curl','Drive elbows down to your sides','Full range — dead hang to chin over bar','Control the descent — resist gravity'],notes:'Chin-ups bias the biceps more than pull-ups.',back:'Brace your core at the bottom to prevent lower back arching.'},'bent-row':{cues:['Hip hinge to about 45° torso angle — not a squat','Neutral spine throughout — no rounding','Pull elbows back and up toward hips','Row to lower ribcage, not upper chest','Squeeze shoulder blades together at top'],notes:'The weight should travel in a straight vertical line.',back:'This is a hinge pattern — keep your lower back in neutral. Brace core before each rep.'},'chest-row':{cues:['Chest firmly on the bench — take lower back out','Let arms hang fully at the bottom','Pull elbows back past the torso','Squeeze shoulder blades hard at the top','Lower slowly — 2–3 seconds down'],notes:'One of the safest rowing variations for your back. Use it to go heavy.',back:null},'db-curl':{cues:['Start with palms facing each other, rotate to supinated as you curl','Keep upper arm pinned to your side','Full extension at the bottom','Slow lowering phase is where the growth happens','Alternate arms with control'],notes:'The supination during the curl increases bicep peak activation.',back:null},'shoulder-press':{cues:['Start at ear height, palms forward','Press in a slight inward arc — not straight up','Lock out at top without shrugging','Lower slowly to ear height — full range','Keep core braced'],notes:'Seated is safer for your back than standing.',back:'Do not hyperextend the lower back to get the weight up. Drop the weight if you\'re leaning back significantly.'},'lat-raise':{cues:['Slight forward lean from the hips','Lead with your elbows — not your hands','Raise to shoulder height only','Pinky slightly higher than thumb at the top','Lower with control — 2–3 seconds'],notes:'Go lighter than you think. Most people use too much weight and hit traps instead of lateral deltoids.',back:null},'skull-crusher':{cues:['Upper arms vertical and stationary throughout','Hinge only at the elbow','Lower to just above forehead','Press back up keeping upper arms locked','Keep wrists neutral'],notes:'If you feel elbow pain, angle your upper arms very slightly back (5–10°).',back:null},'face-pull':{cues:['Anchor band at face height or above','Pull to your face — not your neck or chest','Elbows high and out to the sides','External rotate at the end — hands finish by your ears','Control the return — resist the band'],notes:'This is a health exercise as much as a strength exercise.',back:null},'oh-tricep':{cues:['Upper arms stay vertical and close to your head','Hinge only at the elbows','Full stretch at the bottom','Press until arms are fully extended overhead','Keep core braced'],notes:'Overhead position puts the long head of the tricep in a stretched position.',back:'Don\'t arch the lower back to get the elbows higher.'},'hip-thrust':{cues:['Upper back against bench — shoulder blades on the edge','Drive through heels — not the balls of your feet','Squeeze glutes hard at the top','Hips fully extended at top — body forms a straight line','Chin tucked — don\'t hyperextend the neck'],notes:'This is your deadlift replacement. Own the glute squeeze at the top — hold for 1 second.',back:'No spinal loading. If you feel it in your lower back, you\'re using lumbar extensors instead of glutes.'},'sl-hip-thrust':{cues:['Non-working leg either bent or straight — your preference','Drive through the heel of the working leg only','Keep hips level — don\'t let one side drop','Full extension at the top, then controlled descent','Use a lighter weight than bilateral'],notes:'Exposes left-right imbalances. Always start with the weaker side.',back:null},'goblet-squat':{cues:['Hold DB vertically at chest height','Feet shoulder-width, toes slightly out','Sit between your knees — not behind them','Keep chest tall throughout','Drive through the full foot to stand'],notes:'The goblet position acts as a counterbalance.',back:'Keep the torso upright.'},'rdl':{cues:['Soft bend in the knees throughout','Push hips back — hip hinge not a squat','Lower until you feel a hamstring stretch (usually shin level)','Keep the dumbbells close to your legs','Drive hips forward to return to standing'],notes:'THIS IS PROGRAMMED LIGHT FOR A REASON. Keep it controlled.',back:'Back safety priority. Neutral spine is non-negotiable. If you feel any discomfort, stop and substitute.'},'rev-lunge':{cues:['Step back — not forward — reduces knee stress','Front shin stays vertical','Back knee tracks to just above the floor','Drive through the front heel to return','Keep torso upright throughout'],notes:'Safer for the knees than forward lunges.',back:null},'calf-raise':{cues:['Full range — heel below the step at the bottom','Rise to the very top','Pause briefly at the top','Control the descent','Both legs equally weighted'],notes:'Calves adapt quickly. If these feel easy, slow the tempo.',back:null},'bss':{cues:['Rear foot elevated on bench — top of the foot down','Front foot far enough forward that your shin stays vertical','Lower until rear knee nearly touches floor','Drive through front heel to stand','Keep torso upright'],notes:'One of the hardest exercises. Start light.',back:'Bracing your core protects the lower back from rotational stress.'},'nordic':{cues:['Anchor feet firmly under bench or DB','Start kneeling upright — core braced','Lower your body toward the floor as slowly as possible','Catch yourself with hands before you hit the floor','Use arms to push back to start'],notes:'5–6 slow reps is genuinely hard. One of the best hamstring injury prevention exercises.',back:null},'clamshell':{cues:['Side-lying, hips stacked, knees bent at 90°','Keep feet together throughout','Rotate the top knee up like a clamshell opening','Don\'t let your hips roll back','Pause at the top'],notes:'Glute medius and hip external rotator exercise.',back:null},'dead-bug':{cues:['Lower back pressed flat into the floor — non-negotiable','Opposite arm and leg extend simultaneously','Move slowly — 3 seconds out, 3 seconds back','Never let your lower back lift off the floor','Breathe out as you extend'],notes:'If your lower back lifts, reduce the range of motion.',back:'Specifically designed to protect the lower back by training deep spinal stabilisers.'},'plank':{cues:['Forearms on floor, elbows under shoulders','Body in a straight line from head to heels','Squeeze glutes and quads','Breathe steadily','If hips drop or pike, stop the set'],notes:'A quality 30-second plank beats a sagging 60-second one.',back:'Keep the spine neutral.'}};
@@ -3502,7 +3521,7 @@ function selectRpe(day,exId,setIdx,rpe){
 }
 // Rest runs off an end timestamp, so it stays right when the phone locks or the app is backgrounded.
 function _primeAudio(){try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!_hipAudio)_hipAudio=new AC();if(_hipAudio.state==='suspended')_hipAudio.resume();}catch(e){}}
-function startSessionRest(secs,next){clearInterval(session.restInterval);_primeAudio();session.restNext=next||null;session.restEnd=Date.now()+secs*1000;session.restRemaining=secs;session.restTotal=secs;session.restActive=true;_renderRestZone();session.restInterval=setInterval(_tickRest,500);}
+function startSessionRest(secs,next){clearInterval(session.restInterval);_primeAudio();session.restNext=next||null;session.restEnd=(_timerEndedAt||Date.now())+secs*1000;session.restRemaining=secs;session.restTotal=secs;session.restActive=true;_renderRestZone();session.restInterval=setInterval(_tickRest,500);_tickRest();}
 function _tickRest(){
   if(!session.restEnd)return;
   var late=Date.now()-session.restEnd;var left=Math.max(0,Math.ceil((session.restEnd-Date.now())/1000));
@@ -4763,9 +4782,8 @@ function startRmTimer(btn,secs){
   var key=btn.getAttribute('data-rtk')||('t'+Math.random().toString(36).slice(2));btn.setAttribute('data-rtk',key);
   var display=btn.parentElement.querySelector('.rm-timer-display');
   if(_rmTimers[key]){clearInterval(_rmTimers[key]);delete _rmTimers[key];btn.textContent='Start';if(display)display.textContent='';return;}
-  var rem=secs;
-  function tick(){if(display)display.textContent=rem+'s';if(rem<=0){clearInterval(_rmTimers[key]);delete _rmTimers[key];btn.textContent='Start';if(display)display.textContent='✓ Done';return;}rem--;}
-  tick();_rmTimers[key]=setInterval(tick,1000);btn.textContent='Stop';
+  function show(rem){if(display)display.textContent=rem+'s';if(rem<=0){delete _rmTimers[key];btn.textContent='Start';if(display)display.textContent='✓ Done';}}
+  show(secs);_rmTimers[key]=countdown(secs,show);btn.textContent='Stop';
 }
 function toggleRmReturnItem(el){
   el.classList.toggle('rm-checked');var d=rmLoad();if(!d)return;
