@@ -2803,6 +2803,97 @@ const tests = {
     ok(r.w3[0] === 'hack-squat' && r.w3.indexOf('hip-thrust') >= 0, 'week 3 still shows the old versions ' + r.w3);
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
+  },
+  async t58(b) {
+    console.log('t58 search on the Y page');
+    const { page, ctx, errs } = await fresh(b);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.evaluate(() => { saveYCustom({ name: 'Rock & Roll "Sled"', group: 'Quads', move: 'conditioning', cue: 'Push it' }); showSubSection('thy'); });
+    const box = page.locator('#ySearch');
+    const state = () => page.evaluate(() => ({
+      ids: [].map.call(document.querySelectorAll('#yScreen .y-ex'), e => e.getAttribute('data-ex')),
+      count: document.querySelector('#yScreen .y-count').textContent, chip: document.querySelector('#yScreen .y-filter .active').textContent,
+      other: [].map.call(document.querySelectorAll('#yScreen .y-ex'), e => e).findIndex(e => { const d = document.querySelector('#yScreen .search-other'); return d && (d.compareDocumentPosition(e) & 4); }),
+      focus: document.activeElement.id, clear: !document.getElementById('ySearchClear').hidden, total: catalogAll().length
+    }));
+    const find = async q => { await box.fill(q); return state(); };
+    await page.click('#yScreen .y-filter button:text-is("Glutes")');
+    await box.click(); await page.keyboard.type('quad squat');
+    let r = await state();
+    ok(r.ids[0] === 'gb-quad-squat' && r.chip === 'All' && r.clear, '"quad squat" with Glutes picked finds the Quads-filed Glute Squat, first ' + r.ids.slice(0, 3));
+    ok(r.focus === 'ySearch' && await box.inputValue() === 'quad squat', 'typing keeps the cursor in the box');
+    ok(r.count.indexOf(r.ids.length + ' exercise') === 0, 'the count matches ' + r.count);
+    r = await find('SQUAT glute');
+    ok(r.ids.slice(0, 6).sort().join() === 'gb-glute-press-reclined,gb-glute-squat,gb-good-morning,gb-quad-squat,gb-single-leg-squat,gb-step-up' && r.other >= 6 && r.other < 12, 'any order and case; name and machine matches come before muscle matches ' + r.ids.slice(0, 6) + ' other at ' + r.other);
+    r = await find('glute sq'); ok(r.ids.indexOf('gb-quad-squat') >= 0, 'partial words');
+    const pu = [];
+    for (const q of ['pullup', 'pull up', 'pull-ups']) pu.push((await find(q)).ids.slice(0, 1).join());
+    ok(pu[0] && /pull-?up/.test(pu[0]) && pu.every(x => x === pu[0]), 'pullup, pull up and pull-ups find the same ' + pu);
+    r = await find('row'); ok(r.ids.length > 3 && await page.evaluate(() => ![].some.call(document.querySelectorAll('#yScreen .y-ex-name'), e => /narrow|throw/i.test(e.textContent) && !/\brow/i.test(e.textContent))), 'words match from their start');
+    r = await find('egym'); ok(r.ids.length > 10 && r.ids.every(x => x.indexOf('egym-') === 0), 'an equipment area ' + r.ids.length);
+    r = await find('hamstrings'); ok(r.ids.length > 10, 'a muscle ' + r.ids.length);
+    r = await find('rock & roll "sled"'); ok(r.ids.length === 1 && /^y-/.test(r.ids[0]), 'your own exercise, by the name as typed');
+    r = await find(' &-" '); ok(r.chip === 'Glutes' && r.ids.length > 10, 'punctuation alone is no search ' + r.chip);
+    await find('squat'); await page.click('#ySearchClear'); r = await state();
+    ok(await box.inputValue() === '' && r.chip === 'Glutes' && !r.clear && r.focus === 'ySearch', 'the clear button empties it and returns to the picked chip');
+    await find('squat'); await page.click('#yScreen .y-filter button:text-is("Chest")'); r = await state();
+    ok(await box.inputValue() === '' && r.chip === 'Chest', 'a chip clears the search and filters');
+    r = await find('<b>zzz"'); 
+    const none = await page.evaluate(() => ({ t: document.querySelector('#yScreen .search-none').textContent, b: !!document.querySelector('#yScreen .search-none b') }));
+    ok(r.ids.length === 0 && none.t.indexOf('<b>zzz"') >= 0 && !none.b, 'nothing matches: says so, the text is escaped ' + none.t);
+    await page.click('#yScreen .search-add');
+    ok(await page.locator('#yAddName').inputValue() === '<b>zzz"', 'Add your own is filled in with what was typed');
+    await page.evaluate(() => { closeYAdd(); showSubSection(null); showSubSection('thy'); }); r = await state();
+    ok(await box.inputValue() === '' && r.ids.length > 0, 'opening the page again starts with no search');
+    // The box stays under the nav bar while scrolling, and a new search starts at the top of the results.
+    await page.evaluate(() => { renderYScreen(''); window.scrollTo({ top: 6000, behavior: 'instant' }); });
+    let pos = await page.evaluate(() => ({ b: document.getElementById('ySearchWrap').getBoundingClientRect().top, n: document.querySelector('.nav-bar').getBoundingClientRect().bottom, fs: parseFloat(getComputedStyle(document.getElementById('ySearch')).fontSize), h: document.getElementById('ySearch').offsetHeight }));
+    ok(Math.abs(pos.b - pos.n) <= 2, 'the box stays put under the nav bar ' + pos.b + ' ' + pos.n);
+    ok(pos.fs >= 16 && pos.h >= 44, '16px or larger text (no iPhone zoom) and a 44px target ' + pos.fs + ' ' + pos.h);
+    await box.fill('squat');
+    pos = await page.evaluate(() => ({ c: document.querySelector('#yScreen .y-count').getBoundingClientRect().top, w: document.getElementById('ySearchWrap').getBoundingClientRect().bottom, vh: innerHeight }));
+    ok(pos.c >= pos.w - 1 && pos.c < pos.vh / 2, 'searching while scrolled down shows the top of the results ' + JSON.stringify(pos));
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
+  async t59(b) {
+    console.log('t59 search in the swap sheet');
+    const { page, ctx, errs } = await fresh(b, [['lastSetup', 'gym']]);
+    await page.setViewportSize({ width: 390, height: 844 });
+    const box = page.locator('#swapSearch');
+    const open = (w, d, s) => page.evaluate(([w, d, s]) => { activeWeek = w; applyPlanForWeek(w); openSwapSheet(d, s, 'plan'); }, [w, d, s]);
+    const state = () => page.evaluate(() => ({ ids: [].map.call(document.querySelectorAll('#swapList .swap-opt'), e => e.getAttribute('data-ex')).filter((x, i, a) => a.indexOf(x) === i), names: [].map.call(document.querySelectorAll('#swapList .swap-opt-name'), e => e.textContent), vis: [].every.call(document.querySelectorAll('#swapList .swap-opt'), e => e.offsetHeight > 0), more: !!document.querySelector('#swapList .swap-more-btn') }));
+    await open(4, 'd1', 'goblet-squat');
+    ok(await box.isVisible() && await page.evaluate(() => document.activeElement.id !== 'swapSearch'), 'the box shows, without opening the keyboard');
+    const all = await state();
+    await box.fill('quad setup'); let r = await state();
+    ok(r.ids[0] === '' && /Original/.test(r.names[0]) && !r.more, 'the slot\'s own version is found, still tagged Original ' + r.names[0]);
+    await box.fill('front squat'); r = await state();
+    ok(r.ids.indexOf('barbell-front-squat') >= 0 && r.vis, 'finds a "More at the Y" exercise without opening the list ' + r.ids);
+    ok(r.ids.every(x => all.ids.indexOf(x) >= 0), 'only exercises the slot offers');
+    await box.fill('leg press'); r = await state(); ok(r.ids[0] === 'leg-press', 'finds the hand-picked swaps ' + r.ids);
+    await box.fill('curl <i>'); r = await state();
+    const none = await page.evaluate(() => (document.querySelector('#swapList .search-none') || {}).textContent || '');
+    ok(r.ids.length === 0 && /curl <i>/.test(none), 'nothing that fits the slot: says so ' + none);
+    await page.click('#swapList .swap-add-link');
+    ok(await page.locator('#yAddName').inputValue() === 'curl <i>', 'Add to the Y is filled in with what was typed');
+    await page.evaluate(() => closeYAdd());
+    await open(4, 'd1', 'goblet-squat'); r = await state();
+    ok(await box.inputValue() === '' && r.ids.join() === all.ids.join() && r.more, 'opening the sheet again starts with no search');
+    await box.fill('squat'); await page.click('#swapSearchClear'); r = await state();
+    ok(r.ids.join() === all.ids.join() && r.more, 'clearing brings the full list back');
+    await box.click(); await box.fill('barbell front');
+    const pos = await page.evaluate(() => ({ box: document.getElementById('swapSearch').getBoundingClientRect().bottom, first: document.querySelector('#swapList .swap-opt').getBoundingClientRect().bottom }));
+    ok(pos.first < 844 * 0.55, 'the first result is clear of a phone keyboard ' + JSON.stringify(pos));
+    await page.click('#swapList .swap-opt[data-ex="barbell-front-squat"]');
+    r = await page.evaluate(() => ({ ex: exercisesForWeek(4).d1[0].id, open: document.getElementById('swapSheet').classList.contains('open'), rec: localStorage.getItem(wswapKey(4, 'd1', 'goblet-squat')) }));
+    ok(r.ex === 'barbell-front-squat' && !r.open && r.rec === 'gym|barbell-front-squat', 'picking a result swaps the slot ' + JSON.stringify(r));
+    await page.evaluate(() => { setYHidden('db-front-squat', true); }); await open(4, 'd1', 'goblet-squat'); await box.fill('db front');
+    ok((await state()).ids.indexOf('db-front-squat') < 0, 'an exercise hidden from swaps stays out');
+    await page.evaluate(() => { closeSwapSheet(); localStorage.setItem(setupKey(5, 'd1'), 'home'); _exCache = {}; }); await open(5, 'd1', 'goblet-squat');
+    ok(!(await box.isVisible()), 'no box at Home, where there are only a few swaps');
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
   }
 };
 (async () => {

@@ -97,7 +97,9 @@ for the same movement. Home and Home + KB are unchanged.
   current swap. Gym swaps use the Y's machine names.
 - **More at the Y (n):** closed until tapped. Every other match, grouped by equipment area. A movement no
   slot uses (for example leg extension, calf raise or dips) doesn't show in any swap sheet.
-- **The Y screen** (More → The Y): the whole catalog by area and machine, with a muscle-group filter.
+- **The Y screen** (More → The Y): the whole catalog by area and machine, with a search box and a muscle-group filter.
+- **Search:** the swap sheet at the Y has a search box too. It covers the slot's swaps and everything
+  under More at the Y. Name, machine, area or muscle, in any order (see `FORGE_SEARCH.md`).
 - **Hide from swaps:** a switch on each exercise. It keeps it out of *More at the Y*; if it's the current
   swap, it stays the swap.
 - **Add your own:** name, equipment, muscle group, movement, cue, weightless or not. You can edit or
