@@ -2762,6 +2762,45 @@ const tests = {
     ok(r.ex4.indexOf('bird-dog') >= 0 && r.ex4.indexOf('back-extension-45') < 0 && r.plan, 'choosing Bird Dog swaps the slot ' + r.ex4);
     ok(r.birdT === '3 × 8/side', 'Bird Dog keeps its own dose ' + r.birdT);
     ok(r.logged && r.rec === 'gym|bird-dog', 'logs as bird-dog ' + r.rec);
+    // Week-5 Gym workouts logged on the old versions before this change (the workout's record is 'gym|' or none):
+    // they keep the old version (log, plan view, workout mode, swap sheet); Original switches to the new one.
+    r = await page.evaluate(() => {
+      var out = {}, cases = [['d1', 'goblet-squat', 'hack-squat', 'gb-quad-squat', 'gym|'], ['d1', 'hip-thrust', 'hip-thrust', 'machine-hip-thrust', null], ['d5', 'bird-dog', 'bird-dog', 'back-extension-45', 'gym|']];
+      localStorage.setItem(setupKey(5, 'd1'), 'gym'); localStorage.setItem(setupKey(5, 'd5'), 'gym'); localStorage.setItem(setupKey(6, 'd1'), 'gym');
+      localStorage.removeItem(swapKey('full-body', 'gym', 'd5', 'bird-dog'));
+      cases.forEach(function (c) { saveSet(5, c[0], c[2], 0, '40', true, '10', ''); if (c[4] === null) localStorage.removeItem(wswapKey(5, c[0], c[1])); else localStorage.setItem(wswapKey(5, c[0], c[1]), c[4]); });
+      lockWorkoutSwaps(5, 'd1'); _exCache = {};
+      activeWeek = 5; applyPlanForWeek(5);
+      cases.forEach(function (c) {
+        var o = out[c[1]] = {};
+        o.log = exercisesForWeek(5)[c[0]].map(function (e) { return e.id; }).indexOf(c[2]) >= 0 && exercisesForWeek(5)[c[0]].map(function (e) { return e.id; }).indexOf(c[3]) < 0;
+        activeWeek = 5; applyPlanForWeek(5);
+        o.plan = !!document.getElementById('trk-' + c[0] + '-' + c[2]) && !document.getElementById('trk-' + c[0] + '-' + c[3]);
+        o.set = loadSet(5, c[0], c[2], 0).done;
+        startSession(c[0]); o.session = session.exercises.some(function (e) { return e.id === c[2]; }) && !session.exercises.some(function (e) { return e.id === c[3]; }); closeSession(); activeWeek = 5; applyPlanForWeek(5);
+        openSwapSheet(c[0], c[1], 'plan');
+        o.cur = [].slice.call(document.querySelectorAll('#swapList > .swap-opt.current')).map(function (x) { return x.getAttribute('data-ex'); }).join();
+        o.n = [].slice.call(document.querySelectorAll('#swapSheet .swap-opt')).filter(function (x) { return x.getAttribute('data-ex') === c[2]; }).length;
+        o.orig = !document.querySelector('#swapList > .swap-opt[data-ex=""]').classList.contains('current');
+        chooseSwap(c[2]); o.keep = localStorage.getItem(swapKey('full-body', 'gym', c[0], c[1])); o.still = exercisesForWeek(5)[c[0]].some(function (e) { return e.id === c[2]; });
+        openSwapSheet(c[0], c[1], 'plan'); chooseSwap('');
+        o.after = exercisesForWeek(5)[c[0]].map(function (e) { return e.id; }).indexOf(c[3]) >= 0 && !!document.getElementById('trk-' + c[0] + '-' + c[3]);
+        o.standing = localStorage.getItem(swapKey('full-body', 'gym', c[0], c[1]));
+      });
+      _exCache = {}; out.w6 = exercisesForWeek(6).d1.map(function (e) { return e.id; });
+      localStorage.setItem(setupKey(2, 'd5'), 'gym'); localStorage.setItem(setupKey(3, 'd1'), 'gym'); _exCache = {};
+      out.w3 = exercisesForWeek(3).d1.map(function (e) { return e.id; });
+      return out;
+    });
+    ['goblet-squat', 'hip-thrust', 'bird-dog'].forEach(k => {
+      const o = r[k];
+      ok(o.log && o.plan && o.set && o.session, k + ': a week-5 workout logged on the old version keeps it (log, plan view, workout mode) ' + JSON.stringify(o));
+      ok(o.cur === { 'goblet-squat': 'hack-squat', 'hip-thrust': 'hip-thrust', 'bird-dog': 'bird-dog' }[k] && o.n === 1 && o.orig, k + ': swap sheet marks the old version current, once ' + o.cur + ' ' + o.n);
+      ok(o.still && o.keep === { 'goblet-squat': '', 'hip-thrust': 'hip-thrust', 'bird-dog': 'bird-dog' }[k], k + ': choosing the old version keeps it; Hack Squat never becomes a standing swap ' + JSON.stringify(o.keep));
+      ok(o.after && o.standing === '', k + ': choosing Original switches to the new version; the standing swap stays empty ' + o.standing);
+    });
+    ok(r.w6[0] === 'gb-quad-squat' && r.w6.indexOf('machine-hip-thrust') >= 0, 'week 6 (nothing logged) uses the new versions ' + r.w6);
+    ok(r.w3[0] === 'hack-squat' && r.w3.indexOf('hip-thrust') >= 0, 'week 3 still shows the old versions ' + r.w3);
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   }
