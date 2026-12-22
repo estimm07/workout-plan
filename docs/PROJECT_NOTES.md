@@ -1,6 +1,6 @@
 # FORGE project notes
 
-What is not obvious from the code, the PRs or the handoff docs. Written at the end of the first handoff (`FORGE_HANDOFF.md`, items 1–24 and the follow-ups, PRs #12–#38), updated after the hip strength phase (`FORGE_HIP_STRENGTH.md`, PRs #40–#43) after the upper-body and posture phase (`FORGE_UPPER_POSTURE.md`, PRs #45–#47) after the recovery room phase (`FORGE_RECOVERY.md`, PRs #50–#51), after the widget checklist (`FORGE_WIDGET_SYNC.md`) after the Y's equipment catalog (`FORGE_YMCA_CATALOG.md`, PR #62) after the Gym versions for the Y (`FORGE_GYM_AT_THE_Y.md`, PR #63) and after exercise search (`FORGE_SEARCH.md`, PR number to add when it's opened).
+What is not obvious from the code, the PRs or the handoff docs. Written at the end of the first handoff (`FORGE_HANDOFF.md`, items 1–24 and the follow-ups, PRs #12–#38), updated after the hip strength phase (`FORGE_HIP_STRENGTH.md`, PRs #40–#43) after the upper-body and posture phase (`FORGE_UPPER_POSTURE.md`, PRs #45–#47) after the recovery room phase (`FORGE_RECOVERY.md`, PRs #50–#51), after the widget checklist (`FORGE_WIDGET_SYNC.md`) after the Y's equipment catalog (`FORGE_YMCA_CATALOG.md`, PR #62) after the Gym versions for the Y (`FORGE_GYM_AT_THE_Y.md`, PR #63) and after exercise search (`FORGE_SEARCH.md`, PR #65).
 
 ## State
 

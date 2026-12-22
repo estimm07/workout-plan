@@ -1,6 +1,6 @@
 # FORGE — Exercise search (handoff / build plan)
 
-**Status:** built (on the session branch; not on `main` yet).
+**Status:** built (PR #65).
 
 **Goal:** Type a few letters and get to an exercise, on The Y page and in the swap sheet at the Y.
 
