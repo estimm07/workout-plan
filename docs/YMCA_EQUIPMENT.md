@@ -52,8 +52,8 @@ All seen.
 
 | Equipment | Status | Notes |
 |---|---|---|
-| Glute Builder plate-loaded line | Seen | All 10 machines; see *Glute Builder machines* below. |
-| Squat machine | Seen | Probably the Glute Builder Glute Squat (below). |
+| Glute Builder plate-loaded line | Seen | 6 machines; see *Glute Builder machines* below. |
+| Squat Machine (DPL624) | Seen | Precor, plate-loaded, confirmed by its placard (Dec 22 2026). 40 lb empty, up to six 45 lb plates a side. |
 | Leg raise station | Seen | Captain's chair: hanging knee and leg raises, likely dips too. |
 | Precor multi-station: lat pulldown, low row, adjustable pulley | Seen | |
 | Precor multi-station towers | Seen | About 4. A central weight-stack tower with several adjustable-height pulley columns around it (photo 6 shows one). Assume every option of the Precor multi-station range is available: high and low cable work, pulldowns, rows, presses, flys, cable crossover. |
@@ -62,18 +62,14 @@ All seen.
 
 ## Glute Builder machines
 
-Plate-loaded. Evan: the gym has the whole plate-loaded range from glute-builder.com (10 machines, checked Dec 2026). The *Photo* column matches Evan's photos to the range from the site's descriptions. Exercises and muscles for each are in `EQUIPMENT_CATALOG.md`.
+Plate-loaded. Evan's confirmed list (Dec 22 2026): the six below, not the whole range as first noted. **Not at the Y:** Glute Press, Kneeling Glute Isolator, Belt Squat / Step Up, Glute Squat. The *Photo* column matches Evan's photos to the range from the site's descriptions. Exercises and muscles for each are in `EQUIPMENT_CATALOG.md`.
 
 | Machine | Photo | In short |
 |---|---|---|
 | Hip Thrust Elite | Photos 1, 2 | Hip thrust and glute bridge; bench height adjusts. |
-| Glute Press | | Seated press on a downward curve: glute-focused, or quad-focused reclined. |
 | Dual 45 Hip Extension Pro | Photo 4 (background) | Loaded 45° hip / back extension, legs straight or knees bent. |
 | Pendulum Kick Back | Photo 3 | Kneeling kickback on a swinging lever. |
-| Kneeling Glute Isolator | | Kneeling hip thrust with the knees at 90°. |
-| Deadlift / Bulgarian Squat Pro | Photo 4 | Deadlift and RDL with low handles; Bulgarian split squat. |
-| Belt Squat / Step Up | | Belt squat (no spinal load) and loaded step-ups. |
-| Glute Squat | | Glute- or quad-focused squat on a straight path. Probably the squat machine Evan saw. |
+| Deadlift Elite | Photo 4 | Deadlift and RDL with low handles; Bulgarian split squat. |
 | Glute Lunge | Photo 5 | Reverse lunges, split squats, sissy squats, RDLs. |
 | 3D Multi Abductor | | Seated hip abduction in an arc; 7 backrest angles. |
 
@@ -83,7 +79,7 @@ Plate-loaded. Evan: the gym has the whole plate-loaded range from glute-builder.
 |---|---|---|
 | EGYM Smart Strength circuit | Seen | Electronically controlled machines that set the seat and the resistance from your EGYM profile. Evan: the whole EGYM range is available. |
 | EGYM stations | Seen | Evan: all available. The current Smart Strength range (us.egym.com, Dec 2026): M1 Leg Extension, M2 Abdominal Crunch, M3 Back Extension, M4 Leg Curl, M5 Chest Press, M6 Seated Row, M7 Lat Pulldown, M8 Glutes, M9 Leg Press, M10 Abductor, M11 Adductor, M12 Rotary Torso, M13 Butterfly, M14 Butterfly Reverse, M15 Biceps Curl, M17 Shoulder Press, M18 Triceps Press. Training modes: Regular, Adaptive, Negative (heavier lowering), Explonic (fast lifting). |
-| Plate-loaded machines | Seen | The Glute Builder line (above). Any other plate-loaded machines to confirm. |
+| Plate-loaded machines | Seen | The Glute Builder machines and the Precor Squat Machine (above). Any others to confirm. |
 
 ## Cardio
 
@@ -116,7 +112,6 @@ Plate-loaded. Evan: the gym has the whole plate-loaded range from glute-builder.
 ## To confirm on a visit
 
 - Which photo is which Glute Builder machine (the instruction placard settles it). What each one does is in `EQUIPMENT_CATALOG.md`.
-- Whether the squat machine Evan saw is the Glute Squat, the Belt Squat or something else.
-- Any plate-loaded machines besides the Glute Builder line.
+- Any plate-loaded machines besides the Glute Builder machines and the Precor Squat Machine.
 - Racks: how many Personal Workout Bays, and whether they have pull-up bars, landmines or bands.
 - Any sleds, battle ropes or fixed straight barbells.

@@ -1603,14 +1603,15 @@ function loadVideos(){try{var r=localStorage.getItem(VIDEOS_KEY);return r?JSON.p
 function saveVideos(obj){try{localStorage.setItem(VIDEOS_KEY,JSON.stringify(obj||{}));}catch(e){}}
 // Built-in videos the user picked; a saved link (or a removal) overrides them.
 var DEFAULT_VIDEOS={'90/90 Hip Switches':'https://youtu.be/HUZimFZJZWU','Windshield Wipers':'https://youtu.be/Fp10ZKML8WM',
-  // Full Body Gym versions at the Y from week 4 (approved Dec 22 2026): Glute Builder's own videos; the back extension one stops at straight.
-  'Glute Squat, Quad Setup (Front Squat)':'https://youtu.be/kT5XwFnfgY8','Hip Thrust Elite':'https://youtu.be/L_QnpO3jcbg','45° Back Extension':'https://youtu.be/H8Swl1N-uis'};
+  // Full Body Gym versions at the Y from week 4 (approved Dec 22 2026): Glute Builder's own video for the hip thrust; the back extension one stops at straight.
+  'Hip Thrust Elite':'https://youtu.be/L_QnpO3jcbg','45° Back Extension':'https://youtu.be/H8Swl1N-uis'};
 // Gym exercises renamed after the Y's machines (ids kept): a video saved under an old name still shows until one is
 // saved (or removed) under the new name.
 var VIDEO_OLD_NAMES={'Hip Thrust Elite':['Hip Thrust Machine'],'Prone Leg Curl':['Lying Leg Curl'],'Machine Lat Pulldown':['Lat Pulldown'],
   'Machine Chest Press (Horizontal Grip)':['Machine Chest Press'],'Leg Press (Feet Mid)':['Leg Press'],'Seated Cable Row (Close Grip)':['Seated Cable Row'],
   'Machine Shoulder Press (Neutral Grip)':['Machine Shoulder Press'],'Cable Pushdown (Bar)':['Cable Pushdown'],'Cable Fly (Chest Height)':['Cable Fly','Chest Fly (Machine or Cable)'],
-  'Machine Rear Delt Fly (Neutral Grip)':['Reverse Pec Deck'],'Machine Row (Neutral Grip)':['Machine Row']};
+  'Machine Rear Delt Fly (Neutral Grip)':['Reverse Pec Deck'],'Machine Row (Neutral Grip)':['Machine Row'],
+  'Machine Deadlift (Deadlift Elite)':['Machine Deadlift (Squat Pro)'],'Machine RDL (Deadlift Elite)':['Machine RDL (Squat Pro)'],'Single-Arm Deadlift (Deadlift Elite)':['Single-Arm Deadlift (Squat Pro)'],'Staggered-Stance Deadlift (Deadlift Elite)':['Staggered-Stance Deadlift (Squat Pro)'],'Barbell-Attachment Deadlift (Deadlift Elite)':['Barbell-Attachment Deadlift (Squat Pro)']};
 function oldNameVideo(name,all){var olds=VIDEO_OLD_NAMES[name]||[];for(var i=0;i<olds.length;i++){var r=all[olds[i]];if(r&&r.url)return r;}return null;}
 function getVideo(name){if(!name)return null;var all=loadVideos();if(all[name])return all[name].url?all[name]:null;return oldNameVideo(name,all)||(DEFAULT_VIDEOS[name]?{url:DEFAULT_VIDEOS[name]}:null);}
 function setVideo(name,url){if(!name)return null;var all=loadVideos();var rec={url:url,updated_at:new Date().toISOString()};all[name]=rec;saveVideos(all);pushVideoToSupabase(name,rec.url,rec.updated_at);return rec;}
@@ -2719,7 +2720,8 @@ var Y_CATALOG=(function(){
   var BK={hinge:'Hinge from the hips with a flat back and stop at mid-shin. Not a plan default until the back-bend gate.',
     hingeLight:'Hinge from the hips with a flat back, light weight only. Stop before the low back rounds.',
     ext:'Start light (body weight first). Roll up to a straight line, never past: no arching at the top.',
-    squat:'Heavy load on the spine: brace and keep a neutral back. The belt squat is the back-friendly choice.',
+    squat:'Heavy load on the spine: brace and keep a neutral back. The leg press is the back-friendly choice.',
+    pads:'The shoulder pads load the spine: ribs down, don\'t lean back or push the hips through at the top. If your back complains, use the leg press.',
     unsup:'Unsupported: brace with a flat back, or pick a chest-supported version.',
     overhead:'Ribs down, don\'t lean back to get the weight overhead. The plan wants a seated, supported press.',
     gate:'Back-bend gate: only once back pain has been 0–1 for 4 weeks.'};
@@ -2735,9 +2737,11 @@ var Y_CATALOG=(function(){
     abd:['2 × 12','3 × 12','3 × 15'],knee:['2 × 8','3 × 8','3 × 10'],ext:['2 × 10','3 × 10','3 × 12'],
     // One side at a time, where the slot's Gym version has a both-sides dose the entry would otherwise inherit.
     hf:['2 × 8/side','3 × 8/side','3 × 10/side']};
-  function m(machine,rows){rows.forEach(function(r){
+  // gone: a machine that turned out not to be at the Y. Its rows stay only so logged sets keep their name and muscle group
+  // (catalogAll(true)); it is on no list and in no swap sheet. Remove the flag if the machine turns up.
+  function m(machine,rows,gone){rows.forEach(function(r){
     var e={ex:r[0],name:r[1],area:area,machine:machine,group:r[2],move:r[3],primary:r[4],secondary:r[5],cue:area==='EGYM'?r[6]+'. '+EGYM_MODE:r[6]},o=r[7]||{};
-    if(o.back)e.back=o.back;if(o.bw)e.bw=true;if(o.targets)e.targets=o.targets;out.push(e);});}
+    if(o.back)e.back=o.back;if(o.bw)e.bw=true;if(o.targets)e.targets=o.targets;if(gone)e.gone=true;out.push(e);});}
 
   area='Glute Builder';
   m('Hip Thrust Elite',[
@@ -2748,7 +2752,7 @@ var Y_CATALOG=(function(){
   m('Glute Press',[
     ['gb-glute-press','Glute Press','Glutes','hip-thrust','Glute max','Hamstrings, quads','Backrest upright, feet high on the plate, push the sled down and away with the hips'],
     ['gb-glute-press-reclined','Glute Press, Reclined (Hack-Squat Style)','Quads','squat','Quads','Glute max','Backrest reclined, shoulder pads on, feet low. Squat down and press back up'],
-    ['gb-single-leg-glute-press','Single-Leg Glute Press','Glutes','hip-thrust','Glute max, glute med','Quads','Free foot on the support, drive through the heel of the working leg']]);
+    ['gb-single-leg-glute-press','Single-Leg Glute Press','Glutes','hip-thrust','Glute max, glute med','Quads','Free foot on the support, drive through the heel of the working leg']],true);
   m('Dual 45 Hip Extension Pro',[
     ['gb-45-hip-extension','45° Hip Extension, Legs Straight','Hamstrings','hip-extension','Hamstrings, glute max','Spinal erectors','Hinge at the hips over the pad, rise to a straight line and stop',{back:'Hinge at the hips, not the spine. Stop at a straight line, never arch past it.'}],
     ['gb-45-hip-extension-bent-knee','45° Hip Extension, Knees Bent','Glutes','hip-extension','Glute max','Hamstrings (less), spinal erectors','Feet on the raised plate, knees bent. Hinge down, squeeze the glutes to straight',{back:'Hinge at the hips, not the spine. Stop at a straight line, never arch past it.'}],
@@ -2757,27 +2761,26 @@ var Y_CATALOG=(function(){
     ['gb-pendulum-kickback','Pendulum Kickback','Glutes','hip-extension','Glute max','Hamstrings (little)','Knees and chest on the pads, push the lever back with one leg. The hip moves, the low back stays still'],
     ['gb-angled-pendulum-kickback','Angled Pendulum Kickback','Glutes','hip-extension','Upper glute max, glute med','','Body turned slightly, kick back and out, low back still']]);
   m('Kneeling Glute Isolator',[
-    ['gb-kneeling-glute-isolation','Kneeling Glute Isolation','Glutes','hip-thrust','Glute max','Spinal erectors (holding still)','Hips against the pad, sit back to the heels, then drive the hips forward to straight']]);
-  m('Deadlift / Bulgarian Squat Pro',[
-    ['gb-machine-deadlift','Machine Deadlift (Squat Pro)','Hamstrings','hinge','Glute max, hamstrings, quads','Spinal erectors, traps, grip','Neutral spine, push the floor away and stand tall with the handles',{back:BK.hinge}],
-    ['gb-machine-rdl','Machine RDL (Squat Pro)','Hamstrings','hinge','Hamstrings, glute max','Spinal erectors, grip','Soft knees, push the hips back, stop at mid-shin',{back:BK.hinge}],
-    ['gb-single-arm-deadlift','Single-Arm Deadlift (Squat Pro)','Hamstrings','hinge','Glute max, hamstrings','Obliques (anti-rotation), grip','One handle, don\'t let it twist you. Hinge and stand tall',{back:BK.hinge}],
-    ['gb-staggered-deadlift','Staggered-Stance Deadlift (Squat Pro)','Hamstrings','hinge','Glute max, hamstrings','Obliques, grip','Front foot does the work, back toes for balance. Hinge and stand tall',{back:BK.hinge}],
+    ['gb-kneeling-glute-isolation','Kneeling Glute Isolation','Glutes','hip-thrust','Glute max','Spinal erectors (holding still)','Hips against the pad, sit back to the heels, then drive the hips forward to straight']],true);
+  m('Deadlift Elite',[
+    ['gb-machine-deadlift','Machine Deadlift (Deadlift Elite)','Hamstrings','hinge','Glute max, hamstrings, quads','Spinal erectors, traps, grip','Neutral spine, push the floor away and stand tall with the handles',{back:BK.hinge}],
+    ['gb-machine-rdl','Machine RDL (Deadlift Elite)','Hamstrings','hinge','Hamstrings, glute max','Spinal erectors, grip','Soft knees, push the hips back, stop at mid-shin',{back:BK.hinge}],
+    ['gb-single-arm-deadlift','Single-Arm Deadlift (Deadlift Elite)','Hamstrings','hinge','Glute max, hamstrings','Obliques (anti-rotation), grip','One handle, don\'t let it twist you. Hinge and stand tall',{back:BK.hinge}],
+    ['gb-staggered-deadlift','Staggered-Stance Deadlift (Deadlift Elite)','Hamstrings','hinge','Glute max, hamstrings','Obliques, grip','Front foot does the work, back toes for balance. Hinge and stand tall',{back:BK.hinge}],
     ['gb-bulgarian-split-squat','Machine Bulgarian Split Squat','Quads','lunge','Quads, glute max','Adductors, glute med','Rear foot on the roller pads, drop straight down, drive through the front foot'],
-    ['gb-barbell-deadlift','Barbell-Attachment Deadlift (Squat Pro)','Hamstrings','hinge','Glute max, hamstrings, quads','Spinal erectors, traps','Bar attachment on, neutral spine, push the floor away',{back:BK.hinge}]]);
+    ['gb-barbell-deadlift','Barbell-Attachment Deadlift (Deadlift Elite)','Hamstrings','hinge','Glute max, hamstrings, quads','Spinal erectors, traps','Bar attachment on, neutral spine, push the floor away',{back:BK.hinge}]]);
   m('Belt Squat / Step Up',[
     ['gb-belt-squat','Belt Squat','Quads','squat','Quads, glute max','Adductors','Belt on the hips, chest up, sit down between the heels and stand'],
     ['gb-loaded-step-up','Loaded Step-Up (Belt Squat)','Glutes','lunge','Glute max, quads','Glute med, adductors','Whole foot on the step, drive through the top leg, don\'t push off the bottom one'],
     ['gb-single-leg-deadlift','Single-Leg Deadlift (Belt Squat)','Hamstrings','hinge','Hamstrings, glute max','Glute med, grip','Hold the rotating grip, hinge on one leg, hips square',{back:BK.hinge}],
     ['gb-sumo-deadlift','Sumo Deadlift (Belt Squat)','Glutes','hinge','Glute max, adductors, quads','Hamstrings, spinal erectors','Wide stance, toes out, knees out, stand tall with a flat back',{back:BK.hinge}],
     ['gb-belt-squat-rdl','Belt-Squat RDL','Hamstrings','hinge','Hamstrings, glute max','','Belt on, soft knees, push the hips back and stand up',{back:BK.hinge}],
-    ['gb-belt-squat-row','Belt Squat Row (Bar Attachment)','Back','horizontal-pull','Lats, mid back','Biceps, rear delts','Brace, pull the bar to the belly, squeeze the shoulder blades']]);
+    ['gb-belt-squat-row','Belt Squat Row (Bar Attachment)','Back','horizontal-pull','Lats, mid back','Biceps, rear delts','Brace, pull the bar to the belly, squeeze the shoulder blades']],true);
   m('Glute Squat',[
     ['gb-glute-squat','Glute Squat','Glutes','squat','Glute max, quads','Adductors, hamstrings','Feet high on the plate, sit back and drive through the heels'],
-    ['gb-quad-squat','Glute Squat, Quad Setup (Front Squat)','Quads','squat','Quads','Glute max','Feet forward, torso upright, let the knees travel forward'],
     ['gb-single-leg-squat','Single-Leg Glute Squat','Quads','squat','Quads, glute max','Glute med','Light load, one foot mid-plate, knee tracks over the toes'],
     ['gb-good-morning','Machine Good Morning (Glute Squat)','Hamstrings','hinge','Hamstrings, glute max','Spinal erectors','Pads on the shoulders, soft knees, push the hips back and stand',{back:BK.hingeLight}],
-    ['gb-step-up','Step-Up (Glute Squat)','Glutes','lunge','Glute max, quads','Glute med','Step up under the pads, drive through the top leg']]);
+    ['gb-step-up','Step-Up (Glute Squat)','Glutes','lunge','Glute max, quads','Glute med','Step up under the pads, drive through the top leg']],true);
   m('Glute Lunge',[
     ['gb-reverse-lunge','Glute Lunge Reverse Lunge','Quads','lunge','Glute max, quads','Adductors, glute med','Rear foot on the sliding plate, slide back and drive up through the front foot'],
     ['gb-deficit-split-squat','Deficit Split Squat (Glute Lunge)','Quads','lunge','Quads, glute max','Adductors','Front foot raised, drop the back knee straight down'],
@@ -2845,6 +2848,10 @@ var Y_CATALOG=(function(){
     ['precor-leg-press-wide','Leg Press (Feet Wide, Toes Out)','Quads','squat','Adductors, glute max','Quads','Wide stance, toes out, knees push out over the toes'],
     ['precor-single-leg-press','Single-Leg Press','Quads','squat','Quads, glute max','Glute med','One foot mid-platform, knee tracks over the toes'],
     ['precor-calf-press','Calf Press (Leg Press)','Quads','calf-raise','Calves','','Balls of the feet on the edge, knees soft, press through the toes']]);
+  m('Squat Machine (plate-loaded)',[
+    // Id from when this machine was taken for the Glute Builder Glute Squat: kept, so sets logged then count here.
+    ['gb-quad-squat','Precor Squat Machine','Quads','squat','Quads, glute max','Adductors, hamstrings','Feet shoulder width, mid-platform. Torso upright, knees travel forward, stop before the low back rounds',{back:BK.pads}],
+    ['precor-squat-machine-glutes','Precor Squat Machine (Feet Forward)','Glutes','squat','Glute max, quads','Adductors, hamstrings','Feet further forward on the platform, sit back and drive through the heels',{back:BK.pads}]]);
   m('Inner / Outer Thigh',[
     ['precor-hip-adduction','Machine Hip Adduction','Hips','hip-adduction','Adductors','','Squeeze the knees together, open slowly',{targets:TG.abd}],
     ['precor-hip-abduction','Machine Hip Abduction (Upright)','Hips','hip-abduction','Glute med, glute min','Upper glute max','Sit tall, push the knees out, return slowly',{targets:TG.abd}],
@@ -3245,13 +3252,13 @@ function yMergeCustom(localRaw,otherRaw){var other=yParseCustom(otherRaw),local=
 var _yAll={raw:null};
 // Every catalog exercise: the built-in block, then your own (area "Your additions"). Their text is escaped once here,
 // because exercise names and cues are HTML wherever the app draws them (plan, workout, history, swap and info sheets).
-// withDeleted: deleted ones too (history labels and muscle groups only).
+// withDeleted: deleted ones and machines the Y doesn't have (gone) too (history labels and muscle groups only).
 function catalogAll(withDeleted){var raw=lsGet('yCustom')||'';
   if(_yAll.raw!==raw){var live=[],all=[],own={};Y_CATALOG.forEach(function(c){own[c.ex]=1;});
     yCustomList().forEach(function(c){if(own[c.ex]||Y_GROUPS.indexOf(c.group)<0||Y_MOVES.indexOf(c.move)<0)return;own[c.ex]=1;
       var e={ex:c.ex,name:esc(c.name),area:Y_ADDED,machine:esc(c.machine||''),group:c.group,move:c.move,primary:'',secondary:'',cue:esc(c.cue||''),custom:true};
       if(c.bw)e.bw=true;all.push(e);if(!c.del)live.push(e);});
-    _yAll={raw:raw,live:Y_CATALOG.concat(live),all:Y_CATALOG.concat(all)};}
+    _yAll={raw:raw,live:Y_CATALOG.filter(function(c){return !c.gone;}).concat(live),all:Y_CATALOG.concat(all)};}
   return withDeleted?_yAll.all:_yAll.live;}
 function catalogEntry(ex,withDeleted){var all=catalogAll(withDeleted);for(var i=0;i<all.length;i++){if(all[i].ex===ex)return all[i];}return null;}
 // Fills MUSCLE_MAP, EX_INFO, BW_EXERCISES and TIMED_EXERCISES (holds timed in seconds) from the catalog. Existing entries (reused ids) keep their own cues and group.
@@ -3563,6 +3570,7 @@ Object.assign(EX_INFO,{
   'band-row':{cues:['Band anchored at chest height','Sit or stand tall, arms straight','Pull the handles to your ribs','Squeeze the shoulder blades, return slowly'],notes:'Log reps. Step back or use a heavier band to progress.',back:null},
   'cable-row':{cues:['Sit tall, slight knee bend','Pull the handle to your belly button','Elbows close, squeeze the shoulder blades','Let the arms go long without rounding'],notes:'Keep the torso still. The arms and back do the work.',back:'No rocking back and forth to move the weight.'},
   'glute-bridge':{cues:['On your back, feet flat, dumbbell on the hips','Drive through the heels','Squeeze the glutes at the top, ribs down','Lower slowly'],notes:'The floor version of the hip thrust. Same job, no bench needed.',back:'Finish with the glutes, not by arching the low back.'},
+  'gb-quad-squat':{cues:['Shoulders under the pads, feet shoulder width in the middle of the platform','Torso upright, whole foot down, knees travel forward over the toes','Go only as deep as you can without the low back rounding or the hips tucking under','Stand tall with the ribs down'],notes:'Plate-loaded. Empty, it already weighs 40 lb, so 25 lb a side is 90 lb in total. Log it the same way every time. Do a warm-up set empty first.',back:'Don\'t lean back or push the hips through at the top. If your back complains, stop and swap to the Leg Press.'},
   'machine-hip-thrust':{cues:['Upper back on the pad, belt across the hips','Feet flat, shins vertical at the top','Drive the hips up and squeeze','Lower under control'],notes:'Easier to set up and load than a barbell hip thrust.',back:'Chin tucked, ribs down. Stop at a straight line.'},
   'band-lat-raise':{cues:['Stand on the band, handles at your sides','Raise out to the sides, elbows slightly bent','Stop at shoulder height','Lower slowly'],notes:'Log reps. The band gets harder at the top, where dumbbells get easier.',back:null},
   'seated-lat-raise':{cues:['Sit tall on the bench, dumbbells at your sides','Lead with the elbows','Stop at shoulder height','Lower slowly'],notes:'Sitting removes any swing, so go a little lighter.',back:'Sitting takes the low back out of it.'},
@@ -3705,7 +3713,7 @@ function catalogForSlot(r,withDeleted){
     restDays:['d2','d4','d6','d7'],extraSets:[0,1,1],
     days:[
       trainingDay('d1','Day 1 · Full Body A','Day 1 · Full Body A','Main Workout — Full Body A','Squat · Push · Pull · Glutes · Shoulders · Hip flexors',[
-        gymFrom(4,{ex:'gb-quad-squat',name:'Glute Squat, Quad Setup (Front Squat)',cue:'Feet forward, torso upright, let the knees travel forward'},
+        gymFrom(4,{ex:'gb-quad-squat',name:'Precor Squat Machine',cue:'Feet shoulder width, mid-platform. Torso upright, knees travel forward, stop before the low back rounds'},
           row('goblet-squat','Goblet Squat (Heels Raised)','Heels on a plate or wedge, elbows inside knees','main','3-1-1',
           {name:'KB Goblet Squat',cue:'Hold the bell by the horns at your chest'},{ex:'hack-squat',name:'Hack Squat',cue:'Feet mid-platform, control the bottom'})),
         pr('chest-row',row('incline-press','Incline DB Press','Bench at 30°, shoulder blades pinned','main','3-1-1')),

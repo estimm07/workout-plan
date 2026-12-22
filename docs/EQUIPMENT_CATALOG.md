@@ -17,7 +17,7 @@ Written Dec 2026. Glute Builder entries come from glute-builder.com's product pa
 
 ## Glute Builder plate-loaded line
 
-All ten machines from the *GLUTEBUILDER© Plate-Loaded Machines* page. Distributed by Precor. Almost all of them take resistance bands on pegs, to add load at the top of the movement.
+The six machines of the plate-loaded line that the Y has (Evan, Dec 22 2026). It does not have the Glute Press, Kneeling Glute Isolator, Belt Squat / Step Up or Glute Squat; their exercises are kept in `Y_CATALOG` flagged `gone`, only so logged sets keep their names. Distributed by Precor. Almost all of them take resistance bands on pegs, to add load at the top of the movement.
 
 ### Hip Thrust Elite — photos 1, 2
 
@@ -29,16 +29,6 @@ Bench with built-in shoulder pads, angled footplate, and a barbell on bearings t
 | Machine glute bridge (bench at its lowest) | Glute max | Hamstrings | Glutes | Hip thrust | Less quad than the thrust, more glute. A good first setting. |
 | Single-leg hip thrust | Glute max, glute med | Hamstrings | Glutes | Hip thrust | Light load. |
 | Banded thrust (bands on the pegs) | Glute max (top range) | | Glutes | Hip thrust | Bands load the top, where glutes are fully squeezed. |
-
-### Glute Press — not photographed
-
-Seated press with a backrest at 4 angles, shoulder pads and a big footplate. The sled moves on a *downward* curve, which makes it hip extension rather than a leg press. Loading horns at two heights change the resistance curve. Starting weight 40 lb.
-
-| Exercise | Primary | Secondary | Group | Movement | Notes |
-|---|---|---|---|---|---|
-| Glute press, backrest upright | Glute max | Hamstrings, quads | Glutes | Hip thrust | Feet high on the plate for more glute. |
-| Glute press, backrest reclined (hack-squat style) | Quads | Glute max | Quads | Squat | Shoulder pads on; feet lower on the plate. |
-| Single-leg glute press | Glute max, glute med | Quads | Glutes | Hip thrust | Extra footplate support for the free leg. |
 
 ### Dual 45 Hip Extension Pro — photo 4 background
 
@@ -59,15 +49,9 @@ Kneeling kickback on a swinging lever, with double knee pads, a chest pad and ha
 | Pendulum kickback | Glute max | Hamstrings (little) | Glutes | Hip extension | One leg at a time. Low back still; the hip moves, not the spine. |
 | Angled pendulum kickback | Upper glute max, glute med | | Glutes | Hip extension | Body turned slightly. |
 
-### Kneeling Glute Isolator — not photographed
+### Deadlift Elite — photo 4
 
-Kneeling, knees held at 90°, with a double hip pad and an upper-back roller. The hips go from deeply bent to fully straight, with very little quad or hamstring work. The site says the double hip pad limits the lower back's role to holding the spine still. Starting weight 15 lb, max 220 lb.
-
-| Exercise | Primary | Secondary | Group | Movement | Notes |
-|---|---|---|---|---|---|
-| Kneeling glute isolation (both legs) | Glute max | Spinal erectors (holding still) | Glutes | Hip thrust | Like a kneeling hip thrust. Sumo or "frog" knees allowed. |
-
-### Deadlift / Bulgarian Squat Pro — photo 4
+Glute Builder's own site also calls it the Deadlift / Bulgarian Squat Pro.
 
 Two loading arms that can work separately or together, rotating grips that keep the wrists lined up, fixed angled grips, hooks for attachments, a barbell attachment linking both arms, and height-adjustable roller pads for the back foot in split squats. Counterbalanced arms. Starting weight 31 lb.
 
@@ -78,31 +62,6 @@ Two loading arms that can work separately or together, rotating grips that keep 
 | Single-arm / staggered deadlift (arms separate) | Glute max, hamstrings | Obliques (anti-rotation), grip | Hamstrings | Hinge | **Back note.** |
 | Bulgarian split squat (rear foot on the roller pads) | Quads, glute max | Adductors, glute med | Quads | Lunge | Loaded with the arms; balance is easier than with dumbbells. |
 | Barbell-attachment deadlift | Glute max, hamstrings, quads | Spinal erectors, traps | Hamstrings | Hinge | **Back note.** |
-
-### Belt Squat / Step Up — not photographed
-
-Belt squat (the load hangs from a hip belt, so the spine isn't compressed) combined with a plate-loaded step-up machine. Two hook heights for squat depth, a rotating grip, a non-slip footplate and two front handles. Harness included. Starting weight 34 lb.
-
-| Exercise | Primary | Secondary | Group | Movement | Notes |
-|---|---|---|---|---|---|
-| Belt squat | Quads, glute max | Adductors | Quads | Squat | No spinal load: one of the most back-friendly heavy squats. |
-| Loaded step-up | Glute max, quads | Glute med, adductors | Glutes | Lunge | The site calls step-ups one of the highest glute-activation exercises. |
-| Single-leg deadlift (rotating grip) | Hamstrings, glute max | Glute med, grip | Hamstrings | Hinge | **Back note.** |
-| Sumo deadlift (rotating grip) | Glute max, adductors, quads | Hamstrings, spinal erectors | Glutes | Hinge | **Back note.** |
-| Belt-squat RDL | Hamstrings, glute max | | Hamstrings | Hinge | **Back note.** Spinal load is lower than with a barbell. |
-| Row (with the bar attachment) | Lats, mid back | Biceps, rear delts | Back | Horizontal pull | The site mentions rows; setup to check at the gym. |
-
-### Glute Squat — not photographed
-
-Plate-loaded squat with a 4-bar linkage, so the path is nearly straight up and down instead of the arc of a V-squat (less low-back stress at the bottom, more glute). Very light starting weight (40 lb), shoulder pads that stay level, a footplate with 3 angles, and an easy-to-adjust carriage height. Probably the squat machine Evan saw.
-
-| Exercise | Primary | Secondary | Group | Movement | Notes |
-|---|---|---|---|---|---|
-| Glute squat (feet high, sit back) | Glute max, quads | Adductors, hamstrings | Glutes | Squat | Hip-dominant. |
-| Front squat / quad squat (feet forward, upright, knees forward) | Quads | Glute max | Quads | Squat | Angled footplate raises the heels. |
-| Single-leg squat | Quads, glute max | Glute med | Quads | Squat | Possible because the starting weight is light. |
-| Machine good morning | Hamstrings, glute max | Spinal erectors | Hamstrings | Hinge | **Back note.** |
-| Step-up | Glute max, quads | Glute med | Glutes | Lunge | |
 
 ### Glute Lunge — photo 5
 
@@ -232,6 +191,15 @@ Pin-stack (selectorized) machines: set the pin, adjust the seat. Precor's conver
 | Leg press, feet wide, toes out | Adductors, glute max | Quads | Quads | Squat | |
 | Single-leg press | Quads, glute max | Glute med | Quads | Squat | |
 | Calf press (on the leg press) | Calves | | Quads | Calf raise | Balls of the feet on the plate edge. |
+
+### Squat Machine (plate-loaded, DPL624) — placard photo
+
+Not pin-stack: plate-loaded, with shoulder pads and an open foot platform. It weighs 40 lb empty; up to six 45 lb plates a side. This is the squat machine at the Y, first taken for the Glute Builder Glute Squat.
+
+| Exercise | Primary | Secondary | Group | Movement | Notes |
+|---|---|---|---|---|---|
+| Precor Squat Machine | Quads, glute max | Adductors, hamstrings | Quads | Squat | Day A's Gym squat from week 4, as `gb-quad-squat` (id kept for its history). **Back note.** The pads load the spine; the leg press is the back-friendly choice. |
+| Precor Squat Machine, feet forward | Glute max, quads | Adductors, hamstrings | Glutes | Squat | **Back note.** As above. |
 
 ### Inner / Outer Thigh
 
@@ -424,7 +392,7 @@ Lower-back care from the plan applies: no conventional deadlifts as defaults, no
 
 | Exercise | Primary | Secondary | Group | Movement | Notes |
 |---|---|---|---|---|---|
-| Back squat (high bar) | Quads, glute max | Adductors, spinal erectors | Quads | Squat | **Back note** (spinal load). The belt squat is the back-friendly alternative. |
+| Back squat (high bar) | Quads, glute max | Adductors, spinal erectors | Quads | Squat | **Back note** (spinal load). The leg press is the back-friendly alternative. |
 | Back squat (low bar) | Glute max, quads | Hamstrings, spinal erectors | Quads | Squat | **Back note.** More forward lean. |
 | Front squat | Quads | Glute max, upper back | Quads | Squat | More upright than the back squat. |
 | Box squat (to a plyo box or bench) | Glute max, quads | Hamstrings | Quads | Squat | **Back note.** Sit back to the box, don't relax on it. |
@@ -724,10 +692,10 @@ Light range, so mostly technique, single-leg, core and conditioning work.
 
 Which equipment can fill a slot for each group. Dumbbells, barbells, cables and TRX cover nearly every group (see their sections); listed here are the machines.
 
-- **Glutes:** Hip Thrust Elite, Glute Press, Pendulum Kick Back, Kneeling Glute Isolator, Dual 45 (knees bent), Glute Squat, Belt Squat / Step Up (step-up), EGYM M8 Glutes, cable kickbacks, pull-throughs and step-ups.
+- **Glutes:** Hip Thrust Elite, Pendulum Kick Back, Dual 45 (knees bent), Precor Squat Machine (feet forward), EGYM M8 Glutes, cable kickbacks, pull-throughs and step-ups.
 - **Hips:** 3D Multi Abductor, Inner / Outer Thigh, EGYM M10 Abductor, EGYM M11 Adductor, cable abduction / adduction / knee drive, leg raise station (knee raise).
-- **Quads:** Leg Press, Leg Extension, Glute Squat (quad setup), Belt Squat, Glute Lunge (lunges, sissy squat), Deadlift / Bulgarian Squat Pro (split squat), Glute Press (reclined), EGYM M1, M9, squat rack.
-- **Hamstrings:** Leg Curl, Prone Leg Curl, EGYM M4, Deadlift / Bulgarian Squat Pro, Dual 45 (legs straight), Belt Squat (RDL), Glute Lunge (RDL), cable RDL.
+- **Quads:** Leg Press, Leg Extension, Precor Squat Machine, Glute Lunge (lunges, sissy squat), Deadlift Elite (split squat), EGYM M1, M9, squat rack.
+- **Hamstrings:** Leg Curl, Prone Leg Curl, EGYM M4, Deadlift Elite, Dual 45 (legs straight), Glute Lunge (RDL), cable RDL.
 - **Back:** Seated Row, Diverging Lat Pulldown, EGYM M6, M7, cable rows and pulldowns, pull-up bar, TRX row; lower back: Back Extension, EGYM M3, 45° back extension, Dual 45.
 - **Chest:** Converging Chest Press, Pec Fly, EGYM M5, M13, cable press and flys, benches with dumbbells or barbell.
 - **Shoulders:** Converging Shoulder Press, Rear Delt Fly, EGYM M14, M17, cable lateral and rear delt raises, face pulls.
