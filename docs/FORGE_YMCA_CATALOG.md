@@ -69,7 +69,7 @@
 - [ ] **Step 1: Write the failing tests t47 and t48**
 
 `t47 catalog data`:
-- `Y_CATALOG.length >= 400`; ids unique; every `group` is one of the 9 `MUSCLE_MAP` groups; every `move` is in `Y_MOVES`; every `area` is in `Y_AREAS`; every `cue` is a non-empty string.
+- `Y_CATALOG.length >= 385` (390 built: every non-cardio catalog row plus slash splits; ruling during Task 1); ids unique; every `group` is one of the 9 `MUSCLE_MAP` groups; every `move` is in `Y_MOVES`; every `area` is in `Y_AREAS`; every `cue` is a non-empty string.
 - Every entry with `group === 'Core'` has `targets` (array of 3 strings).
 - Reused ids exist and are named for the Y's machine: `catalogEntry('machine-hip-thrust').name` contains `'Hip Thrust Elite'`; `catalogEntry('lat-pulldown').machine` contains `'Diverging Lat Pulldown'`; `machine-press`, `machine-shoulder-press`, `leg-press`, `leg-curl`, `cable-row`, `cable-pushdown`, `cable-lat-raise`, `cable-pull-through`, `landmine-press` all found.
 - EGYM entries all have ids starting `egym-` (17 machines' exercises, `>= 21` entries).

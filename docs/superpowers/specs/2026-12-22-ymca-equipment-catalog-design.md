@@ -101,7 +101,7 @@ Fields:
 | `lat-pulldown` | Precor Diverging Lat Pulldown |
 | `machine-shoulder-press` | Precor Converging Shoulder Press, neutral grip |
 | `leg-press` | Precor Leg Press, feet mid |
-| `leg-curl` | Precor seated Leg Curl |
+| `leg-curl` | Precor Prone (lying) Leg Curl — its history is "Lying Leg Curl"; the seated curl is `precor-seated-leg-curl` (ruling during Task 1) |
 | `cable-row` | Seated cable row, close grip |
 | `cable-pushdown` | Triceps pushdown, bar |
 | `cable-lat-raise` | Cable lateral raise |
