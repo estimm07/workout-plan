@@ -2992,6 +2992,27 @@ const tests = {
     ok(r[0] === 'GO!' && r[1] === '✓ Done', 'both finish ' + r);
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
+  },
+  async t62(b) {
+    console.log('t62 the top button leaves the workout from the summary');
+    const { page, ctx, errs } = await fresh(b);
+    await page.clock.install();
+    const open = () => page.evaluate(() => document.getElementById('sessionModal').classList.contains('open'));
+    await page.evaluate(() => { startSession('d1'); });
+    await page.clock.fastForward(70 * 60000);
+    await page.click('#sessionModal .session-end-btn');
+    await page.click('#finishSheet button:has-text("Finish")');
+    ok(await page.isVisible('#sessionBody .session-summary'), 'summary shown');
+    ok(await page.textContent('#sessionModal .session-end-btn') === 'Done' && !(await page.isVisible('#sessionPauseBtn')), 'top button reads Done, no pause');
+    await page.clock.fastForward(10 * 60000);
+    await page.click('#sessionModal .session-end-btn');
+    ok(!(await open()), 'tapping it closes the workout');
+    const mins = await page.evaluate(() => loadDuration(session.week, 'd1'));
+    ok(mins === 70, 'workout length not counted past the finish ' + mins);
+    await page.evaluate(() => { startSession('d1'); });
+    ok(await page.textContent('#sessionModal .session-end-btn') === 'Finish' && await page.isVisible('#sessionPauseBtn'), 'next workout has Finish and pause again');
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
   }
 };
 (async () => {

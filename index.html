@@ -2647,7 +2647,7 @@ function togglePauseSession(){
 }
 function startSession(day){
   try{
-    stopPhaseTimer();
+    stopPhaseTimer();setSessionTopbar(false);
     session.day=day;session.week=getActiveWeek();session.exercises=EXERCISES[day]||[];session.currentExIdx=0;session.startTime=Date.now();session.paused=false;session.pausedAt=null;clearInterval(session.restInterval);session.ssNext=null;session.restEnd=0;session.restNext=null;session.restRemaining=0;session.restActive=false;session.warmupStates={};session.cardioStates={};clearInterval(session.cardioInterval);session.cardioInterval=null;
     lockWorkoutSetup(session.week,day);lockWorkoutSwaps(session.week,day);applyPlanForWeek(getActiveWeek());session.exercises=exercisesForWeek(session.week)[day]||session.exercises;var stl=setupLabelFor(session.week,day);
     var nameEl=document.getElementById('sessionDayName');if(nameEl)nameEl.textContent=(DAY_TITLES[day]||day)+(stl?' · '+stl:'');
@@ -4479,11 +4479,17 @@ function setsLeft(){
   return n;
 }
 function requestFinish(){
-  // Once the summary is showing there is nothing left to confirm.
-  if(document.querySelector('#sessionBody .session-summary')){endSession();return;}
+  // On the summary the workout is already finished: the button just leaves. Don't run endSession again (it re-times the workout).
+  if(document.querySelector('#sessionBody .session-summary')){closeSession();return;}
   var n=setsLeft();if(!n){endSession();return;}
   document.getElementById('finishTitle').textContent='Finish with '+n+' set'+(n===1?'':'s')+' left?';
   var sh=document.getElementById('finishSheet');sh.classList.add('open');var k=document.getElementById('finishKeep');if(k)k.focus();
+}
+// The top bar during a workout has pause and Finish; on the summary only Done.
+function setSessionTopbar(done){
+  var pb=document.getElementById('sessionPauseBtn'),eb=document.querySelector('#sessionModal .session-end-btn');
+  if(pb)pb.style.display=done?'none':'';
+  if(eb){eb.textContent=done?'Done':'Finish';eb.classList.toggle('btn-danger',!done);eb.classList.toggle('btn-primary',done);}
 }
 function closeFinishSheet(){var sh=document.getElementById('finishSheet');if(sh)sh.classList.remove('open');}
 function confirmFinish(){closeFinishSheet();endSession();}
@@ -4529,6 +4535,7 @@ function endSession(){
   if(streakAfter>0){var streakMsgs=['Just getting started — keep showing up','Building the habit — solid work','3 weeks in — you\'re locked in','Halfway there — don\'t stop now','5 weeks strong — this is becoming who you are','6 weeks — the program is working','7 weeks — one more push','8 weeks complete — full program finished'];streakHTML='<div class="summary-streak"><span class="summary-streak-fire">'+ico('flame')+'</span><div><div class="summary-streak-val">WEEK '+streakAfter+' STREAK</div><div class="summary-streak-sub">'+(streakMsgs[streakAfter-1]||'Keep going')+'</div></div></div>';}
   var durHTML='<div class="summary-stat summary-dur-stat" onclick="editSummaryDuration('+session.week+',\''+session.day+'\')"><div class="summary-stat-val" id="summaryDurVal">'+mins+'</div><div class="summary-stat-lbl">Min <span style="font-size:var(--fs-label);color:var(--text2);">✎</span></div></div>';
   var nav=document.getElementById('sessionExNav');if(nav)nav.style.display='none';
+  setSessionTopbar(true);
   var body=document.getElementById('sessionBody');if(body)body.innerHTML='<div class="session-summary"><div class="summary-title">Workout <span>complete ✓</span></div><div class="summary-stats"><div class="summary-stat"><div class="summary-stat-val">'+Math.round(totalVol).toLocaleString()+'</div><div class="summary-stat-lbl">Total lbs</div></div><div class="summary-stat"><div class="summary-stat-val">'+setsDone+'</div><div class="summary-stat-lbl">Sets Done</div></div><div class="summary-stat"><div class="summary-stat-val">'+session.exercises.length+'</div><div class="summary-stat-lbl">Exercises</div></div>'+durHTML+'</div>'+streakHTML+prsHTML+coolHTML+recoverySectionHTML(session.week,session.day)+'<div class="summary-note"><label class="summary-note-lbl" for="summaryNote">Notes (optional)</label><textarea class="log-note-input" id="summaryNote" maxlength="2000" rows="3" placeholder="How did it go? Anything to remember next time?" oninput="saveNote('+session.week+',\''+session.day+'\',this.value,false)" onchange="saveNote('+session.week+',\''+session.day+'\',this.value)">'+_exVidEscAttr(loadNote(session.week,session.day))+'</textarea></div><button class="summary-done-btn btn btn-primary" onclick="closeSession()">Done</button></div>';
   updateDayPillStates();renderStreakBanner();
 }
