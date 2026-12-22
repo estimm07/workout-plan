@@ -924,7 +924,7 @@ const tests = {
     const css = src.slice(src.indexOf('<style>'), src.indexOf('</style>'));
     ok(!/border-radius:\s*(1|2|4|16|20)px/.test(css + src), 'no stray 1, 2, 4, 16 or 20 px radii');
     const radii = [...new Set((css.match(/border-radius:\s*[^;}]+/g) || []).map(x => x.replace(/border-radius:\s*/, '')))].sort().join(' | ');
-    ok(/^(50%|999px|var\(--r-(sm|md|lg|xl)\)( var\(--r-xl\) 0 0)?)( \| |$)/.test(radii) && !/\d+px(?!\))/.test(radii.replace(/999px/g, '')), 'radii are tokens, pills or circles ' + radii);
+    ok(/^(0 \| )?(50%|999px|var\(--r-(sm|md|lg|xl)\)( var\(--r-xl\) 0 0)?)( \| |$)/.test(radii) && !/\d+px(?!\))/.test(radii.replace(/999px/g, '')), 'radii are tokens, pills, circles or square (0, full-width bars) ' + radii);
     const t3 = (css.match(/[^{}]+\{[^{}]*[^-]color:var\(--text3\)[^{}]*\}/g) || []).filter(r => !/disabled|\.disabled/.test(r));
     ok(t3.length === 0, '--text3 is not used for readable text ' + t3.join('|').slice(0, 120));
     ok(/env\(safe-area-inset-bottom\)/.test(css), 'sheets pad for the iPhone safe area');
@@ -2848,8 +2848,8 @@ const tests = {
     ok(await box.inputValue() === '' && r.ids.length > 0, 'opening the page again starts with no search');
     // The box stays under the nav bar while scrolling, and a new search starts at the top of the results.
     await page.evaluate(() => { renderYScreen(''); window.scrollTo({ top: 6000, behavior: 'instant' }); });
-    let pos = await page.evaluate(() => ({ b: document.getElementById('ySearchWrap').getBoundingClientRect().top, n: document.querySelector('.nav-bar').getBoundingClientRect().bottom, fs: parseFloat(getComputedStyle(document.getElementById('ySearch')).fontSize), h: document.getElementById('ySearch').offsetHeight }));
-    ok(Math.abs(pos.b - pos.n) <= 2, 'the box stays put under the nav bar ' + pos.b + ' ' + pos.n);
+    let pos = await page.evaluate(() => ({ b: document.getElementById('ySearchWrap').getBoundingClientRect().top, n: document.querySelector('#thy .section-back-btn').getBoundingClientRect().bottom, fs: parseFloat(getComputedStyle(document.getElementById('ySearch')).fontSize), h: document.getElementById('ySearch').offsetHeight }));
+    ok(Math.abs(pos.b - pos.n) <= 2, 'the box stays put under the back button ' + pos.b + ' ' + pos.n);
     ok(pos.fs >= 16 && pos.h >= 44, '16px or larger text (no iPhone zoom) and a 44px target ' + pos.fs + ' ' + pos.h);
     await box.fill('squat');
     pos = await page.evaluate(() => ({ c: document.querySelector('#yScreen .y-count').getBoundingClientRect().top, w: document.getElementById('ySearchWrap').getBoundingClientRect().bottom, vh: innerHeight }));
@@ -3223,7 +3223,132 @@ const tests = {
     ok(/Not done yet today/.test(r) && !/Covered/.test(r), 'a finished workout without them leaves hips to do ' + r);
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
-  }
+  },
+  async t69(b) {
+    console.log('t69 the back button stays in reach on every page that has one');
+    const { page, ctx, errs } = await fresh(b);
+    await page.setViewportSize({ width: 390, height: 500 });
+    const ids = await page.evaluate(() => [].map.call(document.querySelectorAll('.section-back-btn'), x => x.closest('.section').id));
+    ok(ids.length === 12 && ids.indexOf('hips') >= 0 && ids.indexOf('posture') >= 0, 'pages with a back button: ' + ids);
+    for (const id of ids) {
+      await page.evaluate(id => { if (id === 'hips') openHips(); else if (id === 'posture') openPosture(); else showSubSection(id); window.scrollTo({ top: 0, behavior: 'instant' }); window.scrollTo({ top: 1e6, behavior: 'instant' }); }, id);
+      const r = await page.evaluate(id => { var x = document.querySelector('#' + id + ' .section-back-btn'), q = x.getBoundingClientRect(), n = document.querySelector('.nav-bar').getBoundingClientRect();
+        var at = function (px) { return document.elementFromPoint(px, q.top + q.height / 2) === x; };
+        return { y: scrollY, gap: Math.round(q.top - n.bottom), h: q.height, l: q.left, r: q.right, hit: at(20) && at(370), bg: getComputedStyle(x).backgroundColor, wide: document.documentElement.scrollWidth }; }, id);
+      ok(r.y > 0 && Math.abs(r.gap) <= 1 && r.h >= 44 && r.hit, id + ': at the bottom of the page the button is right under the nav bar and on top ' + JSON.stringify(r));
+      ok(r.l <= 0 && r.r >= 390 && r.wide <= 390 && !/, 0\)$|transparent/.test(r.bg), id + ': a solid full-width bar, no sideways scroll');
+      await page.click('#' + id + ' .section-back-btn');
+      ok(await page.evaluate(() => document.querySelector('.section.active').id) === (id === 'hips' || id === 'posture' ? 'workouts' : 'more'), id + ': tapping it there goes back');
+    }
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
+  async t70(b) {
+    console.log('t70 pages open at the top; a back button returns to where you were');
+    const { page, ctx, errs } = await fresh(b);
+    await page.setViewportSize({ width: 390, height: 500 });
+    const y = () => page.evaluate(() => Math.round(scrollY)), to = (n) => page.evaluate((n) => scrollTo({ top: n, behavior: 'instant' }), n);
+    for (const [open, id] of [['openHips()', 'hips'], ['openPosture()', 'posture']]) {
+      await to(400); await page.evaluate(open); ok(await y() === 0, id + ' opens at the top ' + await y());
+      await to(300); await page.click('#' + id + ' .section-back-btn'); ok(Math.abs(await y() - 400) <= 2, id + ': back to 400 on Workouts ' + await y());
+    }
+    await page.evaluate(() => showSection('more', document.querySelectorAll('.nav-btn')[3])); ok(await y() === 0, 'a tab opens at the top');
+    for (const id of ['plans', 'schedule', 'safety', 'themes', 'syncdata']) {
+      await to(120); const was = await y(); await page.evaluate((i) => showSubSection(i), id); ok(was > 0 && await y() === 0, id + ' opens at the top');
+      await to(200); await page.evaluate((i) => document.querySelector('#' + i + ' .section-back-btn').click(), id); ok(Math.abs(await y() - was) <= 2, id + ': back to the same place in More ' + await y() + '/' + was);
+    }
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
+  async t71(b) {
+    console.log('t71 sheets: the bar with the close button stays put, and swiping down closes');
+    const { page, ctx, errs } = await fresh(b);
+    await page.setViewportSize({ width: 390, height: 380 });
+    const n = await page.evaluate(() => [].map.call(document.querySelectorAll('.info-modal-overlay'), (o) => !!o.querySelector('.info-modal > .info-modal-head .info-modal-title')));
+    ok(n.length >= 6 && n.every(Boolean), 'every sheet has the fixed bar ' + n);
+    const at = (sel) => page.evaluate((sel) => { var m = document.querySelector(sel + ' .info-modal'), x = m.querySelector('.info-modal-close'); m.scrollTop = 1e6;
+      var r = x.getBoundingClientRect(), q = m.getBoundingClientRect(); return { s: m.scrollTop, in: r.top >= q.top && r.bottom <= q.bottom, hit: document.elementFromPoint(r.left + 22, r.top + 22) === x }; }, sel);
+    const openers = { '#swapSheet': "openSwapSheet('d1',EXERCISES.d1[0].slot||EXERCISES.d1[0].id,'plan')", '#yAddSheet': "openYAdd()" };
+    for (const sel in openers) {
+      await page.evaluate(openers[sel]); await page.waitForTimeout(350);
+      const r = await at(sel); ok(r.s > 0 && r.in && r.hit, sel + ' scrolled to the bottom: close button in reach ' + JSON.stringify(r));
+      await page.click(sel + ' .info-modal-close'); ok(await page.evaluate((s) => !document.querySelector(s).classList.contains('open'), sel), sel + ' closes');
+    }
+    // swipe: from (selector inside the sheet), distance, scrolled first?
+    const swipe = (sheet, from, dy, scrolled) => page.evaluate(async ([sheet, from, dy, scrolled]) => {
+      var o = document.querySelector(sheet), m = o.querySelector('.info-modal'), t = o.querySelector(from); m.scrollTop = scrolled || 0;
+      var ev = (type, y) => { var h = new Touch({ identifier: 1, target: t, clientX: 100, clientY: y }); t.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, touches: type === 'touchend' ? [] : [h], changedTouches: [h] })); };
+      ev('touchstart', 200); await new Promise((r) => setTimeout(r, 200)); for (var i = 1; i <= 5; i++) ev('touchmove', 200 + dy * i / 5);
+      var mid = m.style.transform; ev('touchend', 200 + dy); return { mid, open: o.classList.contains('open'), after: m.style.transform };
+    }, [sheet, from, dy, scrolled]);
+    const sw = openers['#swapSheet']; await page.evaluate(sw);
+    let r = await swipe('#swapSheet', '.info-modal-title', 40); ok(r.mid === 'translateY(40px)' && r.open && r.after === '', 'a small drag follows the finger, then snaps back ' + JSON.stringify(r));
+    r = await swipe('#swapSheet', '.swap-list', -150); ok(r.open && r.mid === '', 'swiping up scrolls');
+    r = await swipe('#swapSheet', '.swap-list', 150, 60); ok(r.open && r.mid === '', 'down while scrolled just scrolls back up');
+    r = await swipe('#swapSheet', '.info-modal-title', 150, 60); ok(!r.open, 'down on the bar closes, scrolled or not');
+    await page.evaluate(sw); r = await swipe('#swapSheet', '.swap-list', 150); ok(!r.open && await page.evaluate(() => _swapCtx === null), 'down on the list at the top closes, properly');
+    await page.evaluate(openers['#yAddSheet']); r = await swipe('#yAddSheet', '#yAddBody', 150); ok(r.open, 'Add sheet: not from the form');
+    r = await swipe('#yAddSheet', '.info-modal-title', 150); ok(!r.open, 'Add sheet: from its bar');
+    await page.evaluate(() => { window.__x = 0; askConfirm('T', 'x', 'OK', () => { __x++; }, 'No', () => { __x += 10; }); }); r = await swipe('#askSheet', '.info-modal-title', 150);
+    ok(!r.open && await page.evaluate(() => __x) === 0, 'swiping a question away answers nothing');
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
+  async t72(b) {
+    console.log('t72 the exercise strip follows along; a workout left partway can be resumed');
+    const { page, ctx, errs } = await fresh(b);
+    await page.setViewportSize({ width: 390, height: 700 });
+    const start = () => page.evaluate(() => { document.querySelector('#d1 .start-session-btn').click(); });
+    const st = () => page.evaluate(() => ({ ask: document.getElementById('askSheet').classList.contains('open'), txt: document.getElementById('askText').textContent, live: document.getElementById('sessionModal').classList.contains('open'),
+      idx: session.currentExIdx, wu: Object.keys(session.warmupStates).filter((k) => session.warmupStates[k]).length, el: session.startTime ? Math.round((Date.now() - session.startTime) / 1000) : 0 }));
+    const reload = async () => { await page.reload(); await page.waitForTimeout(400); await page.evaluate(() => { hideLoginScreen(); initApp(); buildTrackers(); renderDay(); }); };
+    await start(); let r = await st(); ok(!r.ask && r.live && r.idx === 0, 'first start: no question');
+    const seen = await page.evaluate(() => { var n = document.getElementById('sessionExNav'), out = []; [].forEach.call(n.querySelectorAll('.session-ex-pill'), (p) => { renderSessionNav(+p.getAttribute('data-nav'));
+      var a = n.querySelector('.active').getBoundingClientRect(); out.push(a.left >= 0 && a.right <= 390); buildSessionNav(); a = n.querySelector('.active').getBoundingClientRect(); out.push(a.left >= 0 && a.right <= 390); }); return { out, wide: n.scrollWidth }; });
+    ok(seen.wide > 390 && seen.out.length > 8 && seen.out.every(Boolean), 'every exercise is in view in the strip when it is current ' + JSON.stringify(seen));
+    r = await page.evaluate(() => { var b = document.getElementById('sessionBody'); b.scrollTop = 200; renderSessionNav(1); return b.scrollTop; }); ok(r === 0, 'the next exercise opens at its top');
+    // nothing done: no question
+    await page.evaluate(() => { startSession('d1'); }); await reload(); await start(); r = await st(); ok(!r.ask && r.live, 'nothing done yet: starts without asking');
+    // reload partway
+    await page.evaluate(() => { session.warmupStates[0] = true; session.warmupStates[1] = true; session.startTime = Date.now() - 754000; renderSessionNav(2); });
+    const idx = (await st()).idx, label = await page.evaluate(() => decodeLabel(session.exercises[session.currentExIdx - 1].label));
+    await reload(); await start(); r = await st();
+    ok(r.ask && !r.live && r.txt.includes(label) && /13 min in/.test(r.txt), 'after a reload it asks, naming the exercise and time ' + JSON.stringify(r));
+    await page.evaluate(() => closeAskSheet()); r = await st(); ok(!r.live && !r.ask, 'tapping outside starts nothing');
+    await start(); await page.click('#askCancel'); r = await st(); ok(r.live && r.idx === idx && r.wu === 2 && r.el >= 754 && r.el < 775, 'Resume: same exercise, warm-up ticks and clock ' + JSON.stringify(r));
+    // finish early, come back
+    await page.evaluate(() => { endSession(); closeSession(); }); await start(); r = await st(); ok(r.ask, 'finished early: asks too');
+    await page.click('#askOk'); r = await st(); ok(r.live && r.idx === 0 && r.wu === 0 && r.el < 5, 'Start over: from the warm-up at 0:00 ' + JSON.stringify(r));
+    // rules
+    r = await page.evaluate(() => { var w = getActiveWeek(), put = (o) => { localStorage.setItem('sessionResume', JSON.stringify(Object.assign({ week: w, day: 'd1', idx: 3, wu: {}, cd: {}, secs: 600, ts: Date.now() }, o))); return resumeFor('d1'); }, m = 60000, o = {};
+      o.short = put({ ts: Date.now() - 10 * m }).secs; o.long = put({ ts: Date.now() - 60 * m }).secs; o.stop = put({ ts: Date.now() - 10 * m, stop: true }).secs; o.none = [put({ ts: Date.now() - 13 * 60 * m }), put({ week: w + 1 }), put({ day: 'd3' }), put({ idx: 0 })].every((x) => x === null);
+      localStorage.setItem('sessionResume', '{bad'); o.bad = resumeFor('d1'); return o; });
+    ok(r.short === 1200 && r.long === 600 && r.stop === 600 && r.none && r.bad === null, 'a short gap counts, a long one, a pause or a finish does not; old, other week or day: no ' + JSON.stringify(r));
+    // everything ticked: nothing to resume
+    r = await page.evaluate(() => { startSession('d1'); renderSessionNav(1); session.exercises.forEach((ex) => { for (var s = 0; s < 6; s++) saveSet(session.week, 'd1', ex.id, s, '50', true, '10', ''); }); var left = setsLeft(); endSession(); closeSession(); return [left, localStorage.getItem('sessionResume')]; });
+    ok(r[0] === 0 && r[1] === null, 'a complete workout leaves nothing to resume ' + r);
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
+  async t73(b) {
+    console.log('t73 fields 16px or more, the schedule fits a phone, Nutrition only as a tab');
+    const { page, ctx, errs } = await fresh(b);
+    for (const w of [390, 320]) {
+      await page.setViewportSize({ width: w, height: 800 });
+      const r = await page.evaluate(() => { startSession('d1'); renderSessionNav(1); openYAdd(); openHips(); openPosture();
+        var bad = []; [].forEach.call(document.querySelectorAll('input:not([type=checkbox]):not([type=color]):not([type=range]):not([type=file]):not([type=radio]),select,textarea'), (x) => { if (parseFloat(getComputedStyle(x).fontSize) < 16) bad.push(x.id || x.className); });
+        closeYAdd(); document.getElementById('sessionModal').classList.remove('open'); showSubSection('schedule');
+        var box = document.querySelector('.week-overview'), rows = [].map.call(document.querySelectorAll('#scheduleBody tr'), (t) => t.querySelectorAll('.ov-day').length), over = [].filter.call(document.querySelectorAll('#scheduleBody td, #scheduleBody td *'), (t) => t.scrollWidth > t.clientWidth + 1 && getComputedStyle(t).display !== 'inline').length;
+        return { bad, side: box.scrollWidth - box.clientWidth, page: document.documentElement.scrollWidth, rows: rows.join(''), over, day: getComputedStyle(document.querySelector('.ov-day'), '::before').content }; });
+      ok(!r.bad.length, w + 'px: no field under 16px ' + r.bad.join());
+      ok(r.side <= 0 && r.page <= w && !r.over && /^7+$/.test(r.rows) && r.day === '"Mon"', w + 'px: all seven days of every week without sideways scroll ' + JSON.stringify(r));
+    }
+    const m = await page.evaluate(() => [].map.call(document.querySelectorAll('#more .more-card-title'), (x) => x.textContent));
+    ok(m.length > 3 && m.indexOf('Nutrition') < 0, 'no Nutrition card under More ' + m);
+    await page.click('.nav-btn[aria-label="Show nutrition section"]'); ok(await page.evaluate(() => document.getElementById('nutrition').classList.contains('active')), 'the Nutrition tab still opens it');
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
 };
 (async () => {
   const b = await chromium.launch();

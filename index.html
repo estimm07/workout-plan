@@ -14,8 +14,10 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 /* S1 FOUNDATION */
-:root{--fs-hero:48px;--fs-display:34px;--fs-title:22px;--fs-headline:17px;--fs-body:15px;--fs-caption:13px;--fs-label:12px;--bg:#0a0a0b;--bg2:#111113;--bg3:#18181b;--card:#141416;--surface:#1c1c20;--border:rgba(255,255,255,0.06);--border2:rgba(255,255,255,0.10);--text:#f1f1f3;--text2:#a1a1aa;--text3:#52525b;--accent:#3b82f6;--accent-dim:rgba(59,130,246,0.10);--accent-border:rgba(59,130,246,0.28);--accent-text:#93c5fd;--done-bg:rgba(52,211,153,0.08);--done-border:rgba(52,211,153,0.22);--done-text:#34d399;--warning:#fb923c;--warning-dim:rgba(251,146,60,0.10);--warning-border:rgba(251,146,60,0.28);--danger:#ef4444;--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:20px;--sp-6:24px;--sp-8:32px;--sp-10:40px;--r-sm:6px;--r-md:10px;--r-lg:14px;--r-xl:18px;--ease:cubic-bezier(0.16,1,0.3,1);}
+:root{--back-h:48px;--fs-hero:48px;--fs-display:34px;--fs-title:22px;--fs-headline:17px;--fs-body:15px;--fs-caption:13px;--fs-label:12px;--bg:#0a0a0b;--bg2:#111113;--bg3:#18181b;--card:#141416;--surface:#1c1c20;--border:rgba(255,255,255,0.06);--border2:rgba(255,255,255,0.10);--text:#f1f1f3;--text2:#a1a1aa;--text3:#52525b;--accent:#3b82f6;--accent-dim:rgba(59,130,246,0.10);--accent-border:rgba(59,130,246,0.28);--accent-text:#93c5fd;--done-bg:rgba(52,211,153,0.08);--done-border:rgba(52,211,153,0.22);--done-text:#34d399;--warning:#fb923c;--warning-dim:rgba(251,146,60,0.10);--warning-border:rgba(251,146,60,0.28);--danger:#ef4444;--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:20px;--sp-6:24px;--sp-8:32px;--sp-10:40px;--r-sm:6px;--r-md:10px;--r-lg:14px;--r-xl:18px;--ease:cubic-bezier(0.16,1,0.3,1);}
 button,input,select,textarea{font-family:inherit;font-size:var(--fs-caption);}
+/* Fields need 16px text or more, or an iPhone zooms the page when one is tapped. */
+input,select,textarea{font-size:var(--fs-headline);}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
 html{scroll-behavior:smooth;}
 body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:var(--fs-body);line-height:1.6;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;min-height:100vh;}
@@ -148,7 +150,7 @@ select::-ms-expand{display:none;}
 .set-bubble.done{background:var(--done-bg);border-color:var(--done-border);animation:setComplete 0.25s cubic-bezier(0.16,1,0.3,1);}
 .set-bubble.done .set-label{color:var(--done-text);}
 .set-label{font-family:'DM Mono',monospace;font-size:var(--fs-label);color:var(--text2);letter-spacing:0.06em;white-space:nowrap;}
-.set-weight-input{font-family:'DM Mono',monospace;font-size:var(--fs-body);width:50px;background:transparent;border:none;border-bottom:1px solid rgba(255,255,255,0.10);color:var(--text);padding:1px 2px;outline:none;text-align:center;transition:border-color 0.15s;}
+.set-weight-input{font-family:'DM Mono',monospace;font-size:var(--fs-headline);width:60px;background:transparent;border:none;border-bottom:1px solid rgba(255,255,255,0.10);color:var(--text);padding:1px 2px;outline:none;text-align:center;transition:border-color 0.15s;}
 .set-weight-input:focus{border-bottom-color:var(--accent);}
 .set-weight-input::placeholder{color:rgba(255,255,255,0.35);}
 .set-unit{font-family:'DM Mono',monospace;font-size:var(--fs-label);color:var(--text2);}
@@ -265,7 +267,7 @@ select::-ms-expand{display:none;}
 .hips-p:empty{display:none;}
 .hips-form{display:flex;flex-wrap:wrap;gap:var(--sp-3);align-items:flex-end;margin-bottom:var(--sp-3);}
 .hips-field{display:flex;flex-direction:column;gap:4px;font-size:var(--fs-caption);color:var(--text2);flex:1 1 150px;min-width:0;}
-.hips-field input,.hips-field select{font:inherit;font-size:var(--fs-body);color:var(--text);background:var(--bg);border:1px solid var(--border2);border-radius:var(--r-sm);padding:8px 10px;width:100%;min-height:44px;box-sizing:border-box;}
+.hips-field input,.hips-field select{font:inherit;font-size:var(--fs-headline);color:var(--text);background:var(--bg);border:1px solid var(--border2);border-radius:var(--r-sm);padding:8px 10px;width:100%;min-height:44px;box-sizing:border-box;}
 .hips-save{cursor:pointer;}
 .hips-table-wrap{overflow-x:auto;}
 .hips-check{display:flex;align-items:center;gap:var(--sp-3);min-height:44px;font-size:var(--fs-body);color:var(--text);}
@@ -320,6 +322,12 @@ select::-ms-expand{display:none;}
 .overview-table{width:100%;border-collapse:collapse;font-size:var(--fs-caption);}
 .overview-table th{font-family:'DM Mono',monospace;font-size:var(--fs-label);letter-spacing:0.1em;text-transform:uppercase;color:var(--text2);padding:var(--sp-2) var(--sp-3);text-align:left;border-bottom:1px solid var(--border);}
 .overview-table td{padding:var(--sp-2) var(--sp-3);border-bottom:1px solid rgba(255,255,255,0.03);vertical-align:top;color:var(--text);}
+.ov-day{font-size:var(--fs-caption);}
+/* On a phone each week is a block: week and phase, then its seven days side by side. */
+@media(max-width:600px){.overview-table,.overview-table tbody{display:block;}.overview-table thead{display:none;}
+  .overview-table tr{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--sp-2) 4px;padding:var(--sp-3) 0;border-bottom:1px solid var(--border);}
+  .overview-table td{padding:0;border:none;}.overview-table td:nth-child(1){grid-column:span 2;align-self:center;}.overview-table td:nth-child(2){grid-column:span 5;}
+  .ov-day,.ov-day .rest-badge{font-size:var(--fs-label);line-height:1.35;overflow-wrap:anywhere;}.ov-day::before{content:attr(data-day);display:block;color:var(--text2);margin-bottom:2px;}}
 .overview-table tr:hover td{background:rgba(255,255,255,0.02);}
 .phase-badge{display:inline-block;font-size:var(--fs-caption);padding:3px 8px;border-radius:var(--r-sm);}
 .rest-badge{font-size:var(--fs-label);color:var(--text2);font-style:italic;}
@@ -523,7 +531,7 @@ select::-ms-expand{display:none;}
 .search-none{font-size:var(--fs-body);color:var(--text2);margin:var(--sp-2) 0 var(--sp-3);overflow-wrap:anywhere;}
 .swap-list .y-count{margin:0;}
 /* The sheet's own padding would leave a gap above the stuck box. */
-.swap-sheet .search-wrap{top:calc(-1 * var(--sp-5));background:var(--bg2);}
+.swap-sheet .search-wrap{position:relative;background:none;padding:0;margin:0 0 var(--sp-3);}
 /* Taller while searching, so results sit above the phone's keyboard. */
 .swap-sheet .info-modal.searching{height:92vh;max-height:92vh;}
 .y-add-btn{margin-bottom:var(--sp-4);}
@@ -549,8 +557,11 @@ select::-ms-expand{display:none;}
 .y-add-actions{display:flex;flex-wrap:wrap;gap:var(--sp-2);margin-top:var(--sp-2);}
 .info-modal-overlay{position:fixed;inset:0;z-index:1100;background:rgba(0,0,0,0.65);display:flex;align-items:flex-end;opacity:0;pointer-events:none;transition:opacity 0.2s;}
 .info-modal-overlay.open{opacity:1;pointer-events:all;}
-.info-modal{position:relative;background:var(--bg2);border:1px solid var(--border2);border-top:none;border-radius:var(--r-xl) var(--r-xl) 0 0;padding:var(--sp-5) var(--sp-5) calc(var(--sp-8) + env(safe-area-inset-bottom));width:100%;max-height:75vh;overflow-y:auto;transform:translateY(100%);transition:transform 0.3s var(--ease);}
+.info-modal{position:relative;background:var(--bg2);border:1px solid var(--border2);border-top:none;border-radius:var(--r-xl) var(--r-xl) 0 0;padding:0 var(--sp-5) calc(var(--sp-8) + env(safe-area-inset-bottom));width:100%;max-height:75vh;overflow-y:auto;transform:translateY(100%);transition:transform 0.3s var(--ease);}
 .info-modal-overlay.open .info-modal{transform:translateY(0);}
+/* Handle, ✕ and title (and the swap sheet's search box) stay put while the sheet scrolls. */
+.info-modal{overscroll-behavior:contain;scroll-padding-top:110px;}
+.info-modal-head{position:sticky;top:0;z-index:6;background:var(--bg2);margin:0 calc(-1 * var(--sp-5));padding:var(--sp-5) var(--sp-5) 1px;touch-action:none;}
 .info-modal-handle{width:36px;height:5px;background:var(--text2);opacity:0.5;border-radius:999px;margin:0 auto var(--sp-4);}
 .info-modal-title{font-family:'Inter Tight',sans-serif;font-size:var(--fs-title);font-weight:700;letter-spacing:-0.02em;color:var(--text);margin-bottom:var(--sp-4);padding-right:52px;min-height:44px;display:flex;align-items:center;}
 .info-modal-close{position:absolute;top:16px;right:16px;background:var(--bg3);border:1px solid var(--border2);color:var(--text2);font-size:var(--fs-headline);line-height:1;width:44px;height:44px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:color 0.15s,background 0.15s;z-index:2;padding:0;}
@@ -583,7 +594,7 @@ ul.info-section-body,.info-section-body ul{list-style:none;padding:0;margin:0;}
 .ex-video-btn-ghost{width:100%;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:transparent;color:var(--accent-text);border:1px dashed var(--accent);border-radius:var(--r-md);padding:10px var(--sp-4);font-family:'DM Sans',sans-serif;font-size:var(--fs-body);font-weight:500;cursor:pointer;transition:background 0.15s;}
 .ex-video-btn-ghost:hover{background:var(--accent-dim);}
 .ex-video-edit-link{cursor:pointer;}
-.ex-video-input{width:100%;box-sizing:border-box;font-size:var(--fs-body);background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r-sm);color:var(--text);padding:12px var(--sp-3);outline:none;transition:border-color 0.15s;margin-bottom:var(--sp-3);min-height:44px;}
+.ex-video-input{width:100%;box-sizing:border-box;font-size:var(--fs-headline);background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r-sm);color:var(--text);padding:12px var(--sp-3);outline:none;transition:border-color 0.15s;margin-bottom:var(--sp-3);min-height:44px;}
 .ex-video-input:focus{border-color:var(--accent);}
 .ex-video-input::placeholder{color:rgba(255,255,255,0.35);}
 .ex-video-edit-actions{display:flex;gap:var(--sp-2);flex-wrap:wrap;}
@@ -624,7 +635,7 @@ ul.info-section-body,.info-section-body ul{list-style:none;padding:0;margin:0;}
 .muscle-track{height:4px;background:var(--border2);border-radius:999px;overflow:hidden;}
 .muscle-fill{height:100%;border-radius:999px;transition:width 0.6s var(--ease);}
 .bw-input-row{display:flex;gap:var(--sp-2);align-items:stretch;margin-bottom:var(--sp-4);}
-.bw-date-picker{font-family:'DM Mono',monospace;font-size:var(--fs-caption);padding:10px 12px;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r-sm);color:var(--text);outline:none;flex:1;min-width:0;transition:border-color 0.15s;padding-right:12px;}
+.bw-date-picker{font-family:'DM Mono',monospace;font-size:var(--fs-headline);padding:10px 12px;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r-sm);color:var(--text);outline:none;flex:1;min-width:0;transition:border-color 0.15s;padding-right:12px;}
 .bw-date-picker:focus{border-color:var(--accent);}
 .bw-date-picker::-webkit-calendar-picker-indicator{filter:invert(0.5);}
 .bw-input{font-family:'DM Mono',monospace;font-size:var(--fs-headline);padding:12px 12px;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r-sm);color:var(--text);width:92px;text-align:center;outline:none;transition:border-color 0.15s,background 0.15s;min-height:44px;}
@@ -640,7 +651,7 @@ ul.info-section-body,.info-section-body ul{list-style:none;padding:0;margin:0;}
 .log-range-toggle{display:flex;gap:4px;}
 .log-range-btn{font-size:var(--fs-caption);padding:7px 12px;border-radius:var(--r-sm);border:1px solid var(--border2);background:transparent;color:var(--text);cursor:pointer;white-space:nowrap;transition:all 0.15s;}
 .log-range-btn.active{border-color:var(--accent);color:var(--accent-text);background:var(--accent-dim);}
-.log-filter{font-size:var(--fs-caption);background:var(--bg3);border:1px solid var(--border2);color:var(--text);padding:7px 12px;border-radius:var(--r-sm);cursor:pointer;outline:none;transition:border-color 0.15s;}
+.log-filter{font-size:var(--fs-headline);background:var(--bg3);border:1px solid var(--border2);color:var(--text);padding:7px 12px;border-radius:var(--r-sm);cursor:pointer;outline:none;transition:border-color 0.15s;}
 .log-filter:focus{border-color:var(--accent);}
 .log-filter-wrap{position:relative;display:inline-flex;align-items:center;}
 .log-filter-wrap::after{content:'▾';position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:var(--fs-caption);color:var(--text2);pointer-events:none;line-height:1;}
@@ -682,7 +693,7 @@ ul.info-section-body,.info-section-body ul{list-style:none;padding:0;margin:0;}
 .log-set-chip.completed{border-color:var(--done-border);color:var(--done-text);background:var(--done-bg);}
 .log-set-chip.completed:hover{border-color:var(--done-text);}
 .log-chip-edit{display:inline-flex;align-items:center;gap:5px;background:var(--bg3);border:1px solid var(--accent);border-radius:var(--r-sm);padding:4px 8px;}
-.log-chip-inp{font-family:'DM Mono',monospace;font-size:var(--fs-caption);width:40px;background:transparent;border:none;border-bottom:1px solid var(--border2);color:var(--text);text-align:center;outline:none;padding:1px 2px;transition:border-color 0.15s;}
+.log-chip-inp{font-family:'DM Mono',monospace;font-size:var(--fs-headline);width:60px;background:transparent;border:none;border-bottom:1px solid var(--border2);color:var(--text);text-align:center;outline:none;padding:1px 2px;transition:border-color 0.15s;}
 .log-chip-inp:focus{border-bottom-color:var(--accent);}
 .log-chip-sep{font-family:'DM Mono',monospace;font-size:var(--fs-label);color:var(--text2);}
 .log-chip-save{font-size:var(--fs-caption);padding:3px 7px;border-radius:var(--r-sm);border:1px solid var(--accent);background:var(--accent-dim);color:var(--accent-text);cursor:pointer;white-space:nowrap;}
@@ -761,7 +772,7 @@ ul.info-section-body,.info-section-body ul{list-style:none;padding:0;margin:0;}
 .login-msg.success{background:var(--done-bg);border:1px solid var(--done-border);color:var(--done-text);}
 .login-field{display:flex;flex-direction:column;gap:var(--sp-2);}
 .login-label{font-family:'DM Mono',monospace;font-size:var(--fs-label);letter-spacing:0.1em;text-transform:uppercase;color:var(--text2);}
-.login-input,.week-select,.bw-date-picker{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r-sm);padding:13px var(--sp-4);color:var(--text);font-size:var(--fs-body);outline:none;width:100%;transition:border-color 0.15s,background 0.15s;min-height:44px;font-family:'DM Sans',sans-serif;}
+.login-input,.week-select,.bw-date-picker{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r-sm);padding:13px var(--sp-4);color:var(--text);font-size:var(--fs-headline);outline:none;width:100%;transition:border-color 0.15s,background 0.15s;min-height:44px;font-family:'DM Sans',sans-serif;}
 .login-input{width:100%;}
 .login-input:focus,.week-select:focus,.bw-date-picker:focus{border-color:var(--accent);background:rgba(255,255,255,0.02);}
 .login-input::placeholder{color:rgba(255,255,255,0.35);}
@@ -891,7 +902,11 @@ ul.info-section-body,.info-section-body ul{list-style:none;padding:0;margin:0;}
 .btn-secondary.rm-advance-btn,.btn-secondary.rdc-btn.rdc-done{background:var(--recovery-dim);border-color:var(--recovery-border);color:var(--recovery-text);}
 .btn-secondary.rdc-btn.rdc-done{background:var(--done-bg);border-color:var(--done-border);color:var(--done-text);}
 .btn-secondary.hips-save,.btn-secondary.log-note-save{background:var(--done-bg);border-color:var(--done-border);color:var(--done-text);}
-.btn.section-back-btn{justify-content:flex-start;padding:0;}
+/* The back button stays under the nav bar while the page scrolls (--nav-h: setNavH). It is a full-width bar, so the page passes behind it. */
+.btn.section-back-btn{display:flex;position:sticky;top:var(--nav-h,0px);z-index:6;justify-content:flex-start;height:var(--back-h);width:calc(100% + 2 * var(--sp-4));margin:calc(-1 * var(--sp-3)) calc(-1 * var(--sp-4)) var(--sp-3);padding:0 var(--sp-4);background:var(--bg);border:none;border-bottom:1px solid var(--border);border-radius:0;}
+.btn.section-back-btn:active{transform:none;}
+@media(max-width:600px){.btn.section-back-btn{width:calc(100% + 2 * var(--sp-3));margin-left:calc(-1 * var(--sp-3));margin-right:calc(-1 * var(--sp-3));padding:0 var(--sp-3);}}
+#ySearchWrap{top:calc(var(--nav-h,0px) + var(--back-h));}
 
 /* ===== Reduce Motion (item 22): with the iPhone's Reduce Motion on, nothing animates or glides ===== */
 @media (prefers-reduced-motion: reduce){
@@ -1158,7 +1173,6 @@ ul.info-section-body,.info-section-body ul{list-style:none;padding:0;margin:0;}
     <div class="more-card" onclick="showSubSection('plans')"><div class="more-card-icon"><svg class="ic" aria-hidden="true"><use href="#i-stack-2"/></svg></div><div class="more-card-title">Plans</div><div class="more-card-desc">Switch workout plans</div></div>
     <div class="more-card" onclick="showSubSection('summary')"><div class="more-card-icon"><svg class="ic" aria-hidden="true"><use href="#i-clipboard-list"/></svg></div><div class="more-card-title">Overview</div><div class="more-card-desc">Goals, split structure &amp; equipment</div></div>
     <div class="more-card" onclick="showSubSection('thy')"><div class="more-card-icon"><svg class="ic" aria-hidden="true"><use href="#i-barbell"/></svg></div><div class="more-card-title">The Y</div><div class="more-card-desc">Every machine &amp; exercise, hide or add your own</div></div>
-    <div class="more-card" onclick="showSubSection('nutrition')"><div class="more-card-icon"><svg class="ic" aria-hidden="true"><use href="#i-meat"/></svg></div><div class="more-card-title">Nutrition</div><div class="more-card-desc">Protein targets, supplements &amp; timing</div></div>
     <div class="more-card" onclick="showSubSection('schedule')"><div class="more-card-icon"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg></div><div class="more-card-title">Schedule</div><div class="more-card-desc" id="scheduleCardDesc">8-week phase calendar</div></div>
     <div class="more-card" onclick="showSubSection('progression')"><div class="more-card-icon"><svg class="ic" aria-hidden="true"><use href="#i-trending-up"/></svg></div><div class="more-card-title">Program Guide</div><div class="more-card-desc">Progression rules &amp; weekly blueprint</div></div>
     <div class="more-card" onclick="showSubSection('checklist')"><div class="more-card-icon"><svg class="ic" aria-hidden="true"><use href="#i-circle-check"/></svg></div><div class="more-card-title">Pre-Session</div><div class="more-card-desc">Checklist before every workout</div></div>
@@ -1418,8 +1432,10 @@ ul.info-section-body,.info-section-body ul{list-style:none;padding:0;margin:0;}
 <!-- ===== EXERCISE INFO MODAL ===== -->
 <div class="info-modal-overlay" id="finishSheet" onclick="if(event.target===this)closeFinishSheet()">
   <div class="info-modal" role="alertdialog" aria-modal="true" aria-labelledby="finishTitle" aria-describedby="finishText">
+    <div class="info-modal-head">
     <div class="info-modal-handle"></div>
     <div class="info-modal-title" id="finishTitle"></div>
+    </div>
     <div class="confirm-text" id="finishText">Sets you haven't ticked won't count toward your volume or PRs.</div>
     <div class="confirm-actions">
       <button class="confirm-btn primary btn btn-primary" id="finishKeep" onclick="closeFinishSheet()">Keep going</button>
@@ -1429,54 +1445,66 @@ ul.info-section-body,.info-section-body ul{list-style:none;padding:0;margin:0;}
 </div>
 <div class="info-modal-overlay" id="lengthSheet" onclick="if(event.target===this)closeLengthSheet()">
   <div class="info-modal" role="dialog" aria-modal="true" aria-labelledby="lengthTitle">
+    <div class="info-modal-head">
     <div class="info-modal-handle"></div>
     <button class="info-modal-close" onclick="closeLengthSheet()" aria-label="Close">✕</button>
     <div class="info-modal-title" id="lengthTitle">Workout length</div>
+    </div>
     <div class="confirm-text">Sets you've ticked stay. Changing the length clears any skips.</div>
     <div class="setup-picker-row length-sheet-row" id="lengthSheetRow" role="radiogroup" aria-labelledby="lengthTitle"></div>
   </div>
 </div>
 <div class="info-modal-overlay" id="yAddSheet" onclick="if(event.target===this)closeYAdd()">
   <div class="info-modal" role="dialog" aria-modal="true" aria-labelledby="yAddTitle">
+    <div class="info-modal-head">
     <div class="info-modal-handle"></div>
     <button class="info-modal-close" onclick="closeYAdd()" aria-label="Close">✕</button>
     <div class="info-modal-title" id="yAddTitle"></div>
+    </div>
     <div id="yAddBody"></div>
   </div>
 </div>
 <div class="info-modal-overlay" id="askSheet" onclick="if(event.target===this)closeAskSheet()">
   <div class="info-modal" role="alertdialog" aria-modal="true" aria-labelledby="askTitle" aria-describedby="askText">
+    <div class="info-modal-head">
     <div class="info-modal-handle"></div>
     <div class="info-modal-title" id="askTitle"></div>
+    </div>
     <div class="confirm-text" id="askText" style="white-space:pre-line"></div>
     <div class="confirm-actions">
-      <button class="confirm-btn primary btn btn-primary" id="askCancel" onclick="closeAskSheet()">Cancel</button>
+      <button class="confirm-btn primary btn btn-primary" id="askCancel" onclick="keepAskSheet()">Cancel</button>
       <button class="confirm-btn destructive btn btn-danger filled" id="askOk" onclick="runAskSheet()">OK</button>
     </div>
   </div>
 </div>
 <div class="info-modal-overlay" id="exHistSheet" onclick="if(event.target===this)closeExHistory()">
   <div class="info-modal" role="dialog" aria-modal="true" aria-labelledby="exHistTitle">
+    <div class="info-modal-head">
     <div class="info-modal-handle"></div>
     <button class="info-modal-close" onclick="closeExHistory()" aria-label="Close">✕</button>
     <div class="info-modal-title" id="exHistTitle"></div>
+    </div>
     <div id="exHistBody"></div>
   </div>
 </div>
 <div class="info-modal-overlay swap-sheet" id="swapSheet" onclick="if(event.target===this)closeSwapSheet()">
   <div class="info-modal" role="dialog" aria-modal="true" aria-labelledby="swapTitle">
+    <div class="info-modal-head">
     <div class="info-modal-handle"></div>
     <button class="info-modal-close" onclick="closeSwapSheet()" aria-label="Close">✕</button>
     <div class="info-modal-title" id="swapTitle"></div>
     <div class="search-wrap" id="swapSearchWrap" hidden><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input type="search" class="search-input" id="swapSearch" placeholder="Search swaps" aria-label="Search swaps for this exercise" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" oninput="renderSwapList()" onkeydown="if(event.key==='Enter')this.blur()" onfocus="this.closest('.info-modal').classList.add('searching')"><button type="button" class="search-clear" id="swapSearchClear" onclick="clearSearch('swapSearch')" aria-label="Clear search" hidden>✕</button></div>
+    </div>
     <div class="swap-list" id="swapList"></div>
   </div>
 </div>
 <div class="info-modal-overlay" id="exInfoOverlay" onclick="closeExInfo(event)">
   <div class="info-modal" id="exInfoModal">
+    <div class="info-modal-head">
     <div class="info-modal-handle"></div>
     <button class="info-modal-close" onclick="closeExInfo()" aria-label="Close">✕</button>
     <div class="info-modal-title" id="exInfoTitle"></div>
+    </div>
     <div id="exInfoBody"></div>
   </div>
 </div>
@@ -1553,7 +1581,7 @@ function lengthPickerHTML(day){
   return '<div class="setup-picker length-picker" role="radiogroup" aria-label="Workout length"><div class="setup-picker-label">Workout length</div><div class="setup-picker-row">'+lengthOptsHTML(w,day.id,'setWorkoutLength(getActiveWeek(),\''+day.id+'\',')+'</div></div>';
 }
 function planDayHTML(day){
-  var h=setupPickerHTML(day)+lengthPickerHTML(day)+(day.start?'<button class="start-session-btn btn btn-primary" onclick="startSession(\''+day.id+'\')">'+ico('player-play')+' &nbsp;Start '+day.start+'</button>':'<button class="rdc-btn btn btn-secondary" id="rdcBtn-'+day.id+'" onclick="toggleRestDayComplete(\''+day.id+'\')">Mark Day Complete</button>');
+  var h=setupPickerHTML(day)+lengthPickerHTML(day)+(day.start?'<button class="start-session-btn btn btn-primary" onclick="beginWorkout(\''+day.id+'\')">'+ico('player-play')+' &nbsp;Start '+day.start+'</button>':'<button class="rdc-btn btn btn-secondary" id="rdcBtn-'+day.id+'" onclick="toggleRestDayComplete(\''+day.id+'\')">Mark Day Complete</button>');
   return h+day.blocks.map(function(b){return planBlockHTML(day,b);}).join('');
 }
 var PLAN_RENDER_WEEK=null,PLAN_RENDER_PLAN=null;
@@ -1879,8 +1907,8 @@ function renderHipsCard(){
     (rc.isDue?'<span class="hips-chip">Recheck due</span>':ph===1&&hipPhase2Ready()?'<span class="hips-chip">Phase 2 ready</span>':'')+'<span class="hips-card-arrow">→</span>';
   try{renderTodayStrip();}catch(e){}
 }
-function openHips(){showSection('hips',null);document.querySelectorAll('.nav-btn').forEach(function(b){b.classList.toggle('active',b.textContent.trim()==='Workouts');});renderHips();window.scrollTo(0,0);}
-function closeHips(){stopPhaseTimer();showSection('workouts',document.querySelector('.nav-btn'));renderHipsCard();}
+function openHips(){showSection('hips',null);document.querySelectorAll('.nav-btn').forEach(function(b){b.classList.toggle('active',b.textContent.trim()==='Workouts');});renderHips();goPage(0);}
+function closeHips(){stopPhaseTimer();var y=_pageY.workouts;showSection('workouts',document.querySelector('.nav-btn'));renderHipsCard();goPage(y);}
 
 // ----- Daily Hips page -----
 function renderHips(){
@@ -2131,8 +2159,8 @@ function renderTodayStrip(){
     '<span class="lbl">Posture</span>'+row('p',postureDoneOn,postureScheduledOn)+'</div></div>';
 }
 var _postureDraft={};
-function openPosture(){showSection('posture',null);document.querySelectorAll('.nav-btn').forEach(function(b){b.classList.toggle('active',b.textContent.trim()==='Workouts');});_postureDraft={};renderPosture();window.scrollTo(0,0);}
-function closePosture(){stopPhaseTimer();showSection('workouts',document.querySelector('.nav-btn'));renderPostureCard();}
+function openPosture(){showSection('posture',null);document.querySelectorAll('.nav-btn').forEach(function(b){b.classList.toggle('active',b.textContent.trim()==='Workouts');});_postureDraft={};renderPosture();goPage(0);}
+function closePosture(){stopPhaseTimer();var y=_pageY.workouts;showSection('workouts',document.querySelector('.nav-btn'));renderPostureCard();goPage(y);}
 
 // ----- Daily Posture page -----
 function renderPosture(){renderPostureStatus();renderPostureRoutine();renderPostureCheck();renderPostureHistory();}
@@ -2218,19 +2246,30 @@ function clearRestDayComplete(week,day){try{localStorage.removeItem('rdc:w'+week
 
 function toggleNutriBlock(el){var trigger=el&&el.classList&&el.classList.contains('nutr-block-header')?el:(el&&el.closest?el.closest('.nutr-block-header'):null);if(!trigger)return;var body=trigger.nextElementSibling;if(!body||!body.classList||!body.classList.contains('nutr-block-body'))return;var isOpen=getComputedStyle(body).display!=='none';body.style.display=isOpen?'none':'flex';trigger.setAttribute('aria-expanded',isOpen?'false':'true');var icon=trigger.querySelector('.nutr-block-toggle');if(icon){icon.classList.toggle('open',!isOpen);}}
 function toggleBlock(el){var trigger=el&&el.classList&&el.classList.contains('block-header')?el:(el&&el.closest?el.closest('.block-header'):null);if(!trigger)return;var body=trigger.nextElementSibling;if(!body||!body.classList||!body.classList.contains('block-body'))return;var isOpen=getComputedStyle(body).display!=='none';body.style.display=isOpen?'none':'block';trigger.setAttribute('aria-expanded',isOpen?'false':'true');var icon=trigger.querySelector('.block-toggle');if(icon){icon.classList.toggle('open',!isOpen);}}
+// The nav bar's height, for what sticks under it (back button, The Y's search box). Hidden behind the login screen it is 0.
+function setNavH(){var n=document.querySelector('.nav-bar');if(n&&n.offsetHeight)document.documentElement.style.setProperty('--nav-h',n.offsetHeight+'px');}
+window.addEventListener('resize',setNavH);
+// Where each page was scrolled to when you left it. A page opens at the top; a back button returns to where you were.
+var _pageY={};
+function goPage(y){window.scrollTo({top:y||0,behavior:'instant'});}
+function leavePage(){var a=document.querySelector('.section.active');if(a)_pageY[a.id]=window.scrollY;}
 function showSection(id,btn){
+  setNavH();leavePage();
   document.querySelectorAll('.section').forEach(function(s){s.classList.remove('active');});
   document.querySelectorAll('.nav-btn').forEach(function(b){b.classList.remove('active');});
   var sec=document.getElementById(id);if(sec)sec.classList.add('active');
   if(btn)btn.classList.add('active');
   if(id==='progress')loadAndRenderProgress();
   if(id==='workouts'){try{renderHipsCard();}catch(e){}try{renderPostureCard();}catch(e){}}
+  goPage(0);
 }
 function showSubSection(id){
+  setNavH();leavePage();
   document.querySelectorAll('.section').forEach(function(s){s.classList.remove('active');});
   if(id===null){var m=document.getElementById('more');if(m)m.classList.add('active');}
   else{var s=document.getElementById(id);if(s)s.classList.add('active');}
   document.querySelectorAll('.nav-btn').forEach(function(b){b.classList.toggle('active',b.textContent.trim()==='More');});
+  goPage(id===null?_pageY.more:0);
 }
 function showDay(id,btn){
   document.querySelectorAll('.day-panel').forEach(function(d){d.classList.remove('active');});
@@ -2477,7 +2516,7 @@ function buildSchedule(){
   for(var w=1;w<=plan.weeks;w++){
     var ph=plan.phases.filter(function(p){return p.weeks.indexOf(w)>=0;})[0];var tr=document.createElement('tr');
     var h='<td style="font-family:\'DM Mono\',monospace;font-size:var(--fs-caption);color:var(--text2);">WK '+w+'</td><td><span class="phase-badge '+ph.cls+'">'+ph.label+'</span></td>';
-    plan.schedule.forEach(function(d){h+='<td style="font-size:var(--fs-caption);">'+d+'</td>';});tr.innerHTML=h;tbody.appendChild(tr);
+    plan.schedule.forEach(function(d,i){h+='<td class="ov-day" data-day="'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][i]+'">'+d+'</td>';});tr.innerHTML=h;tbody.appendChild(tr);
   }
 }
 
@@ -2594,7 +2633,7 @@ function selectAllLogs(){var df=document.getElementById('logDayFilter');var dfv=
 function toggleLogSelect(week,day){var k=week+'|'+day;if(logSelectedKeys[k])delete logSelectedKeys[k];else logSelectedKeys[k]=true;updateDeleteBtn();var card=document.getElementById('logcard-'+week+'-'+day);if(card){card.classList.toggle('log-selected',!!logSelectedKeys[k]);var chk=card.querySelector('.log-select-check');if(chk)chk.textContent=logSelectedKeys[k]?'✓':'';}}
 function updateDeleteBtn(){var btn=document.getElementById('logDeleteBtn');if(!btn)return;var count=Object.keys(logSelectedKeys).length;btn.textContent='Delete ('+count+')';btn.disabled=count===0;}
 function deleteSelectedLogs(){Object.keys(logSelectedKeys).forEach(function(k){var parts=k.split('|');var week=parseInt(parts[0],10);var day=parts[1];allLogKeys().forEach(function(lk){if(lk.indexOf('wlog:w'+week+':'+day+':')===0){try{localStorage.removeItem(lk);}catch(e){}}});if(supaClient&&currentUser){supaClient.from('workout_sets').delete().eq('user_id',currentUser.id).eq('week',week).eq('day',day).then(function(){});}});logSelectedKeys={};updateDeleteBtn();renderLogHistory();renderProgress();buildTrackers();}
-function clearAllLogs(){allLogKeys().forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});if(supaClient&&currentUser){supaClient.from('workout_sets').delete().eq('user_id',currentUser.id).then(function(){});}renderLogHistory();buildTrackers();renderProgress();}
+function clearAllLogs(){clearSessState();allLogKeys().forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});if(supaClient&&currentUser){supaClient.from('workout_sets').delete().eq('user_id',currentUser.id).then(function(){});}renderLogHistory();buildTrackers();renderProgress();}
 function buildLogGroups(wfv,dfv){
   var grouped={};var allowedWeeks=null;
   var pe=planEntryForWeek(getActiveWeek()),pEnd=planEndWeek(pe),aw;
@@ -2685,14 +2724,37 @@ function togglePauseSession(){
   if(session.paused){session.paused=false;session.startTime=Date.now()-((session.pausedAt-session.startTime));btn.innerHTML=ico('player-pause');btn.classList.remove('paused');session.elapsedInterval=setInterval(function(){var secs=Math.floor((Date.now()-session.startTime)/1000);var m=Math.floor(secs/60),s=secs%60;var el=document.getElementById('sessionElapsed');if(el)el.textContent=m+':'+(s<10?'0':'')+s;updateSessionVolume();},1000);}
   else{session.paused=true;session.pausedAt=Date.now();clearInterval(session.elapsedInterval);btn.innerHTML=ico('player-play');btn.classList.add('paused');}
 }
-function startSession(day){
+// ----- Resume a workout -----
+// The open workout's place (exercise, warm-up and cardio ticks, time so far), on this device only: iPhones drop a page
+// kept in the background, and a workout can be finished early. Sets are saved as they are logged, separately.
+// session.live: a workout is open and not on its summary yet.
+function sessSecs(){return Math.max(0,Math.floor(((session.paused?session.pausedAt:Date.now())-session.startTime)/1000));}
+function saveSessState(ended){if(!session.live)return;
+  try{localStorage.setItem('sessionResume',JSON.stringify({week:session.week,day:session.day,idx:session.currentExIdx,wu:session.warmupStates,cd:session.cardioStates,secs:sessSecs(),ts:Date.now(),stop:!!(ended||session.paused)}));}catch(e){}}
+function clearSessState(){try{localStorage.removeItem('sessionResume');}catch(e){}}
+// The saved place for this day in the active week, if it got past the start and is under 12 hours old; else null.
+// Up to 30 minutes away counts as workout time (the app reloaded); longer, or paused or finished, doesn't.
+function resumeFor(day){var st=null;try{st=JSON.parse(lsGet('sessionResume')||'null');}catch(e){}
+  if(!st||typeof st!=='object'||st.day!==day||st.week!==getActiveWeek())return null;
+  var gap=Date.now()-st.ts;if(!(gap>=0&&gap<12*3600000))return null;
+  var wu=st.wu||{};if(!(st.idx>0)&&!Object.keys(wu).some(function(k){return wu[k];}))return null;
+  return {idx:st.idx||0,wu:wu,cd:st.cd||{},secs:(st.secs||0)+(!st.stop&&gap<1800000?Math.floor(gap/1000):0)};}
+// The Start button: asks first if this workout was left partway.
+function beginWorkout(day){var st=resumeFor(day);if(!st){startSession(day);return;}
+  var ex=(exercisesForWeek(getActiveWeek())[day]||[])[st.idx-1],mins=Math.round(st.secs/60);
+  askConfirm('Resume your workout?','You were on '+(st.idx<1?'the warm-up':ex?decodeLabel(ex.label):'the cardio')+(mins?', '+mins+' min in':'')+'. The sets you logged are kept either way.','Start over',function(){startSession(day);},'Resume',function(){startSession(day,st);});}
+function decodeLabel(l){var d=document.createElement('div');d.innerHTML=l;return d.textContent;}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')saveSessState();});
+window.addEventListener('pagehide',function(){saveSessState();});
+function startSession(day,resume){
   try{
     stopPhaseTimer();setSessionTopbar(false);
-    session.day=day;session.week=getActiveWeek();session.exercises=EXERCISES[day]||[];session.currentExIdx=0;session.startTime=Date.now();session.ds=hipDateStr();session.paused=false;session.pausedAt=null;clearInterval(session.restInterval);session.restEnd=0;session.restNext=null;session.restRemaining=0;session.restActive=false;session.warmupStates={};session.cardioStates={};clearInterval(session.cardioInterval);session.cardioInterval=null;
+    session.day=day;session.week=getActiveWeek();session.exercises=EXERCISES[day]||[];session.currentExIdx=0;session.startTime=Date.now();session.ds=hipDateStr();session.paused=false;session.pausedAt=null;clearInterval(session.restInterval);session.restEnd=0;session.restNext=null;session.restRemaining=0;session.restActive=false;session.warmupStates={};session.cardioStates={};clearInterval(session.cardioInterval);session.cardioInterval=null;session.live=true;
+    if(resume){session.warmupStates=resume.wu;session.cardioStates=resume.cd;session.startTime=Date.now()-resume.secs*1000;}
     lockWorkoutSetup(session.week,day);lockWorkoutSwaps(session.week,day);lockWorkoutLength(session.week,day);applyPlanForWeek(getActiveWeek());session.exercises=exercisesForWeek(session.week)[day]||session.exercises;var stl=setupLabelFor(session.week,day);
     var nameEl=document.getElementById('sessionDayName');if(nameEl)nameEl.textContent=(DAY_TITLES[day]||day)+(stl?' · '+stl:'');
     clearInterval(session.elapsedInterval);session.elapsedInterval=setInterval(function(){var secs=Math.floor((Date.now()-session.startTime)/1000);var m=Math.floor(secs/60),s=secs%60;var el=document.getElementById('sessionElapsed');if(el)el.textContent=m+':'+(s<10?'0':'')+s;updateSessionVolume();},1000);
-    noteWorkoutToday(false);paintLengthBtn();buildSessionNav();renderSessionNav(0);var modal=document.getElementById('sessionModal');if(modal)modal.classList.add('open');document.body.style.overflow='hidden';
+    noteWorkoutToday(false);paintLengthBtn();buildSessionNav();renderSessionNav(resume?Math.min(resume.idx,session.exercises.length+1):0);var modal=document.getElementById('sessionModal');if(modal)modal.classList.add('open');document.body.style.overflow='hidden';
     _primeAudio();session.wakeWanted=true;acquireWakeLock();
   }catch(e){console.error('startSession error:',e);}
 }
@@ -2703,16 +2765,21 @@ function buildSessionNav(){
   session.exercises.forEach(function(ex,i){var list=cardExercises(i);if(ssIndexOf(list[0])!==i)return;
     pills+='<button class="session-ex-pill'+(list.every(isExerciseDone)?' done':'')+'" data-nav="'+(i+1)+'" onclick="renderSessionNav('+(i+1)+')">'+list.map(short).join(' + ')+'</button>';});
   if(hasCardio()){var cardioDone=isCardioComplete();pills+='<button class="session-ex-pill'+(cardioDone?' done':'')+'" data-nav="'+(session.exercises.length+1)+'" onclick="renderSessionNav('+(session.exercises.length+1)+')">'+ico('walk')+' Cardio</button>';}
-  nav.innerHTML=pills;paintActivePill();
+  nav.innerHTML=pills;paintActivePill();saveSessState();
 }
-function paintActivePill(){document.querySelectorAll('.session-ex-pill').forEach(function(p){p.classList.toggle('active',+p.getAttribute('data-nav')===session.currentExIdx);});}
+function paintActivePill(){document.querySelectorAll('.session-ex-pill').forEach(function(p){p.classList.toggle('active',+p.getAttribute('data-nav')===session.currentExIdx);});
+  // Keep the current one in view, in the middle where there is room.
+  var n=document.getElementById('sessionExNav'),a=n&&n.querySelector('.active');if(!a)return;
+  var r=a.getBoundingClientRect(),b=n.getBoundingClientRect();n.scrollLeft+=r.left-b.left-(b.width-r.width)/2;}
 function renderSessionNav(navIdx){
   stopHoldTimer();
   // One nav position per exercise; the second half of a superset leads to the pair's card.
   var card=cardExercises(exIdx(navIdx));if(card.length>1)navIdx=ssIndexOf(card[0])+1;
-  session.currentExIdx=navIdx;paintActivePill();
+  var moved=session.currentExIdx!==navIdx;session.currentExIdx=navIdx;paintActivePill();
   if(isCardioIdx(navIdx)&&!hasCardio()){renderSessionNav(session.exercises.length);return;}
   if(isWarmupIdx(navIdx))renderWarmup();else if(isCardioIdx(navIdx))renderCardio();else renderSessionExercise(exIdx(navIdx));
+  if(moved){var sb=document.getElementById('sessionBody');if(sb)sb.scrollTop=0;}
+  saveSessState();
 }
 function isWarmupComplete(){var activities=WARMUP_DATA[session.day]||[];if(!activities.length)return false;for(var i=0;i<activities.length;i++){if(!session.warmupStates[i])return false;}return true;}
 function renderWarmup(){
@@ -4657,9 +4724,10 @@ function setSessionTopbar(done){
 function closeFinishSheet(){var sh=document.getElementById('finishSheet');if(sh)sh.classList.remove('open');}
 function confirmFinish(){closeFinishSheet();endSession();}
 // In-app confirmation sheet (replaces the browser's confirm box). onOk runs only if the person taps the action button.
-var _askOk=null;
-function askConfirm(title,text,okLabel,onOk,keepLabel){
-  _askOk=onOk;
+var _askOk=null,_askKeep=null;
+// onKeep (optional) runs if they tap the other button; tapping outside the sheet does neither.
+function askConfirm(title,text,okLabel,onOk,keepLabel,onKeep){
+  _askOk=onOk;_askKeep=onKeep||null;
   document.getElementById('askTitle').textContent=title;
   document.getElementById('askText').textContent=text||'';
   document.getElementById('askOk').textContent=okLabel||'OK';
@@ -4667,7 +4735,22 @@ function askConfirm(title,text,okLabel,onOk,keepLabel){
   document.getElementById('askSheet').classList.add('open');
   document.getElementById('askCancel').focus();
 }
-function closeAskSheet(){_askOk=null;var sh=document.getElementById('askSheet');if(sh)sh.classList.remove('open');}
+function keepAskSheet(){var fn=_askKeep;closeAskSheet();if(fn)fn();}
+// Swipe a sheet down to close it, the same as tapping outside it: from its top bar any time, or from its content when that
+// is scrolled to the top (not in the Add sheet, where a slip would lose what you typed).
+document.querySelectorAll('.info-modal-overlay').forEach(function(o){
+  var m=o.querySelector('.info-modal'),d=null;
+  o.addEventListener('touchstart',function(e){d=null;var t=e.target;if(e.touches.length!==1||!m.contains(t)||t.closest('input,select,textarea,.info-modal-close'))return;
+    if(!t.closest('.info-modal-head')&&(m.scrollTop>0||o.id==='yAddSheet'))return;
+    d={x:e.touches[0].clientX,y:e.touches[0].clientY,at:Date.now(),dy:0};},{passive:true});
+  o.addEventListener('touchmove',function(e){if(!d)return;var dy=e.touches[0].clientY-d.y,dx=e.touches[0].clientX-d.x;
+    if(!d.dy&&(dy<=0||Math.abs(dx)>dy)){d=null;return;}
+    if(e.cancelable)e.preventDefault();d.dy=Math.max(1,dy);m.style.transition='none';m.style.transform='translateY('+Math.max(0,dy)+'px)';},{passive:false});
+  var end=function(e){if(!d)return;var dy=d.dy,fast=dy>40&&dy/(Date.now()-d.at)>0.5;d=null;m.style.transition='';m.style.transform='';
+    if(e.type==='touchend'&&(dy>100||fast))o.click();};
+  o.addEventListener('touchend',end);o.addEventListener('touchcancel',end);
+});
+function closeAskSheet(){_askOk=null;_askKeep=null;var sh=document.getElementById('askSheet');if(sh)sh.classList.remove('open');}
 function runAskSheet(){var fn=_askOk;closeAskSheet();if(fn)fn();}
 // PRs set in the session being finished, one per lift. A heavier weight than ever before wins;
 // otherwise more reps at a weight lifted before: "55 × 14 (was 55 × 12)".
@@ -4686,6 +4769,7 @@ function sessionPRs(){
   return out;
 }
 function endSession(){
+  if(setsLeft())saveSessState(true);else clearSessState();session.live=false;
   stopPhaseTimer();clearInterval(session.elapsedInterval);clearInterval(session.restInterval);clearInterval(session.cardioInterval);session.restEnd=0;releaseWakeLock();
   var secs=Math.floor((Date.now()-session.startTime)/1000);var mins=Math.round(secs/60)||1;saveDuration(session.week,session.day,mins);
   var totalVol=0,setsDone=0,newPRs=[];
@@ -4785,6 +4869,7 @@ function editSummaryDuration(week,day){var valEl=document.getElementById('summar
 function saveSummaryDuration(week,day){var inp=document.getElementById('durEditInp');if(!inp)return;var val=parseInt(inp.value,10)||1;saveDuration(week,day,val);var valEl=document.getElementById('summaryDurVal');if(valEl)valEl.textContent=val;}
 function closeSession(){
   if(document.querySelector('#sessionBody .session-summary'))noteWorkoutToday(true);
+  saveSessState();session.live=false;
   stopPhaseTimer();
   clearInterval(session.elapsedInterval);clearInterval(session.restInterval);clearInterval(session.cardioInterval);session.restEnd=0;releaseWakeLock();session.paused=false;
   var pb=document.getElementById('sessionPauseBtn');if(pb){pb.innerHTML=ico('player-pause');pb.classList.remove('paused');}
@@ -4922,7 +5007,7 @@ function loadSavedTheme(){
   try{var themeId=localStorage.getItem('appTheme')||'default';if(themeId==='custom'){var custom={};try{custom=JSON.parse(localStorage.getItem('appThemeCustom')||'{}');}catch(e){}if(custom.accent)applyCustomColor('accent',custom.accent);if(custom.bg)applyCustomColor('bg',custom.bg);if(custom.surface)applyCustomColor('surface',custom.surface);var ap=document.getElementById('customAccent');if(ap&&custom.accent)ap.value=custom.accent;var bp=document.getElementById('customBg');if(bp&&custom.bg)bp.value=custom.bg;var sp=document.getElementById('customSurface');if(sp&&custom.surface)sp.value=custom.surface;}else{applyTheme(themeId);}}catch(e){}
 }
 var _origShowSubSection=showSubSection;
-showSubSection=function(id){_origShowSubSection(id);if(id==='plans')renderPlansScreen();if(id==='themes')buildThemePresets();if(id==='thy'){document.getElementById('ySearch').value='';renderYScreen(_yGroup);document.getElementById('ySearchWrap').style.top=document.querySelector('.nav-bar').offsetHeight+'px';}if(id==='syncdata'){updateSyncUserEmail();setSyncStatus('cloud','Ready to sync','Tap below to push all your data to the cloud.');}};
+showSubSection=function(id){_origShowSubSection(id);if(id==='plans')renderPlansScreen();if(id==='themes')buildThemePresets();if(id==='thy'){document.getElementById('ySearch').value='';renderYScreen(_yGroup);}if(id==='syncdata'){updateSyncUserEmail();setSyncStatus('cloud','Ready to sync','Tap below to push all your data to the cloud.');}};
 
 
 // ═══════════════════════════════════════════════════════
