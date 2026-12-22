@@ -1,6 +1,6 @@
 # Shorter Workouts & One-Card Supersets — Design
 
-Status: draft for Evan's approval · Plan: Full Body 3x / Week (`full-body` in `index.html`) · Plan content: `docs/full-body-plan.md` · Earlier decisions: `docs/PROJECT_NOTES.md`
+Status: approved by Evan, Dec 22 2026 · Plan: Full Body 3x / Week (`full-body` in `index.html`) · Plan content: `docs/full-body-plan.md` · Earlier decisions: `docs/PROJECT_NOTES.md`
 
 ## Why
 
@@ -177,7 +177,7 @@ New tests from t63 in `tests/swaps-timers.js`:
 
 Plus both full suites and the `forge-status` tests. Existing superset tests that expect two cards are updated in the same work.
 
-## Calls made while writing this (not yet discussed with Evan)
+## Calls made while writing this (approved with the design)
 
 1. Weeks 1–3 offer Full and Medium only.
 2. Changing the length mid-workout clears that workout's skips.
