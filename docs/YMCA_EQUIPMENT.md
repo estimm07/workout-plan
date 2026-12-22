@@ -66,7 +66,7 @@ Plate-loaded. Evan's confirmed list (Dec 22 2026): the six below, not the whole 
 
 | Machine | Photo | In short |
 |---|---|---|
-| Hip Thrust Elite | Photos 1, 2 | Hip thrust and glute bridge; bench height adjusts. |
+| Hip Thrust Elite | Photos 1, 2 | Hip thrust and glute bridge; bench height adjusts. The Y has two. |
 | Dual 45 Hip Extension Pro | Photo 4 (background) | Loaded 45° hip / back extension, legs straight or knees bent. |
 | Pendulum Kick Back | Photo 3 | Kneeling kickback on a swinging lever. |
 | Deadlift Elite | Photo 4 | Deadlift and RDL with low handles; Bulgarian split squat. |
