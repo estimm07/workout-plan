@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** built. `forge-status` still has to be redeployed by Evan (see *After merging*).
+**Status:** built. PR #69.
 
 **Goal:** A normal Full Body workout fits in about 45–50 minutes, supersets are logged on one card, and lifting days cover Daily Hips and Daily Posture.
 
@@ -62,11 +62,10 @@
 
 - [x] `full-body-plan.md`, `PROJECT_NOTES.md`, this file
 
-## After merging (Evan)
+## Widget function
 
-Redeploy the widget's function so a day covered by the workout stays done when a posture move is ticked on the widget:
-Supabase dashboard → Edge Functions → `forge-status` → Code → replace everything with
-`supabase/functions/forge-status/index.ts` from `main` → Deploy. Keep Verify JWT off.
+`forge-status` was redeployed on 2026-12-22 (version 4, Verify JWT off) through the Supabase connector, so a day
+covered by the workout stays done when a posture move is ticked on the widget.
 
 ## Deferred
 
