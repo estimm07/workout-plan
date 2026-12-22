@@ -2,7 +2,7 @@
 
 **Status: draft, not ready to build.** This captures the idea and the discussion so far (Dec 2026, while planning `FORGE_RECOVERY.md`). Before building, finish the open questions below, then turn this into a handoff doc in the usual format (one item per PR, tick boxes), like `FORGE_RECOVERY.md`.
 
-**Next step:** the LeClaire YMCA inventory is in `docs/YMCA_EQUIPMENT.md`. It isn't complete yet (the Y hasn't published a machine-by-machine list); its *To confirm on a visit* list says what to check. Then settle the open questions.
+**Next step:** settle the open questions below. The equipment side is done (Dec 2026): the LeClaire YMCA inventory is `docs/YMCA_EQUIPMENT.md` (a few small items left on its *To confirm on a visit* list), and `docs/EQUIPMENT_CATALOG.md` lists every exercise each piece of equipment supports, with its muscles, FORGE `MUSCLE_MAP` group, movement tag and back notes. That catalog is the seed for the built-in catalog (option A below).
 
 ## The idea (in Evan's words, summarized)
 
