@@ -4,7 +4,17 @@ Read `docs/PROJECT_NOTES.md` first: project state, ground rules, test commands a
 
 ## Exercise videos
 
-Exercises don't come with built-in videos; each has a "+ Add video" slot. Videos are added only for exercises Evan actually uses, not for the whole equipment catalog (`docs/EQUIPMENT_CATALOG.md`).
+Most exercises have no built-in video, just a "+ Add video" slot. Videos are added only for exercises Evan actually uses, not for the whole equipment catalog (`docs/EQUIPMENT_CATALOG.md`). Approved videos go in `DEFAULT_VIDEOS` in `index.html`, keyed by the exercise's label.
 
 - **When Evan is creating or changing a workout plan** and it includes an exercise that has no video yet, ask him whether he wants you to find one. Ask once, for all such exercises together, listing them.
 - If he says yes, find a candidate per exercise: the equipment maker's own channel first (Glute Builder, Precor, EGYM), then trusted coaches. Check each against the plan's back rules (`docs/full-body-plan.md`, *Lower-back care*, and the back notes in the catalog), e.g. no arching past straight on back extensions. Give him the links to approve or swap before anything is added.
+
+## Documenting changes
+
+Every change to FORGE that Evan would notice (a feature, a plan change, new equipment, a new rule) is written down in the repo as part of the same work, not afterwards. Before calling it done:
+
+- **Plan first.** Anything bigger than a small fix gets a handoff doc in `docs/` (`FORGE_<TOPIC>.md`, the same layout as `FORGE_GYM_AT_THE_Y.md`): goal, why, decisions made with Evan, tasks with checkboxes. Tick the boxes and set **Status: built** when it ships. A design that needed brainstorming also gets a spec in `docs/superpowers/specs/`.
+- **`docs/PROJECT_NOTES.md`:** add the PR number to the history line at the top, a status line, the decisions that aren't obvious from the code, new known gaps, and the current test count and range.
+- **The docs the change touches:** for example `full-body-plan.md` for the workout plan, `YMCA_EQUIPMENT.md` / `EQUIPMENT_CATALOG.md` for equipment, the *Lower-back care* rules for anything that affects Evan's back.
+- **The PR description:** what changed for Evan, the test results, and a *Deferred items* list for anything left open.
+- **Before the session ends:** check the docs on `main` match what shipped. If a docs fix is left only on the session branch, merge it through a small PR (with Evan's go-ahead) rather than leaving it behind.
