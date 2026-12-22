@@ -924,7 +924,7 @@ const tests = {
     const css = src.slice(src.indexOf('<style>'), src.indexOf('</style>'));
     ok(!/border-radius:\s*(1|2|4|16|20)px/.test(css + src), 'no stray 1, 2, 4, 16 or 20 px radii');
     const radii = [...new Set((css.match(/border-radius:\s*[^;}]+/g) || []).map(x => x.replace(/border-radius:\s*/, '')))].sort().join(' | ');
-    ok(/^(50%|999px|var\(--r-(sm|md|lg|xl)\)( var\(--r-xl\) 0 0)?)( \| |$)/.test(radii) && !/\d+px(?!\))/.test(radii.replace(/999px/g, '')), 'radii are tokens, pills or circles ' + radii);
+    ok(/^(0 \| )?(50%|999px|var\(--r-(sm|md|lg|xl)\)( var\(--r-xl\) 0 0)?)( \| |$)/.test(radii) && !/\d+px(?!\))/.test(radii.replace(/999px/g, '')), 'radii are tokens, pills, circles or square (0, full-width bars) ' + radii);
     const t3 = (css.match(/[^{}]+\{[^{}]*[^-]color:var\(--text3\)[^{}]*\}/g) || []).filter(r => !/disabled|\.disabled/.test(r));
     ok(t3.length === 0, '--text3 is not used for readable text ' + t3.join('|').slice(0, 120));
     ok(/env\(safe-area-inset-bottom\)/.test(css), 'sheets pad for the iPhone safe area');
@@ -2848,8 +2848,8 @@ const tests = {
     ok(await box.inputValue() === '' && r.ids.length > 0, 'opening the page again starts with no search');
     // The box stays under the nav bar while scrolling, and a new search starts at the top of the results.
     await page.evaluate(() => { renderYScreen(''); window.scrollTo({ top: 6000, behavior: 'instant' }); });
-    let pos = await page.evaluate(() => ({ b: document.getElementById('ySearchWrap').getBoundingClientRect().top, n: document.querySelector('.nav-bar').getBoundingClientRect().bottom, fs: parseFloat(getComputedStyle(document.getElementById('ySearch')).fontSize), h: document.getElementById('ySearch').offsetHeight }));
-    ok(Math.abs(pos.b - pos.n) <= 2, 'the box stays put under the nav bar ' + pos.b + ' ' + pos.n);
+    let pos = await page.evaluate(() => ({ b: document.getElementById('ySearchWrap').getBoundingClientRect().top, n: document.querySelector('#thy .section-back-btn').getBoundingClientRect().bottom, fs: parseFloat(getComputedStyle(document.getElementById('ySearch')).fontSize), h: document.getElementById('ySearch').offsetHeight }));
+    ok(Math.abs(pos.b - pos.n) <= 2, 'the box stays put under the back button ' + pos.b + ' ' + pos.n);
     ok(pos.fs >= 16 && pos.h >= 44, '16px or larger text (no iPhone zoom) and a 44px target ' + pos.fs + ' ' + pos.h);
     await box.fill('squat');
     pos = await page.evaluate(() => ({ c: document.querySelector('#yScreen .y-count').getBoundingClientRect().top, w: document.getElementById('ySearchWrap').getBoundingClientRect().bottom, vh: innerHeight }));
@@ -2990,6 +2990,25 @@ const tests = {
     await away(120000);
     r = await page.evaluate(() => [document.querySelector('#x-rest .rest-timer-display').textContent, document.querySelector('#x-rm .rm-timer-display').textContent]);
     ok(r[0] === 'GO!' && r[1] === '✓ Done', 'both finish ' + r);
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
+  async t62(b) {
+    console.log('t62 the back button stays in reach on every page that has one');
+    const { page, ctx, errs } = await fresh(b);
+    await page.setViewportSize({ width: 390, height: 500 });
+    const ids = await page.evaluate(() => [].map.call(document.querySelectorAll('.section-back-btn'), x => x.closest('.section').id));
+    ok(ids.length === 12 && ids.indexOf('hips') >= 0 && ids.indexOf('posture') >= 0, 'pages with a back button: ' + ids);
+    for (const id of ids) {
+      await page.evaluate(id => { if (id === 'hips') openHips(); else if (id === 'posture') openPosture(); else showSubSection(id); window.scrollTo({ top: 0, behavior: 'instant' }); window.scrollTo({ top: 1e6, behavior: 'instant' }); }, id);
+      const r = await page.evaluate(id => { var x = document.querySelector('#' + id + ' .section-back-btn'), q = x.getBoundingClientRect(), n = document.querySelector('.nav-bar').getBoundingClientRect();
+        var at = function (px) { return document.elementFromPoint(px, q.top + q.height / 2) === x; };
+        return { y: scrollY, gap: Math.round(q.top - n.bottom), h: q.height, l: q.left, r: q.right, hit: at(20) && at(370), bg: getComputedStyle(x).backgroundColor, wide: document.documentElement.scrollWidth }; }, id);
+      ok(r.y > 0 && Math.abs(r.gap) <= 1 && r.h >= 44 && r.hit, id + ': at the bottom of the page the button is right under the nav bar and on top ' + JSON.stringify(r));
+      ok(r.l <= 0 && r.r >= 390 && r.wide <= 390 && !/, 0\)$|transparent/.test(r.bg), id + ': a solid full-width bar, no sideways scroll');
+      await page.click('#' + id + ' .section-back-btn');
+      ok(await page.evaluate(() => document.querySelector('.section.active').id) === (id === 'hips' || id === 'posture' ? 'workouts' : 'more'), id + ': tapping it there goes back');
+    }
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   }
