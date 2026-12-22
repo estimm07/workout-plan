@@ -2079,7 +2079,7 @@ const tests = {
     ok(r.egym >= 21 && r.egymIds && r.egymElsewhere === 0, 'EGYM entries all have egym- ids (' + r.egym + ')');
     ok(/Walking Lunge/.test(r.walking || '') && r.forward.length === 1 && r.forward[0] !== 'walking-lunge', 'walking-lunge is the walking lunge, the forward lunge has its own id ' + r.walking + ' / ' + r.forward);
     ok(r.slots === 25 && r.badSlots.length === 0, 'every Full Body slot has movement tags (' + r.slots + ') ' + r.badSlots.join());
-    ok(['Glute Press', 'Kneeling Glute Isolation', 'Barbell Hip Thrust'].every(function (n) { return r.hip.some(function (x) { return x.indexOf(n) >= 0; }); }) && r.hipMoves, 'hip-thrust slot matches the Y hip-thrust exercises (' + r.hip.length + ')');
+    ok(['Banded Hip Thrust', 'Hip Thrust Elite Glute Bridge', 'Barbell Hip Thrust'].every(function (n) { return r.hip.some(function (x) { return x.indexOf(n) >= 0; }); }) && r.hipMoves, 'hip-thrust slot matches the Y hip-thrust exercises (' + r.hip.length + ')');
     ok(r.ordered && r.coreMoves, 'slot matches come in area order, then catalog order');
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
@@ -2093,7 +2093,7 @@ const tests = {
       notBw: BW_EXERCISES.has('egym-chest-press'), timed: ['pallof-hold', 'dead-hang', 'trx-side-plank'].every(function (id) { return TIMED_EXERCISES.has(id); }), notTimed: TIMED_EXERCISES.has('cable-dead-bug') || TIMED_EXERCISES.has('farmer-carry'),
       legCurl: (catalogEntry('leg-curl') || {}).name, seated: (catalogEntry('precor-seated-leg-curl') || {}).name,
       d1: PLANS['full-body'].session.exercises.d1.map(function (e) { return e.id; }),
-      pres: PLANS['full-body'].session.prescriptions['gb-glute-press'], slotPres: PLANS['full-body'].session.prescriptions['hip-thrust'], corePres: PLANS['full-body'].session.prescriptions['cable-dead-bug'],
+      pres: PLANS['full-body'].session.prescriptions['gb-banded-hip-thrust'], slotPres: PLANS['full-body'].session.prescriptions['hip-thrust'], corePres: PLANS['full-body'].session.prescriptions['cable-dead-bug'],
       label: PLANS['full-body'].session.exercises.d1.filter(function (e) { return e.id === 'machine-hip-thrust'; })[0].label
     }));
     ok(r.mm === 'Chest' && r.cues === 1, 'catalog entries are in MUSCLE_MAP and EX_INFO');
@@ -2101,7 +2101,7 @@ const tests = {
     ok(r.trx && r.trxCat && !r.notBw, 'weightless catalog entries are in BW_EXERCISES, weighted ones are not');
     ok(r.timed && !r.notTimed, 'catalog holds timed in seconds are in TIMED_EXERCISES, rep and distance entries are not');
     ok(r.legCurl === 'Prone Leg Curl' && r.seated === 'Seated Leg Curl', 'leg-curl is the lying (prone) curl its history means; the seated curl has its own id');
-    ok(['gb-glute-press', 'gb-kneeling-glute-isolation', 'barbell-hip-thrust'].every(function (id) { return r.d1.indexOf(id) >= 0; }), 'the hip-thrust slot\'s catalog ids are in session.exercises (history can see them)');
+    ok(['gb-banded-hip-thrust', 'gb-machine-glute-bridge', 'barbell-hip-thrust'].every(function (id) { return r.d1.indexOf(id) >= 0; }), 'the hip-thrust slot\'s catalog ids are in session.exercises (history can see them)');
     ok(r.pres && r.pres === r.slotPres, 'catalog entry takes the slot prescription ' + r.pres);
     ok(/^2 × /.test(r.corePres || ''), 'core catalog entry takes its own targets ' + r.corePres);
     ok(r.label === 'Hip Thrust Elite', 'a reused id keeps the plan\'s label in history (now the Y\'s name) ' + r.label);
@@ -2164,13 +2164,13 @@ const tests = {
       out.altIds = slot.alts.map(function (a) { return a.ex; });
       out.home = more('home').length; out.kb = more('kb').length;
       out.hidden = JSON.stringify(yHiddenSet()); localStorage.setItem('yHidden', 'not json'); out.badHidden = JSON.stringify(yHiddenSet());
-      localStorage.setItem('yHidden', JSON.stringify(['gb-glute-press'])); out.hiddenSet = yHiddenSet()['gb-glute-press'];
-      localStorage.setItem(setupKey(1, 'd1'), 'gym'); _exCache = {}; out.hiddenGone = yMoreFor(slot, 1, 'd1').every(function (c) { return c.ex !== 'gb-glute-press'; });
+      localStorage.setItem('yHidden', JSON.stringify(['gb-banded-hip-thrust'])); out.hiddenSet = yHiddenSet()['gb-banded-hip-thrust'];
+      localStorage.setItem(setupKey(1, 'd1'), 'gym'); _exCache = {}; out.hiddenGone = yMoreFor(slot, 1, 'd1').every(function (c) { return c.ex !== 'gb-banded-hip-thrust'; });
       localStorage.removeItem('yHidden');
       out.desc = SETUPS.gym.desc;
       return out;
     });
-    ok(['Glute Press', 'Barbell Hip Thrust'].every(n => r.names.some(x => x.indexOf(n) >= 0)), 'gym: More lists the Y\'s hip-thrust exercises (' + r.names.length + ')');
+    ok(['Banded Hip Thrust', 'Barbell Hip Thrust'].every(n => r.names.some(x => x.indexOf(n) >= 0)), 'gym: More lists the Y\'s hip-thrust exercises (' + r.names.length + ')');
     ok(r.ids.indexOf('machine-hip-thrust') < 0 && r.altIds.every(id => r.ids.indexOf(id) < 0), 'gym: the slot\'s own alternatives (Hip Thrust Elite) are not repeated under More');
     ok(r.home === 0 && r.kb === 0, 'home and home + KB: nothing more');
     ok(r.hidden === '{}' && r.badHidden === '{}' && r.hiddenSet === 1 && r.hiddenGone, 'yHiddenSet reads yHidden (invalid JSON = empty) and hidden ids leave More');
@@ -2207,34 +2207,34 @@ const tests = {
     const before = await page.evaluate(() => ({ idx: session.currentExIdx, slot: session.exercises.findIndex(function (e) { return e.slot === 'hip-thrust'; }) }));
     await page.click('.session-ex-card .swap-btn');
     await page.click('#swapList .swap-more-btn');
-    await page.click('.swap-more-list .swap-opt[data-ex="gb-glute-press"]');
-    let r = await page.evaluate(() => ({ idx: session.currentExIdx, at: session.exercises.findIndex(function (e) { return e.id === 'gb-glute-press'; }), rest: session.restActive && session.restRemaining > 0,
-      name: document.querySelector('.session-ex-name').textContent, open: document.getElementById('sessionModal').classList.contains('open'), sets: (session.exercises.filter(function (e) { return e.id === 'gb-glute-press'; })[0] || {}).targets }));
-    ok(r.at === before.slot && r.idx === before.idx, 'the Glute Press takes the hip-thrust position, current exercise unchanged (' + r.at + ', ' + r.idx + ')');
-    ok(r.rest && r.open && /Glute Press/.test(r.name), 'rest timer and session carry on, the card shows it ' + r.name);
-    await page.evaluate(() => { saveSet(session.week, 'd1', 'gb-glute-press', 0, '90', true, '12', ''); });
+    await page.click('.swap-more-list .swap-opt[data-ex="gb-banded-hip-thrust"]');
+    let r = await page.evaluate(() => ({ idx: session.currentExIdx, at: session.exercises.findIndex(function (e) { return e.id === 'gb-banded-hip-thrust'; }), rest: session.restActive && session.restRemaining > 0,
+      name: document.querySelector('.session-ex-name').textContent, open: document.getElementById('sessionModal').classList.contains('open'), sets: (session.exercises.filter(function (e) { return e.id === 'gb-banded-hip-thrust'; })[0] || {}).targets }));
+    ok(r.at === before.slot && r.idx === before.idx, 'the Banded Hip Thrust takes the hip-thrust position, current exercise unchanged (' + r.at + ', ' + r.idx + ')');
+    ok(r.rest && r.open && /Banded Hip Thrust/.test(r.name), 'rest timer and session carry on, the card shows it ' + r.name);
+    await page.evaluate(() => { saveSet(session.week, 'd1', 'gb-banded-hip-thrust', 0, '90', true, '12', ''); });
     r = await page.evaluate(() => ({ rec: localStorage.getItem(wswapKey(1, 'd1', 'hip-thrust')), used: yUsedFor(findSlot(1, 'd1', 'hip-thrust'), 'd1').map(function (c) { return c.ex; }) }));
-    ok(r.rec === 'gym|gb-glute-press', 'the workout records the catalog swap ' + r.rec);
-    ok(r.used.join() === 'gb-glute-press', 'yUsedFor finds the logged catalog swap ' + r.used.join());
+    ok(r.rec === 'gym|gb-banded-hip-thrust', 'the workout records the catalog swap ' + r.rec);
+    ok(r.used.join() === 'gb-banded-hip-thrust', 'yUsedFor finds the logged catalog swap ' + r.used.join());
     await page.click('.session-ex-card .swap-btn');
-    r = await page.evaluate(() => ({ top: !!document.querySelector('#swapList > .swap-opt.current[data-ex="gb-glute-press"]'), more: !!document.querySelector('.swap-more-list .swap-opt[data-ex="gb-glute-press"]') }));
-    ok(r.top && !r.more, 'reopened: the Glute Press is in the top list (current), not under More');
+    r = await page.evaluate(() => ({ top: !!document.querySelector('#swapList > .swap-opt.current[data-ex="gb-banded-hip-thrust"]'), more: !!document.querySelector('.swap-more-list .swap-opt[data-ex="gb-banded-hip-thrust"]') }));
+    ok(r.top && !r.more, 'reopened: the Banded Hip Thrust is in the top list (current), not under More');
     await page.evaluate(() => { closeSwapSheet(); closeSession(); });
     // Week 2: back to the original. Week 1 keeps what was done; the used catalog swap stays in the top list.
     await page.evaluate(() => { activeWeek = 2; localStorage.setItem(setupKey(2, 'd1'), 'gym'); _exCache = {}; applyPlanForWeek(2); openSwapSheet('d1', 'hip-thrust', 'plan'); });
-    ok(await page.evaluate(() => !!document.querySelector('#swapList > .swap-opt.current[data-ex="gb-glute-press"]')), 'week 2 follows the standing catalog swap');
+    ok(await page.evaluate(() => !!document.querySelector('#swapList > .swap-opt.current[data-ex="gb-banded-hip-thrust"]')), 'week 2 follows the standing catalog swap');
     await page.click('#swapList > .swap-opt[data-ex=""]');
     r = await page.evaluate(() => { openSwapSheet('d1', 'hip-thrust', 'plan'); var o = { w1: exercisesForWeek(1).d1.map(function (e) { return e.id; }), w2: exercisesForWeek(2).d1.map(function (e) { return e.id; }),
-      top: !!document.querySelector('#swapList > .swap-opt[data-ex="gb-glute-press"]:not(.current)'), more: !!document.querySelector('.swap-more-list .swap-opt[data-ex="gb-glute-press"]') }; closeSwapSheet(); return o; });
-    ok(r.w1.indexOf('gb-glute-press') >= 0 && r.w2.indexOf('hip-thrust') >= 0 && r.w2.indexOf('gb-glute-press') < 0, 'back to the original: week 1 still shows the Glute Press, week 2 the hip thrust');
+      top: !!document.querySelector('#swapList > .swap-opt[data-ex="gb-banded-hip-thrust"]:not(.current)'), more: !!document.querySelector('.swap-more-list .swap-opt[data-ex="gb-banded-hip-thrust"]') }; closeSwapSheet(); return o; });
+    ok(r.w1.indexOf('gb-banded-hip-thrust') >= 0 && r.w2.indexOf('hip-thrust') >= 0 && r.w2.indexOf('gb-banded-hip-thrust') < 0, 'back to the original: week 1 still shows the Banded Hip Thrust, week 2 the hip thrust');
     ok(r.top && !r.more, 'a catalog exercise logged in this slot stays in the top list');
     // Setup switch with a catalog swap standing (Review Focus 2).
-    await page.evaluate(() => { setSlotSwap(2, 'd1', 'hip-thrust', 'gb-glute-press'); setWorkoutSetup('d1', 'home'); });
+    await page.evaluate(() => { setSlotSwap(2, 'd1', 'hip-thrust', 'gb-banded-hip-thrust'); setWorkoutSetup('d1', 'home'); });
     r = await page.evaluate(() => ({ ex: exercisesForWeek(2).d1.map(function (e) { return e.id; }), plan: !!document.getElementById('trk-d1-hip-thrust') }));
-    ok(r.ex.indexOf('hip-thrust') >= 0 && r.ex.indexOf('gb-glute-press') < 0 && r.plan, 'week 2 switched to Home: the slot shows the Home version');
+    ok(r.ex.indexOf('hip-thrust') >= 0 && r.ex.indexOf('gb-banded-hip-thrust') < 0 && r.plan, 'week 2 switched to Home: the slot shows the Home version');
     await page.evaluate(() => setWorkoutSetup('d1', 'gym'));
-    r = await page.evaluate(() => ({ ex: exercisesForWeek(2).d1.map(function (e) { return e.id; }), plan: !!document.getElementById('trk-d1-gb-glute-press') }));
-    ok(r.ex.indexOf('gb-glute-press') >= 0 && r.plan, 'back to Gym: the Glute Press swap is back');
+    r = await page.evaluate(() => ({ ex: exercisesForWeek(2).d1.map(function (e) { return e.id; }), plan: !!document.getElementById('trk-d1-gb-banded-hip-thrust') }));
+    ok(r.ex.indexOf('gb-banded-hip-thrust') >= 0 && r.plan, 'back to Gym: the Banded Hip Thrust swap is back');
     // A catalog id first listed on d1 (cable-dead-bug, d1 core slots), logged on d3: lookups find it there.
     r = await page.evaluate(() => {
       localStorage.setItem(setupKey(1, 'd3'), 'gym'); localStorage.setItem(setupKey(2, 'd3'), 'gym'); _exCache = {};
@@ -2301,7 +2301,7 @@ const tests = {
       var out = { old: sheet() };
       setVideo('Hip Thrust Elite', 'https://youtu.be/new456'); out.saved = sheet(); out.keys = Object.keys(loadVideos()).sort().join();
       removeVideo('Hip Thrust Elite'); out.removed = sheet();
-      out.other = getVideo('Glute Press'); return out;
+      out.other = getVideo('Banded Hip Thrust'); return out;
     });
     ok(r.old.watch === 'https://youtu.be/abc123' && r.old.edit && !r.old.add, 'renamed exercise shows the video saved under its old name (Watch + Edit, no "+ Add") ' + JSON.stringify(r.old));
     ok(r.saved.watch === 'https://youtu.be/new456' && r.keys === 'Hip Thrust Elite,Hip Thrust Machine', 'a video saved later goes under the new name');
@@ -2315,39 +2315,39 @@ const tests = {
     await cloudStub(page);
     let r = await page.evaluate(() => {
       var slot = findSlot(1, 'd1', 'hip-thrust'), out = {};
-      var more = function () { return yMoreFor(slot, 1, 'd1').some(function (c) { return c.ex === 'gb-glute-press'; }); };
-      var sheet = function () { openSwapSheet('d1', 'hip-thrust', 'plan'); var o = { more: !!document.querySelector('.swap-more-list .swap-opt[data-ex="gb-glute-press"]'), top: !!document.querySelector('#swapList > .swap-opt[data-ex="gb-glute-press"]'), cur: !!document.querySelector('#swapList > .swap-opt.current[data-ex="gb-glute-press"]') }; closeSwapSheet(); return o; };
+      var more = function () { return yMoreFor(slot, 1, 'd1').some(function (c) { return c.ex === 'gb-banded-hip-thrust'; }); };
+      var sheet = function () { openSwapSheet('d1', 'hip-thrust', 'plan'); var o = { more: !!document.querySelector('.swap-more-list .swap-opt[data-ex="gb-banded-hip-thrust"]'), top: !!document.querySelector('#swapList > .swap-opt[data-ex="gb-banded-hip-thrust"]'), cur: !!document.querySelector('#swapList > .swap-opt.current[data-ex="gb-banded-hip-thrust"]') }; closeSwapSheet(); return o; };
       _exCache = {}; out.before = more(); out.sheetBefore = sheet();
-      setYHidden('gb-glute-press', true);
+      setYHidden('gb-banded-hip-thrust', true);
       out.after = more(); out.sheetAfter = sheet();
       out.stored = localStorage.getItem('yHidden');
       out.cloud = window._upserts.filter(function (x) { return x.key === 'yHidden'; }).map(function (x) { return x.value; }).pop();
       showSubSection('thy');
-      var row = document.querySelector('#thy .y-ex[data-ex="gb-glute-press"]'), sw = row && row.querySelector('input[type="checkbox"]');
+      var row = document.querySelector('#thy .y-ex[data-ex="gb-banded-hip-thrust"]'), sw = row && row.querySelector('input[type="checkbox"]');
       out.row = !!row; out.on = !!(sw && sw.checked); out.switchLabel = row ? row.textContent : '';
-      setYHidden('gb-glute-press', false);
+      setYHidden('gb-banded-hip-thrust', false);
       out.back = more(); out.storedBack = localStorage.getItem('yHidden');
       return out;
     });
-    ok(r.before && r.sheetBefore.more, 'the Glute Press is under More at the Y for d1 hip-thrust');
+    ok(r.before && r.sheetBefore.more, 'the Banded Hip Thrust is under More at the Y for d1 hip-thrust');
     ok(!r.after && !r.sheetAfter.more && !r.sheetAfter.top, 'hidden: gone from yMoreFor and the rendered sheet');
-    ok(r.stored === '["gb-glute-press"]' && r.cloud === r.stored, 'yHidden stored as a JSON array and upserted to the cloud ' + r.stored + ' ' + r.cloud);
+    ok(r.stored === '["gb-banded-hip-thrust"]' && r.cloud === r.stored, 'yHidden stored as a JSON array and upserted to the cloud ' + r.stored + ' ' + r.cloud);
     ok(r.row && r.on && /Hide from swaps/.test(r.switchLabel), 'still listed on the Y screen, with its Hide-from-swaps switch on');
     ok(r.back && r.storedBack === '[]', 'setYHidden(false) brings it back ' + r.storedBack);
     // The switch on the screen does the same.
-    await page.click('#thy .y-ex[data-ex="gb-single-leg-glute-press"] input[type="checkbox"]');
-    r = await page.evaluate(() => ({ h: yHiddenSet()['gb-single-leg-glute-press'], more: yMoreFor(findSlot(1, 'd1', 'hip-thrust'), 1, 'd1').some(function (c) { return c.ex === 'gb-single-leg-glute-press'; }) }));
+    await page.click('#thy .y-ex[data-ex="gb-single-leg-hip-thrust"] input[type="checkbox"]');
+    r = await page.evaluate(() => ({ h: yHiddenSet()['gb-single-leg-hip-thrust'], more: yMoreFor(findSlot(1, 'd1', 'hip-thrust'), 1, 'd1').some(function (c) { return c.ex === 'gb-single-leg-hip-thrust'; }) }));
     ok(r.h === 1 && !r.more, 'tapping the switch on the Y screen hides it from swaps');
-    await page.click('#thy .y-ex[data-ex="gb-single-leg-glute-press"] input[type="checkbox"]');
-    ok(await page.evaluate(() => !yHiddenSet()['gb-single-leg-glute-press']), 'tapping it again shows it in swaps again');
+    await page.click('#thy .y-ex[data-ex="gb-single-leg-hip-thrust"] input[type="checkbox"]');
+    ok(await page.evaluate(() => !yHiddenSet()['gb-single-leg-hip-thrust']), 'tapping it again shows it in swaps again');
     // Review Focus 1: hiding the current swap leaves the swap in place and in the top list.
     r = await page.evaluate(() => {
-      setSlotSwap(1, 'd1', 'hip-thrust', 'gb-glute-press'); applyPlanForWeek(1); setYHidden('gb-glute-press', true);
+      setSlotSwap(1, 'd1', 'hip-thrust', 'gb-banded-hip-thrust'); applyPlanForWeek(1); setYHidden('gb-banded-hip-thrust', true);
       openSwapSheet('d1', 'hip-thrust', 'plan');
-      var o = { ex: exercisesForWeek(1).d1.map(function (e) { return e.id; }), cur: !!document.querySelector('#swapList > .swap-opt.current[data-ex="gb-glute-press"]'), more: !!document.querySelector('.swap-more-list .swap-opt[data-ex="gb-glute-press"]') };
-      closeSwapSheet(); setYHidden('gb-glute-press', false); return o;
+      var o = { ex: exercisesForWeek(1).d1.map(function (e) { return e.id; }), cur: !!document.querySelector('#swapList > .swap-opt.current[data-ex="gb-banded-hip-thrust"]'), more: !!document.querySelector('.swap-more-list .swap-opt[data-ex="gb-banded-hip-thrust"]') };
+      closeSwapSheet(); setYHidden('gb-banded-hip-thrust', false); return o;
     });
-    ok(r.ex.indexOf('gb-glute-press') >= 0, 'hiding the current swap keeps the swap');
+    ok(r.ex.indexOf('gb-banded-hip-thrust') >= 0, 'hiding the current swap keeps the swap');
     ok(r.cur && !r.more, 'it shows in the top list as Current, not under More');
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
@@ -2491,12 +2491,12 @@ const tests = {
       return { p2, e2 };
     };
     let { p2, e2 } = await reload();
-    r = await p2.evaluate(id => ({ n: catalogAll().length - Y_CATALOG.length, mm: MUSCLE_MAP[id], label: exLabelFor(id) }), first);
+    r = await p2.evaluate(id => ({ n: catalogAll().length - Y_CATALOG.filter(function (c) { return !c.gone; }).length, mm: MUSCLE_MAP[id], label: exLabelFor(id) }), first);
     ok(r.n === 3 && r.mm === 'Glutes' && r.label === 'Barbell Hip Thrust', 'after a reload: additions are in the catalog, the deleted one keeps its history ' + JSON.stringify(r));
     await p2.close();
     ({ p2, e2 } = await reload(() => { localStorage.setItem('planTimeline', JSON.stringify([{ plan: 'full-body', start: 1 }])); localStorage.setItem('lastSetup', 'gym'); localStorage.setItem('yCustom', '{bad'); localStorage.setItem('yHidden', 'nope'); }));
     r = await p2.evaluate(() => { hideLoginScreen(); initApp(); showSubSection('thy'); var w = getActiveWeek(); localStorage.setItem(setupKey(w, 'd1'), 'gym'); _exCache = {}; openSwapSheet('d1', 'hip-thrust', 'plan');
-      var o = { w: w, list: yCustomList().length, hidden: Object.keys(yHiddenSet()).length, all: catalogAll().length === Y_CATALOG.length, rows: document.querySelectorAll('#thy .y-ex').length, more: document.querySelectorAll('.swap-more-list .swap-opt').length, want: yMoreFor(findSlot(w, 'd1', 'hip-thrust'), w, 'd1').length }; closeSwapSheet(); return o; });
+      var o = { w: w, list: yCustomList().length, hidden: Object.keys(yHiddenSet()).length, all: catalogAll().length === Y_CATALOG.filter(function (c) { return !c.gone; }).length, rows: document.querySelectorAll('#thy .y-ex').length, more: document.querySelectorAll('.swap-more-list .swap-opt').length, want: yMoreFor(findSlot(w, 'd1', 'hip-thrust'), w, 'd1').length }; closeSwapSheet(); return o; });
     ok(r.list === 0 && r.hidden === 0 && r.all && r.rows > 0 && r.more > 0 && r.more === r.want && e2.length === 0, 'invalid yCustom / yHidden load as empty, no page errors ' + JSON.stringify(r) + e2.join('|'));
     await p2.close();
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
@@ -2540,14 +2540,14 @@ const tests = {
     ok(await page.evaluate(() => [].every.call(document.querySelectorAll('#thy .y-ex'), function (e) { return catalogEntry(e.getAttribute('data-ex')).group === 'Glutes'; }) && document.querySelectorAll('#thy .y-ex').length > 0), 'tapping a chip filters');
     // Backups and Sync Now carry yHidden and yCustom.
     r = await page.evaluate(() => {
-      localStorage.setItem('yHidden', '["gb-glute-press"]');
+      localStorage.setItem('yHidden', '["gb-banded-hip-thrust"]');
       saveYCustom({ name: 'Smith Hip Thrust', group: 'Glutes', move: 'hip-thrust', cue: 'Bar on the hips' });
       var B = window.Blob; window._blob = null; window.Blob = function (parts, o) { window._blob = parts.join(''); return new B(parts, o); };
       exportBackup(); window.Blob = B;
       var keys = JSON.parse(window._blob).keys;
       return { h: keys.yHidden, c: keys.yCustom, isH: isBackupKey('yHidden'), isC: isBackupKey('yCustom') };
     });
-    ok(r.h === '["gb-glute-press"]' && /Smith Hip Thrust/.test(r.c || '') && r.isH && r.isC, 'exportBackup includes yHidden and yCustom');
+    ok(r.h === '["gb-banded-hip-thrust"]' && /Smith Hip Thrust/.test(r.c || '') && r.isH && r.isC, 'exportBackup includes yHidden and yCustom');
     await cloudStub(page);
     await page.evaluate(() => { window._upserts = []; forceSyncNow(); });
     await page.waitForTimeout(400);
@@ -2631,11 +2631,11 @@ const tests = {
     ok(r.del === 1 && r.gone, 'a cloud del:1 wins over a live local copy');
     // Restoring a backup merges yCustom too; an old backup without yHidden / yCustom keeps the current ones.
     r = await page.evaluate(() => {
-      localStorage.setItem('yHidden', '["gb-glute-press"]');
+      localStorage.setItem('yHidden', '["gb-banded-hip-thrust"]');
       var before = localStorage.getItem('yCustom'), out = {};
       restoreBackupText(JSON.stringify({ app: 'FORGE', version: 1, exportedAt: '2026-01-01T00:00:00Z', keys: { 'wlog:w1:d3:pullups:s0': JSON.stringify({ weight: '', done: true, reps: '8', ts: 1 }) } }));
       runAskSheet();
-      out.oldKept = localStorage.getItem('yCustom') === before && localStorage.getItem('yHidden') === '["gb-glute-press"]';
+      out.oldKept = localStorage.getItem('yCustom') === before && localStorage.getItem('yHidden') === '["gb-banded-hip-thrust"]';
       restoreBackupText(JSON.stringify({ app: 'FORGE', version: 1, exportedAt: '2026-01-01T00:00:00Z', keys: { yCustom: JSON.stringify([{ ex: 'y-backup-row', name: 'Backup Row', machine: '', group: 'Back', move: 'horizontal-pull', cue: 'From the file' }]) } }));
       runAskSheet();
       out.ids = yCustomList().map(function (c) { return c.ex; }).sort().join(); out.backup = !!catalogEntry('y-backup-row');
@@ -2679,14 +2679,14 @@ const tests = {
     });
     [4, 7].forEach(w => {
       const d1 = r.gym[w].d1, d5 = r.gym[w].d5;
-      ok(d1[0] === 'gb-quad-squat' && d1.indexOf('hack-squat') < 0, 'Gym week ' + w + ': squat is the Glute Squat, Quad Setup ' + d1);
+      ok(d1[0] === 'gb-quad-squat' && d1.indexOf('hack-squat') < 0, 'Gym week ' + w + ': squat is the Precor Squat Machine ' + d1);
       ok(d1.indexOf('machine-hip-thrust') >= 0 && d1.indexOf('hip-thrust') < 0, 'Gym week ' + w + ': glutes is the Hip Thrust Elite ' + d1);
       ok(d5[d5.length - 1] === 'back-extension-45' && d5.indexOf('bird-dog') < 0, 'Gym week ' + w + ': core finisher 2 is the 45° Back Extension ' + d5);
     });
     ok(r.t4 === '2 × 10' && r.t7 === '3 × 10', 'back extension has its own dose, no /side: ' + r.t4 + ' / ' + r.t7);
-    ok(r.names.join('|') === 'Glute Squat, Quad Setup (Front Squat)|Hip Thrust Elite|45° Back Extension', 'version names ' + r.names.join('|'));
+    ok(r.names.join('|') === 'Precor Squat Machine|Hip Thrust Elite|45° Back Extension', 'version names ' + r.names.join('|'));
     ok(r.extCue === 'Hips on the pad, lower slowly, rise until your body is straight, not past. Squeeze the glutes at the top.', 'back extension cue ' + r.extCue);
-    ok(r.labels.join('|') === 'Glute Squat, Quad Setup (Front Squat)|Hip Thrust Elite|45° Back Extension|Hack Squat', 'history labels ' + r.labels.join('|'));
+    ok(r.labels.join('|') === 'Precor Squat Machine|Hip Thrust Elite|45° Back Extension|Hack Squat', 'history labels ' + r.labels.join('|'));
     // Plan view (week 3 then week 4, Gym) and the hip-thrust swap sheet: the version isn't listed twice.
     r = await page.evaluate(() => {
       var out = {};
@@ -2818,14 +2818,15 @@ const tests = {
     }));
     const find = async q => { await box.fill(q); return state(); };
     await page.click('#yScreen .y-filter button:text-is("Glutes")');
-    await box.click(); await page.keyboard.type('quad squat');
+    await box.click(); await page.keyboard.type('squat precor');
     let r = await state();
-    ok(r.ids[0] === 'gb-quad-squat' && r.chip === 'All' && r.clear, '"quad squat" with Glutes picked finds the Quads-filed Glute Squat, first ' + r.ids.slice(0, 3));
-    ok(r.focus === 'ySearch' && await box.inputValue() === 'quad squat', 'typing keeps the cursor in the box');
+    ok(r.ids[0] === 'gb-quad-squat' && r.chip === 'All' && r.clear, '"squat precor" with Glutes picked finds the Quads-filed Precor Squat Machine, first ' + r.ids.slice(0, 3));
+    ok(r.focus === 'ySearch' && await box.inputValue() === 'squat precor', 'typing keeps the cursor in the box');
     ok(r.count.indexOf(r.ids.length + ' exercise') === 0, 'the count matches ' + r.count);
-    r = await find('SQUAT glute');
-    ok(r.ids.slice(0, 6).sort().join() === 'gb-glute-press-reclined,gb-glute-squat,gb-good-morning,gb-quad-squat,gb-single-leg-squat,gb-step-up' && r.other >= 6 && r.other < 12, 'any order and case; name and machine matches come before muscle matches ' + r.ids.slice(0, 6) + ' other at ' + r.other);
-    r = await find('glute sq'); ok(r.ids.indexOf('gb-quad-squat') >= 0, 'partial words');
+    r = await find('MACHINE squat precor');
+    ok(r.ids.slice(0, 2).join() === 'gb-quad-squat,precor-squat-machine-glutes', 'any order and case ' + r.ids.slice(0, 6) + ' other at ' + r.other);
+    r = await find('glute squat'); ok(r.other > 0 && r.ids.indexOf('gb-quad-squat') >= r.other, 'name and machine matches come before muscle matches ' + r.other);
+    r = await find('precor sq'); ok(r.ids[0] === 'gb-quad-squat', 'partial words');
     const pu = [];
     for (const q of ['pullup', 'pull up', 'pull-ups']) pu.push((await find(q)).ids.slice(0, 1).join());
     ok(pu[0] && /pull-?up/.test(pu[0]) && pu.every(x => x === pu[0]), 'pullup, pull up and pull-ups find the same ' + pu);
@@ -2866,7 +2867,7 @@ const tests = {
     await open(4, 'd1', 'goblet-squat');
     ok(await box.isVisible() && await page.evaluate(() => document.activeElement.id !== 'swapSearch'), 'the box shows, without opening the keyboard');
     const all = await state();
-    await box.fill('quad setup'); let r = await state();
+    await box.fill('precor squat'); let r = await state();
     ok(r.ids[0] === '' && /Original/.test(r.names[0]) && !r.more, 'the slot\'s own version is found, still tagged Original ' + r.names[0]);
     await box.fill('front squat'); r = await state();
     ok(r.ids.indexOf('barbell-front-squat') >= 0 && r.vis, 'finds a "More at the Y" exercise without opening the list ' + r.ids);
@@ -2892,6 +2893,50 @@ const tests = {
     ok((await state()).ids.indexOf('db-front-squat') < 0, 'an exercise hidden from swaps stays out');
     await page.evaluate(() => { closeSwapSheet(); localStorage.setItem(setupKey(5, 'd1'), 'home'); _exCache = {}; }); await open(5, 'd1', 'goblet-squat');
     ok(!(await box.isVisible()), 'no box at Home, where there are only a few swaps');
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
+  async t60(b) {
+    console.log('t60 only the machines the Y has; sets logged on a retired one are kept');
+    const { page, ctx, errs } = await fresh(b, [['lastSetup', 'gym']]);
+    let r = await page.evaluate(() => {
+      var out = {}, live = catalogAll(), ms = [];
+      live.forEach(function (c) { if (c.area === 'Glute Builder' && ms.indexOf(c.machine) < 0) ms.push(c.machine); });
+      out.ms = ms.join('|'); out.live = live.length; out.all = catalogAll(true).length;
+      out.gone = catalogAll(true).filter(function (c) { return c.gone; }).map(function (c) { return c.ex; });
+      showSubSection('thy'); renderYScreen('');
+      out.shown = out.gone.filter(function (id) { return document.querySelector('#thy .y-ex[data-ex="' + id + '"]'); });
+      out.offered = []; [2, 4].forEach(function (w) { planRows(planForWeek(w), function (d, row) { if (!row.alts) return; localStorage.setItem(setupKey(w, d.id), 'gym'); _exCache = {};
+        yMoreFor(row, w, d.id).concat(swapAltsFor(row, w, d.id), [resolveRow(row, w, d.id)]).forEach(function (c) { if (out.gone.indexOf(c.ex) >= 0) out.offered.push(w + c.ex); }); }); });
+      out.precor = catalogEntry('gb-quad-squat'); out.info = EX_INFO['gb-quad-squat'];
+      out.mention = live.filter(function (c) { return /belt squat|glute press|glute squat|kneeling glute|squat pro/i.test([c.name, c.machine, c.cue, c.back].join(' ')); }).map(function (c) { return c.ex; });
+      // A video saved under a name the machine had before still shows.
+      localStorage.setItem(VIDEOS_KEY, JSON.stringify({ 'Machine RDL (Squat Pro)': { url: 'https://youtu.be/abc123' } }));
+      out.vid = (getVideo(catalogEntry('gb-machine-rdl').name) || {}).url;
+      return out;
+    });
+    ok(r.ms === 'Hip Thrust Elite|Dual 45 Hip Extension Pro|Pendulum Kick Back|Deadlift Elite|Glute Lunge|3D Multi Abductor', 'Glute Builder: the six machines at the Y ' + r.ms);
+    ok(r.gone.length === 14 && r.all - r.live === 14 && r.live === 377, '14 exercises retired, 377 left ' + r.live);
+    ok(r.shown.length === 0 && r.offered.length === 0 && r.mention.length === 0, 'retired ones are on no list, in no swap sheet and in no cue ' + r.shown + r.offered + r.mention);
+    ok(r.precor && r.precor.machine === 'Squat Machine (plate-loaded)' && r.precor.back && /40 lb/.test(r.info.notes) && r.info.cues.length === 4, 'the Precor Squat Machine is in the catalog with its own info');
+    ok(r.vid === 'https://youtu.be/abc123', 'renamed Deadlift Elite moves keep their saved video');
+    r = await page.evaluate(() => {
+      var out = {}, ids = function (w) { _exCache = {}; return exercisesForWeek(w).d1.map(function (e) { return e.id; }); };
+      [4, 5, 6].forEach(function (w) { localStorage.setItem(setupKey(w, 'd1'), 'gym'); });
+      // Week 4 logged while the app still called this machine the Glute Squat; a standing swap to a retired exercise.
+      [0, 1, 2].forEach(function (i) { saveSet(4, 'd1', 'gb-quad-squat', i, '90', true, '15', ''); }); localStorage.setItem(wswapKey(4, 'd1', 'goblet-squat'), 'gym|');
+      localStorage.setItem(swapKey('full-body', 'gym', 'd1', 'hip-thrust'), 'gb-glute-press');
+      saveSet(5, 'd1', 'gb-glute-press', 0, '80', true, '10', ''); localStorage.setItem(wswapKey(5, 'd1', 'hip-thrust'), 'gym|gb-glute-press');
+      out.w4 = ids(4); out.w5 = ids(5); out.w6 = ids(6);
+      out.label = exLabelFor('gb-quad-squat'); out.hist = exerciseHistory('gb-quad-squat').weeks.map(function (x) { return x.week + ':' + x.top; }).join(); out.pr = (getAllPRs()['gb-quad-squat'] || {}).val; out.grp = MUSCLE_MAP['gb-quad-squat'];
+      var sg = getSuggestedWeight('d1', 'gb-quad-squat', 3, 5, null); out.sugg = sg && sg.weight;
+      out.gone = exLabelFor('gb-glute-press'); out.goneGrp = MUSCLE_MAP['gb-glute-press'];
+      return out;
+    });
+    ok(r.w4[0] === 'gb-quad-squat' && r.label === 'Precor Squat Machine' && r.hist === '4:90' && r.pr === 90 && r.grp === 'Quads', 'sets logged under the old Glute Squat name are Precor Squat Machine history and PR ' + r.label + ' ' + r.hist);
+    ok(r.sugg >= 90, 'the next weight suggestion builds on them ' + r.sugg);
+    ok(r.w5.indexOf('gb-glute-press') >= 0 && r.gone === 'Glute Press' && r.goneGrp === 'Glutes', 'a workout logged on a retired machine keeps it, with its name and muscle group');
+    ok(r.w6[0] === 'gb-quad-squat' && r.w6.indexOf('machine-hip-thrust') >= 0 && r.w6.indexOf('gb-glute-press') < 0, 'week 6: a standing swap to a retired machine falls back to the plan ' + r.w6);
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   }

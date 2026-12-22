@@ -44,7 +44,7 @@ Same-movement swaps share one history (e.g. DB Row and KB Row).
 
 | Slot | Home | Home + KB | Gym (reel) |
 |---|---|---|---|
-| Squat | Goblet Squat, heels raised | KB Goblet Squat | Weeks 1–3: Hack Squat / weeks 4–8: Glute Squat, Quad Setup (Glute Builder) |
+| Squat | Goblet Squat, heels raised | KB Goblet Squat | Weeks 1–3: Hack Squat / weeks 4–8: Precor Squat Machine |
 | Push | Incline DB Press | Incline DB Press | Incline DB Press |
 | Pull | Chest-Supported DB Row | Chest-Supported DB Row | Machine Row |
 | Glutes | DB Hip Thrust | DB Hip Thrust | Weeks 1–3: DB Hip Thrust (not in reel; kept for glutes) / weeks 4–8: Hip Thrust Elite |
@@ -294,6 +294,8 @@ never pinching; stop for arm or hand tingling or numbness, or sharp neck or shou
   stayed at 0–1 for 4 weeks.
 - Shoulder press seated with back support.
 - Stop any exercise that causes back discomfort; swap to the Home version or skip the set.
+- **Precor Squat Machine** (Day A Gym, weeks 4–8): the shoulder pads load the spine. Stop before the low back
+  rounds, ribs down at the top, no leaning back. If the back complains, swap to the Leg Press.
 - **45° Back Extension** (Day C Gym, weeks 4–8): body weight to start, arms crossed on the chest. Hips on
   the pad, lower slowly, rise until the body is straight, never past (no arching at the top). If it causes
   back discomfort, stop and swap to Bird Dog (it stays a swap in that slot). The back-bend gate (pain 0–1

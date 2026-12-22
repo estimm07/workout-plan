@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** built.
+**Status:** built. The squat was later found to be the Precor Squat Machine, not the Glute Squat: see `FORGE_Y_MACHINES.md`.
 
 **Goal:** From week 4 of the Full Body plan, the Gym versions match what the LeClaire YMCA actually has, and Day C gets a real back-strengthening exercise at the Y. Home and Home + KB don't change, and weeks 1–3 keep showing what they showed.
 
