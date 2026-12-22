@@ -1,6 +1,6 @@
 # FORGE — The Y's confirmed machines (handoff / build plan)
 
-**Status:** built.
+**Status:** built (PR #66).
 
 **Goal:** FORGE lists and offers only the machines the LeClaire YMCA has, and Day A's Gym squat is the machine Evan uses.
 
