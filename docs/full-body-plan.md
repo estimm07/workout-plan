@@ -33,7 +33,9 @@ workout (default: the last one used) and recorded with the workout.
 
 - **Home** — dumbbells, adjustable bench, pull-up bar, bands. Our merged version.
 - **Home + KB** — same, with kettlebell versions where listed.
-- **Gym** — the reel's exact exercises. Gym means the LeClaire YMCA (see *Swaps at the Y*).
+- **Gym** — the reel's exact exercises. Gym means the LeClaire YMCA (see *Swaps at the Y*). From
+  week 4, three Gym versions follow what the Y has (shown as "weeks 1–3 / weeks 4–8" below, from
+  `FORGE_GYM_AT_THE_Y.md`); weeks 1–3 keep what they showed, so past workouts and their history stay.
 
 Different movements keep separate PR histories (e.g. Hack Squat vs Goblet Squat).
 Same-movement swaps share one history (e.g. DB Row and KB Row).
@@ -42,10 +44,10 @@ Same-movement swaps share one history (e.g. DB Row and KB Row).
 
 | Slot | Home | Home + KB | Gym (reel) |
 |---|---|---|---|
-| Squat | Goblet Squat, heels raised | KB Goblet Squat | Hack Squat |
+| Squat | Goblet Squat, heels raised | KB Goblet Squat | Weeks 1–3: Hack Squat / weeks 4–8: Glute Squat, Quad Setup (Glute Builder) |
 | Push | Incline DB Press | Incline DB Press | Incline DB Press |
 | Pull | Chest-Supported DB Row | Chest-Supported DB Row | Machine Row |
-| Glutes | DB Hip Thrust | DB Hip Thrust | DB Hip Thrust (not in reel; kept for glutes) |
+| Glutes | DB Hip Thrust | DB Hip Thrust | Weeks 1–3: DB Hip Thrust (not in reel; kept for glutes) / weeks 4–8: Hip Thrust Elite |
 | Shoulders | Lateral Raise | Lateral Raise | Lateral Raise |
 | Hip flexors (accessory) | Banded Psoas March | Banded Psoas March | Hanging Knee Raise |
 | Core finisher | Pallof Press (band) | Pallof Press (band) | Pallof Press (cable or band) |
@@ -76,7 +78,7 @@ Same-movement swaps share one history (e.g. DB Row and KB Row).
 | Hamstrings (accessory) | Slider Leg Curl | Slider Leg Curl | Lying Leg Curl |
 | Hip stability (accessory) | Side-Lying Hip Abduction | Side-Lying Hip Abduction | Side-Lying Hip Abduction |
 | Core finisher | Suitcase Carry (DB) | Suitcase Carry (KB) | Suitcase Carry |
-| Core finisher 2 | Bird Dog | Bird Dog | Bird Dog |
+| Core finisher 2 | Bird Dog | Bird Dog | Weeks 1–3: Bird Dog / weeks 4–8: 45° Back Extension (`2 × 10` → `2 × 10` → `3 × 10`, both sides at once) |
 
 ## Swaps
 
@@ -290,6 +292,11 @@ never pinching; stop for arm or hand tingling or numbness, or sharp neck or shou
   stayed at 0–1 for 4 weeks.
 - Shoulder press seated with back support.
 - Stop any exercise that causes back discomfort; swap to the Home version or skip the set.
+- **45° Back Extension** (Day C Gym, weeks 4–8): body weight to start, arms crossed on the chest. Hips on
+  the pad, lower slowly, rise until the body is straight, never past (no arching at the top). If it causes
+  back discomfort, stop and swap to Bird Dog (it stays a swap in that slot). The back-bend gate (pain 0–1
+  for 4 weeks before a back extension becomes a default) is waived by Evan's choice to strengthen his
+  lower back (Dec 22 2026).
 
 ## Recovery room (from `FORGE_RECOVERY.md`)
 
@@ -311,6 +318,15 @@ a *When & how* sheet with when to use it, how, when to skip it and when to stop.
 few times). Never after a workout and not within about 6 hours after lifting: cold right after training
 can cut into the muscle and strength you build from it. It's a block on each rest day in the plan view,
 with a tick box, a timer and its sheet. It doesn't change the rest day's own "Mark Day Complete".
+
+## Next plan ideas
+
+Kept out of the current plan (from `FORGE_GYM_AT_THE_Y.md`); for the next 8-week plan:
+
+- Leg extensions
+- Calf raises
+- Dips
+- A Y-specific main lift (a machine or barbell lift the Y has, in place of a dumbbell main lift)
 
 ## Build notes for the app
 

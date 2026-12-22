@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** planned.
+**Status:** built.
 
 **Goal:** From week 4 of the Full Body plan, the Gym versions match what the LeClaire YMCA actually has, and Day C gets a real back-strengthening exercise at the Y. Home and Home + KB don't change, and weeks 1–3 keep showing what they showed.
 
@@ -62,12 +62,12 @@
 
 ## Task 2 — Docs
 
-- [ ] Done
+- [x] Done
 
 **Files:** `docs/full-body-plan.md`, `docs/PROJECT_NOTES.md`, `docs/FORGE_EQUIPMENT_DRAFT.md`, this file
 
-- [ ] **Step 1:** `full-body-plan.md`: Day A and Day C Gym columns show "weeks 1–3 / weeks 4–8" where they changed; *Lower-back care* gets the back extension line (body weight to start, not past straight, stop and swap to Bird Dog on discomfort; gate waived by Evan's choice).
-- [ ] **Step 2:** `PROJECT_NOTES.md`: status line, the `gymFrom` row field, test count and range.
-- [ ] **Step 3:** `FORGE_EQUIPMENT_DRAFT.md` point 4: the open "gate before plan default" question is settled for the 45° back extension (waived, Dec 22 2026).
-- [ ] **Step 4:** Add a *Next plan ideas* list to `full-body-plan.md`: leg extensions, calf raises, dips, a Y-specific main lift.
-- [ ] **Step 5:** Tick this task and set Status to built, commit, push.
+- [x] **Step 1:** `full-body-plan.md`: Day A and Day C Gym columns show "weeks 1–3 / weeks 4–8" where they changed; *Lower-back care* gets the back extension line (body weight to start, not past straight, stop and swap to Bird Dog on discomfort; gate waived by Evan's choice).
+- [x] **Step 2:** `PROJECT_NOTES.md`: status line, the `gymFrom` row field, test count and range.
+- [x] **Step 3:** `FORGE_EQUIPMENT_DRAFT.md` point 4: the open "gate before plan default" question is settled for the 45° back extension (waived, Dec 22 2026).
+- [x] **Step 4:** Add a *Next plan ideas* list to `full-body-plan.md`: leg extensions, calf raises, dips, a Y-specific main lift.
+- [x] **Step 5:** Tick this task and set Status to built, commit, push.
