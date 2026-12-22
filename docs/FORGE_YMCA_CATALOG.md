@@ -33,7 +33,7 @@
 
 ---
 
-## Item 1 — Catalog data and movement tags (no visible change)
+## Task 1 — Catalog data and movement tags (no visible change)
 
 - [ ] Done
 
@@ -114,7 +114,7 @@ git commit -m "Add the Y's equipment catalog data and slot movement tags"
 
 ---
 
-## Item 2 — "More at the Y" in the swap sheet
+## Task 2 — "More at the Y" in the swap sheet
 
 - [ ] Done
 
@@ -165,7 +165,7 @@ git commit -m "Swap sheet: More at the Y from the equipment catalog"
 
 ---
 
-## Item 3 — The Y screen: browse, filter, hide, add your own
+## Task 3 — The Y screen: browse, filter, hide, add your own
 
 - [ ] Done
 
@@ -217,7 +217,7 @@ git commit -m "Add the Y screen: browse, filter, hide and add your own equipment
 
 ---
 
-## Item 4 — Docs
+## Task 4 — Docs
 
 - [ ] Done
 
