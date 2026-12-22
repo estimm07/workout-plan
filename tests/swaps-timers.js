@@ -2089,7 +2089,8 @@ const tests = {
     let r = await page.evaluate(() => ({
       mm: MUSCLE_MAP['egym-chest-press'], cues: EX_INFO['egym-chest-press'] && EX_INFO['egym-chest-press'].cues.length,
       rdl: EX_INFO['rdl'].cues.length, rdl0: EX_INFO['rdl'].cues[0], trx: BW_EXERCISES.has('trx-row'), trxCat: !!(catalogEntry('trx-row') || {}).bw,
-      notBw: BW_EXERCISES.has('egym-chest-press'),
+      notBw: BW_EXERCISES.has('egym-chest-press'), timed: ['pallof-hold', 'dead-hang', 'trx-side-plank'].every(function (id) { return TIMED_EXERCISES.has(id); }), notTimed: TIMED_EXERCISES.has('cable-dead-bug') || TIMED_EXERCISES.has('farmer-carry'),
+      legCurl: (catalogEntry('leg-curl') || {}).name, seated: (catalogEntry('precor-seated-leg-curl') || {}).name,
       d1: PLANS['full-body'].session.exercises.d1.map(function (e) { return e.id; }),
       pres: PLANS['full-body'].session.prescriptions['gb-glute-press'], slotPres: PLANS['full-body'].session.prescriptions['hip-thrust'], corePres: PLANS['full-body'].session.prescriptions['cable-dead-bug'],
       label: PLANS['full-body'].session.exercises.d1.filter(function (e) { return e.id === 'machine-hip-thrust'; })[0].label
@@ -2097,6 +2098,8 @@ const tests = {
     ok(r.mm === 'Chest' && r.cues === 1, 'catalog entries are in MUSCLE_MAP and EX_INFO');
     ok(r.rdl === 5 && r.rdl0 === 'Soft bend in the knees throughout', 'existing EX_INFO is kept (rdl: ' + r.rdl + ' cues)');
     ok(r.trx && r.trxCat && !r.notBw, 'weightless catalog entries are in BW_EXERCISES, weighted ones are not');
+    ok(r.timed && !r.notTimed, 'catalog holds timed in seconds are in TIMED_EXERCISES, rep and distance entries are not');
+    ok(r.legCurl === 'Prone Leg Curl' && r.seated === 'Seated Leg Curl', 'leg-curl is the lying (prone) curl its history means; the seated curl has its own id');
     ok(['gb-glute-press', 'gb-kneeling-glute-isolation', 'barbell-hip-thrust'].every(function (id) { return r.d1.indexOf(id) >= 0; }), 'the hip-thrust slot\'s catalog ids are in session.exercises (history can see them)');
     ok(r.pres && r.pres === r.slotPres, 'catalog entry takes the slot prescription ' + r.pres);
     ok(/^2 × /.test(r.corePres || ''), 'core catalog entry takes its own targets ' + r.corePres);

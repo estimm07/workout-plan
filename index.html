@@ -2751,9 +2751,9 @@ var Y_CATALOG=(function(){
     ['precor-single-leg-extension','Single-Leg Extension','Quads','knee-extension','Quads','','One leg at a time, squeeze at the top'],
     ['precor-leg-extension-toes','Leg Extension, Toes Out or In','Quads','knee-extension','Quads (inner / outer emphasis, slight)','','Turn the toes out or in, straighten fully, lower slowly']]);
   m('Leg Curl (seated) and Prone Leg Curl',[
-    ['leg-curl','Seated Leg Curl','Hamstrings','hamstring-curl','Hamstrings','Calves','Thigh pad snug, curl the heels under, control the way back'],
+    ['precor-seated-leg-curl','Seated Leg Curl','Hamstrings','hamstring-curl','Hamstrings','Calves','Thigh pad snug, curl the heels under, control the way back'],
     ['precor-single-leg-curl','Single-Leg Seated Leg Curl','Hamstrings','hamstring-curl','Hamstrings','','One leg, curl under, slow on the way up'],
-    ['precor-prone-leg-curl','Prone Leg Curl','Hamstrings','hamstring-curl','Hamstrings','Calves','Hips down on the pad, curl the heels to the glutes, no arching'],
+    ['leg-curl','Prone Leg Curl','Hamstrings','hamstring-curl','Hamstrings','Calves','Hips down on the pad, curl the heels to the glutes, no arching'],
     ['precor-single-leg-prone-curl','Single-Leg Prone Leg Curl','Hamstrings','hamstring-curl','Hamstrings','','Hips down, one heel to the glute, lower slowly']]);
   m('Leg Press',[
     ['leg-press','Leg Press (Feet Mid)','Quads','squat','Quads, glute max','Adductors, hamstrings','Feet mid-platform, low back stays on the pad'],
@@ -3145,11 +3145,12 @@ var Y_CATALOG=(function(){
 // Every catalog exercise: the built-in block plus custom entries (none yet: "Add your own" comes with the Y screen).
 function catalogAll(){return Y_CATALOG;}
 function catalogEntry(ex){var all=catalogAll();for(var i=0;i<all.length;i++){if(all[i].ex===ex)return all[i];}return null;}
-// Fills MUSCLE_MAP, EX_INFO and BW_EXERCISES from the catalog. Existing entries (reused ids) keep their own cues and group.
+// Fills MUSCLE_MAP, EX_INFO, BW_EXERCISES and TIMED_EXERCISES (holds timed in seconds) from the catalog. Existing entries (reused ids) keep their own cues and group.
 function applyCatalog(){catalogAll().forEach(function(c){
   if(!MUSCLE_MAP[c.ex])MUSCLE_MAP[c.ex]=c.group;
   if(!EX_INFO[c.ex])EX_INFO[c.ex]={cues:[c.cue],notes:'',back:c.back||null};
-  if(c.bw)BW_EXERCISES.add(c.ex);});}
+  if(c.bw)BW_EXERCISES.add(c.ex);
+  if(c.targets&&/sec/.test(c.targets[0]))TIMED_EXERCISES.add(c.ex);});}
 function _exVidEscAttr(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'&#39;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 function _exVidIsValidUrl(s){if(!s)return false;try{var u=new URL(s);return u.protocol==='http:'||u.protocol==='https:';}catch(e){return false;}}
 function _exVidIsYouTube(hostname){if(!hostname)return false;var h=hostname.toLowerCase();return h==='youtube.com'||h==='www.youtube.com'||h==='m.youtube.com'||h==='youtu.be';}
