@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** not started. Work it like `FORGE_HIP_STRENGTH.md`: one item per PR, tick the item's box when it's merged.
+**Status:** built (all 4 tasks).
 
 **Goal:** At the Y (the Gym setup), every Full Body exercise's ⇄ sheet offers everything the LeClaire YMCA's equipment can do for that movement, and a new More → The Y screen browses the whole catalog, with hide and add-your-own.
 
@@ -219,14 +219,14 @@ git commit -m "Add the Y screen: browse, filter, hide and add your own equipment
 
 ## Task 4 — Docs
 
-- [ ] Done
+- [x] Done
 
 **Files:** `docs/full-body-plan.md`, `docs/PROJECT_NOTES.md`, `docs/FORGE_EQUIPMENT_DRAFT.md`, `docs/EQUIPMENT_CATALOG.md`
 
-- [ ] **Step 1:** `full-body-plan.md`: a short *Swaps at the Y* section (Gym = the Y; More at the Y; hide; add your own; back notes).
-- [ ] **Step 2:** `PROJECT_NOTES.md`: status line for this phase; decisions not obvious from the code (catalog block is the source of truth, `EQUIPMENT_CATALOG.md` is the readable copy; reused ids; EGYM ids separate; `yHidden` / `yCustom`; custom delete keeps `del:1`; test count and t47–t54).
-- [ ] **Step 3:** `FORGE_EQUIPMENT_DRAFT.md`: status → built, pointing at this file and the spec. `EQUIPMENT_CATALOG.md`: one line at the top saying the app's `Y_CATALOG` is now the source of truth.
-- [ ] **Step 4:** Tick this item, commit, push.
+- [x] **Step 1:** `full-body-plan.md`: a short *Swaps at the Y* section (Gym = the Y; More at the Y; hide; add your own; back notes).
+- [x] **Step 2:** `PROJECT_NOTES.md`: status line for this phase; decisions not obvious from the code (catalog block is the source of truth, `EQUIPMENT_CATALOG.md` is the readable copy; reused ids; EGYM ids separate; `yHidden` / `yCustom`; custom delete keeps `del:1`; test count and t47–t54).
+- [x] **Step 3:** `FORGE_EQUIPMENT_DRAFT.md`: status → built, pointing at this file and the spec. `EQUIPMENT_CATALOG.md`: one line at the top saying the app's `Y_CATALOG` is now the source of truth.
+- [x] **Step 4:** Tick this item, commit, push.
 
 ```bash
 git add docs

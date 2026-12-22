@@ -1,6 +1,6 @@
 # FORGE project notes
 
-What is not obvious from the code, the PRs or the handoff docs. Written at the end of the first handoff (`FORGE_HANDOFF.md`, items 1–24 and the follow-ups, PRs #12–#38), updated after the hip strength phase (`FORGE_HIP_STRENGTH.md`, PRs #40–#43) after the upper-body and posture phase (`FORGE_UPPER_POSTURE.md`, PRs #45–#47) after the recovery room phase (`FORGE_RECOVERY.md`, PRs #50–#51) and after the widget checklist (`FORGE_WIDGET_SYNC.md`).
+What is not obvious from the code, the PRs or the handoff docs. Written at the end of the first handoff (`FORGE_HANDOFF.md`, items 1–24 and the follow-ups, PRs #12–#38), updated after the hip strength phase (`FORGE_HIP_STRENGTH.md`, PRs #40–#43) after the upper-body and posture phase (`FORGE_UPPER_POSTURE.md`, PRs #45–#47) after the recovery room phase (`FORGE_RECOVERY.md`, PRs #50–#51), after the widget checklist (`FORGE_WIDGET_SYNC.md`) and after the Y's equipment catalog (`FORGE_YMCA_CATALOG.md`).
 
 ## State
 
@@ -9,8 +9,9 @@ What is not obvious from the code, the PRs or the handoff docs. Written at the e
 - Follow-up: plan-view set boxes log reps for bodyweight lifts and seconds for holds instead of always lbs (PR #43).
 - All 3 items in `docs/FORGE_UPPER_POSTURE.md` (upper body and posture) are done and merged: chest and lat stretches in the shared cool-down (PR #45), the Posture Check (PR #46) and the Daily Posture routine (PR #47).
 - Both items in `docs/FORGE_RECOVERY.md` (recovery room) are done: the HydroMassage, sauna and RedZone after Gym workouts (PR #50), and the PolarWave cold plunge on walk and rest days (PR #51).
+- The Y's equipment catalog and swaps (`FORGE_YMCA_CATALOG.md`) is built: 390 catalog exercises, *More at the Y* in the Gym swap sheet, and More → The Y with hide and add-your-own.
 - The plan today: Day A 6 lifts, Day B 6, Day C 7, each plus 2 core moves. Daily Hips is 9 moves (about 13 min in Phase 1, 12 min in Phase 2). The training-day cool-down is 4 hip stretches, 2 upper-body stretches, then foam rolling and Child's Pose. Daily Posture is 7 moves (about 6 min), Daily or Maintenance as set by the Posture Check.
-- Tests: `node tests/regression.js` (35 checks, about 1 minute) and `node tests/swaps-timers.js t1 … t46` (feature tests; with no names it runs nothing). Both need Playwright with Chromium and stub the CDN scripts, so they run offline. The full t1–t46 run takes about 4–5 minutes. t44–t46 use `cloudStub`, a signed-in Supabase client backed by an in-memory `user_preferences` table.
+- Tests: `node tests/regression.js` (35 checks, about 1 minute) and `node tests/swaps-timers.js t1 … t54` (693 checks; with no names it runs nothing). Both need Playwright with Chromium and stub the CDN scripts, so they run offline. The full t1–t54 run takes several minutes. t47–t54 cover the Y catalog, its swaps and the Y screen. t44–t46 use `cloudStub`, a signed-in Supabase client backed by an in-memory `user_preferences` table.
 - Before every commit: extract the inline script and run `node --check`, then both suites and `node tests/forge-status.mjs`.
 - Widget status function: `supabase/functions/forge-status/index.ts` (a Supabase Edge Function, deployed by hand from the Supabase dashboard; not served by GitHub Pages). GET answers the status (each routine also carries `names` and `ticked`); POST `{"routine":"hips"|"posture","day","index","value"}` ticks or unticks one move in the stored `hips:<day>` / `posture:<day>` row (today or 1 day either side of the server's UTC date only), with the same `c` rules as the app (`applyTick`). Its logic is tested with `node tests/forge-status.mjs` (no network). It is the one file outside the single-`index.html` rule, agreed for the Claude iPhone widget. Its move names (`HIP_NAMES`, `POSTURE_NAMES`) are a copy of the app's: they must follow `HIP_DAILY` / `POSTURE_DAILY` (append only), so a routine move added or renamed in `index.html` means updating and redeploying the function too.
 - FORGE widget (built): a Claude app iPhone widget, "FORGE Daily Routines". It shows today's Daily Hips and Daily Posture moves as a checklist; each tap ticks or unticks one move through a `forge-status` POST. Source in `widget/` (`widget.js`, `widget.json`; `replies.json` is a sample status reply for the widget checker, never published). `forge-status` must be deployed with Verify JWT off and the `FORGE_USER_ID` secret set before the widget is added (the iPhone refuses a widget whose URL answers 4xx). Changes go through Claude with the iphone-widget-builder skill, not by hand.
@@ -23,6 +24,7 @@ What is not obvious from the code, the PRs or the handoff docs. Written at the e
 - ES5 in `index.html`: `var`, `function`, string concatenation. No `let`, `const`, arrow functions or template literals. Tests and `sw.js` may use modern JS. Check r34 in the regression suite enforces this.
 - No `alert`, `confirm` or `prompt`. Use in-app sheets (`askConfirm` for yes/no). The regression suite fails on any of them and on any browser dialog.
 - Don't rename existing localStorage keys or Supabase tables. New data goes in new keys, synced through `pushPrefToSupabase`.
+- **Exercise labels are HTML** all over the app. Text you type is escaped once, where it joins the catalog (`catalogAll`). A new place that draws a label must use `innerHTML`, not `textContent`. Anything put into an inline `onclick` string goes through `jsq()` (video buttons: `_exVidJsAttr`).
 
 ## Decisions that were judgment calls
 
@@ -45,12 +47,18 @@ What is not obvious from the code, the PRs or the handoff docs. Written at the e
 
 - **Widget sync (`FORGE_WIDGET_SYNC.md`):** an `op` passed to `routineWrite` sets values and never flips them, because it runs twice (local copy, then cloud copy): a toggle reads the target value from the local copy at tap time, so a tap that looks like a tick in the app is a tick on the cloud copy too, even if the widget changed that move meanwhile. Writes to one day are queued (one read-merge-write at a time per key) so quick taps can't overwrite each other; while later writes wait, the local copy is the fresh cloud copy plus those waiting changes. If the day has no cloud row yet, or the read fails, the local copy is pushed as before (it may be an offline day; this was the old behavior). `refreshRoutineDays` never deletes a local day the cloud lacks, and skips a key with a write queued or started since its read began. The resume refresh always redraws (it also handles the date rolling over while the app slept). `setHipsPhase`'s change of today's phase and the morning-reset ticks go through the same merge, as well as the writes the doc lists. The three tests are t44–t46: the doc said "next number after t41", but t42 and t43 already existed.
 
+- **Y catalog, source of truth:** the `Y_CATALOG` block in `index.html`. `docs/EQUIPMENT_CATALOG.md` is the readable copy. It has 390 entries (every non-cardio row, with slash rows split); the spec's ~415 was an estimate.
+- **Y catalog ids:** where a catalog exercise is one the app already had, it keeps that id, so history carries over (table in the spec). `leg-curl` is the Precor *prone* curl, because its history is "Lying Leg Curl"; the seated curl is `precor-seated-leg-curl`. EGYM machines have their own `egym-` ids: electronic resistance doesn't compare with stack weights.
+- **Y swaps:** existing Gym swaps were renamed to the Y's machine names (ids kept). A video saved under an old name still shows (`VIDEO_OLD_NAMES`). The split squat and chest-supported row keep their Gym names (their cues are different setups). Catalog exercises that work both sides at once have their own doses (no "/side"); `cable-knee-drive` has its own "/side" dose.
+- **Your own exercises and hidden ones:** `yCustom` and `yHidden`, synced, in Sync Now and backups. Your ids are `y-<slug>`. Delete only marks `del:1`, so past sets keep their name and muscle group. Renaming one renames its past sets too. A start-up pull re-applies them (`yCatalogRefresh`).
+- **End-of-plan gains:** `planLiftChanges` now counts a lift listed on two days from both days, so the numbers can shift a little.
+
 ## How the work was run
 
-- One item per PR: start the branch from the latest `main` (after a merge, reset the same branch to `main`), implement, run the checks, check off the box in the handoff doc (`FORGE_HANDOFF.md`, `FORGE_HIP_STRENGTH.md` or `FORGE_UPPER_POSTURE.md`), commit and push, report, then open and merge the PR on request. Merges use a merge commit.
+- One item per PR: start the branch from the latest `main` (after a merge, reset the same branch to `main`), implement, run the checks, check off the box in the handoff doc (`FORGE_HANDOFF.md`, `FORGE_HIP_STRENGTH.md`, `FORGE_UPPER_POSTURE.md` or `FORGE_YMCA_CATALOG.md`), commit and push, report, then open and merge the PR on request. Merges use a merge commit.
 - Report anything in the spec that had to be interpreted; those calls are recorded under *Decisions* above.
 - When a change makes an older test's hard-coded count or position wrong (for example the number of Daily Hips moves or Day A's length), update that test in the same PR and say so in the report.
-- A new behavior gets a new test. Test names are numbered `t1 … t41` in `tests/swaps-timers.js`.
+- A new behavior gets a new test. Test names are numbered `t1 … t54` in `tests/swaps-timers.js`.
 
 ## Known gaps
 
@@ -66,8 +74,10 @@ What is not obvious from the code, the PRs or the handoff docs. Written at the e
 - No built-in videos for the new hip moves (both lift-offs, the single-leg glute bridge, the Day A and Day C hip exercises). Their "+ Add video" slots are left for the user. The same goes for the two upper-body stretches and the Daily Posture moves (Band Face Pulls shares the `Face Pulls (Band)` video slot).
 - The branches `claude/project-thread-sks2rw` (from closed PR #11) and `docs/upper-posture-handoff` (the posture handoff doc, now on `main` via PR #45) still exist on the remote. Delete them from the GitHub branches page.
 
+- One of your own exercises with a movement no plan slot uses shows on the Y screen but in no swap sheet, and the add sheet doesn't say so.
+- One of your own has no dose of its own: in a core slot it takes the slot's, so a rep move can show seconds.
+
 ## Parked ideas
 
-- **Equipment library and swaps** (raised while planning `FORGE_RECOVERY.md`). A "My Equipment" screen with a + button; added equipment shows up as swap options for matching exercises. Tentative plan and open questions: `docs/FORGE_EQUIPMENT_DRAFT.md`. The LeClaire YMCA inventory (everything available, nothing ruled out) is in `docs/YMCA_EQUIPMENT.md`, and every exercise per machine, with muscles, group and movement tag, is in `docs/EQUIPMENT_CATALOG.md`. Next: settle the draft's open questions.
 - **Body composition from the SECA scale** (raised with the YMCA equipment list). FORGE only tracks body weight (`bw:`). The Y's SECA scale gives body fat, muscle mass and hydration; logging those could be a small feature of its own.
 - **Workout widget** (raised 2026-12-20). A second Home Screen widget to run a gym workout without opening FORGE between sets: Done plus reps − / +, rest countdown, started and finished in the app. Parked until the user has tried the current app at the gym. What was agreed and what's open: `docs/FORGE_WORKOUT_WIDGET_IDEA.md`.

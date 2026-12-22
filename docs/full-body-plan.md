@@ -33,7 +33,7 @@ workout (default: the last one used) and recorded with the workout.
 
 - **Home** — dumbbells, adjustable bench, pull-up bar, bands. Our merged version.
 - **Home + KB** — same, with kettlebell versions where listed.
-- **Gym** — the reel's exact exercises.
+- **Gym** — the reel's exact exercises. Gym means the LeClaire YMCA (see *Swaps at the Y*).
 
 Different movements keep separate PR histories (e.g. Hack Squat vs Goblet Squat).
 Same-movement swaps share one history (e.g. DB Row and KB Row).
@@ -85,6 +85,23 @@ back-friendly. Tap ⇄ next to the exercise in the plan view or during a workout
 remembered per equipment setup (Home / Home + KB / Gym) until you swap back, and each workout records
 the swap it used, so past workouts keep showing what was done. Alternatives keep their own history.
 The full list is in `docs/superpowers/specs/2026-12-03-lift-swaps-and-hold-timers-design.md`.
+
+### Swaps at the Y
+
+From `FORGE_YMCA_CATALOG.md`. With the Gym setup, the ⇄ sheet also offers what the Y's equipment can do
+for the same movement. Home and Home + KB are unchanged.
+
+- **Top of the sheet:** the usual swaps, plus anything from the Y you've logged in that slot, plus the
+  current swap. Gym swaps use the Y's machine names.
+- **More at the Y (n):** closed until tapped. Every other match, grouped by equipment area. A movement no
+  slot uses (for example leg extension, calf raise or dips) doesn't show in any swap sheet.
+- **The Y screen** (More → The Y): the whole catalog by area and machine, with a muscle-group filter.
+- **Hide from swaps:** a switch on each exercise. It keeps it out of *More at the Y*; if it's the current
+  swap, it stays the swap.
+- **Add your own:** name, equipment, muscle group, movement, cue, weightless or not. You can edit or
+  delete yours. Deleting one keeps the sets you logged with it.
+- **Back notes:** hinge and back-extension exercises show a short note under the cue. Nothing is hidden for
+  your back, and the plan's defaults don't change.
 
 ### Hip slots (from `FORGE_HIP_STRENGTH.md`, item 2)
 

@@ -1,8 +1,6 @@
 # FORGE — Equipment library and swaps (tentative plan)
 
-**Status: draft, not ready to build.** This captures the idea and the discussion so far (Dec 2026, while planning `FORGE_RECOVERY.md`). Before building, finish the open questions below, then turn this into a handoff doc in the usual format (one item per PR, tick boxes), like `FORGE_RECOVERY.md`.
-
-**Next step:** settle the open questions below. The equipment side is done (Dec 2026): the LeClaire YMCA inventory is `docs/YMCA_EQUIPMENT.md` (a few small items left on its *To confirm on a visit* list), and `docs/EQUIPMENT_CATALOG.md` lists every exercise each piece of equipment supports, with its muscles, FORGE `MUSCLE_MAP` group, movement tag and back notes. That catalog is the seed for the built-in catalog (option A below).
+**Status: built.** See `docs/FORGE_YMCA_CATALOG.md` (the build plan) and `docs/superpowers/specs/2026-12-22-ymca-equipment-catalog-design.md` (the design). This file is kept as the history of the discussion.
 
 ## The idea (in Evan's words, summarized)
 
@@ -42,7 +40,7 @@ The full inventory lives in `docs/YMCA_EQUIPMENT.md`: everything at the LeClaire
    - This replaces the flat bans for the new equipment. The current plan's *Lower-back care* section and the hip phase's "no back extensions" stay as they are until a plan change says otherwise.
 5. **Recovery machines are separate.** The sauna, RedZone, HydroMassage and PolarWave are handled by `FORGE_RECOVERY.md`, not by this feature.
 
-## Open questions (to settle before building)
+## Open questions (as they stood before building)
 
 - **Catalog, custom, or both?** (See 2.)
 - **EGYM and existing ids:** do the EGYM stations reuse the current Gym alternative ids (`machine-press`, `cable-row`, `lat-pulldown`, `machine-shoulder-press`, `leg-press`, `leg-curl`), so history carries over, or get their own?

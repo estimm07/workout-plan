@@ -1,5 +1,7 @@
 # LeClaire YMCA — equipment catalog
 
+**The app's `Y_CATALOG` block in `index.html` is now the source of truth; this is the readable copy.**
+
 Every machine and piece of equipment at the LeClaire YMCA, with the exercises it supports and the muscles they train, so FORGE can match equipment to plan slots and so plans can be built from what the gym has. The inventory itself (what's there, how sure we are) is `docs/YMCA_EQUIPMENT.md`; this file is the detail behind it. Draft and design questions for the app feature: `docs/FORGE_EQUIPMENT_DRAFT.md`.
 
 Written Dec 2026. Glute Builder entries come from glute-builder.com's product pages and FAQs (checked Dec 2026). EGYM names come from us.egym.com. Everything else is the standard use of that kind of machine.
