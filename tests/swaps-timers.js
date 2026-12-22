@@ -1528,7 +1528,7 @@ const tests = {
     const hipPrep = [['hips:' + today, JSON.stringify({ d: [true, true], p: 1 })], ['hips:' + daysAgo(1), JSON.stringify({ d: [true, true, true, true, true, true, true, true, true], c: 1, p: 1 })], ['hipChecks', JSON.stringify([{ date: daysAgo(3), bend: 1, faber: 1, stiff: 2, p: 1 }])], ['hipsPhase', '1']];
     const { page, ctx, errs } = await fresh(b, hipPrep);
     await page.setViewportSize({ width: 390, height: 844 });
-    const hipSnap = () => page.evaluate(() => { var o = {}; for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^hip/.test(k)) o[k] = localStorage.getItem(k); } renderHipsCard(); return JSON.stringify(o) + '#' + document.getElementById('hipsCard').textContent; });
+    const hipSnap = () => page.evaluate(() => { var o = {}; for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^hip/.test(k)) o[k] = localStorage.getItem(k); } renderHipsCard(); return JSON.stringify(Object.keys(o).sort().map(k => [k, o[k]])) + '#' + document.getElementById('hipsCard').textContent; });
     const hips0 = await hipSnap();
     // card under Daily Hips, before any check
     let r = await page.evaluate(() => { renderPostureCard(); var c = document.getElementById('postureCard'); return { txt: c.textContent, after: document.getElementById('hipsCard').nextElementSibling === c, vis: c.getClientRects().length > 0 }; });
