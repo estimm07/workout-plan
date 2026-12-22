@@ -116,7 +116,7 @@ git commit -m "Add the Y's equipment catalog data and slot movement tags"
 
 ## Task 2 — "More at the Y" in the swap sheet
 
-- [ ] Done
+- [x] Done
 
 **Files:**
 - Modify: `index.html` (`fittingAlt` about line 3231, `openSwapSheet` about line 3265, swap-sheet CSS about line 478, `SETUPS` about line 3197, the `assisted-pullup` alternative in `ALTS` d3)

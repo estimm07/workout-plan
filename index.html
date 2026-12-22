@@ -479,6 +479,14 @@ select::-ms-expand{display:none;}
 .swap-opt-tag{font-size:var(--fs-caption);color:var(--text2);margin-left:6px;}
 .swap-opt.current .swap-opt-tag{color:var(--accent);}
 .swap-opt-cue{font-size:var(--fs-caption);color:var(--text2);line-height:1.4;}
+.swap-more{display:flex;flex-direction:column;gap:var(--sp-2);margin-top:var(--sp-2);}
+.swap-more-btn{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);padding:10px 12px;border-radius:var(--r-md);background:transparent;border:1px dashed var(--border2);color:var(--text);cursor:pointer;font-family:'Inter Tight',sans-serif;font-weight:600;font-size:var(--fs-body);min-height:44px;width:100%;text-align:left;}
+.swap-more-btn::after{content:'▾';color:var(--text2);transition:transform 0.2s var(--ease);}
+.swap-more-btn[aria-expanded="true"]::after{transform:rotate(180deg);}
+.swap-more-btn:hover,.swap-more-btn:focus-visible{border-color:var(--accent);}
+.swap-more-list{display:flex;flex-direction:column;gap:var(--sp-2);}
+.swap-more-list[hidden]{display:none;}
+.swap-area{font-family:'DM Mono',monospace;font-size:var(--fs-label);letter-spacing:0.08em;text-transform:uppercase;color:var(--text2);margin-top:var(--sp-2);}
 .info-modal-overlay{position:fixed;inset:0;z-index:1100;background:rgba(0,0,0,0.65);display:flex;align-items:flex-end;opacity:0;pointer-events:none;transition:opacity 0.2s;}
 .info-modal-overlay.open{opacity:1;pointer-events:all;}
 .info-modal{position:relative;background:var(--bg2);border:1px solid var(--border2);border-top:none;border-radius:var(--r-xl) var(--r-xl) 0 0;padding:var(--sp-5) var(--sp-5) calc(var(--sp-8) + env(safe-area-inset-bottom));width:100%;max-height:75vh;overflow-y:auto;transform:translateY(100%);transition:transform 0.3s var(--ease);}
@@ -2468,7 +2476,7 @@ function renderLogHistory(){
   var df=document.getElementById('logDayFilter');var dfv=df?df.value:'';var grouped=buildLogGroups('',dfv);var weeks=Object.keys(grouped).sort(function(a,b){return +b-+a;});
   if(!weeks.length){container.innerHTML='<div class="log-empty"><div class="log-empty-icon"><svg class="ic" aria-hidden="true"><use href="#i-clipboard-list"/></svg></div><div>No workout data logged yet.<br>Head to <strong>Workouts</strong>, enter your weights, and mark sets complete!</div></div>';return;}
   var html='';
-  weeks.forEach(function(week){Object.keys(grouped[week]).sort().forEach(function(day){var exMap=grouped[week][day];var allSets=[];Object.values(exMap).forEach(function(sets){sets.forEach(function(s){if(s)allSets.push(s);});});var done=allSets.filter(function(s){return s.done;}).length;var total=allSets.length;var ts=allSets.map(function(s){return s.ts;}).filter(Boolean);var dateStr=ts.length?new Date(Math.max.apply(null,ts)).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'—';var phase=phaseForWeek(+week).label;var savedDur=loadDuration(+week,day);var durDisplay=savedDur?savedDur+' min':'—';var selKey=week+'|'+day;var isSelected=logSelectedKeys[selKey]?true:false;var cardClass='log-session-card'+(logSelectMode?' log-selectable':'')+(isSelected?' log-selected':'');var checkHtml=logSelectMode?'<div class="log-select-check">'+(isSelected?'✓':'')+'</div>':'';var cardOnclick=logSelectMode?' onclick="toggleLogSelect(\''+week+'\',\''+day+'\')"':'';html+='<div class="'+cardClass+'" id="logcard-'+week+'-'+day+'"'+cardOnclick+'>';html+='<div class="log-session-header"'+(logSelectMode?'':' onclick="toggleLogCard(\''+week+'\',\''+day+'\')"')+'>';html+='<div class="log-session-header-top">'+checkHtml+'<div class="log-session-header-left">'+weekName(+week)+' &nbsp;·&nbsp; '+dateStr+'</div><span class="phase-badge '+phaseForWeek(+week).cls+'" style="display:inline-block;">'+phase+'</span></div><div class="log-session-title">'+dayLabelForWeek(+week,day)+(setupLabelFor(+week,day)?' <span class="log-setup-tag">'+setupLabelFor(+week,day)+'</span>':'')+'</div></div>';html+='<div class="log-session-stats"><div class="log-stat"><div class="log-stat-val">'+done+'</div><div class="log-stat-lbl">Sets Done</div></div><div class="log-stat"><div class="log-stat-val">'+total+'</div><div class="log-stat-lbl">Logged</div></div><div class="log-stat"><div class="log-stat-val">'+(total>0?Math.round(done/total*100):0)+'%</div><div class="log-stat-lbl">Completion</div></div><div class="log-stat" style="cursor:pointer;" onclick="editLogDuration(\''+week+'\',\''+day+'\',this)"><div class="log-stat-val" id="logdur-'+week+'-'+day+'">'+durDisplay+'</div><div class="log-stat-lbl">Duration <span style="font-size:var(--fs-label);color:var(--text2);">✎</span></div></div></div>';html+=logNoteHTML(week,day);html+='<div class="log-expand-btn" id="logexpandbtn-'+week+'-'+day+'" onclick="toggleLogCard(\''+week+'\',\''+day+'\')"><span>Show details</span><span>▾</span></div>';html+='<div class="log-exercise-list" id="logdetail-'+week+'-'+day+'">';var order=(exercisesForWeek(+week,true)[day]||[]).map(function(e){return e.id;});Object.keys(exMap).sort(function(a,b){var ia=order.indexOf(a),ib=order.indexOf(b);return (ia<0?999:ia)-(ib<0?999:ib);}).forEach(function(exId){var def=exerciseById(+week,exId);var lbl=def?def.label:exId;html+='<div class="log-exercise-row"><div class="log-ex-name">'+lbl+'</div><div class="log-sets-line">';exMap[exId].forEach(function(s,si){if(!s)return;var chipId='chip-'+week+'-'+day+'-'+exId+'-'+si;var wDisplay=s.weight?s.weight+' lbs':'BW';var rDisplay=' · '+(s.reps?s.reps+(TIMED_EXERCISES.has(exId)?'s':' reps'):'— reps');var rpeDisplay=s.rpe?(' · RPE '+s.rpe):'';var chipLabel='S'+(si+1)+': '+wDisplay+rDisplay+rpeDisplay;var completedClass=s.done?'completed':'';html+='<span class="log-set-chip '+completedClass+'" id="'+chipId+'" onclick="openChipEdit(\''+week+'\',\''+day+'\',\''+exId+'\','+si+')">'+chipLabel+'</span>';});html+='</div></div>';});html+='</div></div>';});});
+  weeks.forEach(function(week){Object.keys(grouped[week]).sort().forEach(function(day){var exMap=grouped[week][day];var allSets=[];Object.values(exMap).forEach(function(sets){sets.forEach(function(s){if(s)allSets.push(s);});});var done=allSets.filter(function(s){return s.done;}).length;var total=allSets.length;var ts=allSets.map(function(s){return s.ts;}).filter(Boolean);var dateStr=ts.length?new Date(Math.max.apply(null,ts)).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'—';var phase=phaseForWeek(+week).label;var savedDur=loadDuration(+week,day);var durDisplay=savedDur?savedDur+' min':'—';var selKey=week+'|'+day;var isSelected=logSelectedKeys[selKey]?true:false;var cardClass='log-session-card'+(logSelectMode?' log-selectable':'')+(isSelected?' log-selected':'');var checkHtml=logSelectMode?'<div class="log-select-check">'+(isSelected?'✓':'')+'</div>':'';var cardOnclick=logSelectMode?' onclick="toggleLogSelect(\''+week+'\',\''+day+'\')"':'';html+='<div class="'+cardClass+'" id="logcard-'+week+'-'+day+'"'+cardOnclick+'>';html+='<div class="log-session-header"'+(logSelectMode?'':' onclick="toggleLogCard(\''+week+'\',\''+day+'\')"')+'>';html+='<div class="log-session-header-top">'+checkHtml+'<div class="log-session-header-left">'+weekName(+week)+' &nbsp;·&nbsp; '+dateStr+'</div><span class="phase-badge '+phaseForWeek(+week).cls+'" style="display:inline-block;">'+phase+'</span></div><div class="log-session-title">'+dayLabelForWeek(+week,day)+(setupLabelFor(+week,day)?' <span class="log-setup-tag">'+setupLabelFor(+week,day)+'</span>':'')+'</div></div>';html+='<div class="log-session-stats"><div class="log-stat"><div class="log-stat-val">'+done+'</div><div class="log-stat-lbl">Sets Done</div></div><div class="log-stat"><div class="log-stat-val">'+total+'</div><div class="log-stat-lbl">Logged</div></div><div class="log-stat"><div class="log-stat-val">'+(total>0?Math.round(done/total*100):0)+'%</div><div class="log-stat-lbl">Completion</div></div><div class="log-stat" style="cursor:pointer;" onclick="editLogDuration(\''+week+'\',\''+day+'\',this)"><div class="log-stat-val" id="logdur-'+week+'-'+day+'">'+durDisplay+'</div><div class="log-stat-lbl">Duration <span style="font-size:var(--fs-label);color:var(--text2);">✎</span></div></div></div>';html+=logNoteHTML(week,day);html+='<div class="log-expand-btn" id="logexpandbtn-'+week+'-'+day+'" onclick="toggleLogCard(\''+week+'\',\''+day+'\')"><span>Show details</span><span>▾</span></div>';html+='<div class="log-exercise-list" id="logdetail-'+week+'-'+day+'">';var order=(exercisesForWeek(+week,true)[day]||[]).map(function(e){return e.id;});Object.keys(exMap).sort(function(a,b){var ia=order.indexOf(a),ib=order.indexOf(b);return (ia<0?999:ia)-(ib<0?999:ib);}).forEach(function(exId){var def=exerciseById(+week,exId,day);var lbl=def?def.label:exId;html+='<div class="log-exercise-row"><div class="log-ex-name">'+lbl+'</div><div class="log-sets-line">';exMap[exId].forEach(function(s,si){if(!s)return;var chipId='chip-'+week+'-'+day+'-'+exId+'-'+si;var wDisplay=s.weight?s.weight+' lbs':'BW';var rDisplay=' · '+(s.reps?s.reps+(TIMED_EXERCISES.has(exId)?'s':' reps'):'— reps');var rpeDisplay=s.rpe?(' · RPE '+s.rpe):'';var chipLabel='S'+(si+1)+': '+wDisplay+rDisplay+rpeDisplay;var completedClass=s.done?'completed':'';html+='<span class="log-set-chip '+completedClass+'" id="'+chipId+'" onclick="openChipEdit(\''+week+'\',\''+day+'\',\''+exId+'\','+si+')">'+chipLabel+'</span>';});html+='</div></div>';});html+='</div></div>';});});
   container.innerHTML=html;updateDeleteBtn();
 }
 function showProgTab(id,btn){
@@ -2651,7 +2659,9 @@ var Y_CATALOG=(function(){
     reps:['2 × 12','3 × 12','3 × 15'],rot:['2 × 10','3 × 10','3 × 12'],raise:['2 × 8','3 × 10','3 × 12'],carry:['2 × 30 m/side','3 × 30 m/side','3 × 40 m/side'],
     short:['2 × 6','3 × 8','3 × 10'],power:['2 × 8','3 × 8','3 × 10'],powerSide:['2 × 6/side','3 × 8/side','3 × 8/side'],slow:['2 × 5/side','3 × 5/side','3 × 6/side'],
     tgu:['2 × 2/side','3 × 2/side','3 × 3/side'],ohCarry:['2 × 20 m','3 × 20 m','3 × 30 m'],climb:['2 × 10/side','3 × 12/side','3 × 15/side'],
-    cop:['2 × 15 sec/side','3 × 20 sec/side','3 × 25 sec/side'],hang:['2 × 20 sec','3 × 30 sec','3 × 30 sec'],extHold:['2 × 10 sec','3 × 15 sec','3 × 20 sec']};
+    cop:['2 × 15 sec/side','3 × 20 sec/side','3 × 25 sec/side'],hang:['2 × 20 sec','3 × 30 sec','3 × 30 sec'],extHold:['2 × 10 sec','3 × 15 sec','3 × 20 sec'],
+    // Both sides at once, for entries matching a slot dosed per side (hip abduction / adduction, hip flexion, bird dog).
+    abd:['2 × 12','3 × 12','3 × 15'],knee:['2 × 8','3 × 8','3 × 10'],ext:['2 × 10','3 × 10','3 × 12']};
   function m(machine,rows){rows.forEach(function(r){
     var e={ex:r[0],name:r[1],area:area,machine:machine,group:r[2],move:r[3],primary:r[4],secondary:r[5],cue:area==='EGYM'?r[6]+'. '+EGYM_MODE:r[6]},o=r[7]||{};
     if(o.back)e.back=o.back;if(o.bw)e.bw=true;if(o.targets)e.targets=o.targets;out.push(e);});}
@@ -2669,7 +2679,7 @@ var Y_CATALOG=(function(){
   m('Dual 45 Hip Extension Pro',[
     ['gb-45-hip-extension','45° Hip Extension, Legs Straight','Hamstrings','hip-extension','Hamstrings, glute max','Spinal erectors','Hinge at the hips over the pad, rise to a straight line and stop',{back:'Hinge at the hips, not the spine. Stop at a straight line, never arch past it.'}],
     ['gb-45-hip-extension-bent-knee','45° Hip Extension, Knees Bent','Glutes','hip-extension','Glute max','Hamstrings (less), spinal erectors','Feet on the raised plate, knees bent. Hinge down, squeeze the glutes to straight',{back:'Hinge at the hips, not the spine. Stop at a straight line, never arch past it.'}],
-    ['gb-45-back-extension','45° Back Extension (Dual 45)','Back','back-extension','Spinal erectors','Glutes, hamstrings','Round down slowly, roll up one vertebra at a time to straight',{back:BK.ext}]]);
+    ['gb-45-back-extension','45° Back Extension (Dual 45)','Back','back-extension','Spinal erectors','Glutes, hamstrings','Round down slowly, roll up one vertebra at a time to straight',{targets:TG.ext,back:BK.ext}]]);
   m('Pendulum Kick Back',[
     ['gb-pendulum-kickback','Pendulum Kickback','Glutes','hip-extension','Glute max','Hamstrings (little)','Knees and chest on the pads, push the lever back with one leg. The hip moves, the low back stays still'],
     ['gb-angled-pendulum-kickback','Angled Pendulum Kickback','Glutes','hip-extension','Upper glute max, glute med','','Body turned slightly, kick back and out, low back still']]);
@@ -2705,9 +2715,9 @@ var Y_CATALOG=(function(){
     ['gb-lunge-deadlift','Glute Lunge Deadlift (Low Grips)','Hamstrings','hinge','Hamstrings, glute max','Spinal erectors','Low grips, flat back, bend the knees and stand tall',{back:BK.hinge}],
     ['gb-banded-kickback','Banded Kickback (Sliding Plate)','Glutes','hip-extension','Glute max','','Band on, slide the foot straight back and squeeze the glute']]);
   m('3D Multi Abductor',[
-    ['gb-abduction-forward','3D Hip Abduction, Leaning Forward','Hips','hip-abduction','Glute max (upper)','Glute med','Backrest forward, push the knees out and back in an arc'],
-    ['gb-abduction-reclined','3D Hip Abduction, Reclined','Hips','hip-abduction','Glute med','Glute max, glute min','Backrest reclined, push the knees out, slow on the way back'],
-    ['gb-eccentric-abduction','Accentuated-Eccentric Abduction','Hips','hip-abduction','Glute med, glute max','','Push out, then press the knees in with the handles and resist all the way back']]);
+    ['gb-abduction-forward','3D Hip Abduction, Leaning Forward','Hips','hip-abduction','Glute max (upper)','Glute med','Backrest forward, push the knees out and back in an arc',{targets:TG.abd}],
+    ['gb-abduction-reclined','3D Hip Abduction, Reclined','Hips','hip-abduction','Glute med','Glute max, glute min','Backrest reclined, push the knees out, slow on the way back',{targets:TG.abd}],
+    ['gb-eccentric-abduction','Accentuated-Eccentric Abduction','Hips','hip-abduction','Glute med, glute max','','Push out, then press the knees in with the handles and resist all the way back',{targets:TG.abd}]]);
 
   area='Precor';
   m('Converging Chest Press',[
@@ -2741,7 +2751,7 @@ var Y_CATALOG=(function(){
     ['precor-machine-curl','Machine Curl','Arms','curl','Biceps','Brachialis','Arms flat on the pad, curl up, lower slowly'],
     ['precor-single-arm-curl','Single-Arm Machine Curl','Arms','curl','Biceps','','One arm on the pad, full stretch at the bottom']]);
   m('Back Extension',[
-    ['precor-back-extension','Seated Back Extension','Back','back-extension','Spinal erectors','Glutes, hamstrings','Start light, push back to upright, not past',{back:BK.ext}],
+    ['precor-back-extension','Seated Back Extension','Back','back-extension','Spinal erectors','Glutes, hamstrings','Start light, push back to upright, not past',{targets:TG.ext,back:BK.ext}],
     ['precor-back-extension-hold','Isometric Back Extension Hold','Back','back-extension','Spinal erectors','','Pin set light, push back to upright and hold',{targets:TG.extHold,back:BK.ext}]]);
   m('Rotary Torso',[
     ['precor-rotary-torso-left','Rotary Torso, Left','Core','core-rotation','Obliques (right external, left internal)','Deep core','Hips still, turn the chest slowly, small range to start',{targets:TG.rot}],
@@ -2763,9 +2773,9 @@ var Y_CATALOG=(function(){
     ['precor-single-leg-press','Single-Leg Press','Quads','squat','Quads, glute max','Glute med','One foot mid-platform, knee tracks over the toes'],
     ['precor-calf-press','Calf Press (Leg Press)','Quads','calf-raise','Calves','','Balls of the feet on the edge, knees soft, press through the toes']]);
   m('Inner / Outer Thigh',[
-    ['precor-hip-adduction','Machine Hip Adduction','Hips','hip-adduction','Adductors','','Squeeze the knees together, open slowly'],
-    ['precor-hip-abduction','Machine Hip Abduction (Upright)','Hips','hip-abduction','Glute med, glute min','Upper glute max','Sit tall, push the knees out, return slowly'],
-    ['precor-hip-abduction-forward','Machine Hip Abduction (Leaning Forward)','Hips','hip-abduction','Upper glute max','Glute med','Lean over the knees, push them out']]);
+    ['precor-hip-adduction','Machine Hip Adduction','Hips','hip-adduction','Adductors','','Squeeze the knees together, open slowly',{targets:TG.abd}],
+    ['precor-hip-abduction','Machine Hip Abduction (Upright)','Hips','hip-abduction','Glute med, glute min','Upper glute max','Sit tall, push the knees out, return slowly',{targets:TG.abd}],
+    ['precor-hip-abduction-forward','Machine Hip Abduction (Leaning Forward)','Hips','hip-abduction','Upper glute max','Glute med','Lean over the knees, push them out',{targets:TG.abd}]]);
 
   // EGYM: electronic resistance doesn't compare with pin-stack weights, so every EGYM exercise has its own egym- id.
   area='EGYM';
@@ -2775,7 +2785,7 @@ var Y_CATALOG=(function(){
   m('M2 Abdominal Crunch',[
     ['egym-crunch','EGYM Crunch','Core','core-flexion','Rectus abdominis','Obliques','Curl the ribs toward the hips, don\'t pull with the arms',{targets:TG.reps}]]);
   m('M3 Back Extension',[
-    ['egym-back-extension','EGYM Back Extension','Back','back-extension','Spinal erectors','Glutes, hamstrings','Push back to upright, not past. Adaptive or Regular, light to start',{back:'Start light, Adaptive or Regular. Avoid Explonic for the lower back. Back to upright, never past.'}]]);
+    ['egym-back-extension','EGYM Back Extension','Back','back-extension','Spinal erectors','Glutes, hamstrings','Push back to upright, not past. Adaptive or Regular, light to start',{targets:TG.ext,back:'Start light, Adaptive or Regular. Avoid Explonic for the lower back. Back to upright, never past.'}]]);
   m('M4 Leg Curl',[
     ['egym-leg-curl','EGYM Leg Curl','Hamstrings','hamstring-curl','Hamstrings','Calves','Curl the heels under, control the way back'],
     ['egym-single-leg-curl','EGYM Single-Leg Curl','Hamstrings','hamstring-curl','Hamstrings','','One leg if the screen allows it, slow on the way back']]);
@@ -2791,9 +2801,9 @@ var Y_CATALOG=(function(){
     ['egym-leg-press','EGYM Leg Press','Quads','squat','Quads, glute max','Adductors','Feet mid-plate (higher for glutes), low back on the pad'],
     ['egym-calf-press','EGYM Calf Press','Quads','calf-raise','Calves','','Balls of the feet on the plate edge, press through the toes']]);
   m('M10 Abductor',[
-    ['egym-hip-abduction','EGYM Hip Abduction','Hips','hip-abduction','Glute med','Glute min, upper glute max','Push the knees out, return slowly']]);
+    ['egym-hip-abduction','EGYM Hip Abduction','Hips','hip-abduction','Glute med','Glute min, upper glute max','Push the knees out, return slowly',{targets:TG.abd}]]);
   m('M11 Adductor',[
-    ['egym-hip-adduction','EGYM Hip Adduction','Hips','hip-adduction','Adductors','','Squeeze the knees together, open slowly']]);
+    ['egym-hip-adduction','EGYM Hip Adduction','Hips','hip-adduction','Adductors','','Squeeze the knees together, open slowly',{targets:TG.abd}]]);
   m('M12 Rotary Torso',[
     ['egym-rotation-left','EGYM Rotation, Left','Core','core-rotation','Obliques','','Hips still, turn the chest slowly. Log each side',{targets:TG.rot}],
     ['egym-rotation-right','EGYM Rotation, Right','Core','core-rotation','Obliques','','Hips still, turn the chest slowly. Log each side',{targets:TG.rot}]]);
@@ -2874,7 +2884,7 @@ var Y_CATALOG=(function(){
     ['cable-kickback-bent','Cable Kickback, Bent Knee','Glutes','hip-extension','Glute max','','Ankle strap, knee bent, push the heel back and up'],
     ['cable-pull-through','Cable Pull-Through','Glutes','hinge','Glute max, hamstrings','','Rope on a low cable, hinge and drive the hips forward',{back:BK.hingeLight}],
     ['cable-glute-bridge','Cable Glute Bridge','Glutes','hip-thrust','Glute max','Hamstrings','Bar across the hips, back on the floor, drive the hips up'],
-    ['cable-hip-thrust','Cable Hip Thrust','Glutes','hip-thrust','Glute max','Hamstrings','Upper back on a bench, cable across the hips, stop at a straight line'],
+    ['cable-hip-thrust','Cable Hip Thrust','Glutes','hip-thrust','Glute max','Hamstrings','On the floor, bar across the hips, drive up to a straight line and pause 2 s at the top'],
     ['cable-hip-abduction','Standing Cable Hip Abduction','Hips','hip-abduction','Glute med, glute min','','Ankle strap on the far leg, lift it out to the side, stay tall'],
     ['cable-lying-hip-abduction','Lying Cable Hip Abduction','Hips','hip-abduction','Glute med','','Side-lying, strap on the top leg, lift without rolling back'],
     ['cable-hip-adduction','Standing Cable Hip Adduction','Hips','hip-adduction','Adductors','','Strap on the near leg, sweep it across in front of the other'],
@@ -2894,7 +2904,7 @@ var Y_CATALOG=(function(){
     ['pullups','Pull-Ups','Back','vertical-pull','Lats','Biceps, mid back','Full hang to chin over bar',{bw:true}],
     ['chinups','Chin-Ups','Back','vertical-pull','Lats, biceps','Mid back','Palms toward you, full hang to chin over bar',{bw:true}],
     ['neutral-pullup','Neutral-Grip Pull-Up','Back','vertical-pull','Lats','Biceps, brachialis','Palms facing, full hang, chest to the handles',{bw:true}],
-    ['hanging-knee-raise','Hanging Knee Raise','Hips','hip-flexion','Hip flexors, lower abs','','Hang from the bar, no swinging, drive the knees to hip height',{bw:true}],
+    ['hanging-knee-raise','Hanging Knee Raise','Hips','hip-flexion','Hip flexors, lower abs','','Hang from the bar, no swinging, drive the knees to hip height',{targets:TG.knee,bw:true}],
     ['dead-hang','Dead Hang','Back','carry','Grip, shoulders (decompression)','','Hang with straight arms, shoulders gently pulled down, breathe',{bw:true,targets:TG.hang}]]);
 
   area='Racks & barbells';
@@ -2950,10 +2960,10 @@ var Y_CATALOG=(function(){
     ['decline-crunch','Decline Crunch','Core','core-flexion','Rectus abdominis','Hip flexors','Feet locked in, curl the shoulders up, low back stays down',{bw:true,targets:TG.reps}],
     ['lying-leg-raise','Lying Leg Raise','Core','core-flexion','Lower abs, hip flexors','','Hold the bench, low back down, raise the legs, lower slowly',{bw:true,targets:TG.raise}]]);
   m('45° back extension (Precor)',[
-    ['back-extension-45','45° Back Extension','Back','back-extension','Spinal erectors','Glutes, hamstrings','Body weight first, round down slowly, roll up to straight',{bw:true,back:BK.ext}],
+    ['back-extension-45','45° Back Extension','Back','back-extension','Spinal erectors','Glutes, hamstrings','Body weight first, round down slowly, roll up to straight',{targets:TG.ext,bw:true,back:BK.ext}],
     ['glute-hip-extension-45','45° Glute-Focused Hip Extension','Glutes','hip-extension','Glute max','Hamstrings','Toes out, upper back slightly rounded, squeeze the glutes to straight',{bw:true,back:'Hinge at the hips, not the spine. Stop at a straight line, never arch past it.'}]]);
   m('Leg raise station (captain\'s chair)',[
-    ['captains-chair-knee-raise','Captain\'s Chair Knee Raise','Hips','hip-flexion','Hip flexors, lower abs','','Back on the pad, forearms down, drive the knees to hip height',{bw:true}],
+    ['captains-chair-knee-raise','Captain\'s Chair Knee Raise','Hips','hip-flexion','Hip flexors, lower abs','','Back on the pad, forearms down, drive the knees to hip height',{targets:TG.knee,bw:true}],
     ['hanging-leg-raise','Hanging Leg Raise','Core','core-flexion','Lower abs, hip flexors','','Straight legs up to hip height, no swinging, lower slowly',{bw:true,targets:TG.power}],
     ['dips','Dips','Arms','dip','Triceps, chest','Front delts','Lower until the upper arms are level, press to straight',{bw:true}]]);
 
@@ -3087,7 +3097,7 @@ var Y_CATALOG=(function(){
     ['med-ball-dead-bug','Med-Ball Dead Bug','Core','anti-extension','Deep core','','Squeeze the ball between hands and knee, low back flat, extend the other side',{targets:TG.bug}],
     ['med-ball-dead-bug-hold','Med-Ball Dead Bug Hold','Core','anti-extension','Deep core','','Ball held over the chest, low back flat, hold with legs at 90°',{targets:TG.bear}],
     ['med-ball-squeeze-bridge','Med-Ball Squeeze Glute Bridge','Glutes','hip-thrust','Glute max, adductors','','Ball between the knees, squeeze it, drive the hips up'],
-    ['med-ball-adductor-squeeze','Med-Ball Adductor Squeeze','Hips','hip-adduction','Adductors','','Lying, ball between the knees, squeeze hard for 5 s'],
+    ['med-ball-adductor-squeeze','Med-Ball Adductor Squeeze','Hips','hip-adduction','Adductors','','Lying, ball between the knees, squeeze hard for 5 s',{targets:TG.abd}],
     ['med-ball-push-up','Med-Ball Push-Up','Chest','horizontal-push','Chest, triceps','Core','One or both hands on the ball, body straight, chest down']]);
 
   area='TRX';
@@ -3591,7 +3601,7 @@ function catalogForSlot(r){
           {name:'KB Goblet Squat',cue:'Hold the bell by the horns at your chest'},{ex:'hack-squat',name:'Hack Squat',cue:'Feet mid-platform, control the bottom'}),
         pr('chest-row',row('incline-press','Incline DB Press','Bench at 30°, shoulder blades pinned','main','3-1-1')),
         row('chest-row','Chest-Supported DB Row','Chest on the incline bench, pull to the hips','main','2-1-2',null,
-          {ex:'machine-row',name:'Machine Row',cue:'Chest on the pad, squeeze shoulder blades'}),
+          {ex:'machine-row',name:'Machine Row (Neutral Grip)',cue:'Chest on the pad, squeeze shoulder blades'}),
         row('hip-thrust','DB Hip Thrust','Upper back on the bench, chin tucked, ribs down. Finish with the glutes, don\'t arch the low back','acc','2-1-2'),
         row('lat-raise','Lateral Raise','Lead with the elbows, stop at shoulder height','acc','2-0-2'),
         tg(row('psoas-march','Banded Psoas March',CUE.march,'acc','—',null,
@@ -3606,7 +3616,7 @@ function catalogForSlot(r){
         pr('pullups',row('shoulder-press','Seated DB Shoulder Press','Back against the bench, ribs down','main','2-1-2',null,
           {name:'Shoulder Press (Seated)',cue:'Back supported, press straight up'})),
         row('pullups','Pull-Ups (band-assisted if needed)','Full hang to chin over bar','main','2-1-2',
-          {name:'Pull-Ups'},{ex:'lat-pulldown',name:'Lat Pulldown',cue:'Pull to the upper chest, or do pull-ups instead'}),
+          {name:'Pull-Ups'},{ex:'lat-pulldown',name:'Machine Lat Pulldown',cue:'Pull to the upper chest, or do pull-ups instead'}),
         row('walking-lunge','Walking Lunges (DB)','Long steps, back knee just above the floor. Ribs down, squeeze the back glute','acc','—',
           {name:'Walking Lunges (KB)',cue:'Bells at your sides or in the rack position'},{name:'Walking Lunges',cue:'Dumbbells at your sides, long steps'}),
         row('oh-tricep','Overhead DB Tricep Extension','Elbows pointed forward, full stretch','acc','2-1-2',null,
@@ -3619,15 +3629,15 @@ function catalogForSlot(r){
         row('bss','Bulgarian Split Squat','Rear foot on the bench, torso tall. Squeeze the back glute, don\'t arch','main','3-1-1',null,
           {ex:'split-squat',name:'Split Squat',cue:'Both feet on the floor, drop straight down'}),
         pr('one-arm-row',row('db-fly','DB Chest Fly (Bench)','Slight elbow bend, stretch without pain','main','3-1-1',
-          {name:'DB Chest Fly'},{ex:'machine-fly',name:'Chest Fly (Machine or Cable)',cue:'Hug a big tree, squeeze in the middle'})),
+          {name:'DB Chest Fly'},{ex:'machine-fly',name:'Cable Fly (Chest Height)',cue:'Hug a big tree, squeeze in the middle'})),
         row('one-arm-row','One-Arm DB Row','Hand and knee on the bench, pull to the hip','main','2-1-2',
           {name:'KB Row',cue:'Hand on the bench, pull the bell to the hip'},{ex:'chest-row',name:'Chest-Supported Row',cue:'Chest on the pad, pull to the hips'}),
         row('incline-curl','Incline DB Curl','Bench at 45°, arms hang straight down','acc','2-1-2',null,
           {name:'Incline Bicep Curls'}),
         row('band-rev-fly','Band Reverse Fly','Straight arms, pull the band apart at chest height','acc','2-1-2',null,
-          {ex:'rev-pec-deck',name:'Reverse Pec Deck',cue:'Handles at shoulder height, squeeze the rear delts'}),
+          {ex:'rev-pec-deck',name:'Machine Rear Delt Fly (Neutral Grip)',cue:'Handles at shoulder height, squeeze the rear delts'}),
         row('slider-curl','Slider Leg Curl','On your back, heels on sliders or towels, bridge up and slide the heels out and back','acc','3-1-1',null,
-          {ex:'leg-curl',name:'Lying Leg Curl',cue:'Hips down on the pad, curl the heels to the glutes, control the way back'}),
+          {ex:'leg-curl',name:'Prone Leg Curl',cue:'Hips down on the pad, curl the heels to the glutes, control the way back'}),
         tg(row('side-hip-abduction','Side-Lying Hip Abduction',CUE.abd,'acc','2-0-2'),HA)],
         row('suitcase-carry','Suitcase Carry (DB)','Walk tall with one weight, ribs down, don\'t lean',['2 × 30 m/side','3 × 30 m/side','3 × 40 m/side'],'—',
           {name:'Suitcase Carry (KB)'},{name:'Suitcase Carry'}),
@@ -3659,16 +3669,16 @@ function catalogForSlot(r){
     oneArm:alt('one-arm-row','One-Arm DB Row','Hand and knee on the bench, pull to the hip',ALL),
     csRow:alt('chest-row','Chest-Supported Row','Chest on the incline bench, pull to the hips',ALL),
     bandRow:alt('band-row','Band Row','Band at chest height, pull to the ribs',HK),
-    cableRow:alt('cable-row','Seated Cable Row','Sit tall, pull to the belly button',G),
+    cableRow:alt('cable-row','Seated Cable Row (Close Grip)','Sit tall, pull to the belly button',G),
     bridge:alt('glute-bridge','DB Glute Bridge (Floor)','Dumbbell on the hips, drive through the heels, ribs down',ALL),
-    legPress:alt('leg-press','Leg Press','Feet mid-platform, low back stays on the pad',G),
+    legPress:alt('leg-press','Leg Press (Feet Mid)','Feet mid-platform, low back stays on the pad',G),
     revLunge:alt('rev-lunge','Reverse Lunge','Step back, back knee just above the floor, torso tall',ALL),
     stepUp:alt('step-up','Step-Ups','Whole foot on the box, drive through the top leg',ALL)};
   var ALTS={
     d1:{'goblet-squat':[alt('db-box-squat','DB Box Squat','Dumbbell at the chest, sit back to the box',ALL),alt('split-squat','Split Squat','Both feet on the floor, drop straight down',ALL),A.legPress,alt('goblet-squat','Goblet Squat','Dumbbell at the chest, elbows inside the knees',G)],
-      'incline-press':[A.bench,A.pushup,alt('machine-press','Machine Chest Press','Handles at mid-chest, shoulder blades back',G)],
+      'incline-press':[A.bench,A.pushup,alt('machine-press','Machine Chest Press (Horizontal Grip)','Handles at mid-chest, shoulder blades back',G)],
       'chest-row':[A.oneArm,A.bandRow,A.cableRow],
-      'hip-thrust':[A.bridge,alt('sl-hip-thrust','Single-Leg Hip Thrust','Upper back on the bench, one foot down, ribs down',ALL),alt('machine-hip-thrust','Hip Thrust Machine','Belt across the hips, squeeze at the top',G)],
+      'hip-thrust':[A.bridge,alt('sl-hip-thrust','Single-Leg Hip Thrust','Upper back on the bench, one foot down, ribs down',ALL),alt('machine-hip-thrust','Hip Thrust Elite','Belt across the hips, squeeze at the top',G)],
       'lat-raise':[alt('band-lat-raise','Band Lateral Raise','Stand on the band, raise to shoulder height',HK),alt('seated-lat-raise','Seated DB Lateral Raise','Sit tall, lead with the elbows',ALL),alt('cable-lat-raise','Cable Lateral Raise','Side-on to the cable, raise to shoulder height',G)],
       'pallof-press':[A.bug,A.bird,A.side],
       'plank':[A.bug,alt('bear-hold','Bear Plank Hold','On all fours, knees an inch off the floor, back flat',ALL,T.bear),A.side],
@@ -3678,19 +3688,19 @@ function catalogForSlot(r){
         alt('psoas-march','Banded Psoas March',CUE.march,G,HF),
         alt('hanging-knee-raise','Hanging Knee Raise',CUE.hkr,HK,HKR)]},
     d3:{'rdl':[alt('band-pull-through','Band Pull-Through','Band anchored low behind you, hinge and squeeze the glutes',HK),alt('cable-pull-through','Cable Pull-Through','Rope on a low cable, hinge and drive the hips forward',G),alt('kb-deadlift','KB Deadlift','Bell between the feet, hinge and stand tall',KG),A.bridge],
-      'shoulder-press':[alt('arnold-press','Seated Arnold Press','Back on the bench, rotate the palms out as you press',ALL),alt('landmine-press','Half-Kneeling Landmine Press','Squeeze the down-side glute, press up and forward',G),alt('machine-shoulder-press','Machine Shoulder Press','Back on the pad, press straight up',G)],
-      'pullups':[A.oneArm,alt('band-pulldown','Band Lat Pulldown','Band anchored high, kneel and pull the elbows down',HK),A.csRow,alt('lat-pulldown','Lat Pulldown','Pull to the upper chest',G),alt('assisted-pullup','Assisted Pull-Up Machine','Knees on the pad, full hang to chest up',G),alt('pullups','Pull-Ups','Full hang to chin over bar',G)],
+      'shoulder-press':[alt('arnold-press','Seated Arnold Press','Back on the bench, rotate the palms out as you press',ALL),alt('landmine-press','Half-Kneeling Landmine Press','Squeeze the down-side glute, press up and forward',G),alt('machine-shoulder-press','Machine Shoulder Press (Neutral Grip)','Back on the pad, press straight up',G)],
+      'pullups':[A.oneArm,alt('band-pulldown','Band Lat Pulldown','Band anchored high, kneel and pull the elbows down',HK),A.csRow,alt('lat-pulldown','Machine Lat Pulldown','Pull to the upper chest',G),Object.assign(alt('assisted-pullup','Assisted Pull-Up Machine','Knees on the pad, full hang to chest up',G),{notSeen:true}),alt('pullups','Pull-Ups','Full hang to chin over bar',G)],
       'walking-lunge':[A.revLunge,A.stepUp,A.legPress],
-      'oh-tricep':[alt('skull-crusher','DB Skull Crusher','Lying on the bench, elbows pointed up, lower to the forehead',ALL),alt('band-pushdown','Band Pushdown','Band anchored high, elbows pinned',HK),alt('cable-pushdown','Cable Pushdown','Elbows pinned, full lockout',G)],
-      'bench-press':[A.pushup,alt('floor-press','DB Floor Press','Lie on the floor, elbows touch down, press straight up',ALL),alt('machine-press','Machine Chest Press','Handles at mid-chest, shoulder blades back',G)],
+      'oh-tricep':[alt('skull-crusher','DB Skull Crusher','Lying on the bench, elbows pointed up, lower to the forehead',ALL),alt('band-pushdown','Band Pushdown','Band anchored high, elbows pinned',HK),alt('cable-pushdown','Cable Pushdown (Bar)','Elbows pinned, full lockout',G)],
+      'bench-press':[A.pushup,alt('floor-press','DB Floor Press','Lie on the floor, elbows touch down, press straight up',ALL),alt('machine-press','Machine Chest Press (Horizontal Grip)','Handles at mid-chest, shoulder blades back',G)],
       'dead-bug':[A.bird,A.pallof,A.plank],
       'side-plank':[A.plank,A.pallof,A.shold]},
     d5:{'bss':[A.revLunge,A.stepUp,A.legPress],
-      'db-fly':[A.bench,A.pushup,alt('machine-fly','Cable Fly','Hug a big tree, squeeze in the middle',G)],
+      'db-fly':[A.bench,A.pushup,alt('machine-fly','Cable Fly (Chest Height)','Hug a big tree, squeeze in the middle',G)],
       'one-arm-row':[A.csRow,A.bandRow,A.cableRow],
       'incline-curl':[alt('db-curl','DB Curl','Elbows pinned, no swinging',ALL),alt('hammer-curl','Hammer Curl','Palms facing in, elbows pinned',ALL),alt('cable-curl','Cable Curl','Elbows pinned, full stretch at the bottom',G)],
-      'slider-curl':[alt('nordic','Band-Assisted Nordic Curl','Anchor the feet, hold a band for help, lower as slowly as you can',ALL),alt('ham-walkout','Hamstring Walk-Out','Bridge up, walk the feet out and back, hips stay high',ALL),alt('leg-curl','Lying Leg Curl','Hips down on the pad, curl the heels to the glutes',G)],
-      'band-rev-fly':[alt('cs-rev-fly','Chest-Supported DB Reverse Fly','Chest on the incline bench, sweep the arms out',ALL),alt('face-pull','Face Pull','Band or rope at face height, pull to the eyes',ALL),alt('rev-pec-deck','Reverse Pec Deck','Handles at shoulder height, squeeze the rear delts',G)],
+      'slider-curl':[alt('nordic','Band-Assisted Nordic Curl','Anchor the feet, hold a band for help, lower as slowly as you can',ALL),alt('ham-walkout','Hamstring Walk-Out','Bridge up, walk the feet out and back, hips stay high',ALL),alt('leg-curl','Prone Leg Curl','Hips down on the pad, curl the heels to the glutes',G)],
+      'band-rev-fly':[alt('cs-rev-fly','Chest-Supported DB Reverse Fly','Chest on the incline bench, sweep the arms out',ALL),alt('face-pull','Face Pull','Band or rope at face height, pull to the eyes',ALL),alt('rev-pec-deck','Machine Rear Delt Fly (Neutral Grip)','Handles at shoulder height, squeeze the rear delts',G)],
       'suitcase-carry':[alt('farmer-carry','Farmer Carry','A weight in each hand, walk tall',ALL,T.farmer),A.shold,A.pallof],
       'bird-dog':[A.bug,A.plank],
       'side-hip-abduction':[alt('copenhagen-short','Copenhagen Side Plank (Short Lever)','Top knee on the bench, bottom leg free, hips high in a straight line. Hold',ALL,COP),
@@ -3744,7 +3754,7 @@ function dayLabelForWeek(w,day){var d=planForWeek(w).days.filter(function(x){ret
 // A version with its own ex id is a different movement and keeps its own history; without one it
 // logs as the same exercise (e.g. DB Row and KB Row share one history).
 // Plans list their setups in plan.setups; the setup is chosen per workout (week + day).
-var SETUPS={home:{label:'Home',desc:'Dumbbells, bench, pull-up bar, bands'},kb:{label:'Home + KB',desc:'Home, with kettlebell versions'},gym:{label:'Gym',desc:'Machines and cables'}};
+var SETUPS={home:{label:'Home',desc:'Dumbbells, bench, pull-up bar, bands'},kb:{label:'Home + KB',desc:'Home, with kettlebell versions'},gym:{label:'Gym',desc:'The Y: machines, cables, free weights'}};
 function planRows(plan,cb){plan.days.forEach(function(day){day.blocks.forEach(function(b){b.items.forEach(function(it){
   if(it.table)it.table.rows.forEach(function(r){if(r.ex)cb(day,r);});});});});}
 function rowExercise(r,v){v=v||{};return {id:v.ex||r.ex,label:v.label||v.name||r.label||r.name,sets:r.n,rest:r.secs,main:r.main,targets:v.targets||r.targets,slot:r.ex,pair:r.pair};}
@@ -3778,8 +3788,15 @@ function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}pushPrefToSupabase(
 // True if the workout has a logged (done or weighted) set of this exercise.
 function hasLoggedSet(w,day,ex){for(var s=0;s<6;s++){var d=loadSet(w,day,ex,s);if(d.done||d.weight)return true;}return false;}
 // The alternative with this ex id that fits the workout's setup and isn't the setup version itself.
+// At the Y (Gym setup) that can also be a catalog exercise for the slot's movement that isn't one of r.alts
+// (those keep their own setups).
 function fittingAlt(r,w,day,ex){if(!ex||!r.alts)return null;var st=setupFor(w,day),verEx=resolveVersion(r,w,day).ex;
-  return r.alts.filter(function(a){return a.ex===ex&&a.ex!==verEx&&a.setups.indexOf(st)>=0;})[0]||null;}
+  var a=r.alts.filter(function(a){return a.ex===ex&&a.ex!==verEx&&a.setups.indexOf(st)>=0;})[0];if(a)return a;
+  if(st!=='gym'||ex===verEx||r.alts.some(function(x){return x.ex===ex;}))return null;
+  var c=catalogEntry(ex);return c&&(SLOT_MOVES[r.ex]||[]).indexOf(c.move)>=0?catalogOption(c,w,day):null;}
+// A catalog exercise as a swap option. A reused id keeps the name the plan's history already gives it.
+function catalogOption(c,w,day){var lab=null;((planForWeek(w).session.exercises||{})[day]||[]).forEach(function(e){if(!lab&&e.id===c.ex)lab=e.label;});
+  var o={ex:c.ex,name:lab||c.name,cue:c.cue,cat:true};if(c.back)o.back=c.back;if(c.targets)o.targets=c.targets;return o;}
 // Swap in effect for a slot: the workout's own record (stored as 'setup|ex', used only under that
 // setup); else the setup version if it was logged (workouts from before swaps existed); else the
 // standing swap for its setup. null = the setup version. Logging a set records the workout's swaps.
@@ -3797,9 +3814,38 @@ function findSlot(w,day,slotEx){var f=null;planRows(planForWeek(w),function(d,r)
 // Alternatives to offer for a slot: fit the setup, aren't the setup version, and aren't already
 // used by another slot that day (two slots on one exercise would share a log).
 function swapAltsFor(r,w,day){
-  if(!r||!r.alts)return [];var st=setupFor(w,day),verEx=resolveVersion(r,w,day).ex,used={};
-  planRows(planForWeek(w),function(d,o){if(d.id===day&&o.ex!==r.ex)used[resolveRow(o,w,day).ex]=1;});
+  if(!r||!r.alts)return [];var st=setupFor(w,day),verEx=resolveVersion(r,w,day).ex,used=usedBySlots(r,w,day);
   return r.alts.filter(function(a){return a.ex!==verEx&&a.setups.indexOf(st)>=0&&!used[a.ex];});
+}
+function usedBySlots(r,w,day){var used={};planRows(planForWeek(w),function(d,o){if(d.id===day&&o.ex!==r.ex)used[resolveRow(o,w,day).ex]=1;});return used;}
+// ----- The Y's catalog in the swap sheet (Gym setup only) -----
+// Ids hidden from swaps (yHidden, a JSON array; the Y screen writes it). Data that isn't a valid list hides nothing.
+function yHiddenSet(){var o={},a=null;try{a=JSON.parse(lsGet('yHidden')||'[]');}catch(e){}
+  if(Array.isArray(a))a.forEach(function(id){if(typeof id==='string')o[id]=1;});return o;}
+// Catalog entries with a logged set in this slot in any week: the workout's record is 'gym|<ex>'. In week order.
+function yUsedFor(r,day){var found=[],out=[],seen={};
+  try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i),p=k.split(':');
+    if(p.length!==4||p[0]!=='wswap'||p[2]!==day||p[3]!==r.ex||!/^w\d+$/.test(p[1]))continue;
+    var v=(localStorage.getItem(k)||'').split('|'),n=parseInt(p[1].slice(1),10);
+    if(v.length===2&&v[0]==='gym'&&catalogEntry(v[1])&&hasLoggedSet(n,day,v[1]))found.push([n,v[1]]);}}catch(e){}
+  found.sort(function(a,b){return a[0]-b[0];}).forEach(function(f){if(!seen[f[1]]){seen[f[1]]=1;out.push(catalogEntry(f[1]));}});
+  return out;
+}
+// Catalog options for the sheet's top list (after today's options): ones logged in this slot, then the current
+// swap if it's a catalog one. Never r.alts, the setup version or an exercise another slot uses that day.
+function yTopFor(r,w,day){
+  if(!r||!r.alts||setupFor(w,day)!=='gym')return [];
+  var skip=usedBySlots(r,w,day),cur=slotSwap(r,w,day),out=[];skip[resolveVersion(r,w,day).ex]=1;r.alts.forEach(function(a){skip[a.ex]=1;});
+  yUsedFor(r,day).concat(cur&&cur.cat?[catalogEntry(cur.ex)]:[]).forEach(function(c){if(c&&!skip[c.ex]){skip[c.ex]=1;out.push(catalogOption(c,w,day));}});
+  return out;
+}
+// "More at the Y": the slot's catalog matches minus r.alts, the setup version, exercises other slots use that day,
+// hidden ones and the top list. Gym setup only.
+function yMoreFor(r,w,day){
+  if(!r||!r.alts||setupFor(w,day)!=='gym')return [];
+  var skip=Object.assign(yHiddenSet(),usedBySlots(r,w,day));skip[resolveVersion(r,w,day).ex]=1;
+  r.alts.forEach(function(a){skip[a.ex]=1;});yTopFor(r,w,day).forEach(function(o){skip[o.ex]=1;});
+  return catalogForSlot(r).filter(function(c){return !skip[c.ex];});
 }
 // Swap a slot ('' or null = back to the setup version): remembered for this setup and recorded for this workout.
 function setSlotSwap(w,day,slotEx,altEx){var v=altEx||'';
@@ -3816,12 +3862,20 @@ function openSwapSheet(day,slotEx,ctx){
   var w=swapWeek(ctx),r=findSlot(w,day,slotEx);if(!r||!r.alts)return;
   _swapCtx={day:day,slot:slotEx,ctx:ctx};
   var ver=resolveVersion(r,w,day),cur=resolveRow(r,w,day).ex;
-  var opts=[{ex:'',name:ver.name,cue:ver.cue,tag:'Original',on:cur===ver.ex}].concat(swapAltsFor(r,w,day).map(function(a){return {ex:a.ex,name:a.name,cue:a.cue,on:cur===a.ex};}));
+  var opt=function(a){return {ex:a.ex,name:a.name,cue:a.cue,back:a.back,tag:a.notSeen?'Not seen at the Y':'',on:cur===a.ex};};
+  var opts=[{ex:'',name:ver.name,cue:ver.cue,tag:'Original',on:cur===ver.ex}].concat(swapAltsFor(r,w,day).concat(yTopFor(r,w,day)).map(opt));
+  var more=yMoreFor(r,w,day),area='',mh='';
+  more.forEach(function(c){if(c.area!==area){area=c.area;mh+='<div class="swap-area">'+area+'</div>';}mh+=swapOptHTML(opt(catalogOption(c,w,day)));});
   document.getElementById('swapTitle').textContent='Swap: '+ver.name;
-  document.getElementById('swapList').innerHTML=opts.map(function(o){return '<button type="button" class="swap-opt'+(o.on?' current':'')+'" data-ex="'+o.ex+'" aria-pressed="'+o.on+'" onclick="chooseSwap(\''+o.ex+'\')"><span class="swap-opt-name">'+o.name+(o.tag||o.on?'<span class="swap-opt-tag">'+[o.tag,o.on?'Current':''].filter(Boolean).join(' · ')+'</span>':'')+'</span>'+(o.cue?'<span class="swap-opt-cue">'+o.cue+'</span>':'')+'</button>';}).join('');
+  document.getElementById('swapList').innerHTML=opts.map(swapOptHTML).join('')+(more.length?'<div class="swap-more"><button type="button" class="swap-more-btn" aria-expanded="false" aria-controls="swapMoreList" onclick="toggleSwapMore(this)">More at the Y ('+more.length+')</button><div class="swap-more-list" id="swapMoreList" hidden>'+mh+'</div></div>':'');
   var sh=document.getElementById('swapSheet');sh.classList.add('open');
   var first=sh.querySelector('.swap-opt.current')||sh.querySelector('.swap-opt');if(first)first.focus();
 }
+// One option: name, tags (Original / Not seen at the Y / Current), the cue and, for catalog exercises, the back note.
+function swapOptHTML(o){return '<button type="button" class="swap-opt'+(o.on?' current':'')+'" data-ex="'+o.ex+'" aria-pressed="'+o.on+'" onclick="chooseSwap(\''+o.ex+'\')"><span class="swap-opt-name">'+o.name+(o.tag||o.on?'<span class="swap-opt-tag">'+[o.tag,o.on?'Current':''].filter(Boolean).join(' · ')+'</span>':'')+'</span>'+(o.cue?'<span class="swap-opt-cue">'+o.cue+'</span>':'')+(o.back?'<span class="swap-opt-cue">'+o.back+'</span>':'')+'</button>';}
+// "More at the Y" opens and closes in place.
+function toggleSwapMore(btn){var list=document.getElementById(btn.getAttribute('aria-controls')),open=btn.getAttribute('aria-expanded')!=='true';
+  btn.setAttribute('aria-expanded',String(open));if(list)list.hidden=!open;}
 function closeSwapSheet(){var sh=document.getElementById('swapSheet');if(sh)sh.classList.remove('open');_swapCtx=null;}
 // Swap the open slot. Sets already logged stay saved under their exercise. Mid-workout the
 // exercise is replaced in place; the session (and any running rest timer) carries on.
@@ -3915,7 +3969,11 @@ function exercisesForWeek(w,all){
   planRows(plan,function(day,r){var o=resolveRow(r,w,day.id);out[day.id].push(rowExercise(r,{ex:o.ex,name:o.label,targets:o.targets}));});
   return (_exCache[key]=out);
 }
-function exerciseById(w,id){var exs=exercisesForWeek(w,true),found=null;eachPlanExercise(exs,function(d,e){if(e.id===id&&!found)found=e;});return found;}
+// The plan's entry for id in week w: that day's entry when day is given and lists it (a catalog swap logged on a later
+// day than the id's first listing), else the first one.
+function exerciseById(w,id,day){var exs=exercisesForWeek(w,true),found=null;
+  if(day&&exs[day])exs[day].forEach(function(e){if(e.id===id&&!found)found=e;});
+  eachPlanExercise(exs,function(d,e){if(e.id===id&&!found)found=e;});return found;}
 // Sets × reps text for this week: an exercise's targets list (one per phase) if it has one,
 // otherwise the base text with its leading set count replaced by this week's count.
 function targetText(base,ex,w){
@@ -3929,7 +3987,7 @@ function updatePhaseTargets(){
     if(!it.table)return;it.table.rows.forEach(function(r){if(!r.ex)return;r=resolveRow(r,w,day.id);
       var trk=document.getElementById('trk-'+day.id+'-'+r.ex);if(!trk)return;
       var row=trk.closest('tr');row=row&&row.previousElementSibling;var cell=row&&row.querySelector('.ex-sets');
-      if(cell)cell.innerHTML=targetText(r.sets,exerciseById(w,r.ex),w);});});});});
+      if(cell)cell.innerHTML=targetText(r.sets,exerciseById(w,r.ex,day.id),w);});});});});
 }
 // Sets to log for an exercise in a given week. plan.extraSets lists extra sets per phase
 // (e.g. [0,1,1]); they apply to every exercise except ones marked main:false.
@@ -4043,11 +4101,13 @@ function firstIncompleteWeek(entry){
 }
 // Biggest changes in each exercise's best set, from the first to the last week it was logged in this plan.
 function planLiftChanges(entry){
-  var plan=PLANS[entry.plan],end=planEndWeek(entry),seen={},out=[],logged=loggedExIds();
-  eachPlanExercise(plan.session.exercises,function(day,ex){
-    if(seen[ex.id]||!logged[ex.id])return;seen[ex.id]=1;var isBW=BW_EXERCISES.has(ex.id),best={};
-    for(var w=entry.start;w<=end;w++){for(var s=0;s<ex.sets+2;s++){var d=loadSet(w,day,ex.id,s);if(!d.done)continue;
-      var v=isBW?(parseFloat(d.reps)||0):(parseFloat(d.weight)||0);if(v&&(!best[w]||v>best[w]))best[w]=v;}}
+  // Every day that lists an id is read (a catalog swap can be logged on any day), under the first entry's label.
+  var plan=PLANS[entry.plan],end=planEndWeek(entry),byId={},ids=[],out=[],logged=loggedExIds();
+  eachPlanExercise(plan.session.exercises,function(day,ex){if(!logged[ex.id])return;
+    if(!byId[ex.id]){byId[ex.id]={ex:ex,days:[]};ids.push(ex.id);}byId[ex.id].days.push([day,ex.sets]);});
+  ids.forEach(function(id){var ex=byId[id].ex,isBW=BW_EXERCISES.has(id),best={};
+    byId[id].days.forEach(function(ds){for(var w=entry.start;w<=end;w++){for(var s=0;s<ds[1]+2;s++){var d=loadSet(w,ds[0],id,s);if(!d.done)continue;
+      var v=isBW?(parseFloat(d.reps)||0):(parseFloat(d.weight)||0);if(v&&(!best[w]||v>best[w]))best[w]=v;}}});
     var ws=Object.keys(best).map(Number).sort(function(a,b){return a-b;});
     if(ws.length>=2){var a=best[ws[0]],b=best[ws[ws.length-1]];if(b!==a)out.push({label:ex.label,from:a,to:b,gain:b-a,unit:isBW?'reps':'lbs'});}
   });

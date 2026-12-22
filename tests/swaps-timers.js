@@ -79,7 +79,7 @@ const tests = {
       return out;
     });
     ok(JSON.stringify(r.home) === JSON.stringify(['One-Arm DB Row', 'Band Lat Pulldown', 'Chest-Supported Row']), 'home alts ' + r.home);
-    ok(r.gym.includes('Assisted Pull-Up Machine') && r.gym.includes('Pull-Ups') && !r.gym.includes('Lat Pulldown'), 'gym alts ' + r.gym);
+    ok(r.gym.includes('Assisted Pull-Up Machine') && r.gym.includes('Pull-Ups') && !r.gym.includes('Machine Lat Pulldown'), 'gym alts ' + r.gym);
     ok(r.homeEx.includes('one-arm-row') && !r.homeEx.includes('pullups'), 'home swap applied');
     ok(r.gymEx.includes('lat-pulldown') && !r.gymEx.includes('one-arm-row'), 'gym unaffected');
     ok(r.w2.includes('pullups'), 'logged week keeps original');
@@ -2103,7 +2103,7 @@ const tests = {
     ok(['gb-glute-press', 'gb-kneeling-glute-isolation', 'barbell-hip-thrust'].every(function (id) { return r.d1.indexOf(id) >= 0; }), 'the hip-thrust slot\'s catalog ids are in session.exercises (history can see them)');
     ok(r.pres && r.pres === r.slotPres, 'catalog entry takes the slot prescription ' + r.pres);
     ok(/^2 × /.test(r.corePres || ''), 'core catalog entry takes its own targets ' + r.corePres);
-    ok(r.label === 'Hip Thrust Machine', 'a reused id keeps its existing label in history ' + r.label);
+    ok(r.label === 'Hip Thrust Elite', 'a reused id keeps the plan\'s label in history (now the Y\'s name) ' + r.label);
     // An old set under a reused id: history, volume chart and weight suggestion still find it after a reload.
     await page.evaluate(() => { saveSet(1, 'd1', 'machine-hip-thrust', 0, '135', true, '10', ''); });
     const p2 = await ctx.newPage(); const errs2 = [];
@@ -2119,7 +2119,7 @@ const tests = {
     ok(r.set === '135' && r.hist, 'the old set is still in history after a reload');
     ok(r.vol === 1350 && r.glutes === 1, 'volume chart counts it (week volume ' + r.vol + ', Glutes sets ' + r.glutes + ')');
     ok(r.sugg === 135, 'weight suggestion reads it (' + r.sugg + ')');
-    ok(r.prs === 135 && r.label === 'Hip Thrust Machine', 'PRs and the history sheet name it as before ' + r.label);
+    ok(r.prs === 135 && r.label === 'Hip Thrust Elite', 'PRs and the history sheet name it after the Hip Thrust Elite ' + r.label);
     await p2.close();
     // The info sheet for a catalog exercise: its cue and an empty video slot.
     r = await page.evaluate(() => {
@@ -2130,6 +2130,166 @@ const tests = {
     });
     ok(r.open && r.cue && r.add && !r.watch, 'info sheet shows the cue and an "+ Add video" slot');
     ok(errs.length === 0 && errs2.length === 0, 'no page errors ' + errs.concat(errs2).join('|'));
+    await ctx.close();
+  },
+  async t49(b) {
+    console.log('t49 More at the Y lists matches');
+    const { page, ctx, errs } = await fresh(b);
+    // Guard: on a fresh profile the catalog never reaches the shown/logged lists or the PRs.
+    let r = await page.evaluate(() => {
+      var plan = PLANS['full-body'], out = { bad: [] }, own = {};
+      Object.keys(plan.session.exercises).forEach(function (d) { own[d] = {}; plan.session.exercises[d].forEach(function (e) { if (!e.cat) own[d][e.id] = 1; }); });
+      ['home', 'kb', 'gym'].forEach(function (st) {
+        localStorage.setItem('lastSetup', st); _exCache = {};
+        for (var w = 1; w <= plan.weeks; w++) {
+          var exs = exercisesForWeek(w), rows = {};
+          planRows(plan, function (d, row) { rows[d.id] = (rows[d.id] || 0) + 1; });
+          Object.keys(exs).forEach(function (d) { exs[d].forEach(function (e) { if (!own[d][e.id]) out.bad.push(st + ' w' + w + ' ' + d + ' ' + e.id); });
+            if (exs[d].length !== (rows[d] || 0)) out.bad.push(st + ' w' + w + ' ' + d + ' has ' + exs[d].length + ' of ' + rows[d]); });
+        }
+      });
+      localStorage.setItem('lastSetup', 'home'); _exCache = {};
+      saveSet(1, 'd1', 'hip-thrust', 0, '95', true, '12', '');
+      out.prs = Object.keys(getAllPRs());
+      return out;
+    });
+    ok(r.bad.length === 0, 'fresh profile: each week\'s workouts list only the plan\'s own exercises ' + r.bad.slice(0, 5).join());
+    ok(r.prs.join() === 'hip-thrust', 'fresh profile: PRs hold no catalog-only entries ' + r.prs.join());
+    r = await page.evaluate(() => {
+      var slot = findSlot(1, 'd1', 'hip-thrust'), out = {};
+      var more = function (st) { localStorage.setItem(setupKey(1, 'd1'), st); _exCache = {}; return yMoreFor(slot, 1, 'd1'); };
+      var g = more('gym');
+      out.names = g.map(function (c) { return c.name; }); out.ids = g.map(function (c) { return c.ex; });
+      out.altIds = slot.alts.map(function (a) { return a.ex; });
+      out.home = more('home').length; out.kb = more('kb').length;
+      out.hidden = JSON.stringify(yHiddenSet()); localStorage.setItem('yHidden', 'not json'); out.badHidden = JSON.stringify(yHiddenSet());
+      localStorage.setItem('yHidden', JSON.stringify(['gb-glute-press'])); out.hiddenSet = yHiddenSet()['gb-glute-press'];
+      localStorage.setItem(setupKey(1, 'd1'), 'gym'); _exCache = {}; out.hiddenGone = yMoreFor(slot, 1, 'd1').every(function (c) { return c.ex !== 'gb-glute-press'; });
+      localStorage.removeItem('yHidden');
+      out.desc = SETUPS.gym.desc;
+      return out;
+    });
+    ok(['Glute Press', 'Barbell Hip Thrust'].every(n => r.names.some(x => x.indexOf(n) >= 0)), 'gym: More lists the Y\'s hip-thrust exercises (' + r.names.length + ')');
+    ok(r.ids.indexOf('machine-hip-thrust') < 0 && r.altIds.every(id => r.ids.indexOf(id) < 0), 'gym: the slot\'s own alternatives (Hip Thrust Elite) are not repeated under More');
+    ok(r.home === 0 && r.kb === 0, 'home and home + KB: nothing more');
+    ok(r.hidden === '{}' && r.badHidden === '{}' && r.hiddenSet === 1 && r.hiddenGone, 'yHiddenSet reads yHidden (invalid JSON = empty) and hidden ids leave More');
+    ok(/\bY\b/.test(r.desc), 'Gym setup says it is the Y: ' + r.desc);
+    // The sheet: a closed "More at the Y (n)" section with area headings in Y_AREAS order.
+    await page.evaluate(() => { localStorage.setItem(setupKey(1, 'd1'), 'gym'); _exCache = {}; openSwapSheet('d1', 'hip-thrust', 'plan'); });
+    r = await page.evaluate(() => {
+      var btn = document.querySelector('#swapList .swap-more-btn'), list = document.querySelector('#swapList .swap-more-list');
+      var heads = [].map.call(document.querySelectorAll('#swapList .swap-area'), function (h) { return h.textContent; });
+      var want = yMoreFor(findSlot(1, 'd1', 'hip-thrust'), 1, 'd1');
+      var areas = []; want.forEach(function (c) { if (areas.indexOf(c.area) < 0) areas.push(c.area); });
+      return { btn: btn && btn.textContent, exp: btn && btn.getAttribute('aria-expanded'), ctl: btn && btn.getAttribute('aria-controls') === (list && list.id), shown: !!(list && list.getClientRects().length),
+        n: want.length, heads: heads.join('|'), areas: areas.join('|'), ordered: heads.every(function (h, i) { return i === 0 || Y_AREAS.indexOf(h) > Y_AREAS.indexOf(heads[i - 1]); }),
+        opts: list ? list.querySelectorAll('.swap-opt').length : 0, top: document.querySelectorAll('#swapList > .swap-opt').length };
+    });
+    ok(r.btn === 'More at the Y (' + r.n + ')' && r.exp === 'false' && r.ctl && !r.shown, 'sheet: closed "More at the Y (n)" section ' + r.btn);
+    ok(r.heads === r.areas && r.ordered && r.opts === r.n, 'sheet: area headings in Y_AREAS order, one option per match ' + r.heads);
+    ok(r.top === 4, 'sheet: top list is the original and the three alternatives (' + r.top + ')');
+    await page.click('#swapList .swap-more-btn');
+    r = await page.evaluate(() => { var btn = document.querySelector('#swapList .swap-more-btn'), list = document.querySelector('#swapList .swap-more-list'); return { exp: btn.getAttribute('aria-expanded'), shown: list.getClientRects().length > 0, open: document.getElementById('swapSheet').classList.contains('open') }; });
+    ok(r.exp === 'true' && r.shown && r.open, 'tapping opens it in place');
+    await page.evaluate(() => { closeSwapSheet(); localStorage.setItem(setupKey(1, 'd1'), 'home'); _exCache = {}; openSwapSheet('d1', 'hip-thrust', 'plan'); });
+    r = await page.evaluate(() => ({ more: document.querySelectorAll('#swapList .swap-more, #swapList .swap-more-btn, #swapList .swap-area').length, opts: [].map.call(document.querySelectorAll('#swapList .swap-opt'), function (o) { return o.getAttribute('data-ex'); }).join() }));
+    ok(r.more === 0 && r.opts === ',glute-bridge,sl-hip-thrust', 'home: the sheet is as before, no More section ' + r.opts);
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
+  async t50(b) {
+    console.log('t50 catalog swap behaves like any swap');
+    const { page, ctx, errs } = await fresh(b, [['lastSetup', 'gym']]);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.evaluate(() => { localStorage.setItem(setupKey(1, 'd1'), 'gym'); _exCache = {}; applyPlanForWeek(1); startSession('d1');
+      var i = session.exercises.findIndex(function (e) { return e.slot === 'hip-thrust'; }); renderSessionNav(i + 1); startSessionRest(90); });
+    const before = await page.evaluate(() => ({ idx: session.currentExIdx, slot: session.exercises.findIndex(function (e) { return e.slot === 'hip-thrust'; }) }));
+    await page.click('.session-ex-card .swap-btn');
+    await page.click('#swapList .swap-more-btn');
+    await page.click('.swap-more-list .swap-opt[data-ex="gb-glute-press"]');
+    let r = await page.evaluate(() => ({ idx: session.currentExIdx, at: session.exercises.findIndex(function (e) { return e.id === 'gb-glute-press'; }), rest: session.restActive && session.restRemaining > 0,
+      name: document.querySelector('.session-ex-name').textContent, open: document.getElementById('sessionModal').classList.contains('open'), sets: (session.exercises.filter(function (e) { return e.id === 'gb-glute-press'; })[0] || {}).targets }));
+    ok(r.at === before.slot && r.idx === before.idx, 'the Glute Press takes the hip-thrust position, current exercise unchanged (' + r.at + ', ' + r.idx + ')');
+    ok(r.rest && r.open && /Glute Press/.test(r.name), 'rest timer and session carry on, the card shows it ' + r.name);
+    await page.evaluate(() => { saveSet(session.week, 'd1', 'gb-glute-press', 0, '90', true, '12', ''); });
+    r = await page.evaluate(() => ({ rec: localStorage.getItem(wswapKey(1, 'd1', 'hip-thrust')), used: yUsedFor(findSlot(1, 'd1', 'hip-thrust'), 'd1').map(function (c) { return c.ex; }) }));
+    ok(r.rec === 'gym|gb-glute-press', 'the workout records the catalog swap ' + r.rec);
+    ok(r.used.join() === 'gb-glute-press', 'yUsedFor finds the logged catalog swap ' + r.used.join());
+    await page.click('.session-ex-card .swap-btn');
+    r = await page.evaluate(() => ({ top: !!document.querySelector('#swapList > .swap-opt.current[data-ex="gb-glute-press"]'), more: !!document.querySelector('.swap-more-list .swap-opt[data-ex="gb-glute-press"]') }));
+    ok(r.top && !r.more, 'reopened: the Glute Press is in the top list (current), not under More');
+    await page.evaluate(() => { closeSwapSheet(); closeSession(); });
+    // Week 2: back to the original. Week 1 keeps what was done; the used catalog swap stays in the top list.
+    await page.evaluate(() => { activeWeek = 2; localStorage.setItem(setupKey(2, 'd1'), 'gym'); _exCache = {}; applyPlanForWeek(2); openSwapSheet('d1', 'hip-thrust', 'plan'); });
+    ok(await page.evaluate(() => !!document.querySelector('#swapList > .swap-opt.current[data-ex="gb-glute-press"]')), 'week 2 follows the standing catalog swap');
+    await page.click('#swapList > .swap-opt[data-ex=""]');
+    r = await page.evaluate(() => { openSwapSheet('d1', 'hip-thrust', 'plan'); var o = { w1: exercisesForWeek(1).d1.map(function (e) { return e.id; }), w2: exercisesForWeek(2).d1.map(function (e) { return e.id; }),
+      top: !!document.querySelector('#swapList > .swap-opt[data-ex="gb-glute-press"]:not(.current)'), more: !!document.querySelector('.swap-more-list .swap-opt[data-ex="gb-glute-press"]') }; closeSwapSheet(); return o; });
+    ok(r.w1.indexOf('gb-glute-press') >= 0 && r.w2.indexOf('hip-thrust') >= 0 && r.w2.indexOf('gb-glute-press') < 0, 'back to the original: week 1 still shows the Glute Press, week 2 the hip thrust');
+    ok(r.top && !r.more, 'a catalog exercise logged in this slot stays in the top list');
+    // Setup switch with a catalog swap standing (Review Focus 2).
+    await page.evaluate(() => { setSlotSwap(2, 'd1', 'hip-thrust', 'gb-glute-press'); setWorkoutSetup('d1', 'home'); });
+    r = await page.evaluate(() => ({ ex: exercisesForWeek(2).d1.map(function (e) { return e.id; }), plan: !!document.getElementById('trk-d1-hip-thrust') }));
+    ok(r.ex.indexOf('hip-thrust') >= 0 && r.ex.indexOf('gb-glute-press') < 0 && r.plan, 'week 2 switched to Home: the slot shows the Home version');
+    await page.evaluate(() => setWorkoutSetup('d1', 'gym'));
+    r = await page.evaluate(() => ({ ex: exercisesForWeek(2).d1.map(function (e) { return e.id; }), plan: !!document.getElementById('trk-d1-gb-glute-press') }));
+    ok(r.ex.indexOf('gb-glute-press') >= 0 && r.plan, 'back to Gym: the Glute Press swap is back');
+    // A catalog id first listed on d1 (cable-dead-bug, d1 core slots), logged on d3: lookups find it there.
+    r = await page.evaluate(() => {
+      localStorage.setItem(setupKey(1, 'd3'), 'gym'); localStorage.setItem(setupKey(2, 'd3'), 'gym'); _exCache = {};
+      var first = null; eachPlanExercise(PLANS['full-body'].session.exercises, function (d, e) { if (!first && e.id === 'cable-dead-bug') first = d; });
+      setSlotSwap(1, 'd3', 'dead-bug', 'cable-dead-bug'); saveSet(1, 'd3', 'cable-dead-bug', 0, '10', true, '8', '');
+      setSlotSwap(2, 'd3', 'dead-bug', 'cable-dead-bug'); saveSet(2, 'd3', 'cable-dead-bug', 0, '20', true, '8', '');
+      var ch = planLiftChanges(loadPlanTimeline()[0]).filter(function (c) { return /Cable Dead Bug/.test(c.label); })[0];
+      var e = exerciseById(1, 'cable-dead-bug', 'd3');
+      return { first: first, ch: ch && (ch.from + '>' + ch.to), slot: e && e.slot, w1: exercisesForWeek(1).d3.some(function (x) { return x.id === 'cable-dead-bug'; }), pr: (getAllPRs()['cable-dead-bug'] || {}).val };
+    });
+    ok(r.first === 'd1' && r.w1, 'cable-dead-bug is first listed on d1 and swapped in on d3');
+    ok(r.ch === '10>20', 'plan lift changes find it logged on d3 ' + r.ch);
+    ok(r.slot === 'dead-bug' && r.pr === 20, 'exerciseById resolves it to the d3 slot; PRs find it ' + r.slot + ' ' + r.pr);
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
+  async t51(b) {
+    console.log('t51 notes, used and not-seen');
+    const { page, ctx, errs } = await fresh(b, [['lastSetup', 'gym']]);
+    let r = await page.evaluate(() => {
+      _exCache = {}; openSwapSheet('d3', 'rdl', 'plan');
+      var o = document.querySelector('.swap-more-list .swap-opt[data-ex="gb-machine-rdl"]'), out = {};
+      out.back = o && [].map.call(o.querySelectorAll('.swap-opt-cue'), function (x) { return x.textContent; });
+      out.want = [catalogEntry('gb-machine-rdl').cue, catalogEntry('gb-machine-rdl').back];
+      out.cueOnly = [].map.call(document.querySelectorAll('.swap-more-list .swap-opt[data-ex="gb-machine-deadlift"] .swap-opt-cue'), function (x) { return x.textContent; }).length;
+      out.hasBack = !!catalogEntry('gb-machine-deadlift').back;
+      closeSwapSheet();
+      // Another d1 slot uses the cable dead bug: the pallof slot doesn't offer it.
+      var pal = findSlot(1, 'd1', 'pallof-press');
+      out.before = yMoreFor(pal, 1, 'd1').some(function (c) { return c.ex === 'cable-dead-bug'; });
+      setSlotSwap(1, 'd1', 'plank', 'cable-dead-bug');
+      out.after = yMoreFor(pal, 1, 'd1').some(function (c) { return c.ex === 'cable-dead-bug'; });
+      openSwapSheet('d1', 'pallof-press', 'plan'); out.sheet = !!document.querySelector('#swapList .swap-opt[data-ex="cable-dead-bug"]'); closeSwapSheet();
+      openSwapSheet('d3', 'pullups', 'plan');
+      var a = document.querySelector('#swapList > .swap-opt[data-ex="assisted-pullup"] .swap-opt-tag'); out.tag = a && a.textContent;
+      out.lat = (document.querySelector('#swapList > .swap-opt[data-ex="pullups"] .swap-opt-tag') || {}).textContent || '';
+      closeSwapSheet();
+      out.names = { hip: findSlot(1, 'd1', 'hip-thrust').alts.filter(function (x) { return x.ex === 'machine-hip-thrust'; })[0].name, curl: findSlot(1, 'd5', 'slider-curl').gym.name };
+      // Bilateral catalog entries in "/side" slots carry their own doses.
+      var side = [], plan = PLANS['full-body'];
+      ['precor-hip-abduction', 'precor-hip-adduction', 'egym-hip-abduction', 'egym-hip-adduction', 'precor-back-extension', 'gb-45-back-extension', 'egym-back-extension', 'captains-chair-knee-raise'].forEach(function (id) {
+        var c = catalogEntry(id); if (!c.targets || c.targets.length !== 3 || c.targets.some(function (t) { return /side/.test(t); }) || /side/.test(plan.session.prescriptions[id])) side.push(id); });
+      out.side = side;
+      setSlotSwap(1, 'd5', 'side-hip-abduction', 'precor-hip-abduction'); _exCache = {};
+      out.dose = (exercisesForWeek(1).d5.filter(function (e) { return e.id === 'precor-hip-abduction'; })[0] || {}).targets;
+      out.cue = catalogEntry('cable-hip-thrust').cue;
+      return out;
+    });
+    ok(r.back && r.back.length === 2 && r.back[0] === r.want[0] && r.back[1] === r.want[1], 'd3 RDL: the machine RDL shows its cue and its back note ' + JSON.stringify(r.back));
+    ok(r.cueOnly === (r.hasBack ? 2 : 1), 'options show the back note only when there is one');
+    ok(r.before && !r.after && !r.sheet, 'an exercise swapped into another d1 slot leaves this slot\'s More');
+    ok(r.tag === 'Not seen at the Y' && r.lat === '', 'the Assisted Pull-Up Machine is tagged "Not seen at the Y" ' + r.tag);
+    ok(r.names.hip === 'Hip Thrust Elite' && r.names.curl === 'Prone Leg Curl', 'Gym options reusing a catalog id carry the Y\'s names ' + JSON.stringify(r.names));
+    ok(r.side.length === 0 && r.dose && r.dose[0] === '2 × 12', 'bilateral catalog entries in "/side" slots have doses without /side ' + r.side.join() + ' ' + (r.dose || []).join());
+    ok(!/bench/i.test(r.cue) && /floor/i.test(r.cue), 'cable hip thrust cue is on the floor: ' + r.cue);
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   },
   async t7(b) {
