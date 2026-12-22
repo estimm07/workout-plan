@@ -1,6 +1,6 @@
 # FORGE — Navigation and ease-of-use sweep (handoff / build plan)
 
-**Status:** built. Evan approved all eight sweep items on Dec 22 2026 ("Go ahead and do all 8").
+**Status:** built (PR #70). Evan approved all eight sweep items on Dec 22 2026 ("Go ahead and do all 8").
 
 **Goal:** Getting around FORGE on a phone takes no extra scrolling and never loses your place.
 
