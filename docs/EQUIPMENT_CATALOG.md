@@ -175,32 +175,127 @@ Electronically controlled; the machine sets the seat and the weight from your EG
 
 ## Cable stations
 
-The Precor multi-station towers (about 4), the two functional trainers (adjustable-height pulleys, multi-grip pull-up bar) and the lat pulldown / low row multi-station. Attachments: rope, D-handles, V-bar, ankle straps, short straight bars, long lat bar. One cable stack can do almost any pull or push; these are the ones that matter for the plan.
+**Where:** the Precor multi-station towers (about 4), the two functional trainers (two stacks, pulleys that slide from floor to overhead, multi-grip pull-up bar), and the lat pulldown / low row multi-station.
 
-| Exercise | Setup | Primary | Secondary | Group | Movement |
+**Any adjustable pulley can do every exercise below.** On the towers and functional trainers, set the pulley height and clip on the attachment. The fixed lat-pulldown seat and low-row seat at the multi-station also do the pulldowns and seated rows. The *Pulley* column gives the height: **high** (above the head), **mid** (chest to shoulder), **low** (floor). *Both* means using two pulleys at once, which needs a functional trainer or two tower columns side by side.
+
+**Attachments:** rope, D-handle (single), V-bar (close grip), short straight bar, long lat bar, ankle strap. Most exercises work with more than one; the first listed is the usual choice.
+
+Each exercise is its own entry, so it has its own history and weight suggestions (its own `ex` id), even when several share one cable.
+
+### Back
+
+| Exercise | Pulley | Attachment | Primary | Secondary | Group | Movement |
+|---|---|---|---|---|---|---|
+| Lat pulldown, wide grip | High / lat seat | Long lat bar | Lats | Biceps, mid back | Back | Vertical pull |
+| Lat pulldown, close neutral grip | High / lat seat | V-bar | Lats | Biceps | Back | Vertical pull |
+| Lat pulldown, underhand | High / lat seat | Short straight bar | Lats | Biceps | Back | Vertical pull |
+| Single-arm pulldown (seated or half-kneeling) | High | D-handle | Lats | Biceps, obliques | Back | Vertical pull |
+| Straight-arm pulldown | High | Straight bar, rope | Lats | Triceps (long head), core | Back | Vertical pull |
+| Cable pullover (lying on a bench, head to the stack) | Low | Rope, straight bar | Lats | Chest, triceps | Back | Vertical pull |
+| Seated cable row, close grip | Low / row seat | V-bar | Mid back, lats | Biceps, rear delts | Back | Horizontal pull |
+| Seated cable row, wide grip | Low / row seat | Long lat bar | Upper back, rear delts | Biceps | Back | Horizontal pull |
+| Single-arm cable row (standing or seated) | Mid / low | D-handle | Lats, mid back | Obliques, biceps | Back | Horizontal pull |
+| High row (kneeling or seated, pull to the chest) | High | Rope, D-handles | Upper back, rear delts | Biceps | Back | Horizontal pull |
+| Face pull | High / mid | Rope | Rear delts, mid traps | Rotator cuff | Back | Rear delt |
+| Cable shrug | Low | Straight bar, D-handles | Upper traps | Grip | Back | Horizontal pull |
+
+### Chest
+
+| Exercise | Pulley | Attachment | Primary | Secondary | Group | Movement |
+|---|---|---|---|---|---|---|
+| Standing cable chest press | Both, mid | D-handles | Chest | Front delts, triceps | Chest | Horizontal push |
+| Single-arm cable press | Mid | D-handle | Chest | Obliques (anti-rotation), triceps | Chest | Horizontal push |
+| Incline cable press (bench set to incline) | Both, low | D-handles | Upper chest | Front delts, triceps | Chest | Incline push |
+| Cable fly, mid (chest height) | Both, mid | D-handles | Chest | Front delts | Chest | Fly |
+| Cable crossover, high to low | Both, high | D-handles | Lower chest | Front delts | Chest | Fly |
+| Cable fly, low to high | Both, low | D-handles | Upper chest | Front delts | Chest | Fly |
+| Single-arm cable fly | Mid | D-handle | Chest | Obliques | Chest | Fly |
+
+### Shoulders
+
+| Exercise | Pulley | Attachment | Primary | Secondary | Group | Movement |
+|---|---|---|---|---|---|---|
+| Cable lateral raise (single arm) | Low | D-handle, ankle strap on the wrist | Side delts | Traps | Shoulders | Lateral raise |
+| Cable Y-raise | Both, low | D-handles | Side and rear delts, lower traps | | Shoulders | Lateral raise |
+| Cable front raise | Low | Straight bar, rope, D-handle | Front delts | Upper chest | Shoulders | Lateral raise |
+| Cable upright row | Low | Straight bar, rope | Side delts, traps | Biceps | Shoulders | Lateral raise |
+| Cable rear delt fly (cables crossed) | Both, mid / high | None (hold the ball) or D-handles | Rear delts | Mid traps, rhomboids | Shoulders | Rear delt |
+| Single-arm rear delt fly | Mid | D-handle | Rear delts | Mid traps | Shoulders | Rear delt |
+| Rope rear delt row | Mid | Rope | Rear delts | Mid traps | Shoulders | Rear delt |
+| Cable external rotation | Mid (elbow height) | D-handle | Rotator cuff | Rear delts | Shoulders | Rear delt |
+| Cable internal rotation | Mid (elbow height) | D-handle | Rotator cuff, subscapularis | | Shoulders | Rear delt |
+| Half-kneeling single-arm overhead press | Low | D-handle | Delts | Triceps, core | Shoulders | Vertical push |
+
+### Arms
+
+| Exercise | Pulley | Attachment | Primary | Secondary | Group | Movement |
+|---|---|---|---|---|---|---|
+| Cable curl | Low | Straight bar, V-bar | Biceps | Forearms | Arms | Curl |
+| Rope hammer curl | Low | Rope | Brachialis, brachioradialis | Biceps | Arms | Curl |
+| Single-arm cable curl | Low | D-handle | Biceps | Forearms | Arms | Curl |
+| Bayesian curl (facing away, arm behind) | Low | D-handle | Biceps (long head, stretched) | | Arms | Curl |
+| High cable curl (arms out to the sides) | Both, high | D-handles | Biceps (short head) | | Arms | Curl |
+| Reverse-grip curl | Low | Straight bar | Brachioradialis, forearms | Biceps | Arms | Curl |
+| Cable wrist curl / reverse wrist curl | Low | Straight bar | Forearms | | Arms | Curl |
+| Triceps pushdown, rope | High | Rope | Triceps | | Arms | Triceps |
+| Triceps pushdown, bar | High | Straight bar, V-bar | Triceps | | Arms | Triceps |
+| Reverse-grip pushdown | High | Straight bar | Triceps (medial head) | | Arms | Triceps |
+| Single-arm pushdown | High | D-handle | Triceps | | Arms | Triceps |
+| Overhead triceps extension (facing away) | Low or high | Rope | Triceps (long head) | | Arms | Triceps |
+| Cross-body triceps extension | High | D-handle (or no handle) | Triceps | | Arms | Triceps |
+| Cable triceps kickback | Low | D-handle (or no handle) | Triceps | | Arms | Triceps |
+
+### Core
+
+| Exercise | Pulley | Attachment | Primary | Secondary | Group | Movement |
+|---|---|---|---|---|---|---|
+| Pallof press (standing, half-kneeling or tall-kneeling) | Mid | D-handle | Obliques, deep core | Glutes | Core | Anti-rotation |
+| Pallof hold / Pallof with overhead reach | Mid | D-handle | Obliques, deep core | | Core | Anti-rotation |
+| Woodchop, high to low | High | D-handle, rope | Obliques | Shoulders, hips | Core | Core rotation |
+| Woodchop, low to high (lift) | Low | D-handle, rope | Obliques | Shoulders, glutes | Core | Core rotation |
+| Kneeling cable crunch | High | Rope | Rectus abdominis | Obliques | Core | Core flexion |
+| Standing cable crunch (facing away) | High | Rope | Rectus abdominis | | Core | Core flexion |
+| Cable side bend | Low | D-handle | Obliques, quadratus lumborum | | Core | Anti-rotation |
+| Cable dead bug (lying, holding the cable overhead) | High / mid | Rope, straight bar | Deep core, rectus abdominis | | Core | Anti-extension |
+| Single-arm cable carry / suitcase march | Low | D-handle | Obliques, quadratus lumborum | Grip, glute med | Core | Carry |
+
+### Glutes and hips
+
+| Exercise | Pulley | Attachment | Primary | Secondary | Group | Movement |
+|---|---|---|---|---|---|---|
+| Cable kickback, straight leg | Low | Ankle strap | Glute max | Hamstrings | Glutes | Hip extension |
+| Cable kickback, bent knee | Low | Ankle strap | Glute max | | Glutes | Hip extension |
+| Cable pull-through | Low | Rope, facing away | Glute max, hamstrings | | Glutes | Hinge (**back note**, light) |
+| Cable glute bridge / hip thrust (on the floor) | Low | Straight bar or rope across the hips | Glute max | Hamstrings | Glutes | Hip thrust |
+| Standing cable hip abduction | Low | Ankle strap | Glute med, glute min | | Hips | Hip abduction |
+| Lying cable hip abduction | Low | Ankle strap | Glute med | | Hips | Hip abduction |
+| Standing cable hip adduction | Low | Ankle strap | Adductors | | Hips | Hip adduction |
+| Cable hip flexion / knee drive | Low | Ankle strap | Hip flexors (psoas, rectus femoris) | Core | Hips | Hip flexion |
+| Banded-cable lateral walk (holding the cable at the chest) | Mid | D-handle | Glute med | Core | Hips | Hip abduction |
+
+### Legs
+
+| Exercise | Pulley | Attachment | Primary | Secondary | Group | Movement |
+|---|---|---|---|---|---|---|
+| Cable goblet squat | Low | Rope, D-handle (held at the chest) | Quads, glute max | Adductors | Quads | Squat |
+| Cable split squat / reverse lunge | Low | D-handles | Quads, glute max | Adductors | Quads | Lunge |
+| Cable step-up (on a box) | Low | D-handles | Glute max, quads | Glute med | Glutes | Lunge |
+| Cable lateral lunge | Low | D-handle | Adductors, glute max, quads | Glute med | Quads | Lunge |
+| Cable RDL | Low | Straight bar, D-handles | Hamstrings, glute max | Spinal erectors | Hamstrings | Hinge (**back note**) |
+| Single-leg cable RDL | Low | D-handle | Hamstrings, glute max | Glute med | Hamstrings | Hinge (**back note**) |
+| Standing cable leg curl | Low | Ankle strap | Hamstrings | | Hamstrings | Hamstring curl |
+| Cable calf raise | Low | Straight bar, D-handles | Calves | | Quads | Calf raise |
+
+### Pull-up bar (functional trainers)
+
+| Exercise | Grip | Primary | Secondary | Group | Movement |
 |---|---|---|---|---|---|
-| Lat pulldown (wide, close, V-bar) | Lat station or high pulley | Lats | Biceps, mid back | Back | Vertical pull |
-| Straight-arm pulldown | High pulley, straight bar or rope | Lats | Triceps (long head), core | Back | Vertical pull |
-| Seated cable row | Low row, V-bar or D-handles | Mid back, lats | Biceps, rear delts | Back | Horizontal pull |
-| Single-arm cable row | Mid pulley, D-handle | Lats, mid back | Obliques | Back | Horizontal pull |
-| Face pull | High pulley, rope | Rear delts, mid traps | Rotator cuff | Back | Rear delt |
-| Cable chest press | Pulleys at chest height | Chest | Front delts, triceps | Chest | Horizontal push |
-| Cable fly / crossover (high, mid, low) | Both pulleys | Chest | Front delts | Chest | Fly |
-| Cable lateral raise | Low pulley, D-handle | Side delts | Traps | Shoulders | Lateral raise |
-| Cable rear delt fly | Pulleys at shoulder height, crossed | Rear delts | Mid traps | Shoulders | Rear delt |
-| Cable curl | Low pulley, straight bar or D-handles | Biceps | Forearms | Arms | Curl |
-| Triceps pushdown | High pulley, rope or bar | Triceps | | Arms | Triceps |
-| Overhead cable triceps extension | Low or high pulley, rope | Triceps (long head) | | Arms | Triceps |
-| Pallof press | Pulley at chest height | Obliques, deep core | | Core | Anti-rotation |
-| Cable woodchop (high to low, low to high) | One pulley | Obliques | Shoulders, hips | Core | Core rotation |
-| Cable crunch (kneeling) | High pulley, rope | Rectus abdominis | | Core | Core flexion |
-| Cable kickback | Low pulley, ankle strap | Glute max | Hamstrings | Glutes | Hip extension |
-| Cable hip abduction | Low pulley, ankle strap | Glute med | | Hips | Hip abduction |
-| Cable hip adduction | Low pulley, ankle strap | Adductors | | Hips | Hip adduction |
-| Cable hip flexion (knee drive) | Low pulley, ankle strap | Hip flexors | Core | Hips | Hip flexion |
-| Cable pull-through | Low pulley, rope, facing away | Glute max, hamstrings | | Glutes | Hinge (**back note**, light) |
-| Cable RDL | Low pulley, bar | Hamstrings, glute max | Spinal erectors | Hamstrings | Hinge (**back note**) |
-| Pull-up / chin-up (functional-trainer bar: wide, narrow, neutral) | Pull-up bar | Lats | Biceps, mid back | Back | Vertical pull |
+| Pull-up | Wide | Lats | Biceps, mid back | Back | Vertical pull |
+| Chin-up | Narrow, underhand | Lats, biceps | Mid back | Back | Vertical pull |
+| Neutral-grip pull-up | Neutral handles | Lats | Biceps, brachialis | Back | Vertical pull |
+| Hanging knee raise | Any | Hip flexors, lower abs | | Hips | Hip flexion |
+| Dead hang | Any | Grip, shoulders (decompression) | | Back | Carry |
 
 ## Squat racks (Personal Workout Bays)
 
@@ -261,7 +356,7 @@ Full racks: barbell, J-hooks inside and outside the rack, safeties, plates.
 
 Which equipment can fill a slot for each group. Free weights, cables and TRX cover nearly everything; listed here are the machines.
 
-- **Glutes:** Hip Thrust Elite, Glute Press, Pendulum Kick Back, Kneeling Glute Isolator, Dual 45 (knees bent), Glute Squat, Belt Squat / Step Up (step-up), EGYM M8 Glutes, cable kickback.
+- **Glutes:** Hip Thrust Elite, Glute Press, Pendulum Kick Back, Kneeling Glute Isolator, Dual 45 (knees bent), Glute Squat, Belt Squat / Step Up (step-up), EGYM M8 Glutes, cable kickbacks, pull-throughs and step-ups.
 - **Hips:** 3D Multi Abductor, Inner / Outer Thigh, EGYM M10 Abductor, EGYM M11 Adductor, cable abduction / adduction / knee drive, leg raise station (knee raise).
 - **Quads:** Leg Press, Leg Extension, Glute Squat (quad setup), Belt Squat, Glute Lunge (lunges, sissy squat), Deadlift / Bulgarian Squat Pro (split squat), Glute Press (reclined), EGYM M1, M9, squat rack.
 - **Hamstrings:** Leg Curl, Prone Leg Curl, EGYM M4, Deadlift / Bulgarian Squat Pro, Dual 45 (legs straight), Belt Squat (RDL), Glute Lunge (RDL), cable RDL.
