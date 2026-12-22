@@ -52,9 +52,8 @@ All seen.
 
 | Equipment | Status | Notes |
 |---|---|---|
-| Precor Glute Builder Line | Seen | The whole line; see *Glute Builder machines* below for the pieces photographed so far. |
-| Precor squat machine | Seen | Model to confirm (plate-loaded or selectorized). |
-| 3D multi abductor | Seen | Name as written; probably a multi-hip machine. To confirm. |
+| Glute Builder plate-loaded line | Seen | All 10 machines; see *Glute Builder machines* below. |
+| Squat machine | Seen | Probably the Glute Builder Glute Squat or Belt Squat (below). To confirm. |
 | Leg raise station | Seen | Captain's chair: hanging knee and leg raises, likely dips too. |
 | Precor multi-station: lat pulldown, low row, adjustable pulley | Seen | |
 | Precor multi-station towers | Seen | About 4. A central weight-stack tower with several adjustable-height pulley columns around it (photo 6 shows one). Assume every option of the Precor multi-station range is available: high and low cable work, pulldowns, rows, presses, flys, cable crossover. |
@@ -63,23 +62,28 @@ All seen.
 
 ## Glute Builder machines
 
-Plate-loaded, Precor Glute Builder line. Identified from Evan's photos (Dec 2026) by their shape: the photos don't show the name labels, so names marked *probably* still need confirming. More pieces exist that were in use and not photographed.
+Plate-loaded. Evan: the gym has the whole plate-loaded range from glute-builder.com's *GLUTEBUILDER© Plate-Loaded Machines* page (10 machines, checked Dec 2026). The site gives names but few descriptions, so the exercise column is from the name and the photos. The *Photo* column matches Evan's photos (Dec 2026) to the range by shape; "probably" means the label wasn't visible.
 
-| Machine | Status | What it looks like | Movement |
+| Machine (Glute Builder name) | Photo | Main exercise | Movement |
 |---|---|---|---|
-| Hip thrust | Seen (photos 1, 2) | Back pad, a padded roller across the hips on guide rods, foot platform, plate horns, pegs with orange resistance bands. | Hip thrust |
-| Probably a kickback / hip extension lever | Seen (photo 3) | Open frame, one long lever arm with a pad, low knee and chest pads, V-shaped handles, plate horn low on the lever. | Hip extension (one leg) |
-| Probably a deadlift / hip-hinge machine | Seen (photo 4) | Low frame with plate horns on both sides, roller pads with pin adjustment (likely shin or thigh braces), lever arms ending near the floor with D-handles you grab. | Hinge |
-| Unidentified, platform with ankle rollers | Seen (photo 5) | Long foot platform, ankle rollers at floor level, a thigh/hip pad, two tall upright grab bars, plate-loaded lever with band pegs. Possibly a standing hip extension. | To confirm |
-| Probably a 45° hip extension | Seen (background, photo 4) | Glute Builder label on the base, angled pad with foot rollers. | Hip extension |
+| Hip Thrust Elite | Photos 1, 2 (probably) | Hip thrust: back on the pad, roller across the hips, feet on the platform; band pegs for extra resistance at the top. | Hip thrust |
+| Glute Press | | Glute-focused press with the legs (hip extension from a supported position). Details to confirm. | Hip thrust / press |
+| Dual 45 Hip Extension Pro | Photo 4 background (probably) | 45° hip extension, plate-loaded, with room for one or two legs. | Hip extension |
+| Pendulum Kick Back | Photo 3 (probably) | Standing kickback on a swinging lever, chest on the pad, hands on the handles. | Hip extension (one leg) |
+| Kneeling Glute Isolator | | Kneeling kickback, one leg at a time. | Hip extension (one leg) |
+| Deadlift / Bulgarian Squat Pro | Photo 4 (probably) | Plate-loaded deadlift / RDL with low handles; also set up for Bulgarian split squats. | Hinge; lunge |
+| Belt Squat / Step Up | | Belt squat (load on a hip belt, not the spine) and a plate-loaded step-up, in one machine. | Squat; lunge |
+| Glute Squat | Photo 5 (possibly) | Glute-biased squat machine. Details to confirm. | Squat |
+| Glute Lunge | Photo 5 (possibly) | Plate-loaded lunge / split squat. | Lunge |
+| 3D Multi Abductor | | Hip abduction through several angles (Evan's "3D multi abductor"). | Hip abduction |
 
 ## EGYM and other machines
 
 | Equipment | Status | Notes |
 |---|---|---|
 | EGYM Smart Strength circuit | Seen | Electronically controlled machines that set the seat and the resistance from your EGYM profile. Evan: the whole EGYM range is available. |
-| EGYM stations | Seen | Treat every current EGYM Smart Strength station as available. Station list to fill in from egym.com (not reachable from the session yet). Typical: chest press, seated row, lat pulldown, shoulder press, leg press, leg extension, leg curl, abdominal, back extension. |
-| Plate-loaded machines | Announced | Newly installed. Exact machines to confirm. |
+| EGYM stations | Seen | Evan: all available. The current Smart Strength range (us.egym.com, Dec 2026): M1 Leg Extension, M2 Abdominal Crunch, M3 Back Extension, M4 Leg Curl, M5 Chest Press, M6 Seated Row, M7 Lat Pulldown, M8 Glutes, M9 Leg Press, M10 Abductor, M11 Adductor, M12 Rotary Torso, M13 Butterfly, M14 Butterfly Reverse, M15 Biceps Curl, M17 Shoulder Press, M18 Triceps Press. Training modes: Regular, Adaptive, Negative (heavier lowering), Explonic (fast lifting). |
+| Plate-loaded machines | Seen | The Glute Builder line (above). Any other plate-loaded machines to confirm. |
 
 ## Cardio
 
@@ -109,9 +113,9 @@ Plate-loaded, Precor Glute Builder line. Identified from Evan's photos (Dec 2026
 
 ## To confirm on a visit
 
-- The Glute Builder pieces, by name: photograph each machine's instruction placard (the sticker with the exercise drawings), especially the two unidentified ones, and the ones that were in use.
-- The squat machine and the "3D multi abductor", by model.
-- The plate-loaded machines, by name.
+- Which photo is which Glute Builder machine (the instruction placard settles it), and what the Glute Press and Glute Squat do.
+- Whether the squat machine Evan saw is the Glute Squat, the Belt Squat or something else.
+- Any plate-loaded machines besides the Glute Builder line.
 - Racks: how many Personal Workout Bays, and whether they have pull-up bars, landmines or bands.
 - The lightest dumbbell, and any sleds, battle ropes or fixed straight barbells.
 - Any other cardio (stair steppers, assault bikes), and whether there's any Matrix cardio at all.
