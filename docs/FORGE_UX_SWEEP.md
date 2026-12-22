@@ -8,7 +8,7 @@
 
 ## Task 1 — The back button stays in reach
 
-- [x] On all 12 pages with a back button it sticks under the nav bar as a solid bar (`.section-back-btn`, `--nav-h` set by `setNavH`, `--back-h`). The Y's search box sticks under it. Test t62.
+- [x] On all 12 pages with a back button it sticks under the nav bar as a solid bar (`.section-back-btn`, `--nav-h` set by `setNavH`, `--back-h`). The Y's search box sticks under it. Test t63.
 
 ## Sweep findings (checked at iPhone size in Chromium, not on a real iPhone)
 
