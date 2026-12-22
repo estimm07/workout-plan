@@ -3633,6 +3633,8 @@ function catalogForSlot(r,withDeleted){
   }
   // Accessory row with its own per-phase targets (hip slots: per-side reps).
   function tg(r,t){r.targets=t;r.sets=t[0];return r;}
+  // A Gym version that takes over from plan week `week` (the Y's equipment, from week 4).
+  function gymFrom(week,ver,r){r.gymFrom={week:week,ver:ver};return r;}
   var HF=['2 × 8/side','3 × 8/side','3 × 10/side'],HKR=['2 × 8','3 × 8','3 × 10'],
     HA=['2 × 12/side','3 × 12/side','3 × 15/side'],COP=['2 × 15 sec/side','3 × 20 sec/side','3 × 25 sec/side'];
   var CUE={march:'On your back, band around both feet, knees and hips at 90°. Low back flat. Drive one knee toward the chest against the band, hold 2 s, return slowly',
@@ -3680,12 +3682,14 @@ function catalogForSlot(r,withDeleted){
     restDays:['d2','d4','d6','d7'],extraSets:[0,1,1],
     days:[
       trainingDay('d1','Day 1 · Full Body A','Day 1 · Full Body A','Main Workout — Full Body A','Squat · Push · Pull · Glutes · Shoulders · Hip flexors',[
-        row('goblet-squat','Goblet Squat (Heels Raised)','Heels on a plate or wedge, elbows inside knees','main','3-1-1',
-          {name:'KB Goblet Squat',cue:'Hold the bell by the horns at your chest'},{ex:'hack-squat',name:'Hack Squat',cue:'Feet mid-platform, control the bottom'}),
+        gymFrom(4,{ex:'gb-quad-squat',name:'Glute Squat, Quad Setup (Front Squat)',cue:'Feet forward, torso upright, let the knees travel forward'},
+          row('goblet-squat','Goblet Squat (Heels Raised)','Heels on a plate or wedge, elbows inside knees','main','3-1-1',
+          {name:'KB Goblet Squat',cue:'Hold the bell by the horns at your chest'},{ex:'hack-squat',name:'Hack Squat',cue:'Feet mid-platform, control the bottom'})),
         pr('chest-row',row('incline-press','Incline DB Press','Bench at 30°, shoulder blades pinned','main','3-1-1')),
         row('chest-row','Chest-Supported DB Row','Chest on the incline bench, pull to the hips','main','2-1-2',null,
           {ex:'machine-row',name:'Machine Row (Neutral Grip)',cue:'Chest on the pad, squeeze shoulder blades'}),
-        row('hip-thrust','DB Hip Thrust','Upper back on the bench, chin tucked, ribs down. Finish with the glutes, don\'t arch the low back','acc','2-1-2'),
+        gymFrom(4,{ex:'machine-hip-thrust',name:'Hip Thrust Elite',cue:'Belt across the hips, shoulders on the pad, ribs down. Squeeze at the top, stop at a straight line'},
+          row('hip-thrust','DB Hip Thrust','Upper back on the bench, chin tucked, ribs down. Finish with the glutes, don\'t arch the low back','acc','2-1-2')),
         row('lat-raise','Lateral Raise','Lead with the elbows, stop at shoulder height','acc','2-0-2'),
         tg(row('psoas-march','Banded Psoas March',CUE.march,'acc','—',null,
           {ex:'hanging-knee-raise',name:'Hanging Knee Raise',cue:CUE.hkr,targets:HKR}),HF)],
@@ -3724,7 +3728,8 @@ function catalogForSlot(r,withDeleted){
         tg(row('side-hip-abduction','Side-Lying Hip Abduction',CUE.abd,'acc','2-0-2'),HA)],
         row('suitcase-carry','Suitcase Carry (DB)','Walk tall with one weight, ribs down, don\'t lean',['2 × 30 m/side','3 × 30 m/side','3 × 40 m/side'],'—',
           {name:'Suitcase Carry (KB)'},{name:'Suitcase Carry'}),
-        row('bird-dog','Bird Dog','On all fours, reach opposite arm and leg long, hold 5 sec. Back stays flat, no arching',['2 × 6/side','3 × 8/side','3 × 8/side'],'—')),
+        gymFrom(4,{ex:'back-extension-45',name:'45° Back Extension',cue:'Hips on the pad, lower slowly, rise until your body is straight, not past. Squeeze the glutes at the top.',targets:['2 × 10','2 × 10','3 × 10']},
+          row('bird-dog','Bird Dog','On all fours, reach opposite arm and leg long, hold 5 sec. Back stays flat, no arching',['2 × 6/side','3 × 8/side','3 × 8/side'],'—'))),
       restDay('d6','Day 6 · Optional',[{icon:'cardio',ico:'walk',title:'Saturday — Optional',meta:'Only if you feel recovered',items:[
         {note:'<strong>Option A:</strong> 20–30 min incline walk at 3–5% grade.'},
         {note:'<strong>Option B:</strong> 15 min mobility, or a family walk / bike ride. Nothing hard.'},
@@ -3785,7 +3790,8 @@ function catalogForSlot(r,withDeleted){
       'slider-curl':[alt('nordic','Band-Assisted Nordic Curl','Anchor the feet, hold a band for help, lower as slowly as you can',ALL),alt('ham-walkout','Hamstring Walk-Out','Bridge up, walk the feet out and back, hips stay high',ALL),alt('leg-curl','Prone Leg Curl','Hips down on the pad, curl the heels to the glutes',G)],
       'band-rev-fly':[alt('cs-rev-fly','Chest-Supported DB Reverse Fly','Chest on the incline bench, sweep the arms out',ALL),alt('face-pull','Face Pull','Band or rope at face height, pull to the eyes',ALL),alt('rev-pec-deck','Machine Rear Delt Fly (Neutral Grip)','Handles at shoulder height, squeeze the rear delts',G)],
       'suitcase-carry':[alt('farmer-carry','Farmer Carry','A weight in each hand, walk tall',ALL,T.farmer),A.shold,A.pallof],
-      'bird-dog':[A.bug,A.plank],
+      // Bird Dog: the swap back from the Gym back extension (weeks 4+); hidden wherever it is the version itself.
+      'bird-dog':[A.bug,A.plank,A.bird],
       'side-hip-abduction':[alt('copenhagen-short','Copenhagen Side Plank (Short Lever)','Top knee on the bench, bottom leg free, hips high in a straight line. Hold',ALL,COP),
         alt('clamshell','Banded Clamshell','Side-lying, band above the knees, open the top knee without rolling the hips back',ALL),
         alt('banded-lateral-walk','Banded Lateral Walks','Band above the knees, soft knees, step sideways without the knees caving in. Reps = steps each way',ALL)]}};
@@ -3831,9 +3837,11 @@ function phaseForWeek(w){
 }
 function dayLabelForWeek(w,day){var d=planForWeek(w).days.filter(function(x){return x.id===day;})[0];return d?d.tab:day;}
 // ----- Plans written as rows (Full Body etc.) -----
-// A main-table row is {ex,label,name,cue,sets,rest,tempo,n,secs,main?,targets?,kb?,kbWeeks?,gym?}.
+// A main-table row is {ex,label,name,cue,sets,rest,tempo,n,secs,main?,targets?,kb?,kbWeeks?,gym?,gymFrom?}.
 // The row itself is the Home version. kb / gym are {ex?,label,name,cue?}: the Home + KB and Gym
 // versions, used when that setup is picked for the workout (kb only in kbWeeks of the plan, if set).
+// gymFrom {week,ver} replaces the Gym version from that plan week on (earlier weeks keep gym, or the
+// Home version where there is none), so past workouts keep what they showed. Read it only through gymVersion.
 // A version with its own ex id is a different movement and keeps its own history; without one it
 // logs as the same exercise (e.g. DB Row and KB Row share one history).
 // Plans list their setups in plan.setups; the setup is chosen per workout (week + day).
@@ -3851,9 +3859,11 @@ function setupFor(w,day){
   return v;
 }
 function savedSetupFor(w,day){try{return localStorage.getItem(setupKey(w,day));}catch(e){return null;}}
+// The row's Gym version in week w: gymFrom.ver from its plan week on, else gym (null = the Home version).
+function gymVersion(r,w){return r.gymFrom&&localWeek(w)>=r.gymFrom.week?r.gymFrom.ver:(r.gym||null);}
 function rowVersion(r,w,day){
   var st=setupFor(w,day);
-  if(st==='gym'&&r.gym)return r.gym;
+  if(st==='gym')return gymVersion(r,w);
   if(st==='kb'&&r.kb&&(!r.kbWeeks||r.kbWeeks.indexOf(localWeek(w))>=0))return r.kb;
   return null;
 }
@@ -4113,7 +4123,7 @@ function finalizeRowPlan(plan){
   plan.days.forEach(function(d){all[d.id]=[];if(d.start)titles[d.id]=d.start;});
   planRows(plan,function(day,r){
     all[day.id].push(rowExercise(r));pres[r.ex]=r.sets+(r.tempo&&r.tempo!=='—'?' · Tempo '+r.tempo:'');
-    [r.kb,r.gym].forEach(function(v){if(v&&v.ex&&v.ex!==r.ex&&!all[day.id].some(function(e){return e.id===v.ex;})){all[day.id].push(rowExercise(r,v));pres[v.ex]=v.targets?v.targets[0]:pres[r.ex];}});
+    [r.kb,r.gym,r.gymFrom&&r.gymFrom.ver].forEach(function(v){if(v&&v.ex&&v.ex!==r.ex&&!all[day.id].some(function(e){return e.id===v.ex;})){all[day.id].push(rowExercise(r,v));pres[v.ex]=v.targets?v.targets[0]:pres[r.ex];}});
     (r.alts||[]).forEach(function(a){if(!all[day.id].some(function(e){return e.id===a.ex;}))all[day.id].push(rowExercise(r,{ex:a.ex,name:a.name,targets:a.targets}));
       if(!pres[a.ex])pres[a.ex]=a.targets?a.targets[0]:pres[r.ex];});
   });

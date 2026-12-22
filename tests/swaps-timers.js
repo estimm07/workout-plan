@@ -2653,6 +2653,117 @@ const tests = {
     ok(await page.evaluate(() => !session.wakeLock), 'unsupported browser is fine');
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
+  },
+  async t56(b) {
+    console.log('t56 week-dated Gym versions (from week 4)');
+    const { page, ctx, errs } = await fresh(b);
+    let r = await page.evaluate(() => {
+      var ids = function (w, d, st) { localStorage.setItem(setupKey(w, d), st); _exCache = {}; return exercisesForWeek(w)[d].map(function (e) { return e.id; }); };
+      var out = {};
+      ['home', 'kb', 'gym'].forEach(function (st) { out[st] = {}; [1, 2, 3, 4, 7].forEach(function (w) { out[st][w] = { d1: ids(w, 'd1', st), d5: ids(w, 'd5', st) }; }); });
+      localStorage.setItem(setupKey(4, 'd5'), 'gym'); localStorage.setItem(setupKey(7, 'd5'), 'gym'); _exCache = {};
+      var ext4 = exercisesForWeek(4).d5.filter(function (e) { return e.id === 'back-extension-45'; })[0], ext7 = exercisesForWeek(7).d5.filter(function (e) { return e.id === 'back-extension-45'; })[0];
+      out.t4 = ext4 && targetText(ext4.sets, exerciseById(4, 'back-extension-45', 'd5'), 4); out.t7 = ext7 && targetText(ext7.sets, exerciseById(7, 'back-extension-45', 'd5'), 7);
+      var v4 = resolveRow(findSlot(4, 'd5', 'bird-dog'), 4, 'd5'), sq = resolveRow(findSlot(4, 'd1', 'goblet-squat'), 4, 'd1'), ht = resolveRow(findSlot(4, 'd1', 'hip-thrust'), 4, 'd1');
+      out.names = [sq.name, ht.name, v4.name]; out.extCue = v4.cue;
+      out.labels = ['gb-quad-squat', 'machine-hip-thrust', 'back-extension-45', 'hack-squat'].map(exLabelFor);
+      return out;
+    });
+    ['home', 'kb'].forEach(st => [3, 4, 7].forEach(w => {
+      const d1 = r[st][w].d1, d5 = r[st][w].d5;
+      ok(d1.indexOf('goblet-squat') >= 0 && d1.indexOf('hip-thrust') >= 0 && d5.indexOf('bird-dog') >= 0 && d1.indexOf('gb-quad-squat') < 0 && d5.indexOf('back-extension-45') < 0, st + ' week ' + w + ' unchanged ' + d1 + ' | ' + d5);
+    }));
+    [1, 2, 3].forEach(w => {
+      const d1 = r.gym[w].d1, d5 = r.gym[w].d5;
+      ok(d1[0] === 'hack-squat' && d1.indexOf('hip-thrust') >= 0 && d5.indexOf('bird-dog') >= 0 && d5.indexOf('back-extension-45') < 0, 'Gym week ' + w + ': Hack Squat, DB Hip Thrust, Bird Dog ' + d1 + ' | ' + d5);
+    });
+    [4, 7].forEach(w => {
+      const d1 = r.gym[w].d1, d5 = r.gym[w].d5;
+      ok(d1[0] === 'gb-quad-squat' && d1.indexOf('hack-squat') < 0, 'Gym week ' + w + ': squat is the Glute Squat, Quad Setup ' + d1);
+      ok(d1.indexOf('machine-hip-thrust') >= 0 && d1.indexOf('hip-thrust') < 0, 'Gym week ' + w + ': glutes is the Hip Thrust Elite ' + d1);
+      ok(d5[d5.length - 1] === 'back-extension-45' && d5.indexOf('bird-dog') < 0, 'Gym week ' + w + ': core finisher 2 is the 45° Back Extension ' + d5);
+    });
+    ok(r.t4 === '2 × 10' && r.t7 === '3 × 10', 'back extension has its own dose, no /side: ' + r.t4 + ' / ' + r.t7);
+    ok(r.names.join('|') === 'Glute Squat, Quad Setup (Front Squat)|Hip Thrust Elite|45° Back Extension', 'version names ' + r.names.join('|'));
+    ok(r.extCue === 'Hips on the pad, lower slowly, rise until your body is straight, not past. Squeeze the glutes at the top.', 'back extension cue ' + r.extCue);
+    ok(r.labels.join('|') === 'Glute Squat, Quad Setup (Front Squat)|Hip Thrust Elite|45° Back Extension|Hack Squat', 'history labels ' + r.labels.join('|'));
+    // Plan view (week 3 then week 4, Gym) and the hip-thrust swap sheet: the version isn't listed twice.
+    r = await page.evaluate(() => {
+      var out = {};
+      [3, 4].forEach(function (w) { ['d1', 'd5'].forEach(function (d) { localStorage.setItem(setupKey(w, d), 'gym'); }); });
+      activeWeek = 3; applyPlanForWeek(3);
+      out.p3 = { hack: !!document.getElementById('trk-d1-hack-squat'), gb: !!document.getElementById('trk-d1-gb-quad-squat'), bird: !!document.getElementById('trk-d5-bird-dog') };
+      activeWeek = 4; applyPlanForWeek(4);
+      out.p4 = { hack: !!document.getElementById('trk-d1-hack-squat'), gb: !!document.getElementById('trk-d1-gb-quad-squat'), ht: !!document.getElementById('trk-d1-machine-hip-thrust'), ext: !!document.getElementById('trk-d5-back-extension-45'), bird: !!document.getElementById('trk-d5-bird-dog') };
+      var tr = document.getElementById('trk-d5-back-extension-45'), row = tr && tr.closest('tr').previousElementSibling;
+      out.extSets = row && row.querySelector('.ex-sets').textContent;
+      openSwapSheet('d1', 'hip-thrust', 'plan');
+      out.htOpts = [].slice.call(document.querySelectorAll('#swapSheet .swap-opt')).map(function (o) { return o.getAttribute('data-ex'); });
+      out.title = document.getElementById('swapTitle').textContent; closeSwapSheet();
+      openSwapSheet('d1', 'goblet-squat', 'plan');
+      out.sqOpts = [].slice.call(document.querySelectorAll('#swapSheet .swap-opt')).map(function (o) { return o.getAttribute('data-ex'); }); closeSwapSheet();
+      startSession('d1'); out.session = session.exercises.map(function (e) { return e.id; }); closeSession();
+      return out;
+    });
+    ok(r.p3.hack && !r.p3.gb && r.p3.bird, 'plan view week 3 (Gym): Hack Squat and Bird Dog ' + JSON.stringify(r.p3));
+    ok(!r.p4.hack && r.p4.gb && r.p4.ht && r.p4.ext && !r.p4.bird, 'plan view week 4 (Gym): the Y versions ' + JSON.stringify(r.p4));
+    ok(r.extSets === '2 × 10', 'plan view shows the back extension dose ' + r.extSets);
+    ok(r.title === 'Swap: Hip Thrust Elite' && r.htOpts.filter(x => x === 'machine-hip-thrust').length === 0 && r.htOpts[0] === '' && r.htOpts.indexOf('glute-bridge') >= 0, 'hip-thrust sheet: the version is the Original only, not listed again ' + r.htOpts.slice(0, 6).join());
+    ok(r.sqOpts.filter(x => x === 'gb-quad-squat').length === 0 && r.sqOpts.indexOf('leg-press') >= 0 && r.sqOpts.indexOf('goblet-squat') >= 0, 'squat sheet: Leg Press and Goblet Squat still offered, the version not listed again');
+    ok(r.session[0] === 'gb-quad-squat' && r.session.indexOf('machine-hip-thrust') >= 0, 'workout mode week 4 uses the Y versions ' + r.session);
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
+  async t57(b) {
+    console.log('t57 Gym versions from week 4: past Hack Squat sets, Bird Dog as a swap');
+    const { page, ctx, errs } = await fresh(b);
+    let r = await page.evaluate(() => {
+      var out = {};
+      localStorage.setItem(setupKey(2, 'd1'), 'gym'); _exCache = {};
+      saveSet(2, 'd1', 'hack-squat', 0, '90', true, '10', '');
+      localStorage.removeItem(wswapKey(2, 'd1', 'goblet-squat'));
+      out.rec = localStorage.getItem(wswapKey(2, 'd1', 'goblet-squat'));
+      out.w2 = exercisesForWeek(2).d1.map(function (e) { return e.id; });
+      out.label = exLabelFor('hack-squat');
+      out.hist = exerciseHistory('hack-squat').weeks.map(function (x) { return x.week + ':' + x.top; }).join();
+      out.inAll = PLANS['full-body'].session.exercises.d1.some(function (e) { return e.id === 'hack-squat'; });
+      activeWeek = 2; applyPlanForWeek(2); out.plan2 = !!document.getElementById('trk-d1-hack-squat');
+      openExHistory('hack-squat'); out.histTitle = document.getElementById('exHistTitle').textContent; closeExHistory();
+      return out;
+    });
+    ok(r.w2[0] === 'hack-squat' && r.plan2, 'week 2 (Gym) still shows Hack Squat in the log ' + r.w2);
+    ok(r.label === 'Hack Squat' && r.histTitle === 'Hack Squat' && r.hist === '2:90' && r.inAll, 'Hack Squat history kept ' + JSON.stringify(r));
+    r = await page.evaluate(() => {
+      var out = {};
+      localStorage.setItem(setupKey(4, 'd5'), 'gym'); _exCache = {};
+      var slot = findSlot(4, 'd5', 'bird-dog');
+      out.alts4 = swapAltsFor(slot, 4, 'd5').map(function (a) { return a.ex; });
+      localStorage.setItem(setupKey(2, 'd5'), 'gym'); _exCache = {};
+      out.alts2 = swapAltsFor(slot, 2, 'd5').map(function (a) { return a.ex; });
+      out.altsHome4 = (function () { localStorage.setItem(setupKey(5, 'd5'), 'home'); _exCache = {}; return swapAltsFor(slot, 5, 'd5').map(function (a) { return a.ex; }); })();
+      activeWeek = 4; applyPlanForWeek(4);
+      openSwapSheet('d5', 'bird-dog', 'plan');
+      out.opts = [].slice.call(document.querySelectorAll('#swapSheet .swap-opt')).map(function (o) { return o.getAttribute('data-ex'); });
+      out.title = document.getElementById('swapTitle').textContent;
+      chooseSwap('bird-dog');
+      out.ex4 = exercisesForWeek(4).d5.map(function (e) { return e.id; });
+      out.plan = !!document.getElementById('trk-d5-bird-dog') && !document.getElementById('trk-d5-back-extension-45');
+      var bd = exercisesForWeek(4).d5.filter(function (e) { return e.id === 'bird-dog'; })[0];
+      out.birdT = bd && targetText(bd.sets, bd, 4);
+      startSession('d5'); var i = session.exercises.findIndex(function (e) { return e.id === 'bird-dog'; });
+      saveSet(4, 'd5', 'bird-dog', 0, '', true, '8', ''); closeSession();
+      out.logged = loadSet(4, 'd5', 'bird-dog', 0).done && !hasLoggedSet(4, 'd5', 'back-extension-45') && i >= 0;
+      out.rec = localStorage.getItem(wswapKey(4, 'd5', 'bird-dog'));
+      return out;
+    });
+    ok(r.alts4.indexOf('bird-dog') >= 0, 'week 4 Gym: Bird Dog offered as a swap in its own slot ' + r.alts4);
+    ok(r.alts2.indexOf('bird-dog') < 0 && r.altsHome4.indexOf('bird-dog') < 0, 'not offered where Bird Dog is the version (week 2 Gym, Home) ' + r.alts2 + ' / ' + r.altsHome4);
+    ok(r.title === 'Swap: 45° Back Extension' && r.opts.filter(x => x === 'bird-dog').length === 1 && r.opts.filter(x => x === 'back-extension-45').length === 0, 'swap sheet: Bird Dog once, the back extension only as Original ' + r.opts.slice(0, 5).join());
+    ok(r.ex4.indexOf('bird-dog') >= 0 && r.ex4.indexOf('back-extension-45') < 0 && r.plan, 'choosing Bird Dog swaps the slot ' + r.ex4);
+    ok(r.birdT === '3 × 8/side', 'Bird Dog keeps its own dose ' + r.birdT);
+    ok(r.logged && r.rec === 'gym|bird-dog', 'logs as bird-dog ' + r.rec);
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
   }
 };
 (async () => {

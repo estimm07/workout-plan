@@ -50,15 +50,15 @@
 
 ## Task 1 — Week-dated Gym versions
 
-- [ ] Done
+- [x] Done
 
 **Files:** `index.html`, `tests/swaps-timers.js`
 
-- [ ] **Step 1:** Write t56 (fails first): with Gym picked, week 3 Day A squat resolves to `hack-squat` and week 4 to `gb-quad-squat`; week 4 Day A glutes resolves to `machine-hip-thrust`; week 4 Day C bird-dog resolves to `back-extension-45` with targets `2 × 10` (no "/side"); weeks 1–3 bird-dog and hip-thrust under Gym are unchanged; Home and Home + KB unchanged in weeks 3 and 4.
-- [ ] **Step 2:** Write t57 (fails first): a Hack Squat set logged in week 2 under Gym with no `wswap:` record still shows as Hack Squat in history and the log; in week 4, Bird Dog is offered as a swap in the bird-dog slot under Gym, and choosing it logs as `bird-dog`.
-- [ ] **Step 3:** Add `gymFrom` support in `rowVersion` (and wherever the Gym version is read for labels, targets, swap lists, plan view and `finalizeRowPlan` / `exercisesForWeek`), using the plan-local week (`localWeek(w)`) as `kbWeeks` does. Update the row-shape comment above `SETUPS`.
-- [ ] **Step 4:** Set `gymFrom` on the three rows (values in *Decisions*). Bird Dog becomes a swap option in its own slot for Gym from week 4 if it isn't one already.
-- [ ] **Step 5:** Run the checks, tick this task, commit.
+- [x] **Step 1:** Write t56 (fails first): with Gym picked, week 3 Day A squat resolves to `hack-squat` and week 4 to `gb-quad-squat`; week 4 Day A glutes resolves to `machine-hip-thrust`; week 4 Day C bird-dog resolves to `back-extension-45` with targets `2 × 10` (no "/side"); weeks 1–3 bird-dog and hip-thrust under Gym are unchanged; Home and Home + KB unchanged in weeks 3 and 4.
+- [x] **Step 2:** Write t57 (fails first): a Hack Squat set logged in week 2 under Gym with no `wswap:` record still shows as Hack Squat in history and the log; in week 4, Bird Dog is offered as a swap in the bird-dog slot under Gym, and choosing it logs as `bird-dog`.
+- [x] **Step 3:** Add `gymFrom` support in `rowVersion` (and wherever the Gym version is read for labels, targets, swap lists, plan view and `finalizeRowPlan` / `exercisesForWeek`), using the plan-local week (`localWeek(w)`) as `kbWeeks` does. Update the row-shape comment above `SETUPS`.
+- [x] **Step 4:** Set `gymFrom` on the three rows (values in *Decisions*). Bird Dog becomes a swap option in its own slot for Gym from week 4 if it isn't one already.
+- [x] **Step 5:** Run the checks, tick this task, commit.
 
 ## Task 2 — Docs
 
