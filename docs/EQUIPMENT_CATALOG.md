@@ -297,21 +297,71 @@ Each exercise is its own entry, so it has its own history and weight suggestions
 | Hanging knee raise | Any | Hip flexors, lower abs | | Hips | Hip flexion |
 | Dead hang | Any | Grip, shoulders (decompression) | | Back | Carry |
 
-## Squat racks (Personal Workout Bays)
+## Squat racks and barbells (Personal Workout Bays)
 
-Full racks: barbell, J-hooks inside and outside the rack, safeties, plates.
+Full racks: barbell, J-hooks usable inside and outside the rack, safeties, Olympic plates. Benches (flat, incline, decline) can be pulled in. The fixed curl bars (to 110 lb) are listed under *Curl bars*.
+
+Lower-back care from the plan applies: no conventional deadlifts as defaults, no unsupported bent-over rows as defaults, shoulder press seated with back support. Those exercises are listed (nothing is ruled out) with a **back note**.
+
+### Legs and glutes
 
 | Exercise | Primary | Secondary | Group | Movement | Notes |
 |---|---|---|---|---|---|
-| Back squat | Quads, glute max | Adductors, spinal erectors | Quads | Squat | **Back note** (spinal load). The belt squat is the back-friendly alternative. |
-| Front squat | Quads | Glute max, upper back | Quads | Squat | More upright torso than the back squat. |
-| Barbell bench press (flat, incline) | Chest | Front delts, triceps | Chest | Horizontal / incline push | Safeties set. |
-| Barbell RDL | Hamstrings, glute max | Spinal erectors | Hamstrings | Hinge | **Back note.** |
-| Barbell hip thrust | Glute max | Hamstrings | Glutes | Hip thrust | The Hip Thrust Elite is the easier setup. |
-| Barbell row | Mid back, lats | Biceps, spinal erectors | Back | Horizontal pull | **Back note** (unsupported bent-over). |
+| Back squat (high bar) | Quads, glute max | Adductors, spinal erectors | Quads | Squat | **Back note** (spinal load). The belt squat is the back-friendly alternative. |
+| Back squat (low bar) | Glute max, quads | Hamstrings, spinal erectors | Quads | Squat | **Back note.** More forward lean. |
+| Front squat | Quads | Glute max, upper back | Quads | Squat | More upright than the back squat. |
+| Box squat (to a plyo box or bench) | Glute max, quads | Hamstrings | Quads | Squat | **Back note.** Sit back to the box, don't relax on it. |
+| Pause squat | Quads, glute max | | Quads | Squat | **Back note.** 2 s at the bottom. |
+| Barbell split squat | Quads, glute max | Adductors | Quads | Lunge | |
+| Barbell reverse lunge | Glute max, quads | Adductors, glute med | Quads | Lunge | |
+| Barbell Bulgarian split squat | Quads, glute max | Adductors | Quads | Lunge | Balance is hard; dumbbells or the Glute Builder machine are easier. |
+| Barbell step-up | Glute max, quads | Glute med | Glutes | Lunge | |
+| Barbell hip thrust (back on a bench) | Glute max | Hamstrings | Glutes | Hip thrust | Pad the bar. The Hip Thrust Elite is the easier setup. |
+| Barbell glute bridge (floor) | Glute max | Hamstrings | Glutes | Hip thrust | |
+| Barbell RDL | Hamstrings, glute max | Spinal erectors, grip | Hamstrings | Hinge | **Back note.** Stop at mid-shin, neutral spine. |
+| Conventional deadlift | Glute max, hamstrings, quads | Spinal erectors, traps, grip | Hamstrings | Hinge | **Back note.** Excluded from the plan's defaults today. |
+| Sumo deadlift | Glute max, adductors, quads | Hamstrings, spinal erectors | Glutes | Hinge | **Back note.** |
+| Rack pull (bar on the safeties at knee height) | Glute max, hamstrings, upper back | Spinal erectors, traps | Hamstrings | Hinge | **Back note.** Shorter range than a deadlift. |
+| Good morning | Hamstrings, glute max | Spinal erectors | Hamstrings | Hinge | **Back note.** Light only. |
+| Barbell calf raise | Calves | | Quads | Calf raise | Toes on a plate for range. |
+
+### Chest and shoulders
+
+| Exercise | Primary | Secondary | Group | Movement | Notes |
+|---|---|---|---|---|---|
+| Barbell bench press | Chest | Front delts, triceps | Chest | Horizontal push | Safeties set at chest height. |
+| Close-grip bench press | Triceps, chest | Front delts | Arms | Triceps | |
+| Incline barbell bench press | Upper chest | Front delts, triceps | Chest | Incline push | |
+| Decline barbell bench press | Lower chest | Triceps | Chest | Horizontal push | |
+| Floor press (in the rack, on the floor) | Chest, triceps | Front delts | Chest | Horizontal push | Shorter range; easy on the shoulders. |
+| Pin press (from the safeties) | Chest, triceps | Front delts | Chest | Horizontal push | |
+| Seated barbell shoulder press (bench upright in the rack) | Delts | Triceps, upper chest | Shoulders | Vertical push | Back supported. |
 | Standing overhead press | Delts | Triceps, core | Shoulders | Vertical push | **Back note** (the plan wants a seated, supported press). |
-| Barbell split squat / reverse lunge | Quads, glute max | Adductors | Quads | Lunge | |
+| Landmine press (bar end in a corner or landmine) | Front delts, upper chest | Triceps, core | Shoulders | Vertical push | Shoulder-friendly; ask whether the bays have a landmine. |
+| Barbell upright row | Side delts, traps | Biceps | Shoulders | Lateral raise | Wide grip is easier on the shoulders. |
+| Barbell shrug | Upper traps | Grip | Back | Horizontal pull | |
+
+### Back
+
+| Exercise | Primary | Secondary | Group | Movement | Notes |
+|---|---|---|---|---|---|
+| Bent-over barbell row | Mid back, lats | Biceps, spinal erectors | Back | Horizontal pull | **Back note** (unsupported). |
+| Pendlay row (from the floor each rep) | Mid back, lats | Spinal erectors | Back | Horizontal pull | **Back note.** |
+| Chest-supported barbell row (on an incline bench) | Mid back, lats | Biceps, rear delts | Back | Horizontal pull | Back-friendly. |
+| Seal row (lying on a high bench) | Mid back, lats | Rear delts | Back | Horizontal pull | Back-friendly; needs a high bench or boxes. |
+| Inverted row (bar in the rack at hip height) | Mid back, lats | Biceps, core | Back | Horizontal pull | Lower the bar to make it harder. |
+| Landmine row (T-bar style) | Mid back, lats | Biceps | Back | Horizontal pull | **Back note** unless chest-supported. |
 | Rack pull-up (if the rack has a bar) | Lats | Biceps | Back | Vertical pull | To confirm. |
+
+### Arms and core
+
+| Exercise | Primary | Secondary | Group | Movement | Notes |
+|---|---|---|---|---|---|
+| Barbell curl | Biceps | Forearms | Arms | Curl | |
+| Barbell skull crusher | Triceps | | Arms | Triceps | The curl bar is easier on the wrists. |
+| Barbell rollout (plates on, roll out from the knees) | Rectus abdominis, deep core | Lats | Core | Anti-extension | **Back note** (arch risk): short range, ribs down. |
+| Landmine rotation | Obliques | Shoulders, hips | Core | Core rotation | |
+| Barbell suitcase deadlift / hold (one side) | Obliques, quadratus lumborum | Grip | Core | Carry | |
 
 ## Benches and bodyweight stations
 
@@ -327,18 +377,219 @@ Full racks: barbell, J-hooks inside and outside the rack, safeties, plates.
 | | Hanging leg raise | Lower abs, hip flexors | | Core | Core flexion | Harder: straight legs. |
 | | Dip | Triceps, chest | Front delts | Arms | Dip | If the station has dip handles. |
 
-## Free weights and small equipment
+## Dumbbells (5 to 100 lb)
 
-| Equipment | Exercises it opens up |
-|---|---|
-| Dumbbells (5 to 100 lb) | Everything dumbbell in the plan: presses, rows, curls, raises, RDLs, goblet squats, lunges, split squats, carries. |
-| Curl bars (fixed, to 110 lb) | EZ-bar curl, skull crusher, close-grip press, upright row. |
-| Kettlebells (to 25 lb) | Goblet squat, KB deadlift, suitcase carry and hold, halo; swings stay behind the back-bend gate. |
-| Medicine balls (to 15 lb), slam balls | Wall balls, rotational throws, slams (conditioning, core rotation). |
-| TRX | Inverted row (horizontal pull), push-up, pistol / split squat, hamstring curl, fallout (anti-extension). |
-| BOSU | Balance and stability work, push-ups, squats; mostly warm-up and core. |
-| Plyo boxes (TAG 20 / 24 / 30 in) | Box jumps, step-ups, box squats, Bulgarian split squat rear-foot support. |
-| Resistance bands | Lateral walks, face pulls, pull-aparts, banded hip work, and the band pegs on the Glute Builder machines. |
+Every exercise below works with one dumbbell or a pair. "Single-arm" or "single-leg" versions are separate entries where they train something the two-sided version doesn't (balance, anti-rotation).
+
+### Chest
+
+| Exercise | Primary | Secondary | Group | Movement | Notes |
+|---|---|---|---|---|---|
+| Flat DB bench press | Chest | Front delts, triceps | Chest | Horizontal push | In the plan (Day B accessory). |
+| Incline DB press | Upper chest | Front delts, triceps | Chest | Incline push | |
+| Decline DB press | Lower chest | Triceps | Chest | Horizontal push | |
+| Neutral-grip DB press | Chest, triceps | Front delts | Chest | Horizontal push | Palms facing; easy on the shoulders. |
+| Single-arm DB bench press | Chest | Obliques (anti-rotation), triceps | Chest | Horizontal push | |
+| DB floor press | Chest, triceps | Front delts | Chest | Horizontal push | No bench needed. |
+| Flat DB fly | Chest | Front delts | Chest | Fly | |
+| Incline DB fly | Upper chest | Front delts | Chest | Fly | |
+| DB squeeze press (bells pressed together) | Chest (inner) | Triceps | Chest | Horizontal push | |
+| DB pullover | Lats, chest | Triceps | Back | Vertical pull | Ribs down; don't arch at the bottom. |
+
+### Back
+
+| Exercise | Primary | Secondary | Group | Movement | Notes |
+|---|---|---|---|---|---|
+| Single-arm DB row (hand and knee on a bench) | Lats, mid back | Biceps, rear delts | Back | Horizontal pull | Supported. |
+| Chest-supported DB row (incline bench) | Mid back, lats | Biceps, rear delts | Back | Horizontal pull | Back-friendly. |
+| Chest-supported DB row, elbows wide | Upper back, rear delts | | Back | Horizontal pull | |
+| Bent-over two-DB row | Mid back, lats | Spinal erectors | Back | Horizontal pull | **Back note** (unsupported). |
+| Kroc row (heavy, higher reps, a little body English) | Lats, mid back | Grip | Back | Horizontal pull | **Back note.** |
+| Renegade row (plank position) | Lats | Core (anti-rotation) | Back | Horizontal pull | Light. |
+| DB shrug | Upper traps | Grip | Back | Horizontal pull | |
+| Chest-supported DB Y-raise | Lower traps, rear delts | | Back | Rear delt | Good for posture. |
+
+### Shoulders
+
+| Exercise | Primary | Secondary | Group | Movement | Notes |
+|---|---|---|---|---|---|
+| Seated DB shoulder press (back supported) | Delts | Triceps | Shoulders | Vertical push | Matches the plan's back rule. |
+| Standing DB shoulder press | Delts | Triceps, core | Shoulders | Vertical push | **Back note** (unsupported). |
+| Arnold press | Front and side delts | Triceps | Shoulders | Vertical push | Seated. |
+| Single-arm DB press (half-kneeling) | Delts | Core, triceps | Shoulders | Vertical push | Half-kneeling keeps the ribs down. |
+| DB lateral raise | Side delts | Traps | Shoulders | Lateral raise | In the plan. |
+| Seated DB lateral raise | Side delts | | Shoulders | Lateral raise | Stricter. |
+| Leaning single-arm lateral raise (holding a rack) | Side delts | | Shoulders | Lateral raise | |
+| DB front raise | Front delts | Upper chest | Shoulders | Lateral raise | |
+| Bent-over DB rear delt fly | Rear delts | Mid traps | Shoulders | Rear delt | **Back note** if unsupported; do it chest on an incline bench. |
+| Chest-supported rear delt fly | Rear delts | Mid traps, rhomboids | Shoulders | Rear delt | |
+| DB upright row | Side delts, traps | | Shoulders | Lateral raise | |
+| Side-lying DB external rotation | Rotator cuff | Rear delts | Shoulders | Rear delt | Light. |
+
+### Arms
+
+| Exercise | Primary | Secondary | Group | Movement | Notes |
+|---|---|---|---|---|---|
+| DB curl | Biceps | Forearms | Arms | Curl | In the plan. |
+| Hammer curl | Brachialis, brachioradialis | Biceps | Arms | Curl | |
+| Incline DB curl | Biceps (long head, stretched) | | Arms | Curl | |
+| Concentration curl | Biceps | | Arms | Curl | |
+| Preacher curl (bench back or angled pad) | Biceps (short head) | | Arms | Curl | |
+| Spider curl (chest on an incline bench) | Biceps | | Arms | Curl | |
+| Cross-body hammer curl | Brachialis | Biceps | Arms | Curl | |
+| Zottman curl | Biceps, forearms | | Arms | Curl | |
+| DB wrist curl / reverse wrist curl | Forearms | | Arms | Curl | |
+| DB skull crusher | Triceps | | Arms | Triceps | |
+| Overhead DB triceps extension (one or two hands) | Triceps (long head) | | Arms | Triceps | In the plan as `oh-tricep`. |
+| DB triceps kickback | Triceps | | Arms | Triceps | |
+| Tate press | Triceps | | Arms | Triceps | |
+| Close-grip DB press | Triceps, chest | | Arms | Triceps | |
+
+### Legs and glutes
+
+| Exercise | Primary | Secondary | Group | Movement | Notes |
+|---|---|---|---|---|---|
+| Goblet squat | Quads, glute max | Adductors, core | Quads | Squat | In the plan. |
+| Heels-elevated goblet squat | Quads | Glute max | Quads | Squat | Heels on a plate. |
+| DB front squat (bells on the shoulders) | Quads | Glute max, upper back | Quads | Squat | |
+| DB sumo squat | Adductors, glute max | Quads | Quads | Squat | |
+| Bulgarian split squat | Quads, glute max | Adductors, glute med | Quads | Lunge | In the plan as `bss`. |
+| DB split squat | Quads, glute max | Adductors | Quads | Lunge | |
+| DB reverse lunge | Glute max, quads | Glute med | Quads | Lunge | In the plan. |
+| DB forward / walking lunge | Quads, glute max | Adductors | Quads | Lunge | |
+| DB lateral lunge | Adductors, glute max, quads | Glute med | Quads | Lunge | |
+| DB curtsy lunge | Glute med, glute max | Quads | Glutes | Lunge | |
+| DB step-up | Glute max, quads | Glute med | Glutes | Lunge | Box or bench. |
+| DB RDL | Hamstrings, glute max | Spinal erectors, grip | Hamstrings | Hinge | In the plan. Stop at mid-shin. |
+| Single-leg DB RDL | Hamstrings, glute max | Glute med, balance | Hamstrings | Hinge | Hold a rack with the free hand if needed. |
+| DB stiff-leg deadlift | Hamstrings | Glute max | Hamstrings | Hinge | **Back note.** |
+| DB sumo deadlift | Glute max, adductors | Quads, hamstrings | Glutes | Hinge | **Back note.** |
+| DB hip thrust | Glute max | Hamstrings | Glutes | Hip thrust | |
+| Single-leg DB hip thrust | Glute max, glute med | | Glutes | Hip thrust | In the plan as `sl-hip-thrust`. |
+| DB glute bridge | Glute max | Hamstrings | Glutes | Hip thrust | |
+| DB frog pump | Glute max | Adductors | Glutes | Hip thrust | |
+| DB hamstring curl (lying, bell between the feet) | Hamstrings | | Hamstrings | Hamstring curl | Light. |
+| DB standing calf raise | Calves | | Quads | Calf raise | In the plan as `calf-raise`. |
+| DB seated calf raise | Calves (soleus) | | Quads | Calf raise | |
+| DB Copenhagen plank add-on / side-lying adduction | Adductors | | Hips | Hip adduction | |
+| Side-lying DB hip abduction | Glute med | | Hips | Hip abduction | Bell on the thigh. |
+
+### Core and carries
+
+| Exercise | Primary | Secondary | Group | Movement | Notes |
+|---|---|---|---|---|---|
+| Farmer carry | Grip, traps, core | Glutes | Core | Carry | In the plan. |
+| Suitcase carry | Obliques, quadratus lumborum | Grip | Core | Carry | In the plan. |
+| Overhead carry (one or two bells) | Shoulders, core | | Core | Carry | **Back note** (ribs down). |
+| Front-rack carry | Core, upper back | | Core | Carry | |
+| Weighted dead bug | Deep core | | Core | Anti-extension | |
+| DB side bend | Obliques | | Core | Anti-rotation | |
+| Weighted crunch / decline sit-up | Rectus abdominis | | Core | Core flexion | |
+| DB Russian twist | Obliques | Hip flexors | Core | Core rotation | |
+| DB woodchop | Obliques | Shoulders | Core | Core rotation | |
+
+## Curl bars (fixed EZ bars, to 110 lb)
+
+| Exercise | Primary | Secondary | Group | Movement |
+|---|---|---|---|---|
+| EZ-bar curl | Biceps | Forearms | Arms | Curl |
+| EZ-bar reverse curl | Brachioradialis, forearms | Biceps | Arms | Curl |
+| EZ-bar preacher curl | Biceps (short head) | | Arms | Curl |
+| EZ-bar skull crusher | Triceps | | Arms | Triceps |
+| EZ-bar overhead extension | Triceps (long head) | | Arms | Triceps |
+| EZ-bar close-grip press | Triceps, chest | | Arms | Triceps |
+| EZ-bar upright row | Side delts, traps | | Shoulders | Lateral raise |
+| EZ-bar front raise | Front delts | | Shoulders | Lateral raise |
+| EZ-bar pullover | Lats | Chest | Back | Vertical pull |
+
+## Kettlebells (to 25 lb)
+
+Light range, so mostly technique, single-leg, core and conditioning work.
+
+| Exercise | Primary | Secondary | Group | Movement | Notes |
+|---|---|---|---|---|---|
+| KB goblet squat | Quads, glute max | Core | Quads | Squat | |
+| KB deadlift | Glute max, hamstrings | Grip | Hamstrings | Hinge | In the plan as `kb-deadlift`. |
+| Single-leg KB RDL | Hamstrings, glute max | Glute med | Hamstrings | Hinge | |
+| KB swing | Glute max, hamstrings | Core, shoulders | Glutes | Hinge | **Back-bend gate** (pain 0–1 for 4 weeks), as in the plan. |
+| KB squat clean | Glute max, quads | Upper back | Quads | Squat | **Back-bend gate.** |
+| KB halo | Shoulders, core | | Shoulders | Vertical push | Warm-up. |
+| KB around-the-world | Core, grip | | Core | Carry | |
+| KB bottoms-up press | Shoulders, rotator cuff | Grip | Shoulders | Vertical push | Half-kneeling. |
+| KB Turkish get-up | Shoulders, core, glutes | Whole body | Core | Carry | Slow; one of the best shoulder and core drills. |
+| KB windmill | Obliques, shoulders | Hamstrings | Core | Core rotation | **Back note.** |
+| KB suitcase carry / hold | Obliques, quadratus lumborum | Grip | Core | Carry | In the plan. |
+| KB front-rack carry | Core, upper back | | Core | Carry | |
+| KB single-arm row | Lats, mid back | Biceps | Back | Horizontal pull | |
+| KB lateral lunge | Adductors, glute max | Quads | Quads | Lunge | |
+
+## Medicine balls (to 15 lb) and slam balls
+
+| Exercise | Primary | Secondary | Group | Movement | Notes |
+|---|---|---|---|---|---|
+| Rotational med-ball throw (against a wall) | Obliques, hips | Shoulders | Core | Core rotation | Power. |
+| Med-ball chest pass | Chest, triceps | Core | Chest | Horizontal push | Power. |
+| Overhead med-ball throw | Lats, core | Shoulders | Core | Core flexion | |
+| Wall ball | Quads, glute max, shoulders | Core | Quads | Conditioning | |
+| Slam ball slam | Lats, core | Shoulders, hips | Core | Conditioning | **Back note** (hinge at the hips). |
+| Med-ball Russian twist | Obliques | | Core | Core rotation | |
+| Med-ball dead bug / hold | Deep core | | Core | Anti-extension | |
+| Med-ball squeeze glute bridge | Glute max, adductors | | Glutes | Hip thrust | Ball between the knees. |
+| Med-ball adductor squeeze | Adductors | | Hips | Hip adduction | |
+| Med-ball push-up | Chest, triceps | Core | Chest | Horizontal push | |
+
+## TRX
+
+| Exercise | Primary | Secondary | Group | Movement |
+|---|---|---|---|---|
+| TRX row | Mid back, lats | Biceps, core | Back | Horizontal pull |
+| TRX Y / T / W raise | Rear delts, lower traps | | Shoulders | Rear delt |
+| TRX face pull | Rear delts, mid traps | | Back | Rear delt |
+| TRX biceps curl | Biceps | | Arms | Curl |
+| TRX triceps extension | Triceps | Core | Arms | Triceps |
+| TRX push-up / chest press | Chest | Triceps, core | Chest | Horizontal push |
+| TRX chest fly | Chest | Core | Chest | Fly |
+| TRX squat (assisted) | Quads, glute max | | Quads | Squat |
+| TRX pistol squat (assisted) | Quads, glute max | Glute med | Quads | Squat |
+| TRX split squat / lunge (rear foot in the strap) | Quads, glute max | | Quads | Lunge |
+| TRX hamstring curl (heels in the straps) | Hamstrings | Glutes | Hamstrings | Hamstring curl |
+| TRX hip thrust / bridge (heels in the straps) | Glute max, hamstrings | | Glutes | Hip thrust |
+| TRX fallout | Deep core, rectus abdominis | Lats | Core | Anti-extension |
+| TRX body saw | Deep core | Shoulders | Core | Anti-extension |
+| TRX pike / knee tuck | Rectus abdominis, hip flexors | Shoulders | Core | Core flexion |
+| TRX side plank (feet in the straps) | Obliques | Glute med | Core | Anti-rotation |
+| TRX Copenhagen plank | Adductors | Obliques | Hips | Hip adduction |
+
+## Resistance bands
+
+| Exercise | Primary | Group | Movement | Notes |
+|---|---|---|---|---|
+| Banded lateral walk | Glute med | Hips | Hip abduction | In the plan. |
+| Banded clamshell | Glute med | Hips | Hip abduction | In the plan. |
+| Banded glute bridge | Glute max, glute med | Glutes | Hip thrust | Band above the knees. |
+| Banded face pull | Rear delts, mid traps | Back | Rear delt | In Daily Posture. |
+| Band pull-apart | Rear delts, mid traps | Shoulders | Rear delt | |
+| Banded external rotation | Rotator cuff | Shoulders | Rear delt | |
+| Banded psoas march | Hip flexors | Hips | Hip flexion | In the plan. |
+| Banded good morning | Hamstrings, glute max | Hamstrings | Hinge | **Back note**, light. |
+| Banded pull-up assist | Lats | Back | Vertical pull | Band on the pull-up bar. |
+| Band added to a Glute Builder machine | (machine's muscles) | | | Pegs on most machines; loads the top of the movement. |
+
+## BOSU and plyo boxes
+
+| Equipment | Exercise | Primary | Group | Movement | Notes |
+|---|---|---|---|---|---|
+| BOSU | BOSU squat | Quads, glute max | Quads | Squat | Balance; light. |
+| | BOSU push-up | Chest, core | Chest | Horizontal push | |
+| | BOSU mountain climber | Core, hip flexors | Core | Conditioning | |
+| | BOSU single-leg balance | Glute med, ankles | Hips | Hip abduction | Warm-up. |
+| Plyo box (TAG 20 / 24 / 30 in) | Box jump | Quads, glute max | Quads | Conditioning | Step down, don't jump down. |
+| | Step-up (body weight or with DBs) | Glute max, quads | Glutes | Lunge | |
+| | Box squat | Glute max, quads | Quads | Squat | |
+| | Bulgarian split squat (rear foot on the box) | Quads, glute max | Quads | Lunge | |
+| | Elevated glute bridge / hip thrust (shoulders or feet on the box) | Glute max | Glutes | Hip thrust | |
+| | Incline / decline push-up | Chest, triceps | Chest | Horizontal push | |
+| | Box dip | Triceps | Arms | Dip | |
 
 ## Cardio
 
@@ -354,7 +605,7 @@ Full racks: barbell, J-hooks inside and outside the rack, safeties, plates.
 
 ## Quick index: by FORGE group
 
-Which equipment can fill a slot for each group. Free weights, cables and TRX cover nearly everything; listed here are the machines.
+Which equipment can fill a slot for each group. Dumbbells, barbells, cables and TRX cover nearly every group (see their sections); listed here are the machines.
 
 - **Glutes:** Hip Thrust Elite, Glute Press, Pendulum Kick Back, Kneeling Glute Isolator, Dual 45 (knees bent), Glute Squat, Belt Squat / Step Up (step-up), EGYM M8 Glutes, cable kickbacks, pull-throughs and step-ups.
 - **Hips:** 3D Multi Abductor, Inner / Outer Thigh, EGYM M10 Abductor, EGYM M11 Adductor, cable abduction / adduction / knee drive, leg raise station (knee raise).
