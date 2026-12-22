@@ -25,7 +25,7 @@ Last updated: Dec 2026 (Evan's walk-through list and photos).
 | TRX suspension trainers | Seen | Hung on a functional rack (photo). |
 | Resistance bands | Seen | Loop bands, several colors, on the functional rack and the cable towers (photos). |
 | Slam ball | Seen | With the medicine balls on the cable tower shelf (photo). |
-| Personal Workout Bays | Announced | Self-contained strength and functional stations, so you don't share a rack. Contents to confirm. |
+| Personal Workout Bays | Seen | Full squat racks, one per person: barbell, J-hooks adjustable for height and usable inside or outside the rack, safeties, and plates. Everything a barbell squat, bench, press or row needs. |
 
 ## Precor selectorized (pin-stack) machines
 
@@ -59,7 +59,7 @@ All seen.
 | Precor multi-station: lat pulldown, low row, adjustable pulley | Seen | |
 | Precor multi-station towers | Seen | About 4. A central weight-stack tower with several adjustable-height pulley columns around it (photo 6 shows one). Assume every option of the Precor multi-station range is available: high and low cable work, pulldowns, rows, presses, flys, cable crossover. |
 | Precor functional trainers with pull-up bar | Seen | Two variations (photos 7, 8). Two weight stacks with adjustable-height pulleys, a multi-grip pull-up bar on top (wide, narrow and neutral grips), foot plates, and an attachment shelf in the middle. |
-| Cable attachments | Seen | Rope, D-handles, V-bar (close-grip row/pulldown), ankle straps, straight bars (on the functional-trainer shelves and the towers). |
+| Cable attachments | Seen | Rope, D-handles, V-bar (close-grip row/pulldown), ankle straps, short straight bars and a long lat-pulldown bar. |
 
 ## Glute Builder machines
 
@@ -77,8 +77,8 @@ Plate-loaded, Precor Glute Builder line. Identified from Evan's photos (Dec 2026
 
 | Equipment | Status | Notes |
 |---|---|---|
-| EGYM Smart Strength circuit | Announced | Electronically controlled machines that set the seat and the resistance from your EGYM profile. Not in Evan's list; to confirm whether it's at LeClaire. |
-| EGYM stations (chest press, seated row, lat pulldown, shoulder press, leg press, leg extension, leg curl, abdominal / back extension) | Likely | The typical circuit. |
+| EGYM Smart Strength circuit | Seen | Electronically controlled machines that set the seat and the resistance from your EGYM profile. Evan: the whole EGYM range is available. |
+| EGYM stations | Seen | Treat every current EGYM Smart Strength station as available. Station list to fill in from egym.com (not reachable from the session yet). Typical: chest press, seated row, lat pulldown, shoulder press, leg press, leg extension, leg curl, abdominal, back extension. |
 | Plate-loaded machines | Announced | Newly installed. Exact machines to confirm. |
 
 ## Cardio
@@ -111,11 +111,7 @@ Plate-loaded, Precor Glute Builder line. Identified from Evan's photos (Dec 2026
 
 - The Glute Builder pieces, by name: photograph each machine's instruction placard (the sticker with the exercise drawings), especially the two unidentified ones, and the ones that were in use.
 - The squat machine and the "3D multi abductor", by model.
-- The plyo box heights ("tag boxes, 20x30 inch").
-- Whether the EGYM circuit is at LeClaire, and which stations.
 - The plate-loaded machines, by name.
-- What's in a Personal Workout Bay.
-- Racks: how many, and what's with them (plates, pull-up bars, landmine, bands).
-- Whether there's a lat-pulldown bar (long bar) as well as the short straight bars.
+- Racks: how many Personal Workout Bays, and whether they have pull-up bars, landmines or bands.
 - The lightest dumbbell, and any sleds, battle ropes or fixed straight barbells.
 - Any other cardio (stair steppers, assault bikes), and whether there's any Matrix cardio at all.

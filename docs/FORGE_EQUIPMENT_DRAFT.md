@@ -38,6 +38,7 @@ The full inventory lives in `docs/YMCA_EQUIPMENT.md`: everything at the LeClaire
    - **They become plan defaults only after the gate** the KB swing and squat clean already use: back-bend pain at 0–1 for 4 weeks. Before that, Evan can swap them in by choice.
    - **The rule follows the symptom, not the diagnosis:** pain shows with arching, so arching under load is what the notes and the gate are about. Hip-focused versions (45° extension with the upper back slightly rounded, glutes squeezed, stopping at a straight line) suit that better than a flat ban.
    - **Cheap safeguards stay:** seated, supported shoulder press; the ribs-down cue; stop any exercise that causes back discomfort.
+   - **Update (Dec 2026): Evan now wants to strengthen his lower back and is open to back extensions.** So back extensions (45° bench, pin-stack Back Extension, EGYM back extension, Glute Builder hip extensions) are wanted, not just tolerated. They still start light and controlled (neutral spine, no arching past straight) and progress from there; whether they need the back-bend gate before becoming a plan default is for the next plan change.
    - This replaces the flat bans for the new equipment. The current plan's *Lower-back care* section and the hip phase's "no back extensions" stay as they are until a plan change says otherwise.
 5. **Recovery machines are separate.** The sauna, RedZone, HydroMassage and PolarWave are handled by `FORGE_RECOVERY.md`, not by this feature.
 
