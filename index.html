@@ -1542,9 +1542,16 @@ function loadVideos(){try{var r=localStorage.getItem(VIDEOS_KEY);return r?JSON.p
 function saveVideos(obj){try{localStorage.setItem(VIDEOS_KEY,JSON.stringify(obj||{}));}catch(e){}}
 // Built-in videos the user picked; a saved link (or a removal) overrides them.
 var DEFAULT_VIDEOS={'90/90 Hip Switches':'https://youtu.be/HUZimFZJZWU','Windshield Wipers':'https://youtu.be/Fp10ZKML8WM'};
-function getVideo(name){if(!name)return null;var all=loadVideos();if(all[name])return all[name].url?all[name]:null;return DEFAULT_VIDEOS[name]?{url:DEFAULT_VIDEOS[name]}:null;}
+// Gym exercises renamed after the Y's machines (ids kept): a video saved under an old name still shows until one is
+// saved (or removed) under the new name.
+var VIDEO_OLD_NAMES={'Hip Thrust Elite':['Hip Thrust Machine'],'Prone Leg Curl':['Lying Leg Curl'],'Machine Lat Pulldown':['Lat Pulldown'],
+  'Machine Chest Press (Horizontal Grip)':['Machine Chest Press'],'Leg Press (Feet Mid)':['Leg Press'],'Seated Cable Row (Close Grip)':['Seated Cable Row'],
+  'Machine Shoulder Press (Neutral Grip)':['Machine Shoulder Press'],'Cable Pushdown (Bar)':['Cable Pushdown'],'Cable Fly (Chest Height)':['Cable Fly','Chest Fly (Machine or Cable)'],
+  'Machine Rear Delt Fly (Neutral Grip)':['Reverse Pec Deck'],'Machine Row (Neutral Grip)':['Machine Row']};
+function oldNameVideo(name,all){var olds=VIDEO_OLD_NAMES[name]||[];for(var i=0;i<olds.length;i++){var r=all[olds[i]];if(r&&r.url)return r;}return null;}
+function getVideo(name){if(!name)return null;var all=loadVideos();if(all[name])return all[name].url?all[name]:null;return DEFAULT_VIDEOS[name]?{url:DEFAULT_VIDEOS[name]}:oldNameVideo(name,all);}
 function setVideo(name,url){if(!name)return null;var all=loadVideos();var rec={url:url,updated_at:new Date().toISOString()};all[name]=rec;saveVideos(all);pushVideoToSupabase(name,rec.url,rec.updated_at);return rec;}
-function removeVideo(name){if(!name)return;if(DEFAULT_VIDEOS[name]){setVideo(name,'');return;}var all=loadVideos();if(all[name]){delete all[name];saveVideos(all);}deleteVideoFromSupabase(name);}
+function removeVideo(name){if(!name)return;if(DEFAULT_VIDEOS[name]||oldNameVideo(name,loadVideos())){setVideo(name,'');return;}var all=loadVideos();if(all[name]){delete all[name];saveVideos(all);}deleteVideoFromSupabase(name);}
 // ===== DAILY HIPS =====
 // From the Nov 2026 hip vs. back self-check: tight hip flexors and front thighs on both sides,
 // right hip stiffer (figure-4 and internal rotation). Back-bend pain dropped 3 -> 1 after this routine,

@@ -2289,6 +2289,19 @@ const tests = {
     ok(r.names.hip === 'Hip Thrust Elite' && r.names.curl === 'Prone Leg Curl', 'Gym options reusing a catalog id carry the Y\'s names ' + JSON.stringify(r.names));
     ok(r.side.length === 0 && r.dose && r.dose[0] === '2 × 12', 'bilateral catalog entries in "/side" slots have doses without /side ' + r.side.join() + ' ' + (r.dose || []).join());
     ok(!/bench/i.test(r.cue) && /floor/i.test(r.cue), 'cable hip thrust cue is on the floor: ' + r.cue);
+    // A video saved under the old Gym name still shows for the renamed exercise; saving or removing goes under the new name.
+    r = await page.evaluate(() => {
+      localStorage.setItem(VIDEOS_KEY, JSON.stringify({ 'Hip Thrust Machine': { url: 'https://youtu.be/abc123', updated_at: '2026-12-01T00:00:00.000Z' } }));
+      var sheet = function () { showExInfo('machine-hip-thrust', 'Hip Thrust Elite'); var b = document.getElementById('exInfoBody'), a = b.querySelector('.ex-video-btn-primary');
+        var o = { watch: a && a.getAttribute('href'), edit: !!b.querySelector('.ex-video-edit-link'), add: !!b.querySelector('.ex-video-btn-ghost') }; closeExInfo(); return o; };
+      var out = { old: sheet() };
+      setVideo('Hip Thrust Elite', 'https://youtu.be/new456'); out.saved = sheet(); out.keys = Object.keys(loadVideos()).sort().join();
+      removeVideo('Hip Thrust Elite'); out.removed = sheet();
+      out.other = getVideo('Glute Press'); return out;
+    });
+    ok(r.old.watch === 'https://youtu.be/abc123' && r.old.edit && !r.old.add, 'renamed exercise shows the video saved under its old name (Watch + Edit, no "+ Add") ' + JSON.stringify(r.old));
+    ok(r.saved.watch === 'https://youtu.be/new456' && r.keys === 'Hip Thrust Elite,Hip Thrust Machine', 'a video saved later goes under the new name');
+    ok(r.removed.add && !r.removed.watch && r.other === null, 'removing it under the new name hides the old one too');
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   },
