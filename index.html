@@ -507,6 +507,7 @@ select::-ms-expand{display:none;}
 .y-hide{flex-shrink:0;gap:var(--sp-2);font-size:var(--fs-caption);color:var(--text2);max-width:96px;line-height:1.3;}
 .y-form{display:flex;flex-direction:column;gap:var(--sp-3);}
 .y-form .hips-field{flex:none;}
+.hips-field select:disabled{opacity:0.6;}
 .y-add-err{font-size:var(--fs-caption);color:#fca5a5;}
 .y-add-err:empty{display:none;}
 .y-add-actions{display:flex;flex-wrap:wrap;gap:var(--sp-2);margin-top:var(--sp-2);}
@@ -3209,8 +3210,16 @@ var Y_GROUPS=['Chest','Back','Shoulders','Arms','Glutes','Quads','Hamstrings','C
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function jsq(s){return String(s==null?'':s).replace(/\\/g,'\\\\').replace(/'/g,"\\'");}
 // Your own exercises (yCustom, a JSON array; deleted ones stay, marked del:1). Data that isn't a list of entries reads as empty.
-function yCustomList(){var a=null;try{a=JSON.parse(lsGet('yCustom')||'[]');}catch(e){}
+function yCustomList(){return yParseCustom(lsGet('yCustom'));}
+function yParseCustom(raw){var a=null;try{a=JSON.parse(raw||'[]');}catch(e){}
   return Array.isArray(a)?a.filter(function(c){return c&&typeof c==='object'&&typeof c.ex==='string'&&/^y-[a-z0-9-]+$/.test(c.ex)&&typeof c.name==='string';}):[];}
+// Merges another copy of yCustom (the cloud's, or a backup's) into this device's: entries the other copy lacks are kept,
+// a shared id takes the other copy (deleted if either side deleted it). Returns {raw, localOnly}: localOnly = this
+// device had entries the other copy lacks (so the merged list should be pushed back).
+function yMergeCustom(localRaw,otherRaw){var other=yParseCustom(otherRaw),local=yParseCustom(localRaw),at={},localOnly=false;
+  other.forEach(function(c,i){at[c.ex]=i;});
+  local.forEach(function(c){if(at[c.ex]===undefined){other.push(c);localOnly=true;}else if(c.del)other[at[c.ex]].del=1;});
+  return {raw:JSON.stringify(other),localOnly:localOnly};}
 var _yAll={raw:null};
 // Every catalog exercise: the built-in block, then your own (area "Your additions"). Their text is escaped once here,
 // because exercise names and cues are HTML wherever the app draws them (plan, workout, history, swap and info sheets).
@@ -3962,6 +3971,7 @@ function yCatalogRefresh(){var raw=lsGet('yCustom')||'';if(raw===_yApplied)retur
 function ySlotsUsing(ex){var w=getActiveWeek(),out=[];planRows(planForWeek(w),function(d,r){if(r.alts&&resolveRow(r,w,d.id).ex===ex)out.push([d.id,r.ex]);});return out;}
 function yChanged(slots){yCatalogRefresh();applyPlanForWeek(getActiveWeek(),true);slots.forEach(function(s){refreshPlanSlot(s[0],s[1]);});
   var sec=document.getElementById('thy');if(sec&&sec.classList.contains('active'))renderYScreen(_yGroup);}
+function yLocked(ex){return !!loggedExIds()[ex];}
 function ySlug(s){return String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+/,'').slice(0,40).replace(/-+$/,'')||'exercise';}
 // Saves one of your exercises and returns its id (null if name, group, move or cue is missing). A new one gets
 // 'y-'+slug(name), with -2, -3… if any catalog, EX_INFO, MUSCLE_MAP or own id has it; an edit (entry.ex) keeps its id.
@@ -3972,6 +3982,10 @@ function saveYCustom(entry){var e=entry||{},name=String(e.name||'').trim(),cue=S
   else{var taken=function(x){return !!(catalogEntry(x,true)||EX_INFO[x]||MUSCLE_MAP[x]||list.some(function(c){return c.ex===x;}));},base='y-'+ySlug(name),n=1;
     id=base;while(taken(id)){n++;id=base+'-'+n;}}
   var rec={ex:id,name:name,machine:String(e.machine||'').trim(),group:e.group,move:e.move,cue:cue};if(e.bw)rec.bw=true;
+  // Once it has logged sets, its group and movement stay: they place its past sets in a slot and in the volume chart.
+  if(at>=0&&yLocked(id)){rec.group=list[at].group;rec.move=list[at].move;}
+  // Videos are keyed by the name (as typed): a rename takes the saved video along.
+  if(at>=0&&list[at].name!==name){var vids=loadVideos(),old=vids[list[at].name];if(old&&old.url&&!vids[name]){setVideo(name,old.url);removeVideo(list[at].name);}}
   var slots=ySlotsUsing(id);if(at>=0)list[at]=rec;else list.push(rec);
   lsSet('yCustom',JSON.stringify(list));yChanged(slots);return id;}
 // Deletes one of your exercises after askConfirm. It stays in yCustom with del:1, so sets logged with it keep their name.
@@ -4008,7 +4022,8 @@ var _yAddEx='',_yAddFrom=null;
 // The add / edit sheet: blank for a new exercise (pre: {group, move} to prefill), filled in for one of yours (ex).
 function openYAdd(ex,pre){
   var c=ex?yCustomList().filter(function(x){return x.ex===ex&&!x.del;})[0]:null;if(ex&&!c)return;
-  var v=c||pre||{},sel=function(id,opts,cur,lab){return '<select id="'+id+'"><option value="">Choose…</option>'+opts.map(function(o){return '<option value="'+o+'"'+(o===cur?' selected':'')+'>'+(lab?lab(o):o)+'</option>';}).join('')+'</select>';};
+  var lock=!!(c&&yLocked(c.ex));
+  var v=c||pre||{},sel=function(id,opts,cur,lab){return '<select id="'+id+'"'+(lock?' disabled':'')+'><option value="">Choose…</option>'+opts.map(function(o){return '<option value="'+o+'"'+(o===cur?' selected':'')+'>'+(lab?lab(o):o)+'</option>';}).join('')+'</select>';};
   var f=function(id,label,val,ph){return '<label class="hips-field"><span>'+label+'</span><input type="text" id="'+id+'" maxlength="'+(id==='yAddCue'?160:60)+'" autocomplete="off" value="'+esc(val||'')+'"'+(ph?' placeholder="'+ph+'"':'')+'></label>';};
   _yAddEx=c?c.ex:'';_yAddFrom=null;
   document.getElementById('yAddTitle').textContent=c?'Edit exercise':'Add to the Y';
@@ -4016,6 +4031,7 @@ function openYAdd(ex,pre){
     f('yAddName','Name',v.name)+f('yAddMachine','Equipment (optional)',v.machine,'e.g. Smith machine')+
     '<label class="hips-field"><span>Muscle group</span>'+sel('yAddGroup',Y_GROUPS,v.group)+'</label>'+
     '<label class="hips-field"><span>Movement</span>'+sel('yAddMove',Y_MOVES,v.move,yMoveLabel)+'</label>'+
+    (lock?'<p class="hips-p y-lock-note">You\'ve logged sets with it, so its muscle group and movement stay as they are (they keep its history in place).</p>':'')+
     f('yAddCue','Cue (one line)',v.cue)+
     '<label class="hips-check"><input type="checkbox" id="yAddBw"'+(v.bw?' checked':'')+'><span>Weightless (log reps only)</span></label>'+
     '<div class="y-add-err" id="yAddErr" role="alert"></div>'+
@@ -4557,6 +4573,8 @@ function applyBackup(data,entries){
         if(!inc||typeof inc!=='object')return;
         if(cur&&cur.ts&&(!inc.ts||cur.ts>inc.ts)){keptNewer++;return;}
       }
+      // Your own exercises are merged like a cloud pull, so ones added since the backup are kept.
+      if(k==='yCustom')incoming=yMergeCustom(localStorage.getItem(k),incoming).raw;
       localStorage.setItem(k,incoming);restored++;
     }catch(e){}
   });
@@ -4705,10 +4723,13 @@ function fetchAllRows(table,orderCols,cb){
   page(0);
 }
 function pullFromSupabase(cb){
-  if(!supaClient||!currentUser){cb&&cb();return;}showSyncIndicator('↓ syncing...');var done=0;function checkDone(){done++;if(done>=4){hideSyncIndicator();try{if(yCatalogRefresh())applyPlanForWeek(getActiveWeek());}catch(e){}cb&&cb();}}
+  if(!supaClient||!currentUser){cb&&cb();return;}showSyncIndicator('↓ syncing...');var done=0;function checkDone(){done++;if(done>=4){hideSyncIndicator();try{if(yCatalogRefresh())applyPlanForWeek(getActiveWeek());}catch(e){console.warn('Sync: could not apply your Y exercises',e);}cb&&cb();}}
   fetchAllRows('workout_sets',['week','day','exercise_id','set_index'],function(data){var res={data:data};if(res.data){res.data.forEach(function(r){if(r.exercise_id==='_rest'){if(r.done)try{localStorage.setItem('rdc:w'+r.week+':'+r.day,'1');}catch(e){}return;}var k=sKey(r.week,r.day,r.exercise_id,r.set_index);var existing=null;try{existing=JSON.parse(localStorage.getItem(k));}catch(e){}if(!existing||(r.ts&&(!existing.ts||r.ts>existing.ts))){try{localStorage.setItem(k,JSON.stringify({weight:r.weight,done:r.done,reps:r.reps,rpe:r.rpe,ts:r.ts}));}catch(e){}}});}checkDone();});
   fetchAllRows('body_weight',['date'],function(data){var res={data:data};if(res.data){res.data.forEach(function(r){saveBW(r.date,r.value);});}checkDone();});
-  fetchAllRows('user_preferences',['key'],function(data){var res={data:data};if(res.data){res.data.forEach(function(r){try{localStorage.setItem(r.key,r.value);}catch(e){}});}checkDone();});
+  fetchAllRows('user_preferences',['key'],function(data){var res={data:data};if(res.data){res.data.forEach(function(r){try{
+    // An exercise added on this device while offline must survive the pull (and goes back up).
+    if(r.key==='yCustom'){var m=yMergeCustom(localStorage.getItem('yCustom'),r.value);if(m.localOnly)lsSet('yCustom',m.raw);else localStorage.setItem('yCustom',m.raw);return;}
+    localStorage.setItem(r.key,r.value);}catch(e){}});}checkDone();});
   fetchAllRows('exercise_videos',['exercise_name'],function(data){var res={data:data};if(res.data){var all=loadVideos();res.data.forEach(function(r){if(!r||!r.exercise_name)return;var existing=all[r.exercise_name];var remoteTs=r.updated_at?new Date(r.updated_at).getTime():0;var localTs=existing&&existing.updated_at?new Date(existing.updated_at).getTime():0;if(!existing||remoteTs>localTs){all[r.exercise_name]={url:r.video_url||'',updated_at:r.updated_at||new Date().toISOString()};}});saveVideos(all);}checkDone();});
 }
 function pushSetToSupabase(w,day,exId,setIdx,data){if(!supaClient||!currentUser)return;supaClient.from('workout_sets').upsert({user_id:currentUser.id,week:w,day:day,exercise_id:exId,set_index:setIdx,weight:data.weight||'',reps:data.reps||'',done:data.done||false,rpe:data.rpe||'',ts:data.ts||Date.now()},{onConflict:'user_id,week,day,exercise_id,set_index'}).then(function(){});}

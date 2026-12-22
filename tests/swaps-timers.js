@@ -28,6 +28,7 @@ async function cloudStub(page) {
         select: function () { return b; },
         eq: function (c, v) { f[c] = v; return b; },
         in: function (c, v) { f.keys = v; return b; },
+        order: function () { return b; }, range: function () { return b; }, // fetchAllRows (pullFromSupabase)
         then: function (res, rej) {
           if (window._fail) return Promise.resolve({ data: null, error: { message: 'offline' } }).then(res, rej);
           if (table === 'user_preferences') window._reads.push(f.keys || [f.key]);
@@ -2573,6 +2574,75 @@ const tests = {
     r = await p2.evaluate(() => ({ user: !!currentUser, raw: !!localStorage.getItem('yCustom'), mm: MUSCLE_MAP['y-start-row'], cue: EX_INFO['y-start-row'] && EX_INFO['y-start-row'].cues[0], hist: exLabelFor('y-start-row') }));
     ok(r.user && r.raw && r.mm === 'Back' && r.cue === 'Pulled at start-up' && r.hist === 'Start Row' && e2.length === 0, 'start-up pull: the addition gets its muscle group, cue and history label without initUI ' + JSON.stringify(r) + e2.join('|'));
     await p2.close();
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
+  async t55(b) {
+    console.log('t55 your exercises: locked once logged, merged on pull and restore, video follows a rename');
+    const { page, ctx, errs } = await fresh(b, [['lastSetup', 'gym']]);
+    await page.evaluate(() => { localStorage.setItem(setupKey(1, 'd1'), 'gym'); _exCache = {}; });
+    // Logged sets lock the group and movement (the reviewer's repro: hip-thrust -> conditioning).
+    let r = await page.evaluate(() => {
+      var id = saveYCustom({ name: 'Smith Hip Thrust', group: 'Glutes', move: 'hip-thrust', cue: 'Bar on the hips' }), out = { id: id };
+      out.free = (openYAdd(id), document.getElementById('yAddMove').disabled); closeYAdd();
+      setSlotSwap(1, 'd1', 'hip-thrust', id); _exCache = {}; applyPlanForWeek(1); saveSet(1, 'd1', id, 0, '100', true, '10', '');
+      out.vol0 = JSON.stringify(getMuscleVolume('all')); out.pr0 = (getAllPRs()[id] || {}).val;
+      openYAdd(id); out.lockedMove = document.getElementById('yAddMove').disabled; out.lockedGroup = document.getElementById('yAddGroup').disabled;
+      out.note = !!document.querySelector('#yAddSheet .y-lock-note');
+      document.getElementById('yAddMove').disabled = false; document.getElementById('yAddMove').value = 'conditioning'; document.getElementById('yAddGroup').disabled = false; document.getElementById('yAddGroup').value = 'Core';
+      document.getElementById('yAddCue').value = 'Bar on the hips, pad it'; saveYAdd();
+      var c = yCustomList().filter(function (x) { return x.ex === id; })[0];
+      out.move = c.move; out.group = c.group; out.cue = c.cue;
+      out.slot = exercisesForWeek(1).d1.some(function (e) { return e.id === id; }); out.plan = !!document.getElementById('trk-d1-' + id);
+      out.vol1 = JSON.stringify(getMuscleVolume('all')); out.pr1 = (getAllPRs()[id] || {}).val; out.label = exLabelFor(id);
+      return out;
+    });
+    ok(!r.free && r.lockedMove && r.lockedGroup && r.note, 'before any set the movement is free; once logged, group and movement are locked with a note');
+    ok(r.move === 'hip-thrust' && r.group === 'Glutes' && r.cue === 'Bar on the hips, pad it', 'saving keeps the stored group and movement, other edits apply ' + JSON.stringify([r.move, r.group, r.cue]));
+    ok(r.slot && r.plan && r.label === 'Smith Hip Thrust', 'the d1 slot still shows the swap; history keeps its name');
+    ok(r.vol1 === r.vol0 && /Glutes/.test(r.vol0) && r.pr1 === r.pr0 && r.pr0 === 100, 'volume and PR unchanged ' + r.vol0 + ' ' + r.vol1 + ' ' + r.pr0 + ' ' + r.pr1);
+    // A rename takes the saved video along (videos are keyed by the name as typed).
+    r = await page.evaluate(id => {
+      setVideo('Smith Hip Thrust', 'https://youtu.be/smith');
+      var c = Object.assign({}, yCustomList().filter(function (x) { return x.ex === id; })[0], { name: 'Smith Machine Hip Thrust' }); saveYCustom(c);
+      return { now: (getVideo('Smith Machine Hip Thrust') || {}).url, old: getVideo('Smith Hip Thrust'), keys: Object.keys(loadVideos()).join() };
+    }, r.id);
+    ok(r.now === 'https://youtu.be/smith' && r.old === null && r.keys === 'Smith Machine Hip Thrust', 'renaming moves the video to the new name ' + JSON.stringify(r));
+    // Start-up pull with a yCustom row already in the cloud: an addition made offline survives and is pushed back;
+    // a cloud del:1 wins over a live local copy.
+    await cloudStub(page);
+    r = await page.evaluate(() => {
+      var local = yCustomList(), mine = local[0].ex;
+      local.push({ ex: 'y-offline-row', name: 'Offline Row', machine: '', group: 'Back', move: 'horizontal-pull', cue: 'Added offline' });
+      localStorage.setItem('yCustom', JSON.stringify(local));
+      window._cloud.yCustom = JSON.stringify([Object.assign({}, local[0], { del: 1 }), { ex: 'y-cloud-only', name: 'Cloud Only', machine: '', group: 'Core', move: 'anti-extension', cue: 'From the phone' }]);
+      window._upserts = []; return mine;
+    });
+    const mine = r;
+    await page.evaluate(() => new Promise(res => pullFromSupabase(res)));
+    r = await page.evaluate(id => {
+      var l = yCustomList(), by = {}; l.forEach(function (c) { by[c.ex] = c; });
+      var up = window._upserts.filter(function (x) { return x.key === 'yCustom'; }).pop();
+      return { ids: l.map(function (c) { return c.ex; }).sort().join(), del: by[id] && by[id].del, pushed: !!up && up.value.indexOf('y-offline-row') >= 0 && up.value.indexOf('y-cloud-only') >= 0,
+        offline: !!catalogEntry('y-offline-row'), cloud: MUSCLE_MAP['y-cloud-only'], gone: !catalogEntry(id) };
+    }, mine);
+    ok(r.ids === [mine, 'y-cloud-only', 'y-offline-row'].sort().join() && r.offline && r.cloud === 'Core', 'pull: the local-only addition survives next to the cloud one ' + r.ids);
+    ok(r.pushed, 'the merged list is pushed back');
+    ok(r.del === 1 && r.gone, 'a cloud del:1 wins over a live local copy');
+    // Restoring a backup merges yCustom too; an old backup without yHidden / yCustom keeps the current ones.
+    r = await page.evaluate(() => {
+      localStorage.setItem('yHidden', '["gb-glute-press"]');
+      var before = localStorage.getItem('yCustom'), out = {};
+      restoreBackupText(JSON.stringify({ app: 'FORGE', version: 1, exportedAt: '2026-01-01T00:00:00Z', keys: { 'wlog:w1:d3:pullups:s0': JSON.stringify({ weight: '', done: true, reps: '8', ts: 1 }) } }));
+      runAskSheet();
+      out.oldKept = localStorage.getItem('yCustom') === before && localStorage.getItem('yHidden') === '["gb-glute-press"]';
+      restoreBackupText(JSON.stringify({ app: 'FORGE', version: 1, exportedAt: '2026-01-01T00:00:00Z', keys: { yCustom: JSON.stringify([{ ex: 'y-backup-row', name: 'Backup Row', machine: '', group: 'Back', move: 'horizontal-pull', cue: 'From the file' }]) } }));
+      runAskSheet();
+      out.ids = yCustomList().map(function (c) { return c.ex; }).sort().join(); out.backup = !!catalogEntry('y-backup-row');
+      return out;
+    });
+    ok(r.oldKept, 'an old backup without yHidden / yCustom restores and keeps the current ones');
+    ok(/y-backup-row/.test(r.ids) && /y-offline-row/.test(r.ids) && /y-cloud-only/.test(r.ids) && r.backup, 'restoring a backup merges yCustom (nothing deleted) ' + r.ids);
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   },
