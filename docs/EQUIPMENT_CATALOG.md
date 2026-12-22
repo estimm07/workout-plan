@@ -129,49 +129,164 @@ Seated abduction where the legs move in an arc (out, rotating outward and slight
 
 ## Precor pin-stack machines
 
-| Machine | Exercise | Primary | Secondary | Group | Movement | Notes |
-|---|---|---|---|---|---|---|
-| Converging Chest Press | Chest press | Chest | Front delts, triceps | Chest | Horizontal push | Handles move toward each other. |
-| Converging Shoulder Press | Seated shoulder press | Front and side delts | Triceps, upper chest | Shoulders | Vertical push | Seated with back support, as the plan's back rule asks. |
-| Rear Delt / Pec Fly | Pec fly | Chest | Front delts | Chest | Fly | |
-| | Rear delt fly | Rear delts | Mid traps, rhomboids | Shoulders | Rear delt | Facing the pad, handles set the other way. |
-| Seated Row | Seated row | Lats, mid back | Biceps, rear delts | Back | Horizontal pull | Chest pad supports the torso. |
-| Diverging Lat Pulldown | Lat pulldown | Lats | Biceps, mid back | Back | Vertical pull | Handles move apart on the way down. |
-| Seated Dip | Seated dip | Triceps | Chest, front delts | Arms | Dip | |
-| Biceps Curl | Machine curl | Biceps | Brachialis, forearms | Arms | Curl | |
-| Back Extension | Seated back extension | Spinal erectors | Glutes, hamstrings | Back | Back extension | **Back note.** Wanted now; start light, go to upright, not past. |
-| Rotary Torso | Seated rotation | Obliques | Deep core | Core | Core rotation | Slow and controlled; small range to start. |
-| Leg Extension | Leg extension | Quads | | Quads | Knee extension | |
-| Leg Curl (seated) | Seated leg curl | Hamstrings | Calves | Hamstrings | Hamstring curl | Seated curls load the hamstrings in a stretch. |
-| Prone Leg Curl | Lying leg curl | Hamstrings | Calves | Hamstrings | Hamstring curl | Keep the hips down on the pad (no arching). |
-| Leg Press | Leg press | Quads, glute max | Adductors, hamstrings | Quads | Squat | Don't let the low back peel off the pad at the bottom. |
-| | Calf press (on the leg press) | Calves | | Quads | Calf raise | |
-| Inner / Outer Thigh | Hip adduction | Adductors | | Hips | Hip adduction | |
-| | Hip abduction | Glute med, glute min | Upper glute max | Hips | Hip abduction | |
+Pin-stack (selectorized) machines: set the pin, adjust the seat. Precor's converging and diverging machines have arms that move independently, so most of them can be used one arm at a time. Exact handle options vary by Precor series; where a variation depends on the model, the note says *check the handles*.
+
+### Converging Chest Press
+
+| Exercise | Primary | Secondary | Group | Movement | Notes |
+|---|---|---|---|---|---|
+| Machine chest press, horizontal grip | Chest | Front delts, triceps | Chest | Horizontal push | Handles move toward each other, like a dumbbell press. |
+| Machine chest press, neutral grip | Chest, triceps | Front delts | Chest | Horizontal push | Palms facing; easier on the shoulders. Check the handles. |
+| Single-arm machine chest press | Chest | Obliques, triceps | Chest | Horizontal push | One arm at a time; evens out left and right. |
+| Seat-high chest press (seat raised) | Lower chest | Triceps | Chest | Horizontal push | Handles end up lower on the chest. |
+| Seat-low chest press (seat lowered) | Upper chest | Front delts | Chest | Incline push | Handles end up higher, like an incline press. |
+
+### Converging Shoulder Press
+
+| Exercise | Primary | Secondary | Group | Movement | Notes |
+|---|---|---|---|---|---|
+| Machine shoulder press, neutral grip | Front and side delts | Triceps | Shoulders | Vertical push | Seated, back supported, as the plan asks. In the plan's Gym swaps as `machine-shoulder-press`. |
+| Machine shoulder press, wide grip | Side delts, front delts | Triceps, upper traps | Shoulders | Vertical push | Check the handles. |
+| Single-arm machine shoulder press | Delts | Core, triceps | Shoulders | Vertical push | |
+
+### Rear Delt / Pec Fly
+
+| Exercise | Primary | Secondary | Group | Movement | Notes |
+|---|---|---|---|---|---|
+| Machine pec fly | Chest | Front delts | Chest | Fly | Sitting back against the pad. |
+| Single-arm machine pec fly | Chest | Obliques | Chest | Fly | |
+| Machine rear delt fly, neutral grip | Rear delts | Mid traps, rhomboids | Shoulders | Rear delt | Facing the pad, arms set to the back position. |
+| Machine rear delt fly, overhand grip | Rear delts | Mid traps | Shoulders | Rear delt | More rear delt, less mid back. |
+| Single-arm machine rear delt fly | Rear delts | | Shoulders | Rear delt | Seat turned slightly, one arm across. |
+
+### Seated Row
+
+| Exercise | Primary | Secondary | Group | Movement | Notes |
+|---|---|---|---|---|---|
+| Machine row, neutral grip | Mid back, lats | Biceps, rear delts | Back | Horizontal pull | Chest pad supports the torso. Back-friendly. |
+| Machine row, overhand grip, elbows wide | Upper back, rear delts | Biceps | Back | Horizontal pull | Check the handles. |
+| Single-arm machine row | Lats, mid back | Obliques, biceps | Back | Horizontal pull | |
+
+### Diverging Lat Pulldown
+
+| Exercise | Primary | Secondary | Group | Movement | Notes |
+|---|---|---|---|---|---|
+| Machine lat pulldown | Lats | Biceps, mid back | Back | Vertical pull | Handles move apart and down, following the shoulder. In the plan's Gym swaps as `lat-pulldown`. |
+| Machine lat pulldown, neutral grip | Lats | Biceps, brachialis | Back | Vertical pull | Check the handles. |
+| Single-arm machine pulldown | Lats | Obliques | Back | Vertical pull | |
+
+### Seated Dip
+
+| Exercise | Primary | Secondary | Group | Movement | Notes |
+|---|---|---|---|---|---|
+| Seated dip, upright | Triceps | Chest, front delts | Arms | Dip | |
+| Seated dip, leaning forward | Lower chest, triceps | Front delts | Chest | Dip | Shifts the work toward the chest. |
+
+### Biceps Curl
+
+| Exercise | Primary | Secondary | Group | Movement | Notes |
+|---|---|---|---|---|---|
+| Machine curl | Biceps | Brachialis | Arms | Curl | Arms on the pad (preacher style). |
+| Single-arm machine curl | Biceps | | Arms | Curl | If the arms move independently. Check the handles. |
+
+### Back Extension
+
+| Exercise | Primary | Secondary | Group | Movement | Notes |
+|---|---|---|---|---|---|
+| Seated back extension | Spinal erectors | Glutes, hamstrings | Back | Back extension | **Back note.** Wanted for the lower-back goal; start light, go back to upright, not past. |
+| Isometric back extension hold | Spinal erectors | | Back | Back extension | Pin set light, hold upright 10–20 s. A gentle start. |
+
+### Rotary Torso
+
+| Exercise | Primary | Secondary | Group | Movement | Notes |
+|---|---|---|---|---|---|
+| Rotary torso, left | Obliques (right external, left internal) | Deep core | Core | Core rotation | Log each side as its own set. Small range to start. |
+| Rotary torso, right | Obliques | Deep core | Core | Core rotation | |
+
+### Leg Extension
+
+| Exercise | Primary | Secondary | Group | Movement | Notes |
+|---|---|---|---|---|---|
+| Leg extension | Quads | | Quads | Knee extension | |
+| Single-leg extension | Quads | | Quads | Knee extension | Evens out left and right. |
+| Leg extension, toes out / in | Quads (inner / outer emphasis, slight) | | Quads | Knee extension | Small effect; optional. |
+
+### Leg Curl (seated) and Prone Leg Curl
+
+| Exercise | Primary | Secondary | Group | Movement | Notes |
+|---|---|---|---|---|---|
+| Seated leg curl | Hamstrings | Calves | Hamstrings | Hamstring curl | Hamstrings in a stretch. In the plan's Gym swaps as `leg-curl`. |
+| Single-leg seated leg curl | Hamstrings | | Hamstrings | Hamstring curl | |
+| Prone (lying) leg curl | Hamstrings | Calves | Hamstrings | Hamstring curl | Hips down on the pad; no arching. |
+| Single-leg prone leg curl | Hamstrings | | Hamstrings | Hamstring curl | |
+
+### Leg Press
+
+| Exercise | Primary | Secondary | Group | Movement | Notes |
+|---|---|---|---|---|---|
+| Leg press, feet mid | Quads, glute max | Adductors, hamstrings | Quads | Squat | In the plan's Gym swaps as `leg-press`. Low back stays on the pad. |
+| Leg press, feet high | Glute max, hamstrings | Quads | Glutes | Squat | |
+| Leg press, feet low | Quads | | Quads | Squat | Knees travel further forward. |
+| Leg press, feet wide, toes out | Adductors, glute max | Quads | Quads | Squat | |
+| Single-leg press | Quads, glute max | Glute med | Quads | Squat | |
+| Calf press (on the leg press) | Calves | | Quads | Calf raise | Balls of the feet on the plate edge. |
+
+### Inner / Outer Thigh
+
+| Exercise | Primary | Secondary | Group | Movement | Notes |
+|---|---|---|---|---|---|
+| Hip adduction | Adductors | | Hips | Hip adduction | |
+| Hip abduction, sitting upright | Glute med, glute min | Upper glute max | Hips | Hip abduction | |
+| Hip abduction, leaning forward | Upper glute max | Glute med | Hips | Hip abduction | Lean over the knees. |
+
+### Other Precor stations
+
+| Machine | Exercises | Notes |
+|---|---|---|
+| Leg raise station (captain's chair) | Hanging knee raise, hanging leg raise, dip | In *Benches and bodyweight stations*. |
+| Multi-stations, towers and functional trainers | Every cable exercise | In *Cable stations*. |
+| Other Precor multi-stations (assume all options) | Pulldown, low row, adjustable pulley, plus any press, leg or arm station on them | Any station found later goes under the matching pin-stack machine above. |
 
 ## EGYM Smart Strength
 
-Electronically controlled; the machine sets the seat and the weight from your EGYM profile. Training modes: Regular (constant), Adaptive (eases off as you tire), Negative (heavier on the way down) and Explonic (lift as fast as possible). FORGE would log these like any machine; the mode could go in the set note.
+Electronically controlled machines; your EGYM profile sets the seat, range and weight. us.egym.com lists 17 machines (M1–M18; there's no M16 on the page). EGYM doesn't publish handle or single-side options per machine, so the variations below are the standard ones for each machine type: check single-arm and single-leg use on the screen.
 
-| Machine | Exercise | Primary | Secondary | Group | Movement |
-|---|---|---|---|---|---|
-| M1 Leg Extension | Leg extension | Quads | | Quads | Knee extension |
-| M2 Abdominal Crunch | Machine crunch | Rectus abdominis | Obliques | Core | Core flexion |
-| M3 Back Extension | Back extension | Spinal erectors | Glutes, hamstrings | Back | Back extension (**back note**) |
-| M4 Leg Curl | Leg curl | Hamstrings | Calves | Hamstrings | Hamstring curl |
-| M5 Chest Press | Chest press | Chest | Front delts, triceps | Chest | Horizontal push |
-| M6 Seated Row | Seated row | Lats, mid back | Biceps, rear delts | Back | Horizontal pull |
-| M7 Lat Pulldown | Lat pulldown | Lats | Biceps | Back | Vertical pull |
-| M8 Glutes | Glute kickback / hip extension | Glute max | Hamstrings | Glutes | Hip extension |
-| M9 Leg Press | Leg press | Quads, glute max | Adductors | Quads | Squat |
-| M10 Abductor | Hip abduction | Glute med | Glute min, upper glute max | Hips | Hip abduction |
-| M11 Adductor | Hip adduction | Adductors | | Hips | Hip adduction |
-| M12 Rotary Torso | Seated rotation | Obliques | | Core | Core rotation |
-| M13 Butterfly | Pec fly | Chest | Front delts | Chest | Fly |
-| M14 Butterfly Reverse | Rear delt fly | Rear delts | Mid traps, rhomboids | Shoulders | Rear delt |
-| M15 Biceps Curl | Machine curl | Biceps | Forearms | Arms | Curl |
-| M17 Shoulder Press | Seated shoulder press | Delts | Triceps | Shoulders | Vertical push |
-| M18 Triceps Press | Triceps press / dip | Triceps | Chest | Arms | Triceps |
+**Training modes** (the same exercise, a different load pattern). FORGE can log the mode as a set note or as its own exercise:
+
+| Mode | What it does | Use for |
+|---|---|---|
+| Regular | Constant weight, like a pin-stack. | Normal sets. |
+| Adaptive | The weight drops as you tire, so every rep is near your limit. | Max-strength sets, finishers. |
+| Negative | Heavier on the way down than up. | Muscle growth; go slowly. |
+| Explonic | Constant weight, lifted as fast as possible. | Power and speed. |
+
+EGYM also has an **Auto** mode (guided programs, the EGYM Curve) and an **Individual** mode (your own routine, the EGYM Bar).
+
+| Machine | Exercise | Primary | Secondary | Group | Movement | Notes |
+|---|---|---|---|---|---|---|
+| M1 Leg Extension | Leg extension | Quads | | Quads | Knee extension | |
+| | Single-leg extension | Quads | | Quads | Knee extension | If the machine allows one leg. |
+| M2 Abdominal Crunch | Machine crunch | Rectus abdominis | Obliques | Core | Core flexion | |
+| M3 Back Extension | Back extension | Spinal erectors | Glutes, hamstrings | Back | Back extension | **Back note.** Wanted; Adaptive or Regular, light to start. Avoid Explonic for the lower back. |
+| M4 Leg Curl | Leg curl | Hamstrings | Calves | Hamstrings | Hamstring curl | |
+| | Single-leg curl | Hamstrings | | Hamstrings | Hamstring curl | If the machine allows one leg. |
+| M5 Chest Press | Chest press | Chest | Front delts, triceps | Chest | Horizontal push | |
+| M6 Seated Row | Seated row | Lats, mid back | Biceps, rear delts | Back | Horizontal pull | Chest-supported. |
+| M7 Lat Pulldown | Lat pulldown | Lats | Biceps | Back | Vertical pull | |
+| M8 Glutes | Glute kickback / hip extension | Glute max | Hamstrings | Glutes | Hip extension | One leg at a time. |
+| M9 Leg Press | Leg press | Quads, glute max | Adductors | Quads | Squat | Foot placement shifts quads vs glutes, as on the Precor leg press. |
+| | Calf press | Calves | | Quads | Calf raise | If the footplate allows it. |
+| M10 Abductor | Hip abduction | Glute med | Glute min, upper glute max | Hips | Hip abduction | |
+| M11 Adductor | Hip adduction | Adductors | | Hips | Hip adduction | |
+| M12 Rotary Torso | Rotation, left | Obliques | | Core | Core rotation | Log each side. |
+| | Rotation, right | Obliques | | Core | Core rotation | |
+| M13 Butterfly | Pec fly | Chest | Front delts | Chest | Fly | |
+| M14 Butterfly Reverse | Rear delt fly | Rear delts | Mid traps, rhomboids | Shoulders | Rear delt | |
+| M15 Biceps Curl | Machine curl | Biceps | Forearms | Arms | Curl | |
+| M17 Shoulder Press | Shoulder press | Delts | Triceps | Shoulders | Vertical push | Seated, back supported. |
+| M18 Triceps Press | Triceps press | Triceps | Chest | Arms | Triceps | |
+
+**EGYM vs Precor and existing ids.** Several EGYM machines duplicate a Precor one: chest press, row, pulldown, shoulder press, leg press, leg extension, leg curl, abductor/adductor, rotary torso, back extension, curl, fly, rear delt. They train the same muscles, but the weights don't compare (EGYM's resistance is electronic and changes with the mode), so each should keep its own history. Whether they share the plan's existing Gym ids is an open question in the draft (*EGYM and existing ids*).
 
 ## Cable stations
 
