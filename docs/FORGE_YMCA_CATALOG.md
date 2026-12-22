@@ -167,7 +167,7 @@ git commit -m "Swap sheet: More at the Y from the equipment catalog"
 
 ## Task 3 — The Y screen: browse, filter, hide, add your own
 
-- [ ] Done
+- [x] Done
 
 **Files:**
 - Modify: `index.html` (More grid about line 1086, a new section after the other More sub-sections, the swap sheet's footer link, `prefKeys` near lines 3724 and 3905, `isBackupKey` / `BACKUP_PREFIXES` about line 3741)

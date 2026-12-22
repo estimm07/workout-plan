@@ -265,7 +265,7 @@ select::-ms-expand{display:none;}
 .hips-p:empty{display:none;}
 .hips-form{display:flex;flex-wrap:wrap;gap:var(--sp-3);align-items:flex-end;margin-bottom:var(--sp-3);}
 .hips-field{display:flex;flex-direction:column;gap:4px;font-size:var(--fs-caption);color:var(--text2);flex:1 1 150px;min-width:0;}
-.hips-field input{font:inherit;font-size:var(--fs-body);color:var(--text);background:var(--bg);border:1px solid var(--border2);border-radius:var(--r-sm);padding:8px 10px;width:100%;min-height:44px;box-sizing:border-box;}
+.hips-field input,.hips-field select{font:inherit;font-size:var(--fs-body);color:var(--text);background:var(--bg);border:1px solid var(--border2);border-radius:var(--r-sm);padding:8px 10px;width:100%;min-height:44px;box-sizing:border-box;}
 .hips-save{cursor:pointer;}
 .hips-table-wrap{overflow-x:auto;}
 .hips-check{display:flex;align-items:center;gap:var(--sp-3);min-height:44px;font-size:var(--fs-body);color:var(--text);}
@@ -486,7 +486,30 @@ select::-ms-expand{display:none;}
 .swap-more-btn:hover,.swap-more-btn:focus-visible{border-color:var(--accent);}
 .swap-more-list{display:flex;flex-direction:column;gap:var(--sp-2);}
 .swap-more-list[hidden]{display:none;}
-.swap-area{font-family:'DM Mono',monospace;font-size:var(--fs-label);letter-spacing:0.08em;text-transform:uppercase;color:var(--text2);margin-top:var(--sp-2);}
+.swap-area,.y-area{font-family:'DM Mono',monospace;font-size:var(--fs-label);letter-spacing:0.08em;text-transform:uppercase;color:var(--text2);margin-top:var(--sp-2);}
+.swap-opt-back::before{content:'Back: ';font-weight:600;color:var(--warning);}
+.swap-add-link{align-self:flex-start;}
+/* The Y screen (More → The Y) and its add / edit sheet */
+.y-add-btn{margin-bottom:var(--sp-4);}
+.y-filter{margin-bottom:var(--sp-2);}
+.y-count{font-size:var(--fs-caption);color:var(--text2);margin:var(--sp-2) 0 var(--sp-4);}
+.y-area{margin:var(--sp-6) 0 var(--sp-2);}
+.y-machine{font-size:var(--fs-caption);font-weight:600;color:var(--accent-text);padding:var(--sp-3) 0 0;}
+.y-panel .y-machine~.y-machine{border-top:1px solid var(--border);margin-top:var(--sp-2);}
+.y-ex{display:flex;gap:var(--sp-3);align-items:flex-start;justify-content:space-between;padding:var(--sp-3) 0;}
+.y-ex+.y-ex{border-top:1px solid var(--border);}
+.y-ex-main{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1;}
+.y-ex-name{font-weight:600;font-size:var(--fs-body);color:var(--text);overflow-wrap:anywhere;}
+.y-ex-mus{font-size:var(--fs-caption);color:var(--text);line-height:1.4;}
+.y-ex-mus span{color:var(--text2);}
+.y-ex-cue{font-size:var(--fs-caption);color:var(--text2);line-height:1.4;overflow-wrap:anywhere;}
+.y-ex .hip-info{align-self:flex-start;padding-left:0;}
+.y-hide{flex-shrink:0;gap:var(--sp-2);font-size:var(--fs-caption);color:var(--text2);max-width:96px;line-height:1.3;}
+.y-form{display:flex;flex-direction:column;gap:var(--sp-3);}
+.y-form .hips-field{flex:none;}
+.y-add-err{font-size:var(--fs-caption);color:#fca5a5;}
+.y-add-err:empty{display:none;}
+.y-add-actions{display:flex;flex-wrap:wrap;gap:var(--sp-2);margin-top:var(--sp-2);}
 .info-modal-overlay{position:fixed;inset:0;z-index:1100;background:rgba(0,0,0,0.65);display:flex;align-items:flex-end;opacity:0;pointer-events:none;transition:opacity 0.2s;}
 .info-modal-overlay.open{opacity:1;pointer-events:all;}
 .info-modal{position:relative;background:var(--bg2);border:1px solid var(--border2);border-top:none;border-radius:var(--r-xl) var(--r-xl) 0 0;padding:var(--sp-5) var(--sp-5) calc(var(--sp-8) + env(safe-area-inset-bottom));width:100%;max-height:75vh;overflow-y:auto;transform:translateY(100%);transition:transform 0.3s var(--ease);}
@@ -1096,6 +1119,7 @@ ul.info-section-body,.info-section-body ul{list-style:none;padding:0;margin:0;}
   <div class="more-grid">
     <div class="more-card" onclick="showSubSection('plans')"><div class="more-card-icon"><svg class="ic" aria-hidden="true"><use href="#i-stack-2"/></svg></div><div class="more-card-title">Plans</div><div class="more-card-desc">Switch workout plans</div></div>
     <div class="more-card" onclick="showSubSection('summary')"><div class="more-card-icon"><svg class="ic" aria-hidden="true"><use href="#i-clipboard-list"/></svg></div><div class="more-card-title">Overview</div><div class="more-card-desc">Goals, split structure &amp; equipment</div></div>
+    <div class="more-card" onclick="showSubSection('thy')"><div class="more-card-icon"><svg class="ic" aria-hidden="true"><use href="#i-barbell"/></svg></div><div class="more-card-title">The Y</div><div class="more-card-desc">Every machine &amp; exercise, hide or add your own</div></div>
     <div class="more-card" onclick="showSubSection('nutrition')"><div class="more-card-icon"><svg class="ic" aria-hidden="true"><use href="#i-meat"/></svg></div><div class="more-card-title">Nutrition</div><div class="more-card-desc">Protein targets, supplements &amp; timing</div></div>
     <div class="more-card" onclick="showSubSection('schedule')"><div class="more-card-icon"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg></div><div class="more-card-title">Schedule</div><div class="more-card-desc" id="scheduleCardDesc">8-week phase calendar</div></div>
     <div class="more-card" onclick="showSubSection('progression')"><div class="more-card-icon"><svg class="ic" aria-hidden="true"><use href="#i-trending-up"/></svg></div><div class="more-card-title">Program Guide</div><div class="more-card-desc">Progression rules &amp; weekly blueprint</div></div>
@@ -1274,6 +1298,14 @@ ul.info-section-body,.info-section-body ul{list-style:none;padding:0;margin:0;}
     </div>
   </div>
 </div>
+<!-- ===== THE Y ===== -->
+<div id="thy" class="section">
+  <button class="section-back-btn btn btn-quiet" onclick="showSubSection(null)">More</button>
+  <div class="section-title">The Y</div>
+  <p class="section-intro">Everything the LeClaire YMCA's equipment can do, by area and machine. At the Y, the swap sheet offers these under "More at the Y". Hide one to keep it out of there, or add an exercise the list doesn't have.</p>
+  <button type="button" class="btn btn-secondary y-add-btn" onclick="openYAdd()">+ Add your own</button>
+  <div id="yScreen"></div>
+</div>
 <!-- ===== THEMES ===== -->
 <div id="themes" class="section">
   <button class="section-back-btn btn btn-quiet" onclick="showSubSection(null)">More</button>
@@ -1389,6 +1421,14 @@ ul.info-section-body,.info-section-body ul{list-style:none;padding:0;margin:0;}
     <button class="info-modal-close" onclick="closeExInfo()" aria-label="Close">✕</button>
     <div class="info-modal-title" id="exInfoTitle"></div>
     <div id="exInfoBody"></div>
+  </div>
+</div>
+<div class="info-modal-overlay" id="yAddSheet" onclick="if(event.target===this)closeYAdd()">
+  <div class="info-modal" role="dialog" aria-modal="true" aria-labelledby="yAddTitle">
+    <div class="info-modal-handle"></div>
+    <button class="info-modal-close" onclick="closeYAdd()" aria-label="Close">✕</button>
+    <div class="info-modal-title" id="yAddTitle"></div>
+    <div id="yAddBody"></div>
   </div>
 </div>
 
@@ -2261,6 +2301,7 @@ function initUI(){
   renderWeekSelect();
   var select=document.getElementById('activeWeekSelect');
   if(select){activeWeek=parseInt(select.value,10)||1;}
+  if(yCatalogRefresh())applyPlanForWeek(activeWeek);
   updateWeekIndicator();
   try{autoSelectNextDay();}catch(e){}
   buildTrackers();
@@ -2433,7 +2474,7 @@ function withChartJs(ok,fail){
 function openExHistory(exId){
   var sheet=document.getElementById('exHistSheet');if(!sheet)return;
   var h=exerciseHistory(exId),body=document.getElementById('exHistBody');
-  document.getElementById('exHistTitle').textContent=exLabelFor(exId);
+  document.getElementById('exHistTitle').innerHTML=exLabelFor(exId);
   if(!h.weeks.length){body.innerHTML='<div class="hist-note">No sets logged for this lift yet.</div>';}
   else{
     body.innerHTML='<div class="hist-chart" id="exHistChartWrap"><canvas id="exHistCanvas" role="img" aria-label="Weekly progress chart"></canvas></div>'
@@ -3161,11 +3202,31 @@ var Y_CATALOG=(function(){
     ['box-dip','Box Dip','Arms','dip','Triceps','','Hands on the box edge, elbows back, lower and press up',{bw:true}]]);
   return out;
 })();
-// Every catalog exercise: the built-in block plus custom entries (none yet: "Add your own" comes with the Y screen).
-function catalogAll(){return Y_CATALOG;}
-function catalogEntry(ex){var all=catalogAll();for(var i=0;i<all.length;i++){if(all[i].ex===ex)return all[i];}return null;}
+// The 9 muscle groups (the Y screen's filter, the add sheet). Your own exercises are listed after the Y's areas.
+var Y_GROUPS=['Chest','Back','Shoulders','Arms','Glutes','Quads','Hamstrings','Core','Hips'],Y_ADDED='Your additions';
+// Escapes text you typed for HTML (& < > "). An apostrophe stays as typed: a label can land in an onclick string,
+// where an entity would turn back into ' anyway; jsq() quotes it there.
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function jsq(s){return String(s==null?'':s).replace(/\\/g,'\\\\').replace(/'/g,"\\'");}
+// Your own exercises (yCustom, a JSON array; deleted ones stay, marked del:1). Data that isn't a list of entries reads as empty.
+function yCustomList(){var a=null;try{a=JSON.parse(lsGet('yCustom')||'[]');}catch(e){}
+  return Array.isArray(a)?a.filter(function(c){return c&&typeof c==='object'&&typeof c.ex==='string'&&/^y-[a-z0-9-]+$/.test(c.ex)&&typeof c.name==='string';}):[];}
+var _yAll={raw:null};
+// Every catalog exercise: the built-in block, then your own (area "Your additions"). Their text is escaped once here,
+// because exercise names and cues are HTML wherever the app draws them (plan, workout, history, swap and info sheets).
+// withDeleted: deleted ones too (history labels and muscle groups only).
+function catalogAll(withDeleted){var raw=lsGet('yCustom')||'';
+  if(_yAll.raw!==raw){var live=[],all=[],own={};Y_CATALOG.forEach(function(c){own[c.ex]=1;});
+    yCustomList().forEach(function(c){if(own[c.ex]||Y_GROUPS.indexOf(c.group)<0||Y_MOVES.indexOf(c.move)<0)return;own[c.ex]=1;
+      var e={ex:c.ex,name:esc(c.name),area:Y_ADDED,machine:esc(c.machine||''),group:c.group,move:c.move,primary:'',secondary:'',cue:esc(c.cue||''),custom:true};
+      if(c.bw)e.bw=true;all.push(e);if(!c.del)live.push(e);});
+    _yAll={raw:raw,live:Y_CATALOG.concat(live),all:Y_CATALOG.concat(all)};}
+  return withDeleted?_yAll.all:_yAll.live;}
+function catalogEntry(ex,withDeleted){var all=catalogAll(withDeleted);for(var i=0;i<all.length;i++){if(all[i].ex===ex)return all[i];}return null;}
 // Fills MUSCLE_MAP, EX_INFO, BW_EXERCISES and TIMED_EXERCISES (holds timed in seconds) from the catalog. Existing entries (reused ids) keep their own cues and group.
-function applyCatalog(){catalogAll().forEach(function(c){
+// Your own exercises (deleted ones too, so their history keeps its group) always take what you last saved.
+function applyCatalog(){catalogAll(true).forEach(function(c){
+  if(c.custom){MUSCLE_MAP[c.ex]=c.group;EX_INFO[c.ex]={cues:[c.cue],notes:'',back:null};if(c.bw)BW_EXERCISES.add(c.ex);else BW_EXERCISES['delete'](c.ex);return;}
   if(!MUSCLE_MAP[c.ex])MUSCLE_MAP[c.ex]=c.group;
   if(!EX_INFO[c.ex])EX_INFO[c.ex]={cues:[c.cue],notes:'',back:c.back||null};
   if(c.bw)BW_EXERCISES.add(c.ex);
@@ -3334,7 +3395,7 @@ function renderSessionExercise(idx){
     var isFirst=navIdx===1;var isLast=navIdx===session.exercises.length;var prevNav=navIdx-1;var nextNav=navIdx+1;
     var nextHTML=!isLast?'<div class="session-next-preview" style="cursor:pointer;" onclick="renderSessionNav('+(navIdx+1)+')"><div class="session-next-label">Up next</div><div class="session-next-name">'+session.exercises[idx+1].label+' · '+targetText(EX_PRESCRIPTIONS[session.exercises[idx+1].id],session.exercises[idx+1],session.week)+'</div></div>':!hasCardio()?'<div class="session-next-preview" style="cursor:pointer;" onclick="requestFinish()"><div class="session-next-label">Up next</div><div class="session-next-name" style="color:var(--done-text)">✓ Finish workout</div></div>':'<div class="session-next-preview" style="cursor:pointer;" onclick="renderSessionNav('+(session.exercises.length+1)+')"><div class="session-next-label">Up next</div><div class="session-next-name" style="color:var(--done-text)">'+ico('walk')+' Cardio finisher</div></div>';
     var navRow='<div class="session-ex-nav-row"><button class="session-ex-arrow" onclick="renderSessionNav('+prevNav+')">←</button><div class="session-ex-count">Exercise '+(idx+1)+' of '+session.exercises.length+'</div><button class="session-ex-arrow" onclick="renderSessionNav('+nextNav+')">→</button></div>';
-    var exNameRow='<div class="session-context-kicker">Current exercise</div><div class="session-ex-name-row"><div class="session-ex-name">'+ex.label+'</div><button class="session-ex-info-btn" onclick="showExInfo(\''+ex.id+'\',\''+ex.label+'\')">ℹ</button><button class="session-ex-info-btn session-ex-hist-btn" onclick="openExHistory(\''+ex.id+'\')" aria-label="Exercise history" title="Exercise history"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></button>'+(ex.slot&&(findSlot(week,day,ex.slot)||{}).alts?swapBtnHTML(day,ex.slot,'session',ex.label):'')+'</div>';
+    var exNameRow='<div class="session-context-kicker">Current exercise</div><div class="session-ex-name-row"><div class="session-ex-name">'+ex.label+'</div><button class="session-ex-info-btn" onclick="showExInfo(\''+ex.id+'\',\''+jsq(ex.label)+'\')">ℹ</button><button class="session-ex-info-btn session-ex-hist-btn" onclick="openExHistory(\''+ex.id+'\')" aria-label="Exercise history" title="Exercise history"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></button>'+(ex.slot&&(findSlot(week,day,ex.slot)||{}).alts?swapBtnHTML(day,ex.slot,'session',ex.label):'')+'</div>';
     var body=document.getElementById('sessionBody');if(body)body.innerHTML='<div class="session-ex-card"><div class="session-ex-header">'+navRow+exNameRow+'<div class="session-ex-prescription">'+targetText(EX_PRESCRIPTIONS[ex.id],ex,session.week)+' · Rest '+(ex.rest||60)+'s</div>'+ssTagHTML(ex)+'</div>'+suggHTML+setsHTML+'</div><div id="sessionRestZone"></div>'+nextHTML;
     if(session.restRemaining>0||session.restActive){_renderRestZone();}
     if(session.ssNext&&session.ssNext.from===idx)_renderSsZone();
@@ -3529,7 +3590,7 @@ Object.assign(EX_INFO,{
 });
 ['psoas-march','hanging-knee-raise','standing-knee-drive','hip-flexor-liftoff','side-hip-abduction','copenhagen-short','banded-lateral-walk'].forEach(function(id){BW_EXERCISES.add(id);});
 ['push-up','slider-curl','ham-walkout','band-row','band-lat-raise','bear-hold','band-pull-through','band-pulldown','band-pushdown','plank','dead-bug'].forEach(function(id){BW_EXERCISES.add(id);});
-applyCatalog();
+applyCatalog();var _yApplied=lsGet('yCustom')||'';
 // Movement tags for every Full Body slot (beside its swaps in ALTS, below): the swap sheet offers catalog
 // exercises with any of these tags. Defined before the plan so finalizeRowPlan can list the matches.
 var SLOT_MOVES={
@@ -3540,10 +3601,11 @@ var SLOT_MOVES={
   'bss':['lunge'],'db-fly':['fly'],'one-arm-row':['horizontal-pull'],'incline-curl':['curl'],'slider-curl':['hamstring-curl'],
   'band-rev-fly':['rear-delt'],'suitcase-carry':['carry','anti-rotation'],'bird-dog':['anti-extension','back-extension'],
   'side-hip-abduction':['hip-abduction','hip-adduction']};
-// Catalog exercises matching a slot's movement tags, in Y_AREAS order, then catalog order. No setup, hidden or used filtering.
-function catalogForSlot(r){
-  var tags=(r&&SLOT_MOVES[r.ex])||[],all=catalogAll(),out=[];if(!tags.length)return out;
-  Y_AREAS.forEach(function(a){all.forEach(function(c){if(c.area===a&&tags.indexOf(c.move)>=0)out.push(c);});});
+// Catalog exercises matching a slot's movement tags, in Y_AREAS order (your own last), then catalog order. No setup, hidden
+// or used filtering. withDeleted: your deleted exercises too (the plan's history list).
+function catalogForSlot(r,withDeleted){
+  var tags=(r&&SLOT_MOVES[r.ex])||[],all=catalogAll(withDeleted),out=[];if(!tags.length)return out;
+  Y_AREAS.concat([Y_ADDED]).forEach(function(a){all.forEach(function(c){if(c.area===a&&tags.indexOf(c.move)>=0)out.push(c);});});
   return out;
 }
 // ----- FULL BODY 3x/WEEK (spec: docs/full-body-plan.md) -----
@@ -3798,11 +3860,11 @@ function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}pushPrefToSupabase(
 function hasLoggedSet(w,day,ex){for(var s=0;s<6;s++){var d=loadSet(w,day,ex,s);if(d.done||d.weight)return true;}return false;}
 // The alternative with this ex id that fits the workout's setup and isn't the setup version itself.
 // At the Y (Gym setup) that can also be a catalog exercise for the slot's movement that isn't one of r.alts
-// (those keep their own setups).
+// (those keep their own setups). One of your exercises you deleted still fits a workout that logged it.
 function fittingAlt(r,w,day,ex){if(!ex||!r.alts)return null;var st=setupFor(w,day),verEx=resolveVersion(r,w,day).ex;
   var a=r.alts.filter(function(a){return a.ex===ex&&a.ex!==verEx&&a.setups.indexOf(st)>=0;})[0];if(a)return a;
   if(st!=='gym'||ex===verEx||r.alts.some(function(x){return x.ex===ex;}))return null;
-  var c=catalogEntry(ex);return c&&(SLOT_MOVES[r.ex]||[]).indexOf(c.move)>=0?catalogOption(c,w,day):null;}
+  var c=catalogEntry(ex)||(hasLoggedSet(w,day,ex)?catalogEntry(ex,true):null);return c&&(SLOT_MOVES[r.ex]||[]).indexOf(c.move)>=0?catalogOption(c,w,day):null;}
 // A catalog exercise as a swap option. A reused id keeps the name the plan's history already gives it.
 function catalogOption(c,w,day){var lab=null;((planForWeek(w).session.exercises||{})[day]||[]).forEach(function(e){if(!lab&&e.id===c.ex)lab=e.label;});
   var o={ex:c.ex,name:lab||c.name,cue:c.cue,cat:true};if(c.back)o.back=c.back;if(c.targets)o.targets=c.targets;return o;}
@@ -3876,15 +3938,100 @@ function openSwapSheet(day,slotEx,ctx){
   var more=yMoreFor(r,w,day,top),area='',mh='';
   more.forEach(function(c){if(c.area!==area){area=c.area;mh+='<div class="swap-area">'+area+'</div>';}mh+=swapOptHTML(opt(catalogOption(c,w,day)));});
   document.getElementById('swapTitle').textContent='Swap: '+ver.name;
-  document.getElementById('swapList').innerHTML=opts.map(swapOptHTML).join('')+(more.length?'<div class="swap-more"><button type="button" class="swap-more-btn" aria-expanded="false" aria-controls="swapMoreList" onclick="toggleSwapMore(this)">More at the Y ('+more.length+')</button><div class="swap-more-list" id="swapMoreList" hidden>'+mh+'</div></div>':'');
+  document.getElementById('swapList').innerHTML=opts.map(swapOptHTML).join('')+(more.length?'<div class="swap-more"><button type="button" class="swap-more-btn" aria-expanded="false" aria-controls="swapMoreList" onclick="toggleSwapMore(this)">More at the Y ('+more.length+')</button><div class="swap-more-list" id="swapMoreList" hidden>'+mh+'</div></div>':'')+
+    (setupFor(w,day)==='gym'?'<button type="button" class="hip-info swap-add-link" onclick="openYAddFromSwap()">Don\'t see it? Add to the Y</button>':'');
   var sh=document.getElementById('swapSheet');sh.classList.add('open');
   var first=sh.querySelector('.swap-opt.current')||sh.querySelector('.swap-opt');if(first)first.focus();
 }
 // One option: name, tags (Original / Not seen at the Y / Current), the cue and, for catalog exercises, the back note.
-function swapOptHTML(o){return '<button type="button" class="swap-opt'+(o.on?' current':'')+'" data-ex="'+o.ex+'" aria-pressed="'+o.on+'" onclick="chooseSwap(\''+o.ex+'\')"><span class="swap-opt-name">'+o.name+(o.tag||o.on?'<span class="swap-opt-tag">'+[o.tag,o.on?'Current':''].filter(Boolean).join(' · ')+'</span>':'')+'</span>'+(o.cue?'<span class="swap-opt-cue">'+o.cue+'</span>':'')+(o.back?'<span class="swap-opt-cue">'+o.back+'</span>':'')+'</button>';}
+function swapOptHTML(o){return '<button type="button" class="swap-opt'+(o.on?' current':'')+'" data-ex="'+o.ex+'" aria-pressed="'+o.on+'" onclick="chooseSwap(\''+o.ex+'\')"><span class="swap-opt-name">'+o.name+(o.tag||o.on?'<span class="swap-opt-tag">'+[o.tag,o.on?'Current':''].filter(Boolean).join(' · ')+'</span>':'')+'</span>'+(o.cue?'<span class="swap-opt-cue">'+o.cue+'</span>':'')+(o.back?'<span class="swap-opt-cue swap-opt-back">'+o.back+'</span>':'')+'</button>';}
 // "More at the Y" opens and closes in place.
 function toggleSwapMore(btn){var list=document.getElementById(btn.getAttribute('aria-controls')),open=btn.getAttribute('aria-expanded')!=='true';
   btn.setAttribute('aria-expanded',String(open));if(list)list.hidden=!open;}
+// ----- The Y screen (More → The Y): browse the catalog, hide from swaps, add your own -----
+// Hide (on) or show an exercise in "More at the Y". A hidden current swap stays the swap (yMoreFor alone filters).
+function setYHidden(ex,on){var h=yHiddenSet();if(on)h[ex]=1;else delete h[ex];lsSet('yHidden',JSON.stringify(Object.keys(h)));_exCache={};}
+// After your own exercises change (saved, deleted, pulled or restored): MUSCLE_MAP / EX_INFO / BW_EXERCISES, the plans'
+// exercise lists (history and workouts find the new ids) and the cached weeks. True if anything changed.
+function yCatalogRefresh(){var raw=lsGet('yCustom')||'';if(raw===_yApplied)return false;_yApplied=raw;
+  applyCatalog();Object.keys(PLANS).forEach(function(k){if(PLANS[k].fromRows)finalizeRowPlan(PLANS[k]);});_exCache={};activePlanSig='';return true;}
+// Slots of the shown week that use an exercise right now, as [day, slot].
+function ySlotsUsing(ex){var w=getActiveWeek(),out=[];planRows(planForWeek(w),function(d,r){if(r.alts&&resolveRow(r,w,d.id).ex===ex)out.push([d.id,r.ex]);});return out;}
+function yChanged(slots){yCatalogRefresh();applyPlanForWeek(getActiveWeek(),true);slots.forEach(function(s){refreshPlanSlot(s[0],s[1]);});
+  var sec=document.getElementById('thy');if(sec&&sec.classList.contains('active'))renderYScreen(_yGroup);}
+function ySlug(s){return String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+/,'').slice(0,40).replace(/-+$/,'')||'exercise';}
+// Saves one of your exercises and returns its id (null if name, group, move or cue is missing). A new one gets
+// 'y-'+slug(name), with -2, -3… if any catalog, EX_INFO, MUSCLE_MAP or own id has it; an edit (entry.ex) keeps its id.
+function saveYCustom(entry){var e=entry||{},name=String(e.name||'').trim(),cue=String(e.cue||'').trim();
+  if(!name||!cue||Y_GROUPS.indexOf(e.group)<0||Y_MOVES.indexOf(e.move)<0)return null;
+  var list=yCustomList(),at=-1,id;list.forEach(function(c,i){if(e.ex&&c.ex===e.ex&&!c.del)at=i;});
+  if(at>=0)id=list[at].ex;
+  else{var taken=function(x){return !!(catalogEntry(x,true)||EX_INFO[x]||MUSCLE_MAP[x]||list.some(function(c){return c.ex===x;}));},base='y-'+ySlug(name),n=1;
+    id=base;while(taken(id)){n++;id=base+'-'+n;}}
+  var rec={ex:id,name:name,machine:String(e.machine||'').trim(),group:e.group,move:e.move,cue:cue};if(e.bw)rec.bw=true;
+  var slots=ySlotsUsing(id);if(at>=0)list[at]=rec;else list.push(rec);
+  lsSet('yCustom',JSON.stringify(list));yChanged(slots);return id;}
+// Deletes one of your exercises after askConfirm. It stays in yCustom with del:1, so sets logged with it keep their name.
+function deleteYCustom(ex){var c=yCustomList().filter(function(x){return x.ex===ex&&!x.del;})[0];if(!c)return;closeYAdd();
+  askConfirm('Delete \u201c'+c.name+'\u201d?','It leaves The Y and the swap sheets. Sets you logged with it stay in your history.','Delete',function(){
+    var slots=ySlotsUsing(ex),list=yCustomList();list.forEach(function(x){if(x.ex===ex)x.del=1;});lsSet('yCustom',JSON.stringify(list));yChanged(slots);},'Keep');}
+var _yGroup='';
+// The screen: filter chips (All + the 9 groups), a count, then areas → machines → exercises, then "Your additions".
+function renderYScreen(group){
+  var box=document.getElementById('yScreen');_yGroup=group=Y_GROUPS.indexOf(group)>=0?group:'';if(!box)return;
+  var hid=yHiddenSet(),list=catalogAll().filter(function(c){return !group||c.group===group;}),h='';
+  Y_AREAS.forEach(function(a){var rows=list.filter(function(c){return c.area===a;}),m=null;if(!rows.length)return;
+    h+='<div class="y-area">'+a+'</div><div class="hips-panel y-panel">';
+    rows.forEach(function(c){if(c.machine!==m){m=c.machine;h+='<div class="y-machine">'+m+'</div>';}h+=yRowHTML(c,hid);});h+='</div>';});
+  var mine=list.filter(function(c){return c.custom;});
+  if(!group||mine.length)h+='<div class="y-area">'+Y_ADDED+'</div><div class="hips-panel y-panel">'+(mine.length?mine.map(function(c){return yRowHTML(c,hid);}).join(''):'<p class="hips-p" style="margin:var(--sp-3) 0;">Nothing yet. Tap + Add your own for an exercise the list doesn\'t have.</p>')+'</div>';
+  var row=box.querySelector('.y-filter'),left=row?row.scrollLeft:0;
+  box.innerHTML='<div class="week-pill-row y-filter" role="group" aria-label="Muscle group">'+[''].concat(Y_GROUPS).map(function(g){return '<button type="button" class="week-pill'+(g===group?' active':'')+'" aria-pressed="'+(g===group)+'" onclick="renderYScreen(\''+g+'\')">'+(g||'All')+'</button>';}).join('')+'</div>'+
+    '<div class="y-count">'+list.length+(list.length===1?' exercise':' exercises')+(group?' for '+group:'')+'</div>'+h;
+  // The chip row keeps its scroll, and the chosen chip stays in view.
+  row=box.querySelector('.y-filter');row.scrollLeft=left;var on=row.querySelector('.active'),rr=row.getBoundingClientRect(),cr=on.getBoundingClientRect();
+  if(cr.right>rr.right||cr.left<rr.left)row.scrollLeft+=cr.left-rr.left-12;
+}
+// One exercise: name, muscles (primary / secondary; yours: group · equipment), cue, back note, Edit (yours), Hide switch.
+function yRowHTML(c,hid){
+  var mus=c.custom?[c.group,c.machine].filter(Boolean).join(' · '):c.primary+(c.secondary?' <span>/ '+c.secondary+'</span>':'');
+  return '<div class="y-ex" data-ex="'+c.ex+'"><div class="y-ex-main"><div class="y-ex-name">'+c.name+'</div>'+(mus?'<div class="y-ex-mus">'+mus+'</div>':'')+
+    '<div class="y-ex-cue">'+c.cue+'</div>'+(c.back?'<div class="y-ex-cue swap-opt-back">'+c.back+'</div>':'')+
+    (c.custom?'<button type="button" class="hip-info y-edit" onclick="openYAdd(\''+c.ex+'\')">Edit</button>':'')+'</div>'+
+    '<label class="hips-check y-hide"><input type="checkbox" role="switch"'+(hid[c.ex]?' checked':'')+' onchange="setYHidden(\''+c.ex+'\',this.checked)"><span>Hide from swaps</span></label></div>';
+}
+function yMoveLabel(m){var t=m.replace(/-/g,' ');return t.charAt(0).toUpperCase()+t.slice(1);}
+var _yAddEx='',_yAddFrom=null;
+// The add / edit sheet: blank for a new exercise (pre: {group, move} to prefill), filled in for one of yours (ex).
+function openYAdd(ex,pre){
+  var c=ex?yCustomList().filter(function(x){return x.ex===ex&&!x.del;})[0]:null;if(ex&&!c)return;
+  var v=c||pre||{},sel=function(id,opts,cur,lab){return '<select id="'+id+'"><option value="">Choose…</option>'+opts.map(function(o){return '<option value="'+o+'"'+(o===cur?' selected':'')+'>'+(lab?lab(o):o)+'</option>';}).join('')+'</select>';};
+  var f=function(id,label,val,ph){return '<label class="hips-field"><span>'+label+'</span><input type="text" id="'+id+'" maxlength="'+(id==='yAddCue'?160:60)+'" autocomplete="off" value="'+esc(val||'')+'"'+(ph?' placeholder="'+ph+'"':'')+'></label>';};
+  _yAddEx=c?c.ex:'';_yAddFrom=null;
+  document.getElementById('yAddTitle').textContent=c?'Edit exercise':'Add to the Y';
+  document.getElementById('yAddBody').innerHTML='<p class="hips-p">'+(c?'Changes show everywhere it\'s used.':'It shows in the swap sheet at the Y for its movement, under Your additions.')+'</p><div class="y-form">'+
+    f('yAddName','Name',v.name)+f('yAddMachine','Equipment (optional)',v.machine,'e.g. Smith machine')+
+    '<label class="hips-field"><span>Muscle group</span>'+sel('yAddGroup',Y_GROUPS,v.group)+'</label>'+
+    '<label class="hips-field"><span>Movement</span>'+sel('yAddMove',Y_MOVES,v.move,yMoveLabel)+'</label>'+
+    f('yAddCue','Cue (one line)',v.cue)+
+    '<label class="hips-check"><input type="checkbox" id="yAddBw"'+(v.bw?' checked':'')+'><span>Weightless (log reps only)</span></label>'+
+    '<div class="y-add-err" id="yAddErr" role="alert"></div>'+
+    '<div class="y-add-actions"><button type="button" class="btn btn-primary" id="yAddSave" onclick="saveYAdd()">Save</button><button type="button" class="btn btn-secondary" onclick="closeYAdd()">Cancel</button>'+
+    (c?'<button type="button" class="btn btn-danger y-delete" onclick="deleteYCustom(\''+c.ex+'\')">Delete</button>':'')+'</div></div>';
+  var sh=document.getElementById('yAddSheet');sh.classList.add('open');sh.querySelector('.info-modal').scrollTop=0;
+  var n=document.getElementById('yAddName');if(n)n.focus({preventScroll:true});
+}
+// From the swap sheet's "Don't see it?": prefilled with the slot's group and move; saving reopens the sheet.
+function openYAddFromSwap(){var c=_swapCtx;if(!c)return;var from={day:c.day,slot:c.slot,ctx:c.ctx},g=MUSCLE_MAP[c.slot];
+  closeSwapSheet();openYAdd('',{group:Y_GROUPS.indexOf(g)>=0?g:'',move:(SLOT_MOVES[c.slot]||[])[0]||''});_yAddFrom=from;}
+function closeYAdd(){var sh=document.getElementById('yAddSheet');if(sh)sh.classList.remove('open');_yAddFrom=null;}
+function saveYAdd(){
+  var val=function(id){var el=document.getElementById(id);return el?el.value:'';},from=_yAddFrom;
+  var id=saveYCustom({ex:_yAddEx,name:val('yAddName'),machine:val('yAddMachine'),group:val('yAddGroup'),move:val('yAddMove'),cue:val('yAddCue'),bw:document.getElementById('yAddBw').checked});
+  if(!id){document.getElementById('yAddErr').textContent='Add a name, a muscle group, a movement and a cue.';return;}
+  closeYAdd();
+  if(from){openSwapSheet(from.day,from.slot,from.ctx);var mb=document.querySelector('#swapList .swap-more-btn');if(mb)toggleSwapMore(mb);}
+}
 function closeSwapSheet(){var sh=document.getElementById('swapSheet');if(sh)sh.classList.remove('open');_swapCtx=null;}
 // Swap the open slot. Sets already logged stay saved under their exercise. Mid-workout the
 // exercise is replaced in place; the session (and any running rest timer) carries on.
@@ -3912,7 +4059,7 @@ function refreshPlanSlot(day,slotEx){
   if(old&&old.classList.contains('set-tracker-row'))old.parentNode.removeChild(old);tr.parentNode.removeChild(tr);
   buildTrackers(day,slotEx);updatePhaseTargets();updateDayPillStates();
 }
-document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;if(_swapCtx)closeSwapSheet();var hs=document.getElementById('exHistSheet');if(hs&&hs.classList.contains('open'))closeExHistory();var fs=document.getElementById('finishSheet');if(fs&&fs.classList.contains('open'))closeFinishSheet();var as=document.getElementById('askSheet');if(as&&as.classList.contains('open'))closeAskSheet();});
+document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;if(_swapCtx)closeSwapSheet();closeYAdd();var hs=document.getElementById('exHistSheet');if(hs&&hs.classList.contains('open'))closeExHistory();var fs=document.getElementById('finishSheet');if(fs&&fs.classList.contains('open'))closeFinishSheet();var as=document.getElementById('askSheet');if(as&&as.classList.contains('open'))closeAskSheet();});
 // ----- Hold timers (timed core exercises in workout mode) -----
 // '2 × 20 sec/side' -> Left 20, switch, Right 20 · '3 × 30–40 sec' -> Hold 40 (top of range) · reps -> null.
 function holdPhases(text){var m=/(\d+)(?:\s*[–-]\s*(\d+))?\s*sec/.exec(text||'');if(!m)return null;
@@ -3954,7 +4101,7 @@ function finalizeRowPlan(plan){
   // Catalog exercises for each slot's movement (cat), after every row's own entries, so history can find a catalog swap.
   // A reused id keeps the label it already has in this plan; eachPlanExercise visits them after the plan's own.
   var labelOf=function(id){var f=null;Object.keys(all).forEach(function(d){all[d].forEach(function(e){if(!f&&e.id===id)f=e.label;});});return f;};
-  planRows(plan,function(day,r){catalogForSlot(r).forEach(function(c){
+  planRows(plan,function(day,r){catalogForSlot(r,true).forEach(function(c){
     if(all[day.id].some(function(e){return e.id===c.ex;}))return;
     var e=rowExercise(r,{ex:c.ex,name:labelOf(c.ex)||c.name,targets:c.targets});e.cat=true;all[day.id].push(e);
     if(!pres[c.ex])pres[c.ex]=c.targets?c.targets[0]:pres[r.ex];});});
@@ -4347,7 +4494,7 @@ function forceSyncNow(){
 function forceSyncPush(read,btn,pullBtn){
   var sets=[];allLogKeys().forEach(function(k){try{var val=JSON.parse(localStorage.getItem(k)||'{}');var p=k.replace('wlog:','').split(':');if(p.length<4)return;sets.push({user_id:currentUser.id,week:parseInt(p[0].replace('w',''),10),day:p[1],exercise_id:p[2],set_index:parseInt(p[3].replace('s',''),10),weight:val.weight||'',reps:val.reps||'',done:val.done||false,rpe:val.rpe||'',ts:val.ts||Date.now()});}catch(e){}});
   var bwEntries=[];allBWKeys().forEach(function(k){var val=loadBW(k.replace('bw:',''));if(val)bwEntries.push({user_id:currentUser.id,date:k.replace('bw:',''),value:val});});
-  var prefKeys=['appTheme','appThemeCustom','planTimeline','hasKettlebells','lastSetup','hipChecks','hasHipHook','hipHookSecs','hipsPhase','postureChecks','postureFreq','postureFreqManual'];try{for(var ki=0;ki<localStorage.length;ki++){var kk=localStorage.key(ki);if(kk&&(kk.indexOf('wdur:')==0||kk.indexOf('wnote:')==0||kk.indexOf('wsetup:')==0||kk.indexOf('hips:')==0||kk.indexOf('posture:')==0||kk.indexOf('swap:')==0||kk.indexOf('wswap:')==0||kk.indexOf('rec:')==0))prefKeys.push(kk);}}catch(e){}
+  var prefKeys=['appTheme','appThemeCustom','planTimeline','hasKettlebells','lastSetup','hipChecks','hasHipHook','hipHookSecs','hipsPhase','postureChecks','postureFreq','postureFreqManual','yHidden','yCustom'];try{for(var ki=0;ki<localStorage.length;ki++){var kk=localStorage.key(ki);if(kk&&(kk.indexOf('wdur:')==0||kk.indexOf('wnote:')==0||kk.indexOf('wsetup:')==0||kk.indexOf('hips:')==0||kk.indexOf('posture:')==0||kk.indexOf('swap:')==0||kk.indexOf('wswap:')==0||kk.indexOf('rec:')==0))prefKeys.push(kk);}}catch(e){}
   var prefs=[];prefKeys.forEach(function(k){if(read.indexOf(k)>=0)return;var v=localStorage.getItem(k);if(v)prefs.push({user_id:currentUser.id,key:k,value:v});});
   var videoMap=loadVideos();var videos=[];Object.keys(videoMap).forEach(function(name){var rec=videoMap[name];if(rec&&rec.url)videos.push({user_id:currentUser.id,exercise_name:name,video_url:rec.url,updated_at:rec.updated_at||new Date().toISOString()});});
   var done=0;var total=(sets.length?1:0)+(bwEntries.length?1:0)+(prefs.length?1:0)+(videos.length?1:0)||1;var hadError=false;
@@ -4365,7 +4512,7 @@ function forcePullNow(){
 // ===== BACKUP / RESTORE =====
 // Only FORGE's own keys are exported or restored (never Supabase login tokens).
 var BACKUP_PREFIXES=['wlog:','wdur:','wnote:','wsetup:','rdc:','bw:','hips:','posture:','swap:','wswap:','rec:'];
-var BACKUP_EXACT_KEYS=['appTheme','appThemeCustom','recoveryMode','planTimeline','hasKettlebells','lastSetup','hipChecks','hasHipHook','hipHookSecs','postureChecks','postureFreq','postureFreqManual',VIDEOS_KEY];
+var BACKUP_EXACT_KEYS=['appTheme','appThemeCustom','recoveryMode','planTimeline','hasKettlebells','lastSetup','hipChecks','hasHipHook','hipHookSecs','postureChecks','postureFreq','postureFreqManual','yHidden','yCustom',VIDEOS_KEY];
 function isBackupKey(k){
   if(typeof k!=='string')return false;
   if(BACKUP_EXACT_KEYS.indexOf(k)!==-1)return true;
@@ -4420,7 +4567,7 @@ function loadSavedTheme(){
   try{var themeId=localStorage.getItem('appTheme')||'default';if(themeId==='custom'){var custom={};try{custom=JSON.parse(localStorage.getItem('appThemeCustom')||'{}');}catch(e){}if(custom.accent)applyCustomColor('accent',custom.accent);if(custom.bg)applyCustomColor('bg',custom.bg);if(custom.surface)applyCustomColor('surface',custom.surface);var ap=document.getElementById('customAccent');if(ap&&custom.accent)ap.value=custom.accent;var bp=document.getElementById('customBg');if(bp&&custom.bg)bp.value=custom.bg;var sp=document.getElementById('customSurface');if(sp&&custom.surface)sp.value=custom.surface;}else{applyTheme(themeId);}}catch(e){}
 }
 var _origShowSubSection=showSubSection;
-showSubSection=function(id){_origShowSubSection(id);if(id==='plans')renderPlansScreen();if(id==='themes')buildThemePresets();if(id==='syncdata'){updateSyncUserEmail();setSyncStatus('cloud','Ready to sync','Tap below to push all your data to the cloud.');}};
+showSubSection=function(id){_origShowSubSection(id);if(id==='plans')renderPlansScreen();if(id==='themes')buildThemePresets();if(id==='thy')renderYScreen(_yGroup);if(id==='syncdata'){updateSyncUserEmail();setSyncStatus('cloud','Ready to sync','Tap below to push all your data to the cloud.');}};
 
 
 // ═══════════════════════════════════════════════════════
@@ -4528,7 +4675,7 @@ function migrateLocalToSupabase(cb){
   if(!currentUser)return cb&&cb();var migrated=localStorage.getItem('supa_migrated');if(migrated){return cb&&cb();}showSyncIndicator('↑ migrating data...');
   var sets=[];allLogKeys().forEach(function(k){try{var val=JSON.parse(localStorage.getItem(k)||'{}');var p=k.replace('wlog:','').split(':');if(p.length<4)return;sets.push({user_id:currentUser.id,week:parseInt(p[0].replace('w',''),10),day:p[1],exercise_id:p[2],set_index:parseInt(p[3].replace('s',''),10),weight:val.weight||'',reps:val.reps||'',done:val.done||false,rpe:val.rpe||'',ts:val.ts||Date.now()});}catch(e){}});
   var bwEntries=[];allBWKeys().forEach(function(k){var val=loadBW(k.replace('bw:',''));if(val)bwEntries.push({user_id:currentUser.id,date:k.replace('bw:',''),value:val});});
-  var prefKeys=['appTheme','appThemeCustom','planTimeline','hasKettlebells','lastSetup','hipChecks','hasHipHook','hipHookSecs','hipsPhase','postureChecks','postureFreq','postureFreqManual'];try{for(var ki=0;ki<localStorage.length;ki++){var kk=localStorage.key(ki);if(kk&&(kk.indexOf('wdur:')==0||kk.indexOf('wnote:')==0||kk.indexOf('wsetup:')==0||kk.indexOf('hips:')==0||kk.indexOf('posture:')==0||kk.indexOf('swap:')==0||kk.indexOf('wswap:')==0||kk.indexOf('rec:')==0))prefKeys.push(kk);}}catch(e){}
+  var prefKeys=['appTheme','appThemeCustom','planTimeline','hasKettlebells','lastSetup','hipChecks','hasHipHook','hipHookSecs','hipsPhase','postureChecks','postureFreq','postureFreqManual','yHidden','yCustom'];try{for(var ki=0;ki<localStorage.length;ki++){var kk=localStorage.key(ki);if(kk&&(kk.indexOf('wdur:')==0||kk.indexOf('wnote:')==0||kk.indexOf('wsetup:')==0||kk.indexOf('hips:')==0||kk.indexOf('posture:')==0||kk.indexOf('swap:')==0||kk.indexOf('wswap:')==0||kk.indexOf('rec:')==0))prefKeys.push(kk);}}catch(e){}
   var prefs=[];prefKeys.forEach(function(k){var v=localStorage.getItem(k);if(v)prefs.push({user_id:currentUser.id,key:k,value:v});});
   var videoMap=loadVideos();var videos=[];Object.keys(videoMap).forEach(function(name){var rec=videoMap[name];if(rec&&rec.url)videos.push({user_id:currentUser.id,exercise_name:name,video_url:rec.url,updated_at:rec.updated_at||new Date().toISOString()});});
   var done=0;var total=(sets.length?1:0)+(bwEntries.length?1:0)+(prefs.length?1:0)+(videos.length?1:0)||1;
