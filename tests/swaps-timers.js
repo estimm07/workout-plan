@@ -1671,7 +1671,7 @@ const tests = {
     ok(r.both === 'hydromassage,sauna' && r.after === 'sauna', 'untick removes only that one');
     ok(r.backup, 'rec: keys are in backups');
     // finishing the timer ticks the row
-    await page.evaluate(() => { document.querySelector('.recovery-room [data-rec="redzone"] .pt-btn').click(); phaseTimer.remaining = 1; });
+    await page.evaluate(() => { document.querySelector('.recovery-room [data-rec="redzone"] .pt-btn').click(); phaseTimer.end = Date.now() + 1000; });
     ok(await page.evaluate(() => phaseTimer && phaseTimer.phases[0].secs === 900), 'RedZone timer is 15 min');
     await page.waitForTimeout(1300);
     ok(await page.evaluate(() => loadRecovery(1, 'd1').indexOf('redzone') >= 0 && document.querySelector('.recovery-room [data-rec="redzone"]').classList.contains('wu-done')), 'finished timer ticks the row');
@@ -1728,7 +1728,7 @@ const tests = {
     // timer: 3 min, finishing ticks that day only
     await page.evaluate(() => { document.querySelector('#d4 [data-rec="polarwave"] .pt-btn').click(); });
     ok(await page.evaluate(() => phaseTimer && phaseTimer.phases[0].secs === 180 && phaseTimer.key === 'rec-d4-polarwave'), 'timer is 3 min, keyed to the day');
-    await page.evaluate(() => { phaseTimer.remaining = 1; });
+    await page.evaluate(() => { phaseTimer.end = Date.now() + 1000; });
     await page.waitForTimeout(1300);
     r = await page.evaluate(() => { var w = getActiveWeek(); return { d4: loadRecovery(w, 'd4').join(), row: document.querySelector('#d4 [data-rec="polarwave"]').classList.contains('wu-done'), d6: loadRecovery(w, 'd6').length }; });
     ok(r.d4 === 'polarwave' && r.row && r.d6 === 0, 'finished timer ticks d4 only');
@@ -2937,6 +2937,59 @@ const tests = {
     ok(r.sugg >= 90, 'the next weight suggestion builds on them ' + r.sugg);
     ok(r.w5.indexOf('gb-glute-press') >= 0 && r.gone === 'Glute Press' && r.goneGrp === 'Glutes', 'a workout logged on a retired machine keeps it, with its name and muscle group');
     ok(r.w6[0] === 'gb-quad-squat' && r.w6.indexOf('machine-hip-thrust') >= 0 && r.w6.indexOf('gb-glute-press') < 0, 'week 6: a standing swap to a retired machine falls back to the plan ' + r.w6);
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
+  async t61(b) {
+    console.log('t61 every timer keeps counting while FORGE is in the background');
+    const { page, ctx, errs } = await fresh(b);
+    await page.clock.install();
+    await page.evaluate(() => { window.beeps = 0; hipBeep = function () { window.beeps++; }; startSession('d3'); renderSessionNav(session.exercises.findIndex(e => e.id === 'side-plank') + 1); });
+    // fastForward = the phone was away: due timers fire once, not once a second
+    const away = ms => page.clock.fastForward(ms);
+    const clock = key => page.evaluate(k => document.querySelector('[data-timer-key="' + k + '"] .pt-clock').textContent, key);
+    // per-side hold (20 + 5 switch + 20): 30 s away lands 5 s into the right side
+    await page.evaluate(() => startHoldTimer('side-plank', 0));
+    await away(30000);
+    let r = await page.evaluate(() => ({ i: phaseTimer.idx, left: phaseTimer.remaining, held: holdElapsed(phaseTimer) }));
+    ok(r.i === 2 && r.left === 15 && r.held === 25 && await clock('hold-side-plank-0') === '0:15', 'hold caught up through the switch ' + JSON.stringify(r));
+    // finished while away: set saved, rest counted from when the hold ended, no stale beep
+    await page.evaluate(() => { beeps = 0; });
+    await away(35000);
+    r = await page.evaluate(() => ({ t: !!phaseTimer, s: loadSet(session.week, 'd3', 'side-plank', 0), rest: session.restRemaining, total: session.restTotal, beeps: beeps }));
+    ok(!r.t && r.s.done && String(r.s.reps) === '40', 'hold finished while away is saved ' + JSON.stringify(r.s));
+    ok(r.total > 0 && r.rest === Math.max(0, r.total - 20), 'rest counts from the end of the hold ' + r.rest + '/' + r.total);
+    ok(r.beeps === 0, 'no stale beep ' + r.beeps);
+    // stopping early after time away keeps all the seconds
+    await page.evaluate(() => startHoldTimer('side-plank', 1));
+    await away(12000);
+    await page.evaluate(() => startHoldTimer('side-plank', 1));
+    r = await page.evaluate(() => loadSet(session.week, 'd3', 'side-plank', 1));
+    ok(!r.done && String(r.reps) === '12', 'stopped hold keeps 12 s ' + JSON.stringify(r));
+    // warm-up single timer
+    r = await page.evaluate(() => { WARMUP_DATA.d3 = [{ name: 'A', cue: '', duration: '90 sec', secs: 90 }, { name: 'B', cue: '', duration: '1 min' }]; session.warmupStates = {}; renderSessionNav(0); startWarmupTimer(0, 90); return 1; });
+    await away(40000);
+    ok(await page.textContent('#wu-timer-0') === '0:50', 'warm-up timer ' + await page.textContent('#wu-timer-0'));
+    // cardio chain
+    await page.evaluate(() => { CARDIO_DATA.d3 = [{ name: 'A', detail: '', duration: '2 min', secs: 120 }, { name: 'B', detail: '', duration: '1 min', secs: 60 }]; session.cardioStates = {}; renderSessionNav(session.exercises.length + 1); startCardioChain(0); });
+    await away(50000);
+    ok(await page.textContent('#cd-timer-0') === '1:10', 'cardio timer ' + await page.textContent('#cd-timer-0'));
+    await away(100000);
+    await page.clock.runFor(1500);
+    r = await page.evaluate(() => ({ done: !!session.cardioStates[0], next: document.getElementById('cd-timer-1').textContent }));
+    ok(r.done && /^0:[23]\d$/.test(r.next), 'next interval started when the first ended ' + JSON.stringify(r));
+    // plan-page rest timer and Recovery Mode timer
+    await page.evaluate(() => {
+      endSession(); closeSession();
+      var el = createRestTimer(90); el.id = 'x-rest'; document.body.appendChild(el); el.querySelector('button').click();
+      var rm = document.createElement('div'); rm.id = 'x-rm'; rm.innerHTML = '<button></button><div class="rm-timer-display"></div>'; document.body.appendChild(rm); startRmTimer(rm.querySelector('button'), 45);
+    });
+    await away(30000);
+    r = await page.evaluate(() => [document.querySelector('#x-rest .rest-timer-display').textContent, document.querySelector('#x-rm .rm-timer-display').textContent]);
+    ok(r[0] === '1:00' && r[1] === '15s', 'plan rest and recovery-mode timers ' + r);
+    await away(120000);
+    r = await page.evaluate(() => [document.querySelector('#x-rest .rest-timer-display').textContent, document.querySelector('#x-rm .rm-timer-display').textContent]);
+    ok(r[0] === 'GO!' && r[1] === '✓ Done', 'both finish ' + r);
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   }
