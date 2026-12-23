@@ -120,3 +120,4 @@ What is not obvious from the code, the PRs or the handoff docs. Written at the e
 ## Parked ideas
 
 - **Body composition from the SECA scale** (raised with the YMCA equipment list). FORGE only tracks body weight (`bw:`). The Y's SECA scale gives body fat, muscle mass and hydration; logging those could be a small feature of its own.
+- **Body map for stretches** (Evan's idea, 2026-12-23; not designed yet). A front and back picture of a person in FORGE; tap a muscle group to see a few stretch variations with instructions for that area. Starting thoughts, none confirmed: an inline SVG drawing with tappable regions (works offline, no outside service), simplified muscle groups rather than full anatomy; reuse the stretches FORGE already has (cues, timers, videos) and fill the areas that have none; every new stretch checked against *Lower-back care* in `full-body-plan.md`. Brainstorm and spec it before building.
