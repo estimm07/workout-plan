@@ -92,7 +92,7 @@ What is not obvious from the code, the PRs or the handoff docs. Written at the e
 
 ## Known gaps
 
-- The workout widget logs sets on Evan's iPhone (2026-12-22). Discard workout has not been confirmed on it yet.
+- On the Lock Screen, each Lock Screen has its own widget choice: a new one (for example for a Focus) shows "Customize Lock Screen to choose a widget" until FORGE Workout is picked there. Logging and Discard workout are confirmed on Evan's iPhone (2026-12-23).
 - The widget doesn't change the moment a set is ticked in FORGE: tap its refresh button. It can't beep when the rest ends.
 - A workout closed from its summary can no longer be discarded, only deleted from the workout log.
 - After a reload, *Resume* brings back the place, ticks and clock but not a running rest timer.

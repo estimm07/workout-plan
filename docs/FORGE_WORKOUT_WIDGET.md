@@ -1,6 +1,6 @@
 # FORGE: workout widget and Discard workout
 
-Status: **built** (2026-12-23); logging tried on a real iPhone, Discard not yet. Design: `docs/superpowers/specs/2026-12-23-workout-widget-design.md`. Replaces the parked idea in `FORGE_WORKOUT_WIDGET_IDEA.md`.
+Status: **built** (2026-12-23); logging and Discard confirmed on a real iPhone. Design: `docs/superpowers/specs/2026-12-23-workout-widget-design.md`. Replaces the parked idea in `FORGE_WORKOUT_WIDGET_IDEA.md`.
 
 ## Goal
 
