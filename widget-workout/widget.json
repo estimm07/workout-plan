@@ -1,0 +1,10 @@
+{"skill": "f20da9d1.6719e893", "harness": "1.1", 
+ "name": "FORGE Workout",
+ "prompt": "A lock screen widget for my FORGE workout app so I can see the current workout and timer: current exercise, set, reps and weight, rest countdown. Tap Done to log the set. Home Screen sizes also have minus and plus for reps, undo and what's next. Start and finish the workout in FORGE.",
+ "look": { "level": 3, "style": "Gym wall timer", "idea": "What to lift now and rest left", "hero": "the rest countdown on a wall timer panel", "archetype": "number", "palette": "near-black, amber, green for go", "type": "default" },
+ "hosts": ["zvcpzvxngfijqzluwyxc.supabase.co"],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "updates": [{ "kind": "clock", "origin": "inferred", "every": "second" }, { "kind": "clock", "origin": "inferred", "every": 5 }, { "kind": "poll", "origin": "inferred", "minutes": 15 }]
+}

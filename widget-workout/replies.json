@@ -1,0 +1,103 @@
+{
+ "https://zvcpzvxngfijqzluwyxc.supabase.co/functions/v1/forge-workout": {
+  "v": 1,
+  "live": true,
+  "id": 1797991394026,
+  "title": "Day A · Gym",
+  "total": 20,
+  "done": 5,
+  "cur": {
+   "ex": "in",
+   "s": 1,
+   "n": 3,
+   "label": "Incline DB Press",
+   "tag": "A",
+   "hold": false,
+   "dose": "8–10",
+   "w": "45",
+   "r": "8"
+  },
+  "next": {
+   "ex": "cr",
+   "s": 1,
+   "n": 3,
+   "label": "Chest-Supported Row",
+   "tag": "B",
+   "hold": false,
+   "dose": "10–12",
+   "w": "50",
+   "r": "10"
+  },
+  "restEnd": 1797992378026,
+  "restTotal": 90,
+  "last": {
+   "ex": "cr",
+   "s": 0,
+   "n": 3,
+   "label": "Chest-Supported Row",
+   "tag": "B",
+   "hold": false,
+   "dose": "10–12",
+   "w": "50",
+   "r": "10"
+  },
+  "list": [
+   {
+    "label": "Precor Squat Machine",
+    "tag": "",
+    "n": 3,
+    "done": 3,
+    "on": false
+   },
+   {
+    "label": "Incline DB Press",
+    "tag": "A",
+    "n": 3,
+    "done": 1,
+    "on": true
+   },
+   {
+    "label": "Chest-Supported Row",
+    "tag": "B",
+    "n": 3,
+    "done": 1,
+    "on": false
+   },
+   {
+    "label": "Hip Thrust Elite",
+    "tag": "",
+    "n": 3,
+    "done": 0,
+    "on": false
+   },
+   {
+    "label": "Lateral Raise",
+    "tag": "",
+    "n": 2,
+    "done": 0,
+    "on": false
+   },
+   {
+    "label": "Side-Lying Hip Abduction",
+    "tag": "",
+    "n": 2,
+    "done": 0,
+    "on": false
+   },
+   {
+    "label": "Dead Bug",
+    "tag": "",
+    "n": 2,
+    "done": 0,
+    "on": false
+   },
+   {
+    "label": "Plank",
+    "tag": "",
+    "n": 2,
+    "done": 0,
+    "on": false
+   }
+  ]
+ }
+}

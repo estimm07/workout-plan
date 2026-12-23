@@ -44,6 +44,28 @@ async function cloudStub(page) {
     currentUser = { id: 'u1', email: 'test@example.com' };
   });
 }
+// cloudStub plus a workout_sets table (window._sets, keyed 'w:day:ex:s'), deletes on both tables, and window._down = true
+// for no signal at all (reads and writes fail).
+async function setsStub(page) {
+  await cloudStub(page);
+  await page.evaluate(() => {
+    window._sets = {}; window._down = false;
+    var bad = function () { return Promise.resolve({ data: null, error: { message: 'offline' } }); };
+    supaClient.from = function (table) {
+      var f = [], keys = null, op = 'read', data = null, store = table === 'workout_sets' ? _sets : table === 'user_preferences' ? _cloud : {};
+      var rows = function () { return Object.keys(store).map(function (k) { return { k: k, r: table === 'workout_sets' ? store[k] : { key: k, value: store[k] } }; }).filter(function (x) { return (!keys || keys.indexOf(x.r.key) >= 0) && f.every(function (t) { return t(x.r); }); }); };
+      var cond = function (fn) { return function (c, v) { if (c !== 'user_id') f.push(function (r) { return fn(r[c], v); }); return b; }; };
+      var b = { select: function () { return b; }, order: function () { return b; }, range: function () { return b; }, eq: cond(function (a, v) { return a === v; }), gte: cond(function (a, v) { return a >= v; }), lte: cond(function (a, v) { return a <= v; }),
+        in: function (c, v) { keys = v; return b; }, delete: function () { op = 'del'; return b; }, upsert: function (d) { op = 'put'; data = Array.isArray(d) ? d : [d]; return b; },
+        then: function (res, rej) {
+          if (_down) return bad().then(res, rej);
+          if (op === 'put') data.forEach(function (x) { if (table === 'workout_sets') store[[x.week, x.day, x.exercise_id, x.set_index].join(':')] = x; else if (table === 'user_preferences') store[x.key] = x.value; });
+          else if (op === 'del') rows().forEach(function (x) { delete store[x.k]; });
+          return Promise.resolve({ data: op === 'read' ? rows().map(function (x) { return x.r; }) : null, error: null }).then(res, rej); } };
+      return b;
+    };
+  });
+}
 const tests = {
   async t1(b) {
     console.log('t1 swap data + resolution');
@@ -3348,6 +3370,76 @@ const tests = {
     await page.click('.nav-btn[aria-label="Show nutrition section"]'); ok(await page.evaluate(() => document.getElementById('nutrition').classList.contains('active')), 'the Nutrition tab still opens it');
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
+  },
+  async t74(b) {
+    console.log('t74 the open workout is published for the widget');
+    const { page, ctx, errs } = await fresh(b); await setsStub(page);
+    const pub = () => page.evaluate(async () => { await new Promise((r) => setTimeout(r, 30)); return JSON.parse(_cloud.widgetSession || 'null'); });
+    ok(await pub() === null, 'nothing published before a workout');
+    await page.evaluate(() => { saveSet(1, 'd1', 'x', 0, '', false, '', ''); localStorage.removeItem('wlog:w1:d1:x:s0'); startSession('d1'); });
+    let p = await pub(); const shown = await page.evaluate(() => { var out = []; session.exercises.forEach((ex, i) => { if (ssIndexOf(cardExercises(i)[0]) !== i) return; renderSessionNav(i + 1); out.push(cardExercises(i).map((e) => ({ id: e.id, rows: document.querySelectorAll('[id^="srow-' + e.id + '-"]').length }))); }); renderSessionNav(0); return out; });
+    ok(p.live === 1 && p.v === 1 && p.at === 0 && p.day === 'd1' && p.week === 1 && JSON.stringify(p.cards.map((c) => c.ex.map((e) => ({ id: e.id, rows: e.sets.length })))) === JSON.stringify(shown), 'cards, supersets and set counts as on screen');
+    ok(p.cards.some((c) => c.ex.length === 2 && c.ex[0].tag === 'A' && c.ex[1].tag === 'B') && p.cards.every((c) => c.rest > 0 && c.ex.every((e) => e.sets.every((s) => /^\d+$/.test(s.r)) && !/[&<]/.test(e.label))) && p.cards[p.cards.length - 1].trans === 0 && p.cards[0].trans > 0, 'tags, rests, reps for every set, plain names');
+    ok(p.cards.some((c) => c.ex.some((e) => e.hold && !e.sets[0].w)), 'holds are marked');
+    // typing a weight and ticking: carried to the later sets, and the rest is there
+    await page.evaluate(() => { renderSessionNav(1); }); const ex = p.cards[0].ex[0].id;
+    await page.fill('#sinp-' + ex + '-0', '95'); await page.fill('#sreps-' + ex + '-0', '7'); await page.click('#sdone-' + ex + '-0'); p = await pub();
+    const typed = await page.evaluate((id) => document.getElementById('sinp-' + id + '-1').value + 'x' + document.getElementById('sreps-' + id + '-1').value, ex);
+    ok(p.cards[0].ex[0].sets[1].w === '95' && p.cards[0].ex[0].sets[1].w === typed.split('x')[0] && p.restEnd > Date.now() - 1000 && p.restTotal === p.cards[0].rest, 'next set carries the weight, rest published ' + typed);
+    await page.evaluate(() => skipRest()); p = await pub(); ok(p.restEnd === 0, 'skipping the rest clears it');
+    const n = p.cards[0].ex[0].sets.length; await page.evaluate(() => { skipLastSet(); renderSessionNav(3); }); p = await pub(); ok(p.cards[0].ex[0].sets.length === n - 1 && p.at > 0, 'a skipped set and the open exercise follow');
+    await page.evaluate(() => endSession()); p = await pub(); ok(p.live === 0 && !p.cards.length, 'finished: not live');
+    ok(errs.length === 0, 'no page errors ' + errs.join('|')); await ctx.close();
+  },
+  async t75(b) {
+    console.log('t75 sets logged in the widget are taken over on return');
+    const { page, ctx, errs } = await fresh(b); await setsStub(page);
+    // what the widget's function writes: set rows, and its rest and place
+    const widget = (sets, rest) => page.evaluate(({ sets, rest }) => { var t = Date.now() + 5; sets.forEach((x) => { _sets['1:d1:' + x[0] + ':' + x[1]] = { week: 1, day: 'd1', exercise_id: x[0], set_index: x[1], weight: '80', reps: '9', done: true, rpe: '', ts: t }; }); _cloud.widgetRest = JSON.stringify(Object.assign({ id: session.wid, ts: t, restTotal: 90 }, rest, { restEnd: rest.left ? Date.now() + rest.left * 1000 : 0 })); }, { sets, rest });
+    const back = async () => { await page.waitForTimeout(10); await page.evaluate(async () => { document.dispatchEvent(new Event('visibilitychange')); await new Promise((r) => setTimeout(r, 40)); }); };
+    const st = () => page.evaluate(() => ({ idx: session.currentExIdx, rest: session.restRemaining, done: document.querySelectorAll('#sessionBody .session-set-row.done-row').length, zone: !!document.getElementById('sessionRestCount') }));
+    await page.evaluate(() => { startSession('d1'); }); const id = await page.evaluate(() => session.exercises[0].id), n = await page.evaluate(() => setsFor(session.exercises[0], 1));
+    await widget([[id, 0]], { card: 0, left: 70 }); await back(); let r = await st();
+    ok(r.idx === 1 && r.done === 1 && r.rest > 60 && r.rest <= 70 && r.zone, 'from the warm-up to the exercise you are on, set ticked, rest running ' + JSON.stringify(r));
+    ok(await page.evaluate((id) => loadSet(1, 'd1', id, 0).reps, id) === '9', 'stored as logged');
+    await widget([...Array(n).keys()].map((s) => [id, s]), { card: 0, left: 0 }); await back(); r = await st(); ok(r.idx === 2 && r.rest === 0, 'exercise finished in the widget: opens the next one ' + JSON.stringify(r));
+    // newest wins
+    await page.evaluate((id) => { saveSet(1, 'd1', id, 0, '100', true, '5', ''); _sets['1:d1:' + id + ':0'] = Object.assign({}, _sets['1:d1:' + id + ':0'], { weight: '80', ts: Date.now() - 60000 }); }, id); await back();
+    ok(await page.evaluate((id) => loadSet(1, 'd1', id, 0).weight, id) === '100', 'an older widget set does not overwrite');
+    await page.evaluate(() => { renderSessionNav(4); }); await back(); r = await st(); ok(r.idx === await page.evaluate(() => { renderSessionNav(4); return session.currentExIdx; }), 'moved on in FORGE since: it stays there');
+    await page.evaluate(() => { _down = true; }); await back(); ok((await st()).idx > 0, 'no signal: nothing changes');
+    // resume keeps the same workout for the widget
+    r = await page.evaluate(() => { _down = false; var wid = session.wid; saveSessState(); var s = resumeFor('d1'); session.wid = 0; startSession('d1', s); return [wid, session.wid]; }); ok(r[0] === r[1], 'Resume after a reload goes on with the same workout');
+    r = await page.evaluate(() => { var wid = session.wid; endSession(); closeSession(); var s = resumeFor('d1'); startSession('d1', s); return [wid, session.wid, undoFor(1, 'd1').from]; }); ok(r[0] !== r[1] && r[1] === r[2], 'after Finish it is a new one, so Discard cannot take the finished part');
+    ok(errs.length === 0, 'no page errors ' + errs.join('|')); await ctx.close();
+  },
+  async t76(b) {
+    console.log('t76 Discard workout');
+    const { page, ctx, errs } = await fresh(b); await page.setViewportSize({ width: 390, height: 800 }); await setsStub(page);
+    const snap = () => page.evaluate(async () => { await new Promise((r) => setTimeout(r, 60)); var l = {}; for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (!/^(sessionUndo|sessionResume|discardTodo)$/.test(k)) l[k] = localStorage.getItem(k); } var c = Object.assign({}, _cloud); delete c.widgetSession; delete c.widgetRest;
+      var o = (x) => JSON.stringify(Object.keys(x).sort().map((k) => [k, x[k]])); return { l: o(l), c: o(c), s: o(_sets) }; });
+    // a real earlier set on this day, a real one last week, and hips partly done
+    await page.evaluate(() => { var id = exercisesForWeek(1).d1[0].id; saveSet(1, 'd1', id, 0, '70', true, '8', '7'); saveSet(1, 'd3', 'pullups', 0, '', true, '6', ''); setWorkoutLength(1, 'd1', 'medium'); routineWrite('hips', hipDateStr(), (st) => { st.d[0] = true; }); });
+    await page.waitForTimeout(20); const before = await snap();
+    const mess = () => page.evaluate(async () => { startSession('d1'); var ex = session.exercises, w = session.week; await new Promise((r) => setTimeout(r, 15));
+      saveSet(w, 'd1', ex[0].id, 0, '999', true, '1', ''); saveSet(w, 'd1', ex[1].id, 0, '888', true, '1', ''); setWorkoutLength(w, 'd1', 'full'); renderSessionNav(1); skipLastSet();
+      var alt = null, slot = null; planRows(planForWeek(w), (d, r) => { if (!alt && d.id === 'd1' && r.alts) { var a = swapAltsFor(r, w, 'd1')[0]; if (a) { alt = a.ex; slot = r.ex; } } }); setSlotSwap(w, 'd1', slot, alt);
+      markDone = routineWrite('hips', hipDateStr(), (st) => { st.w = 1; }); creditHipsFromWorkout();
+      _sets['1:d1:' + ex[2].id + ':0'] = { week: 1, day: 'd1', exercise_id: ex[2].id, set_index: 0, weight: '1', reps: '1', done: true, rpe: '', ts: Date.now() }; }); // logged in the widget, never seen here
+    await mess(); ok((await snap()).l !== before.l, 'the test workout changed things');
+    await page.click('#sessionModal .session-end-btn'); ok(await page.isVisible('#finishDiscard'), 'Discard on the finish sheet');
+    await page.click('#finishDiscard'); ok(/2 sets you logged will be removed/.test(await page.textContent('#askText')), 'says what goes: ' + await page.textContent('#askText'));
+    await page.click('#askCancel'); ok(await page.evaluate(() => session.live && document.getElementById('sessionModal').classList.contains('open')), 'Keep it: still in the workout');
+    await page.click('#sessionModal .session-end-btn'); await page.click('#finishDiscard'); await page.click('#askOk'); let a = await snap();
+    ok(a.l === before.l, 'this phone is back as before ' + (a.l === before.l ? '' : a.l + '\n' + before.l)); ok(a.s === before.s, 'cloud sets too, with the widget\'s ' + (a.s === before.s ? '' : a.s + '\n' + before.s)); ok(a.c === before.c, 'cloud settings too ' + (a.c === before.c ? '' : a.c + '\n' + before.c));
+    let r = await page.evaluate(() => ({ open: document.getElementById('sessionModal').classList.contains('open'), live: JSON.parse(_cloud.widgetSession).live, left: ['sessionUndo', 'sessionResume', 'discardTodo'].filter((k) => localStorage.getItem(k)) })); ok(!r.open && r.live === 0 && !r.left.length, 'closed, widget told, nothing left over ' + JSON.stringify(r));
+    // from the summary, with no signal: the cloud half waits and does not touch what is logged later
+    await mess(); await page.evaluate(() => { _down = true; endSession(); }); await page.click('#summaryDiscard'); await page.click('#askOk'); a = await snap(); ok(a.l === before.l && a.s !== before.s, 'from the summary, offline: the phone is right at once');
+    await page.evaluate(async () => { await new Promise((r) => setTimeout(r, 10)); _down = false; session.wid = null; _wpWant = false; saveSet(1, 'd1', 'later', 0, '5', true, '5', ''); await new Promise((r) => pullFromSupabase(r)); }); a = await snap();
+    ok(await page.evaluate(() => !localStorage.getItem('discardTodo') && loadSet(1, 'd1', 'later', 0).done && !!_sets['1:d1:later:0']), 'a set logged after the discard stays');
+    ok(await page.evaluate(() => JSON.parse(_cloud.widgetSession).live === 0), 'and the widget hears that it is closed');
+    ok(!/999|888/.test(a.s + a.l) && JSON.parse(a.s).length === JSON.parse(before.s).length + 1, 'back online: the next start finishes the job before it reads the cloud');
+    ok(errs.length === 0, 'no page errors ' + errs.join('|')); await ctx.close();
   },
 };
 (async () => {

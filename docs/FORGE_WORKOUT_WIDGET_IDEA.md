@@ -1,6 +1,6 @@
 # Parked idea: a FORGE workout widget
 
-Status: **parked** (2026-12-20). Not designed in full and not approved to build. The user is trying the current app at the gym first and will come back to this if they still want it.
+Status: **built** (2026-12-23), with a Lock Screen version: see `FORGE_WORKOUT_WIDGET.md`. Kept for the history.
 
 ## Why
 
