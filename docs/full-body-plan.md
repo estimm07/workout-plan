@@ -318,6 +318,8 @@ never pinching; stop for arm or hand tingling or numbness, or sharp neck or shou
 - Cue *ribs down, squeeze glutes* on hip thrusts, lunges, split squats, presses and carries.
 - One hinge a week (Day B): light and form-focused in weeks 1–3, normal progression from week 4;
   stop at mid-shin, neutral spine.
+- Stretches (including the Body Map, `FORGE_BODY_MAP.md`): nothing arches the low back past straight, and no
+  standing toe touches.
 - No conventional deadlifts. Kettlebell swings and squat cleans come back once back-bend pain has
   stayed at 0–1 for 4 weeks.
 - Shoulder press seated with back support.
