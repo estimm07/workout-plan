@@ -1440,6 +1440,7 @@ ul.info-section-body,.info-section-body ul{list-style:none;padding:0;margin:0;}
     <div class="confirm-actions">
       <button class="confirm-btn primary btn btn-primary" id="finishKeep" onclick="closeFinishSheet()">Keep going</button>
       <button class="confirm-btn destructive btn btn-danger filled" onclick="confirmFinish()">Finish</button>
+      <button class="confirm-btn btn btn-quiet" id="finishDiscard" onclick="askDiscard()">Discard workout</button>
     </div>
   </div>
 </div>
@@ -1653,6 +1654,7 @@ function saveSet(w,day,ex,s,weight,done,reps,rpe){
   var data={weight:weight,done:done,reps:reps||'',rpe:rpe||'',ts:Date.now()};
   try{localStorage.setItem(sKey(w,day,ex,s),JSON.stringify(data));}catch(e){}
   pushSetToSupabase(w,day,ex,s,data);
+  if(session.live&&w===session.week&&day===session.day)publishWorkout();
 }
 function loadSet(w,day,ex,s){try{var r=localStorage.getItem(sKey(w,day,ex,s));return r?JSON.parse(r):{weight:'',done:false,reps:'',rpe:''};}catch(e){return{weight:'',done:false,reps:'',rpe:''};}}
 function allLogKeys(){var keys=[];try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('wlog:')==0)keys.push(k);}}catch(e){}return keys;}
@@ -2724,13 +2726,127 @@ function togglePauseSession(){
   if(session.paused){session.paused=false;session.startTime=Date.now()-((session.pausedAt-session.startTime));btn.innerHTML=ico('player-pause');btn.classList.remove('paused');session.elapsedInterval=setInterval(function(){var secs=Math.floor((Date.now()-session.startTime)/1000);var m=Math.floor(secs/60),s=secs%60;var el=document.getElementById('sessionElapsed');if(el)el.textContent=m+':'+(s<10?'0':'')+s;updateSessionVolume();},1000);}
   else{session.paused=true;session.pausedAt=Date.now();clearInterval(session.elapsedInterval);btn.innerHTML=ico('player-play');btn.classList.add('paused');}
 }
+// ----- Workout widget (docs/FORGE_WORKOUT_WIDGET.md) -----
+// The open workout, published as the pref 'widgetSession' for the forge-workout function, which joins it with the logged
+// sets. The function never writes it; what the widget did comes back as set rows and the pref 'widgetRest'.
+// Not in Sync Now or backups: it only means something while the workout is open.
+var _wpBusy=false,_wpWant=false,_wpTimer=null;
+function workoutPayload(){
+  var w=session.week,day=session.day,prevWeek=Math.max(1,w-1),cards=[],at=0;
+  session.exercises.forEach(function(ex,i){
+    var list=cardExercises(i);if(ssIndexOf(list[0])!==i)return;
+    if(i<=session.currentExIdx-1)at=cards.length;
+    var tr=transitionTo(list[list.length-1].id);
+    cards.push({rest:Math.max.apply(null,list.map(function(e){return e.rest||60;})),trans:tr?tr.secs:0,ex:list.map(function(e,k){
+      var target=targetText(EX_PRESCRIPTIONS[e.id],e,w).replace(/ · Tempo.*$/,''),hold=holdPhases(target),dose=decodeLabel(target).replace(/^\s*\d+\s*×\s*/,''),first=(/\d+/.exec(dose)||[''])[0];
+      var sugg=getSuggestedWeight(day,e.id,setsFor(e,w),w,e),lastW='',lastR='',usedW='',sets=[];
+      for(var s=0,n=shownSets(e,w);s<n;s++){var cur=loadSet(w,day,e.id,s),pf=setPrefill(cur,loadSet(prevWeek,day,e.id,s),sugg,lastW,lastR,usedW);
+        if(pf.weight)lastW=pf.weight;if(pf.reps)lastR=pf.reps;if(cur.weight)usedW=cur.weight;
+        sets.push(hold?{w:'',r:String(cur.reps||holdTotal(hold))}:{w:String(pf.weight),r:String(pf.reps||first)});}
+      var o={id:e.id,label:decodeLabel(e.label),dose:dose,sets:sets};if(list.length>1)o.tag=k?'B':'A';if(hold)o.hold=1;return o;})});
+  });
+  return {v:1,id:session.wid,week:w,day:day,title:decodeLabel(DAY_TITLES[day]||day),live:session.live?1:0,ts:Date.now(),at:at,atTs:session.atTs||0,restEnd:session.restEnd||0,restTotal:session.restTotal||0,restTs:session.restTs||0,cards:session.live?cards:[]};
+}
+// Many changes in one tap make one write, and writes never overtake each other: while one runs, only the newest state waits.
+function publishWorkout(){if(!session.wid||!supaClient||!currentUser)return;_wpWant=true;if(!_wpTimer)_wpTimer=setTimeout(function(){_wpTimer=null;_publishNow();},0);}
+function _publishNow(){
+  if(_wpBusy||!_wpWant||!supaClient||!currentUser)return;_wpWant=false;
+  var v;try{v=JSON.stringify(workoutPayload());}catch(e){console.warn('Widget: could not publish the workout',e);return;}
+  _wpBusy=true;var next=function(){_wpBusy=false;_publishNow();},done=function(r){if(r&&r.error)fail();else next();};
+  // No signal: the state waits for the next change, or for the app to leave or come back.
+  var fail=function(){_wpBusy=false;_wpWant=true;};
+  try{supaClient.from('user_preferences').upsert({user_id:currentUser.id,key:'widgetSession',value:v},{onConflict:'user_id,key'}).then(done,fail);}catch(e){fail();}
+}
+document.addEventListener('visibilitychange',function(){_publishNow();});
+// Back on screen during a workout: take over sets logged in the widget (newer than the copy here), its rest, and its place.
+function takeWidgetSets(){
+  if(!session.live||!supaClient||!currentUser)return;var wid=session.wid,w=session.week,day=session.day,rows=null,rest;
+  var ready=function(){if(rows===null||rest===undefined||!session.live||session.wid!==wid)return;var changed=false;
+    rows.forEach(function(r){var cur=loadSet(w,day,r.exercise_id,r.set_index);if(!r.ts||r.ts<=(cur.ts||0))return;changed=true;
+      try{localStorage.setItem(sKey(w,day,r.exercise_id,r.set_index),JSON.stringify({weight:r.weight||'',done:!!r.done,reps:r.reps||'',rpe:r.rpe||'',ts:r.ts}));}catch(e){}});
+    var mine=rest&&rest.id===wid?rest:null,go=session.currentExIdx;
+    if(mine&&mine.ts>(session.restTs||0)){clearInterval(session.restInterval);session.restNext=null;session.restTs=mine.ts;session.restTotal=mine.restTotal||0;
+      var left=Math.ceil(((mine.restEnd||0)-Date.now())/1000);session.restEnd=left>0?mine.restEnd:0;session.restRemaining=Math.max(0,left);session.restActive=left>0;if(left>0)session.restInterval=setInterval(_tickRest,500);changed=true;}
+    if(mine&&mine.ts>(session.atTs||0)){var p=widgetPlace(mine.card);if(p)go=p;session.atTs=mine.ts;changed=true;}
+    if(!changed)return;
+    buildSessionNav();updateSessionVolume();if(go!==session.currentExIdx||(go>0&&!isCardioIdx(go)))renderSessionNav(go);
+  };
+  var off=function(){};
+  try{supaClient.from('workout_sets').select('exercise_id,set_index,weight,reps,done,rpe,ts').eq('user_id',currentUser.id).eq('week',w).eq('day',day).then(function(res){if(res&&!res.error&&res.data){rows=res.data;ready();}},off);
+    supaClient.from('user_preferences').select('key,value').eq('user_id',currentUser.id).in('key',['widgetRest']).then(function(res){if(!res||res.error||!res.data)return;rest=null;try{rest=JSON.parse((res.data[0]||{}).value||'null');}catch(e){}ready();},off);}catch(e){}
+}
+// Nav position of the first exercise with a set left, from the widget's card on, then from the top. 0: none left.
+function widgetPlace(card){
+  var firsts=[];session.exercises.forEach(function(ex,i){if(ssIndexOf(cardExercises(i)[0])===i)firsts.push(i);});
+  for(var k=0;k<firsts.length;k++){var i=firsts[(card+k)%firsts.length];if(cardExercises(i).some(function(e){for(var s=0,n=shownSets(e,session.week);s<n;s++)if(!loadSet(session.week,session.day,e.id,s).done)return true;return false;}))return i+1;}
+  return 0;
+}
+// ----- Discard workout -----
+// 'sessionUndo' (this device only): what a workout can change, as it was before Start. Everything restores exactly, except
+// Daily Hips and Daily Posture, where only what the workout credited is taken back: moves can be ticked elsewhere meanwhile.
+function undoKeys(w,day){
+  var exact=['lastSetup','lastLength','workoutToday',setupKey(w,day),lengthKey(w,day),skipKey(w,day),dKey(w,day),nKey(w,day),recKey(w,day)],pre=['wlog:w'+w+':'+day+':','wswap:w'+w+':'+day+':','swap:'],out={};
+  try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(exact.indexOf(k)>=0||pre.some(function(p){return k.indexOf(p)===0;}))out[k]=localStorage.getItem(k);}}catch(e){}
+  return out;
+}
+function keepUndo(w,day){var ds=session.ds;try{localStorage.setItem('sessionUndo',JSON.stringify({week:w,day:day,from:session.wid,keys:undoKeys(w,day),ds:ds,hips:lsGet('hips:'+ds),posture:lsGet('posture:'+ds)}));}catch(e){try{localStorage.removeItem('sessionUndo');}catch(e2){}}}
+function undoFor(w,day){var u=null;try{u=JSON.parse(lsGet('sessionUndo')||'null');}catch(e){}return u&&u.week===w&&u.day===day&&u.keys?u:null;}
+function askDiscard(){
+  closeFinishSheet();var u=undoFor(session.week,session.day);
+  if(!u){askConfirm('Can\'t discard this workout','FORGE has no copy of how things were before it started. You can delete it from the workout log instead.','Close',function(){},'Keep it');return;}
+  var now=undoKeys(u.week,u.day),n=0;Object.keys(now).forEach(function(k){if(k.indexOf('wlog:')||now[k]===u.keys[k])return;try{if(JSON.parse(now[k]).done)n++;}catch(e){}});
+  askConfirm('Discard this workout?',(n?n+' set'+(n===1?'':'s')+' you logged will be removed. ':'')+'Everything goes back to how it was before you tapped Start. This can\'t be undone.','Discard',discardWorkout,'Keep it');
+}
+function discardWorkout(){
+  var u=undoFor(session.week,session.day);if(!u)return;
+  // Sets the widget logged may not be here yet; the cloud delete covers them by time.
+  var now=undoKeys(u.week,u.day),todo={week:u.week,day:u.day,from:u.from,to:Date.now(),sets:[],prefs:[]};
+  session.live=false;publishWorkout();stopPhaseTimer();
+  var body=document.getElementById('sessionBody');if(body)body.innerHTML='';
+  Object.keys(now).concat(Object.keys(u.keys)).forEach(function(k,i,all){
+    var old=u.keys[k];if(all.indexOf(k)!==i||now[k]===old)return;
+    try{if(old===undefined)localStorage.removeItem(k);else localStorage.setItem(k,old);}catch(e){}
+    if(k.indexOf('wlog:')===0){if(old!==undefined)todo.sets.push(k);}else if(k!=='workoutToday')todo.prefs.push(k);});
+  // Sets from before that the widget changed: put back too, though the change was never seen here.
+  Object.keys(u.keys).forEach(function(k){if(k.indexOf('wlog:')===0&&todo.sets.indexOf(k)<0)todo.sets.push(k);});
+  ['hips','posture'].forEach(function(kind){
+    var old={};try{old=JSON.parse(u[kind]||'{}')||{};}catch(e){}var cur=null;try{cur=JSON.parse(lsGet(kind+':'+u.ds)||'null');}catch(e){}
+    if(!cur||((!cur.w||old.w)&&(!cur.k||old.k)))return;
+    routineWrite(kind,u.ds,function(st){if(!old.w)delete st.w;if(st.k&&!old.k){delete st.k;delete st.c;if(old.c)st.c=old.c;st.d=(old.d||[]).slice();}});});
+  try{localStorage.setItem('discardTodo',JSON.stringify(discardList().concat([todo])));localStorage.removeItem('sessionUndo');}catch(e){}
+  clearSessState();_exCache={};flushDiscard();
+  applyPlanForWeek(getActiveWeek());closeSession();
+  try{planForWeek(getActiveWeek()).days.forEach(function(d){if(d.start)refreshDayPanel(d.id);});updatePhaseTargets();renderDay();updateDayPillStates();}catch(e){}
+}
+// The cloud half of a discard, kept in 'discardTodo' until it has worked, so it also survives no signal. Sets from before
+// are put back first, then what was written between Start and Discard is deleted. Values are read when it runs: anything
+// logged since then stays.
+var _discBusy=false,_discTried=false;
+function discardList(){try{var a=JSON.parse(lsGet('discardTodo')||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}}
+function flushDiscard(cb){
+  var end=function(){if(cb)cb();},t=discardList()[0];
+  if(!t||_discBusy||!supaClient||!currentUser){end();return;}_discBusy=true;
+  var uid=currentUser.id,stop=function(){_discBusy=false;end();},step=function(q,next){if(!q){next();return;}q.then(function(r){if(r&&r.error)stop();else next();},stop);};
+  var sets=[],put=[],del=[];
+  t.sets.forEach(function(k){var d=null,p=k.split(':');try{d=JSON.parse(lsGet(k));}catch(e){}if(!d||p.length!==5)return;
+    var ts=d.ts||1;sets.push({user_id:uid,week:t.week,day:t.day,exercise_id:p[3],set_index:parseInt(p[4].slice(1),10),weight:d.weight||'',reps:d.reps||'',done:!!d.done,rpe:d.rpe||'',ts:ts});});
+  t.prefs.forEach(function(k){var v=lsGet(k);if(v===null)del.push(k);else put.push({user_id:uid,key:k,value:v});});
+  // The widget may still show this workout as open.
+  if(!session.live)put.push({user_id:uid,key:'widgetSession',value:JSON.stringify({v:1,id:t.from,live:0,ts:t.to,cards:[]})});
+  var db=function(n){return supaClient.from(n);};
+  try{step(sets.length?db('workout_sets').upsert(sets,{onConflict:'user_id,week,day,exercise_id,set_index'}):null,function(){
+    step(db('workout_sets').delete().eq('user_id',uid).eq('week',t.week).eq('day',t.day).gte('ts',t.from).lte('ts',t.to),function(){
+      step(put.length?db('user_preferences').upsert(put,{onConflict:'user_id,key'}):null,function(){
+        step(del.length?db('user_preferences').delete().eq('user_id',uid).in('key',del):null,function(){
+          var l=discardList().slice(1);try{if(l.length)localStorage.setItem('discardTodo',JSON.stringify(l));else localStorage.removeItem('discardTodo');}catch(e){}_discBusy=false;flushDiscard(cb);});});});});}catch(e){stop();}
+}
 // ----- Resume a workout -----
 // The open workout's place (exercise, warm-up and cardio ticks, time so far), on this device only: iPhones drop a page
 // kept in the background, and a workout can be finished early. Sets are saved as they are logged, separately.
 // session.live: a workout is open and not on its summary yet.
 function sessSecs(){return Math.max(0,Math.floor(((session.paused?session.pausedAt:Date.now())-session.startTime)/1000));}
 function saveSessState(ended){if(!session.live)return;
-  try{localStorage.setItem('sessionResume',JSON.stringify({week:session.week,day:session.day,idx:session.currentExIdx,wu:session.warmupStates,cd:session.cardioStates,secs:sessSecs(),ts:Date.now(),stop:!!(ended||session.paused)}));}catch(e){}}
+  try{localStorage.setItem('sessionResume',JSON.stringify({week:session.week,day:session.day,idx:session.currentExIdx,wu:session.warmupStates,cd:session.cardioStates,wid:session.wid,fin:ended?1:0,atTs:session.atTs,restTs:session.restTs,secs:sessSecs(),ts:Date.now(),stop:!!(ended||session.paused)}));}catch(e){}}
 function clearSessState(){try{localStorage.removeItem('sessionResume');}catch(e){}}
 // The saved place for this day in the active week, if it got past the start and is under 12 hours old; else null.
 // Up to 30 minutes away counts as workout time (the app reloaded); longer, or paused or finished, doesn't.
@@ -2738,7 +2854,7 @@ function resumeFor(day){var st=null;try{st=JSON.parse(lsGet('sessionResume')||'n
   if(!st||typeof st!=='object'||st.day!==day||st.week!==getActiveWeek())return null;
   var gap=Date.now()-st.ts;if(!(gap>=0&&gap<12*3600000))return null;
   var wu=st.wu||{};if(!(st.idx>0)&&!Object.keys(wu).some(function(k){return wu[k];}))return null;
-  return {idx:st.idx||0,wu:wu,cd:st.cd||{},secs:(st.secs||0)+(!st.stop&&gap<1800000?Math.floor(gap/1000):0)};}
+  return {idx:st.idx||0,wu:wu,cd:st.cd||{},wid:st.wid,fin:st.fin,atTs:st.atTs,restTs:st.restTs,secs:(st.secs||0)+(!st.stop&&gap<1800000?Math.floor(gap/1000):0)};}
 // The Start button: asks first if this workout was left partway.
 function beginWorkout(day){var st=resumeFor(day);if(!st){startSession(day);return;}
   var ex=(exercisesForWeek(getActiveWeek())[day]||[])[st.idx-1],mins=Math.round(st.secs/60);
@@ -2750,15 +2866,18 @@ function startSession(day,resume){
   try{
     stopPhaseTimer();setSessionTopbar(false);
     session.day=day;session.week=getActiveWeek();session.exercises=EXERCISES[day]||[];session.currentExIdx=0;session.startTime=Date.now();session.ds=hipDateStr();session.paused=false;session.pausedAt=null;clearInterval(session.restInterval);session.restEnd=0;session.restNext=null;session.restRemaining=0;session.restActive=false;session.warmupStates={};session.cardioStates={};clearInterval(session.cardioInterval);session.cardioInterval=null;session.live=true;
+    // Reloaded partway: the same workout goes on (for the widget and for Discard). Anything else is a new one.
+    var goesOn=resume&&!resume.fin&&resume.wid&&undoFor(session.week,day);session.wid=goesOn?resume.wid:Date.now();session.restTs=goesOn?resume.restTs||0:session.wid;session.atTs=goesOn?resume.atTs||0:session.wid;if(!goesOn)keepUndo(session.week,day);
     if(resume){session.warmupStates=resume.wu;session.cardioStates=resume.cd;session.startTime=Date.now()-resume.secs*1000;}
     lockWorkoutSetup(session.week,day);lockWorkoutSwaps(session.week,day);lockWorkoutLength(session.week,day);applyPlanForWeek(getActiveWeek());session.exercises=exercisesForWeek(session.week)[day]||session.exercises;var stl=setupLabelFor(session.week,day);
     var nameEl=document.getElementById('sessionDayName');if(nameEl)nameEl.textContent=(DAY_TITLES[day]||day)+(stl?' · '+stl:'');
     clearInterval(session.elapsedInterval);session.elapsedInterval=setInterval(function(){var secs=Math.floor((Date.now()-session.startTime)/1000);var m=Math.floor(secs/60),s=secs%60;var el=document.getElementById('sessionElapsed');if(el)el.textContent=m+':'+(s<10?'0':'')+s;updateSessionVolume();},1000);
     noteWorkoutToday(false);paintLengthBtn();buildSessionNav();renderSessionNav(resume?Math.min(resume.idx,session.exercises.length+1):0);var modal=document.getElementById('sessionModal');if(modal)modal.classList.add('open');document.body.style.overflow='hidden';
-    _primeAudio();session.wakeWanted=true;acquireWakeLock();
+    _primeAudio();session.wakeWanted=true;acquireWakeLock();if(goesOn){session.atTs=resume.atTs||0;takeWidgetSets();}
   }catch(e){console.error('startSession error:',e);}
 }
 function buildSessionNav(){
+  publishWorkout();
   var nav=document.getElementById('sessionExNav');if(!nav)return;var pills='';
   var warmupDone=isWarmupComplete();pills+='<button class="session-ex-pill'+(warmupDone?' done':'')+'" data-nav="0" onclick="renderSessionNav(0)">'+ico('activity')+' Warm-Up</button>';
   var short=function(ex){return ex.label.replace('Dumbbell ','DB ').replace(' (bench)','').replace(' (DB)','').replace(' (Alternating)','').replace(' (LIGHT)','');};
@@ -2775,7 +2894,7 @@ function renderSessionNav(navIdx){
   stopHoldTimer();
   // One nav position per exercise; the second half of a superset leads to the pair's card.
   var card=cardExercises(exIdx(navIdx));if(card.length>1)navIdx=ssIndexOf(card[0])+1;
-  var moved=session.currentExIdx!==navIdx;session.currentExIdx=navIdx;paintActivePill();
+  var moved=session.currentExIdx!==navIdx;session.currentExIdx=navIdx;paintActivePill();if(moved){session.atTs=Date.now();publishWorkout();}
   if(isCardioIdx(navIdx)&&!hasCardio()){renderSessionNav(session.exercises.length);return;}
   if(isWarmupIdx(navIdx))renderWarmup();else if(isCardioIdx(navIdx))renderCardio();else renderSessionExercise(exIdx(navIdx));
   if(moved){var sb=document.getElementById('sessionBody');if(sb)sb.scrollTop=0;}
@@ -3700,7 +3819,7 @@ function selectRpe(day,exId,setIdx,rpe){
 }
 // Rest runs off an end timestamp, so it stays right when the phone locks or the app is backgrounded.
 function _primeAudio(){try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!_hipAudio)_hipAudio=new AC();if(_hipAudio.state==='suspended')_hipAudio.resume();}catch(e){}}
-function startSessionRest(secs,next){clearInterval(session.restInterval);_primeAudio();session.restNext=next||null;session.restEnd=(_timerEndedAt||Date.now())+secs*1000;session.restRemaining=secs;session.restTotal=secs;session.restActive=true;_renderRestZone();session.restInterval=setInterval(_tickRest,500);_tickRest();}
+function startSessionRest(secs,next){clearInterval(session.restInterval);_primeAudio();session.restNext=next||null;session.restEnd=(_timerEndedAt||Date.now())+secs*1000;session.restRemaining=secs;session.restTotal=secs;session.restActive=true;session.restTs=Date.now();publishWorkout();_renderRestZone();session.restInterval=setInterval(_tickRest,500);_tickRest();}
 function _tickRest(){
   if(!session.restEnd)return;
   var late=Date.now()-session.restEnd;var left=Math.max(0,Math.ceil((session.restEnd-Date.now())/1000));
@@ -3717,14 +3836,14 @@ function acquireWakeLock(){try{if(session.wakeLock||!navigator.wakeLock||!naviga
     try{l.addEventListener('release',function(){if(session.wakeLock===l)session.wakeLock=null;});}catch(e){}
   }).catch(function(){});}catch(e){}}
 function releaseWakeLock(){session.wakeWanted=false;try{var l=session.wakeLock;session.wakeLock=null;if(l)l.release();}catch(e){}}
-document.addEventListener('visibilitychange',function(){try{if(document.visibilityState!=='visible')return;refreshRoutineDays(routineRedraw);if(session.restEnd)_tickRest();if(session.wakeWanted)acquireWakeLock();}catch(e){}});
+document.addEventListener('visibilitychange',function(){try{if(document.visibilityState!=='visible')return;refreshRoutineDays(routineRedraw);flushDiscard();takeWidgetSets();if(session.restEnd)_tickRest();if(session.wakeWanted)acquireWakeLock();}catch(e){}});
 // iOS can resume the home-screen app from memory with no reload: pick up widget ticks made meanwhile.
-window.addEventListener('pageshow',function(ev){if(ev&&ev.persisted)refreshRoutineDays(routineRedraw);});
+window.addEventListener('pageshow',function(ev){if(ev&&ev.persisted){refreshRoutineDays(routineRedraw);takeWidgetSets();}});
 function _renderRestZone(){var zone=document.getElementById('sessionRestZone');if(!zone)return;var r=session.restRemaining;var nx=session.restNext;var nextBtn=nx&&nx.note?'<div class="session-rest-note">Next: '+nx.note+'</div>':(nx&&!onCurrentCard(nx.id))?'<button class="session-rest-next" onclick="renderSessionNav('+nx.nav+')"><span>Next:</span> '+nx.text+' →</button>':'';var countText=r>0?(r>=60?Math.floor(r/60)+':'+(r%60<10?'0':'')+r%60:r):'GO!';var pct=session.restTotal>0?(r/session.restTotal)*100:0;zone.innerHTML='<div class="session-rest-strip" id="sessionRestStrip"'+(r<=0?' style="border-color:var(--done-border);background:var(--done-bg);"':'')+'>'+
   '<div><div class="session-rest-label">REST</div><div class="session-rest-bar-wrap"><div class="session-rest-bar-fill" id="sessionRestFill" style="width:'+pct+'%;"></div></div>'+nextBtn+'<div class="session-rest-actions"><button class="session-rest-skip btn btn-quiet" onclick="skipRest()">Skip →</button></div></div>'+
   '<div class="session-rest-countdown" id="sessionRestCount"'+(r<=0?' style="color:var(--done-text);"':'')+'>'+countText+'</div></div>';}
 function _updateRestZone(){var countEl=document.getElementById('sessionRestCount');var fillEl=document.getElementById('sessionRestFill');var strip=document.getElementById('sessionRestStrip');var r=session.restRemaining;if(!countEl){_renderRestZone();return;}countEl.textContent=r>0?(r>=60?Math.floor(r/60)+':'+(r%60<10?'0':'')+r%60:r):'GO!';if(fillEl)fillEl.style.width=((r/session.restTotal)*100)+'%';if(r<=0){if(strip){strip.style.borderColor='var(--done-border)';strip.style.background='var(--done-bg)';}if(countEl)countEl.style.color='var(--done-text)';}}
-function skipRest(){clearInterval(session.restInterval);session.restEnd=0;session.restNext=null;session.restRemaining=0;session.restActive=false;var zone=document.getElementById('sessionRestZone');if(zone)zone.innerHTML='';}
+function skipRest(){clearInterval(session.restInterval);session.restTs=Date.now();publishWorkout();session.restEnd=0;session.restNext=null;session.restRemaining=0;session.restActive=false;var zone=document.getElementById('sessionRestZone');if(zone)zone.innerHTML='';}
 function updateSessionVolume(){var total=0;(session.exercises||[]).forEach(function(ex){if(BW_EXERCISES.has(ex.id))return;for(var s=0;s<ex.sets+2;s++){var d=loadSet(session.week,session.day,ex.id,s);if(d.done&&d.weight)total+=setVolume(d);}});var el=document.getElementById('sessionVol');if(el)el.textContent=Math.round(total).toLocaleString()+' lbs';}
 var COOLDOWN_DATA={d1:[{name:'Doorway Chest Stretch',duration:'45 sec/side',cue:'Arms at 90°, lean through doorway'},{name:'Lat Stretch (bar hang)',duration:'30 sec × 2',cue:'Passive dead hang on pull-up bar'},{name:'Child\'s Pose',duration:'60 sec',cue:'Reach long, let thoracic relax'},{name:'Supine Spinal Twist',duration:'45 sec/side',cue:'Keep shoulders flat, gentle rotation'}],d2:[{name:'Pigeon Pose (or Figure-4)',duration:'60 sec/side',cue:'Hips square, breathe into the stretch'},{name:'Lying Hamstring Stretch',duration:'45 sec/side',cue:'Loop band or towel around foot, leg straight'},{name:'Hip Flexor Stretch (kneeling)',duration:'45 sec/side',cue:'Rear knee on floor, drive hips forward gently'},{name:'Child\'s Pose',duration:'60 sec',cue:'Wide knees, arms extended, breathe deeply'},{name:'Supine Spinal Twist',duration:'45 sec/side',cue:'Keep lower back relaxed, don\'t force rotation'}],d4:[{name:'Cross-Body Shoulder Stretch',duration:'45 sec/side',cue:'Pull arm across chest, keep shoulder down'},{name:'Overhead Tricep Stretch',duration:'30 sec/side',cue:'Elbow bent behind head, gentle pressure'},{name:'Doorway Chest Stretch',duration:'45 sec/side',cue:'Arms at 90°, lean through gently'},{name:'Neck Side Stretch',duration:'30 sec/side',cue:'Ear to shoulder, no rotation, slow and gentle'}],d5:[{name:'Pigeon Pose (or Figure-4)',duration:'60 sec/side',cue:'Breathe into the hip, don\'t force it'},{name:'Standing Quad Stretch',duration:'30 sec/side',cue:'Hold wall for balance, keep knees together'},{name:'Seated Hamstring Stretch',duration:'45 sec/side',cue:'Sit on floor, reach toward foot, back straight'},{name:'Glute Bridge Hold (stretch)',duration:'30 sec',cue:'Hold at top, focus on breathing and release'},{name:'Child\'s Pose',duration:'60 sec',cue:'Final full-body decompression'}]};
 // ═══════════════════════════════════════════════════════
@@ -4769,7 +4888,7 @@ function sessionPRs(){
   return out;
 }
 function endSession(){
-  if(setsLeft())saveSessState(true);else clearSessState();session.live=false;
+  if(setsLeft())saveSessState(true);else clearSessState();session.live=false;publishWorkout();
   stopPhaseTimer();clearInterval(session.elapsedInterval);clearInterval(session.restInterval);clearInterval(session.cardioInterval);session.restEnd=0;releaseWakeLock();
   var secs=Math.floor((Date.now()-session.startTime)/1000);var mins=Math.round(secs/60)||1;saveDuration(session.week,session.day,mins);
   var totalVol=0,setsDone=0,newPRs=[];
@@ -4783,7 +4902,7 @@ function endSession(){
   var durHTML='<div class="summary-stat summary-dur-stat" onclick="editSummaryDuration('+session.week+',\''+session.day+'\')"><div class="summary-stat-val" id="summaryDurVal">'+mins+'</div><div class="summary-stat-lbl">Min <span style="font-size:var(--fs-label);color:var(--text2);">✎</span></div></div>';
   var nav=document.getElementById('sessionExNav');if(nav)nav.style.display='none';
   setSessionTopbar(true);
-  var body=document.getElementById('sessionBody');if(body)body.innerHTML='<div class="session-summary"><div class="summary-title">Workout <span>complete ✓</span></div><div class="summary-stats"><div class="summary-stat"><div class="summary-stat-val">'+Math.round(totalVol).toLocaleString()+'</div><div class="summary-stat-lbl">Total lbs</div></div><div class="summary-stat"><div class="summary-stat-val">'+setsDone+'</div><div class="summary-stat-lbl">Sets Done</div></div><div class="summary-stat"><div class="summary-stat-val">'+session.exercises.length+'</div><div class="summary-stat-lbl">Exercises</div></div>'+durHTML+'</div>'+streakHTML+prsHTML+coolHTML+'<div class="summary-note"><label class="summary-note-lbl" for="summaryNote">Notes (optional)</label><textarea class="log-note-input" id="summaryNote" maxlength="2000" rows="3" placeholder="How did it go? Anything to remember next time?" oninput="saveNote('+session.week+',\''+session.day+'\',this.value,false)" onchange="saveNote('+session.week+',\''+session.day+'\',this.value)">'+_exVidEscAttr(loadNote(session.week,session.day))+'</textarea></div><button class="summary-done-btn btn btn-primary" onclick="closeSession()">Done</button></div>';
+  var body=document.getElementById('sessionBody');if(body)body.innerHTML='<div class="session-summary"><div class="summary-title">Workout <span>complete ✓</span></div><div class="summary-stats"><div class="summary-stat"><div class="summary-stat-val">'+Math.round(totalVol).toLocaleString()+'</div><div class="summary-stat-lbl">Total lbs</div></div><div class="summary-stat"><div class="summary-stat-val">'+setsDone+'</div><div class="summary-stat-lbl">Sets Done</div></div><div class="summary-stat"><div class="summary-stat-val">'+session.exercises.length+'</div><div class="summary-stat-lbl">Exercises</div></div>'+durHTML+'</div>'+streakHTML+prsHTML+coolHTML+'<div class="summary-note"><label class="summary-note-lbl" for="summaryNote">Notes (optional)</label><textarea class="log-note-input" id="summaryNote" maxlength="2000" rows="3" placeholder="How did it go? Anything to remember next time?" oninput="saveNote('+session.week+',\''+session.day+'\',this.value,false)" onchange="saveNote('+session.week+',\''+session.day+'\',this.value)">'+_exVidEscAttr(loadNote(session.week,session.day))+'</textarea></div><button class="summary-done-btn btn btn-primary" onclick="closeSession()">Done</button><button class="confirm-btn btn btn-quiet" id="summaryDiscard" onclick="askDiscard()">Discard workout</button></div>';
   updateDayPillStates();renderStreakBanner();
 }
 // Medium and Short keep these two; everything else folds under "If you have time" (row numbers stay those of cooldownList).
@@ -5141,10 +5260,12 @@ function fetchAllRows(table,orderCols,cb){
   page(0);
 }
 function pullFromSupabase(cb){
-  if(!supaClient||!currentUser){cb&&cb();return;}showSyncIndicator('↓ syncing...');var done=0;function checkDone(){done++;if(done>=4){hideSyncIndicator();try{if(yCatalogRefresh())applyPlanForWeek(getActiveWeek());}catch(e){console.warn('Sync: could not apply your Y exercises',e);}cb&&cb();}}
+  if(!supaClient||!currentUser){cb&&cb();return;}
+  if(lsGet('discardTodo')&&!_discTried){_discTried=true;flushDiscard(function(){pullFromSupabase(cb);_discTried=false;});return;}showSyncIndicator('↓ syncing...');var done=0;function checkDone(){done++;if(done>=4){hideSyncIndicator();try{if(yCatalogRefresh())applyPlanForWeek(getActiveWeek());}catch(e){console.warn('Sync: could not apply your Y exercises',e);}cb&&cb();}}
   fetchAllRows('workout_sets',['week','day','exercise_id','set_index'],function(data){var res={data:data};if(res.data){res.data.forEach(function(r){if(r.exercise_id==='_rest'){if(r.done)try{localStorage.setItem('rdc:w'+r.week+':'+r.day,'1');}catch(e){}return;}var k=sKey(r.week,r.day,r.exercise_id,r.set_index);var existing=null;try{existing=JSON.parse(localStorage.getItem(k));}catch(e){}if(!existing||(r.ts&&(!existing.ts||r.ts>existing.ts))){try{localStorage.setItem(k,JSON.stringify({weight:r.weight,done:r.done,reps:r.reps,rpe:r.rpe,ts:r.ts}));}catch(e){}}});}checkDone();});
   fetchAllRows('body_weight',['date'],function(data){var res={data:data};if(res.data){res.data.forEach(function(r){saveBW(r.date,r.value);});}checkDone();});
   fetchAllRows('user_preferences',['key'],function(data){var res={data:data};if(res.data){res.data.forEach(function(r){try{
+    if(r.key==='widgetSession'||r.key==='widgetRest')return; // the widget's, only for an open workout
     // An exercise added on this device while offline must survive the pull (and goes back up).
     if(r.key==='yCustom'){var m=yMergeCustom(localStorage.getItem('yCustom'),r.value);if(m.localOnly)lsSet('yCustom',m.raw);else localStorage.setItem('yCustom',m.raw);return;}
     localStorage.setItem(r.key,r.value);}catch(e){}});}checkDone();});
