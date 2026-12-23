@@ -363,6 +363,8 @@ select::-ms-expand{display:none;}
 .safety-card ul li{font-size:var(--fs-caption);color:var(--text2);padding:6px 0;display:flex;gap:var(--sp-2);line-height:1.55;}
 .safety-card ul li::before{content:'';width:6px;height:6px;margin-top:9px;border-radius:50%;background:var(--warning);flex-shrink:0;}
 /* S5 SESSION MODAL */
+/* Below the workout (999), so it never interrupts one. */
+#newVersion{position:fixed;left:50%;bottom:calc(var(--sp-4) + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:90;white-space:nowrap;box-shadow:0 4px 20px rgba(0,0,0,0.5);}
 .session-modal{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;background:var(--bg);transform:translateY(100%);transition:transform 0.35s var(--ease);will-change:transform;}
 .session-modal.open{transform:translateY(0);}
 .session-topbar{display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-4);background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0));border-bottom:1px solid var(--border);flex-shrink:0;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);}
@@ -2848,12 +2850,15 @@ function sessSecs(){return Math.max(0,Math.floor(((session.paused?session.paused
 function saveSessState(ended){if(!session.live)return;
   try{localStorage.setItem('sessionResume',JSON.stringify({week:session.week,day:session.day,idx:session.currentExIdx,wu:session.warmupStates,cd:session.cardioStates,wid:session.wid,fin:ended?1:0,atTs:session.atTs,restTs:session.restTs,secs:sessSecs(),ts:Date.now(),stop:!!(ended||session.paused)}));}catch(e){}}
 function clearSessState(){try{localStorage.removeItem('sessionResume');}catch(e){}}
+// Any set of this workout ticked since then? (In the widget you can log sets while FORGE is still at the warm-up.)
+function setSince(w,day,since){if(!since)return false;var p='wlog:w'+w+':'+day+':';
+  try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf(p))continue;var d=JSON.parse(localStorage.getItem(k));if(d&&d.done&&d.ts>=since)return true;}}catch(e){}return false;}
 // The saved place for this day in the active week, if it got past the start and is under 12 hours old; else null.
 // Up to 30 minutes away counts as workout time (the app reloaded); longer, or paused or finished, doesn't.
 function resumeFor(day){var st=null;try{st=JSON.parse(lsGet('sessionResume')||'null');}catch(e){}
   if(!st||typeof st!=='object'||st.day!==day||st.week!==getActiveWeek())return null;
   var gap=Date.now()-st.ts;if(!(gap>=0&&gap<12*3600000))return null;
-  var wu=st.wu||{};if(!(st.idx>0)&&!Object.keys(wu).some(function(k){return wu[k];}))return null;
+  var wu=st.wu||{};if(!(st.idx>0)&&!Object.keys(wu).some(function(k){return wu[k];})&&(st.fin||!setSince(st.week,day,st.wid)))return null;
   return {idx:st.idx||0,wu:wu,cd:st.cd||{},wid:st.wid,fin:st.fin,atTs:st.atTs,restTs:st.restTs,secs:(st.secs||0)+(!st.stop&&gap<1800000?Math.floor(gap/1000):0)};}
 // The Start button: asks first if this workout was left partway.
 function beginWorkout(day){var st=resumeFor(day);if(!st){startSession(day);return;}
@@ -4902,7 +4907,7 @@ function endSession(){
   var durHTML='<div class="summary-stat summary-dur-stat" onclick="editSummaryDuration('+session.week+',\''+session.day+'\')"><div class="summary-stat-val" id="summaryDurVal">'+mins+'</div><div class="summary-stat-lbl">Min <span style="font-size:var(--fs-label);color:var(--text2);">✎</span></div></div>';
   var nav=document.getElementById('sessionExNav');if(nav)nav.style.display='none';
   setSessionTopbar(true);
-  var body=document.getElementById('sessionBody');if(body)body.innerHTML='<div class="session-summary"><div class="summary-title">Workout <span>complete ✓</span></div><div class="summary-stats"><div class="summary-stat"><div class="summary-stat-val">'+Math.round(totalVol).toLocaleString()+'</div><div class="summary-stat-lbl">Total lbs</div></div><div class="summary-stat"><div class="summary-stat-val">'+setsDone+'</div><div class="summary-stat-lbl">Sets Done</div></div><div class="summary-stat"><div class="summary-stat-val">'+session.exercises.length+'</div><div class="summary-stat-lbl">Exercises</div></div>'+durHTML+'</div>'+streakHTML+prsHTML+coolHTML+'<div class="summary-note"><label class="summary-note-lbl" for="summaryNote">Notes (optional)</label><textarea class="log-note-input" id="summaryNote" maxlength="2000" rows="3" placeholder="How did it go? Anything to remember next time?" oninput="saveNote('+session.week+',\''+session.day+'\',this.value,false)" onchange="saveNote('+session.week+',\''+session.day+'\',this.value)">'+_exVidEscAttr(loadNote(session.week,session.day))+'</textarea></div><button class="summary-done-btn btn btn-primary" onclick="closeSession()">Done</button><button class="confirm-btn btn btn-quiet" id="summaryDiscard" onclick="askDiscard()">Discard workout</button></div>';
+  var body=document.getElementById('sessionBody');if(body)body.innerHTML='<div class="session-summary"><div class="summary-title">Workout <span>complete ✓</span></div><div class="summary-stats"><div class="summary-stat"><div class="summary-stat-val">'+Math.round(totalVol).toLocaleString()+'</div><div class="summary-stat-lbl">Total lbs</div></div><div class="summary-stat"><div class="summary-stat-val">'+setsDone+'</div><div class="summary-stat-lbl">Sets Done</div></div><div class="summary-stat"><div class="summary-stat-val">'+session.exercises.length+'</div><div class="summary-stat-lbl">Exercises</div></div>'+durHTML+'</div><button class="confirm-btn btn btn-quiet" id="summaryDiscard" onclick="askDiscard()">Discard workout</button>'+streakHTML+prsHTML+coolHTML+'<div class="summary-note"><label class="summary-note-lbl" for="summaryNote">Notes (optional)</label><textarea class="log-note-input" id="summaryNote" maxlength="2000" rows="3" placeholder="How did it go? Anything to remember next time?" oninput="saveNote('+session.week+',\''+session.day+'\',this.value,false)" onchange="saveNote('+session.week+',\''+session.day+'\',this.value)">'+_exVidEscAttr(loadNote(session.week,session.day))+'</textarea></div><button class="summary-done-btn btn btn-primary" onclick="closeSession()">Done</button></div>';
   updateDayPillStates();renderStreakBanner();
 }
 // Medium and Short keep these two; everything else folds under "If you have time" (row numbers stay those of cooldownList).
@@ -5215,6 +5220,26 @@ function checkReturnCleared(d){
 }
 var _origSSRM=showSubSection;
 showSubSection=function(id){_origSSRM(id);if(id==='recoverymode')renderRecoveryMode();};
+// ----- New version -----
+// With a slow signal the service worker opens the saved copy, which can be an old one. So compare this page's own script
+// and styles with the latest index.html, and offer a reload when they differ. The check also refreshes the saved copy.
+var _ownScript=document.currentScript,_verAt=0;
+function checkVersion(again){
+  if(!/^https?:$/.test(location.protocol)||!_ownScript||!window.fetch||document.getElementById('newVersion'))return;
+  if(!again&&Date.now()-_verAt<600000)return;_verAt=Date.now();
+  var css=document.querySelector('style');
+  fetch(location.href.split('#')[0],{cache:'no-cache'}).then(function(r){return r.ok?r.text():'';}).then(function(h){
+    if(h.indexOf('id="sessionModal"')<0)return;
+    if(h.indexOf(_ownScript.textContent)<0||(css&&h.indexOf(css.textContent)<0))showNewVersion();
+  }).catch(function(){});
+}
+function showNewVersion(){
+  if(document.getElementById('newVersion'))return;
+  var b=document.createElement('button');b.id='newVersion';b.className='btn btn-primary';b.textContent='New version, tap to reload';b.onclick=function(){location.reload();};document.body.appendChild(b);
+}
+// Slow signal: the first answer can be the saved copy again, so look once more a little later.
+window.addEventListener('load',function(){checkVersion(true);setTimeout(function(){checkVersion(true);},20000);});
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')checkVersion();});
 var SUPA_URL='https://zvcpzvxngfijqzluwyxc.supabase.co';
 var SUPA_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp2Y3B6dnhuZ2ZpanF6bHV3eXhjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ4ODA2MzQsImV4cCI6MjA5MDQ1NjYzNH0.zFXTkKPTcmJgal1KoPtSr_7Q6dk7Bd6OZT--KyBoa4I';
 var supaClient=null;var currentUser=null;var syncPending=false;

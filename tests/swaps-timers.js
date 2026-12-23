@@ -3441,6 +3441,42 @@ const tests = {
     ok(!/999|888/.test(a.s + a.l) && JSON.parse(a.s).length === JSON.parse(before.s).length + 1, 'back online: the next start finishes the job before it reads the cloud');
     ok(errs.length === 0, 'no page errors ' + errs.join('|')); await ctx.close();
   },
+  async t77(b) {
+    console.log('t77 FORGE reloaded at the warm-up while sets were logged in the widget');
+    const { page, ctx, errs } = await fresh(b); await setsStub(page); await page.setViewportSize({ width: 390, height: 800 });
+    const start = () => page.evaluate(() => { document.querySelector('#d1 .start-session-btn').click(); });
+    const st = () => page.evaluate(() => ({ ask: document.getElementById('askSheet').classList.contains('open'), wid: session.wid, idx: session.currentExIdx }));
+    await start(); const wid = (await st()).wid; await page.waitForTimeout(10);
+    ok(await page.evaluate(() => { saveSessState(); return resumeFor('d1') === null; }), 'nothing logged: no question');
+    await page.evaluate(async () => { var id = session.exercises[0].id, t = Date.now(); _sets['1:d1:' + id + ':0'] = { week: 1, day: 'd1', exercise_id: id, set_index: 0, weight: '80', reps: '9', done: true, rpe: '', ts: t };
+      _cloud.widgetRest = JSON.stringify({ id: session.wid, card: 0, restEnd: t + 70000, restTotal: 90, ts: t, last: { ex: id, s: 0 } });
+      saveSessState(); session.live = false; document.getElementById('sessionModal').classList.remove('open'); session.wid = 0; await new Promise((r) => pullFromSupabase(r)); }); // as after a reload
+    await start(); ok((await st()).ask, 'a set logged in the widget: Start asks to resume'); await page.click('#askCancel'); await page.waitForTimeout(60);
+    let r = await st(); ok(r.wid === wid && r.idx === 1, 'Resume: the same workout, at the exercise you are on ' + JSON.stringify(r));
+    await page.evaluate(() => { requestFinish(); }); await page.click('#finishDiscard'); await page.click('#askOk'); await page.waitForTimeout(60);
+    ok(await page.evaluate(() => !Object.keys(_sets).length && !Object.keys(localStorage).some((k) => k.indexOf('wlog:') === 0 && JSON.parse(localStorage.getItem(k)).done)), 'and Discard removes the widget\'s sets');
+    await page.evaluate(() => { startSession('d1'); saveSet(1, 'd1', session.exercises[0].id, 0, '5', true, '5', ''); endSession(); });
+    ok(await page.evaluate(() => resumeFor('d1') === null), 'finished from the warm-up: no question');
+    await page.waitForTimeout(600); // the workout slides in
+    ok(await page.evaluate(() => { var a = document.getElementById('summaryDiscard').getBoundingClientRect(); return a.bottom < innerHeight && a.top > document.querySelector('.summary-stats').getBoundingClientRect().bottom; }), 'Discard on the summary shows without scrolling');
+    ok(errs.length === 0, 'no page errors ' + errs.join('|')); await ctx.close();
+  },
+  async t78(b) {
+    console.log('t78 an old copy says there is a new version');
+    const http = require('http'), fs = require('fs'), root = path.resolve(__dirname, '..'), now = fs.readFileSync(root + '/index.html', 'utf8'); let html = now;
+    const srv = http.createServer((q, s) => { const f = q.url.split('?')[0]; if (f === '/') { s.setHeader('content-type', 'text/html; charset=utf-8'); s.end(html); } else if (f === '/sw.js') { s.setHeader('content-type', 'text/javascript'); s.end(fs.readFileSync(root + f)); } else { s.statusCode = 404; s.end(); } });
+    await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+    const ctx = await b.newContext({ viewport: { width: 390, height: 800 } }), page = await ctx.newPage(); await ctx.route(/jsdelivr|cdnjs|googleapis/, (r) => r.fulfill({ contentType: 'text/javascript', body: '' }));
+    try {
+      await page.goto('http://127.0.0.1:' + srv.address().port + '/'); await page.evaluate(() => navigator.serviceWorker.ready); await page.waitForTimeout(400); const shown = () => page.locator('#newVersion').count();
+      ok(await shown() === 0, 'up to date: no note');
+      const check = async () => { await page.evaluate(() => checkVersion(true)); await page.waitForTimeout(500); };
+      html = 'sign in to the gym Wi-Fi'; await check(); ok(await shown() === 0, 'another page in its place (gym Wi-Fi sign-in): no note');
+      html = now.replace('var SUPA_URL=', 'var _newer=1;var SUPA_URL='); await check(); ok(await shown() === 1, 'a new version: the note'); await check(); ok(await shown() === 1, 'only once');
+      ok(await page.evaluate(() => { hideLoginScreen(); var r = document.getElementById('newVersion').getBoundingClientRect(); return r.left >= 0 && r.right <= 390 && r.bottom <= 800 && r.height >= 44 && document.elementFromPoint(195, r.top + 5).id === 'newVersion'; }), 'on screen and big enough to tap');
+      await Promise.all([page.waitForNavigation(), page.click('#newVersion')]); await page.waitForTimeout(500); ok(await page.evaluate(() => window._newer === 1) && await shown() === 0, 'a tap loads it, and the note is gone');
+    } finally { await ctx.close(); srv.close(); }
+  },
 };
 (async () => {
   const b = await chromium.launch();
