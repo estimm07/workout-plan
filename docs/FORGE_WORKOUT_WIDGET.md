@@ -1,6 +1,6 @@
 # FORGE: workout widget and Discard workout
 
-Status: **built** (2026-12-23), not yet tried on a real iPhone. Design: `docs/superpowers/specs/2026-12-23-workout-widget-design.md`. Replaces the parked idea in `FORGE_WORKOUT_WIDGET_IDEA.md`.
+Status: **built** (2026-12-23); logging tried on a real iPhone, Discard not yet. Design: `docs/superpowers/specs/2026-12-23-workout-widget-design.md`. Replaces the parked idea in `FORGE_WORKOUT_WIDGET_IDEA.md`.
 
 ## Goal
 
@@ -40,7 +40,15 @@ Not having to open FORGE between every set.
 - Changing the weight on the widget.
 - An instant widget update when a set is ticked in FORGE: tap refresh, or wait for iOS (15 to 60 minutes).
 
+## After the first try on Evan's iPhone (2026-12-22, evening)
+
+Done on the Lock Screen logged real sets and FORGE showed them. Discard was not there, because the phone had opened an old saved copy of FORGE. Three fixes, approved by Evan:
+
+- [x] 6. A "New version, tap to reload" note when FORGE has opened an old copy (`checkVersion`)
+- [x] 7. Start offers *Resume* when sets were logged in the widget and iOS closed FORGE at the warm-up, so Discard still removes them
+- [x] 8. Discard on the summary moved up, right under the numbers
+
 ## Tests
 
 - `tests/forge-workout.mjs`: what's next, supersets, rest, undo, stale taps, finished workouts.
-- `tests/swaps-timers.js` t74 (publish), t75 (widget sets on return), t76 (discard).
+- `tests/swaps-timers.js` t74 (publish), t75 (widget sets on return), t76 (discard), t77 (resume after widget sets), t78 (new version note).
