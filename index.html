@@ -26,6 +26,8 @@ body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;fon
 /* S2 NAV */
 /* The tabs sit at the bottom, under the thumb. --nav-h is their height (setNavH): anything else fixed to the bottom goes above it. */
 .nav-bar{position:fixed;bottom:0;left:0;right:0;z-index:100;background:rgba(10,10,11,0.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--border2);display:grid;grid-template-columns:repeat(4,minmax(0,160px));justify-content:center;padding-bottom:max(8px,env(safe-area-inset-bottom,0px));}
+/* On an iPhone the bottom edge of the page can sit above the home bar, with the page scrolling on behind it: fill that strip. */
+.nav-bar::after,.session-modal::after{content:'';position:absolute;top:100%;left:0;right:0;height:60px;background:var(--bg);}
 html{scroll-padding-bottom:var(--nav-h,64px);}
 .ic{width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.22em;flex-shrink:0;}
 .sync-status-icon .ic{width:32px;height:32px;}
