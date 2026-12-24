@@ -121,8 +121,8 @@ What is not obvious from the code, the PRs or the handoff docs. Written at the e
 ## Body map
 
 - The figure is drawn in code: `BM_PATHS` holds one half, mirrored for the other. A stretch shares its video with a same-named one elsewhere in FORGE (`BM_VIDEO` for names that differ). It is a reference screen: nothing is ticked, logged or counted toward Daily Hips or Posture.
-- Its timers (`bm-` keys) stop when their row leaves the screen: `stopBodyTimer` runs in `leavePage`, and when another muscle or view is picked. Stretch names can hold an apostrophe (Child's Pose), so the video button uses `_exVidJsAttr`.
-- Known gaps: most of its stretches have no video yet; no "muscles you trained today" highlight.
+- Its timers (`bm-` keys) stop when their row leaves the screen: `stopBodyTimer` runs in `leavePage`, and when another muscle or view is picked. Stretch names can hold an apostrophe (Child's Pose), so buttons pass the stretch's id, not its name. *Steps & video* (`showBodyInfo`) opens the lifts' info sheet with a written explanation: `BM_INFO`, or the `EX_INFO` entry of the same id. A new stretch needs one of the two (t79 checks).
+- Known gaps: most of its stretches have no video, by Evan's choice (written explanations instead, 2026-12-24); he can add one in the sheet; no "muscles you trained today" highlight.
 
 ## Parked ideas
 

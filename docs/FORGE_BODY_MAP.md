@@ -10,6 +10,7 @@ Evan's idea (2026-12-23): a picture of a person in the app, click a muscle group
 
 ## Decisions
 - With Evan: front and back views; tap a muscle for stretches; build it now.
+- With Evan (2026-12-24): written explanations like the lifts' instead of finding videos, with the option to add a video later.
 - Claude's calls (not yet confirmed): own simplified drawing, More → Body Map, one figure with a Front / Back switch, 16 areas, reference only (nothing logged).
 
 ## Tasks
@@ -17,9 +18,10 @@ Evan's idea (2026-12-23): a picture of a person in the app, click a muscle group
 - [x] Test t79 and both suites
 - [x] Notes and docs
 - [x] Fixes from a second look (2026-12-24): the video button did nothing on the two Child's Pose stretches; a timer kept beeping after its stretch left the screen; the foam roller stretch had no timer
+- [x] A written explanation for all 32 stretches behind *Steps & video*: form cues, an easier version, and a back note where it matters
 - [ ] Evan looks at it on his phone
 
 ## Deferred
-- Videos: most stretches have none yet.
+- Videos: none are being looked for; Evan can add his own to any stretch.
 - A highlight for the muscles trained today.
 - Shins are drawn but can't be tapped.

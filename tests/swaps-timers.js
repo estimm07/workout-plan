@@ -3506,12 +3506,14 @@ const tests = {
     const v = await page.evaluate(() => {
       var bad = [], seen = {};
       BM_MUSCLES.forEach(function (m) { bmView = m[2].charAt(0); bmPick = m[0]; renderBodyMap();
-        [].forEach.call(document.querySelectorAll('#bmResult .hip-info'), function (x, i) { var want = bmStretch(m[3][i]).video;
+        [].forEach.call(document.querySelectorAll('#bmResult .hip-info'), function (x, i) { var a = bmStretch(m[3][i]), want = a.name, t;
           document.getElementById('exInfoOverlay').classList.remove('open'); x.click(); seen[want] = 1;
-          if (!document.getElementById('exInfoOverlay').classList.contains('open') || document.getElementById('exInfoOverlay').textContent.indexOf(want) < 0) bad.push(want); }); });
+          t = document.getElementById('exInfoBody');
+          if (!document.getElementById('exInfoOverlay').classList.contains('open') || document.getElementById('exInfoTitle').textContent !== want) bad.push(want);
+          if (t.querySelectorAll('li').length < 4 || t.textContent.indexOf('Coaching Notes') < 0 || t.textContent.indexOf('Easier:') < 0 || t.textContent.indexOf('Extra ') >= 0 || !t.querySelector('#exVideoBlock')) bad.push('explanation: ' + want); }); });
       document.getElementById('exInfoOverlay').classList.remove('open'); return { bad: bad, n: Object.keys(seen).length, all: Object.keys(BM_STRETCHES).length };
     });
-    ok(v.bad.length === 0 && v.n === v.all, 'every stretch opens its video sheet, names with an apostrophe too ' + v.bad.join());
+    ok(v.bad.length === 0 && v.n === v.all, 'every stretch opens its explanation, with the video slot, names with an apostrophe too ' + v.bad.join());
     const w = await page.evaluate(() => {
       var on = function () { return !!phaseTimer; }, o = {};
       setBodyView('b'); pickMuscle('glutes'); startBodyTimer('figure-4'); renderBodyMap(); o.kept = on(); pickMuscle('calves'); o.other = on();
