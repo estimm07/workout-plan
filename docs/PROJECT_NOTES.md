@@ -84,6 +84,7 @@ What is not obvious from the code, the PRs or the handoff docs. Written at the e
 
 ## How the work was run
 
+- Design checks (agreed with Evan 2026-12-24, after the Body Map critique found five problems late): new screens and noticeable layout changes get a mockup before building and a design critique alongside the tests. Both, because a mockup catches contrast, tap size and labels early, but some problems only show in use. The steps are in `CLAUDE.md`, *How a change gets made*; the list is `docs/DESIGN_CHECKLIST.md`.
 - One item per PR: start the branch from the latest `main` (after a merge, reset the same branch to `main`), implement, run the checks, check off the box in the handoff doc (`FORGE_HANDOFF.md`, `FORGE_HIP_STRENGTH.md`, `FORGE_UPPER_POSTURE.md`, `FORGE_YMCA_CATALOG.md`, `FORGE_GYM_AT_THE_Y.md`, `FORGE_SEARCH.md` or `FORGE_Y_MACHINES.md`), commit and push, report, then open and merge the PR on request. Merges use a merge commit.
 - Report anything in the spec that had to be interpreted; those calls are recorded under *Decisions* above.
 - When a change makes an older test's hard-coded count or position wrong (for example the number of Daily Hips moves or Day A's length), update that test in the same PR and say so in the report.
