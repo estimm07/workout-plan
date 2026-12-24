@@ -928,7 +928,7 @@ ul.info-section-body,.info-section-body ul{list-style:none;padding:0;margin:0;}
 .btn-danger{background:none;border-color:transparent;color:#fca5a5;padding:0 var(--sp-3);}
 .btn-danger:hover{background:rgba(239,68,68,0.08);}
 .btn-danger.filled{background:var(--danger);border-color:var(--danger);color:#fff;}
-.btn-primary.rm-activate-btn,.btn-primary.recovery-mode-open-btn,.btn-primary
+.btn-primary.rm-activate-btn,.btn-primary.recovery-mode-open-btn,.btn-primary.recovery-start-btn{background:var(--recovery-accent);border-color:var(--recovery-accent);color:#0a0a0b;}
 .btn-primary.rm-cleared-btn{background:var(--done-text);border-color:var(--done-text);color:#0a0a0b;}
 .btn-secondary.rm-advance-btn,.btn-secondary.rdc-btn.rdc-done{background:var(--recovery-dim);border-color:var(--recovery-border);color:var(--recovery-text);}
 .btn-secondary.rdc-btn.rdc-done{background:var(--done-bg);border-color:var(--done-border);color:var(--done-text);}
@@ -2635,6 +2635,7 @@ function initUI(){
   try{renderCycle2Banner();}catch(e){}
   try{updateRecoveryBanner();}catch(e){}
   try{updateRecoveryMoreCard();}catch(e){}
+  try{paintRecoveryStart();}catch(e){}
 }
 var activeTimer=null;
 function createRestTimer(restSecs){
@@ -5406,8 +5407,8 @@ function deactivateRecoveryMode(){
 function askEndRecovery(){askConfirm('End Recovery Mode?','Your check-ins and your place in the stages are removed. This can\'t be undone.','End it',deactivateRecoveryMode,'Keep it');}
 // Stage 1 says no training, so the workout days offer the protocol instead of Start.
 function recoveryBlocks(){var d=rmLoad();return !!(d&&d.active&&!d.stage);}
-var _rmStartShown=null;
-function paintRecoveryStart(){var b=recoveryBlocks();if(b===_rmStartShown)return;_rmStartShown=b;try{planForWeek(getActiveWeek()).days.forEach(function(d){if(d.start)refreshDayPanel(d.id);});}catch(e){}}
+// Redraws the training days when what they show (protocol or Start) no longer matches Recovery Mode.
+function paintRecoveryStart(){if(recoveryBlocks()===!!document.querySelector('.recovery-start-btn'))return;try{planForWeek(getActiveWeek()).days.forEach(function(d){if(d.start)refreshDayPanel(d.id);});updatePhaseTargets();}catch(e){}}
 function updateRecoveryBanner(){
   var d=rmLoad();var el=document.getElementById('recoveryModeBanner');if(!el)return;
   if(d&&d.active){
