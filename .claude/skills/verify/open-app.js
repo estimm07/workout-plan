@@ -1,6 +1,7 @@
 // Opens FORGE in Chromium the way Evan has it: iPhone size, signed in, through the app's own start-up.
 // Nothing real is reached: the Supabase client is a stand-in that keeps its tables in this browser tab
-// (window.stubCloud()), and every other outside address is blocked. Set window.stubDown = true for no signal.
+// (window.stubCloud()), and every other outside address is blocked. Set window.stubDown = true for
+// no signal; it lasts through a reload, until set to false.
 //
 //   const { openApp } = require('/path/to/repo/.claude/skills/verify/open-app.js');
 //   const app = await openApp({ prefs: { lastSetup: 'gym' } });
@@ -22,6 +23,8 @@ function stubSupabase(signedOut) {
   const load = () => JSON.parse(sessionStorage.getItem('stubCloud') || '{}');
   const save = c => sessionStorage.setItem('stubCloud', JSON.stringify(c));
   window.stubCloud = load;
+  // Kept for the tab, so "no signal, then close and reopen" is still without signal.
+  Object.defineProperty(window, 'stubDown', { get: () => sessionStorage.getItem('stubDown') === '1', set: v => sessionStorage.setItem('stubDown', v ? '1' : '') });
   const from = table => {
     let op = 'read', put = [], range = null;
     const conds = [];
