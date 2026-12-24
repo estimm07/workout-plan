@@ -3520,6 +3520,12 @@ const tests = {
       startBodyTimer('calf-bent'); setBodyView('f'); o.view = on();
       pickMuscle('quads'); startBodyTimer('side-quad'); showSubSection(null); o.left = on(); return o;
     });
+    await page.evaluate(() => { showSubSection('bodymap'); setBodyView('f'); });
+    const near = await page.evaluate(() => { var q = document.querySelector('#bmFigure .bm-m[data-m="neck"]').getBoundingClientRect(); return { x: q.left - 5, y: q.top + q.height / 2 }; });
+    await page.mouse.click(near.x, near.y); await page.waitForTimeout(900);
+    const s = await page.evaluate(() => { var c = document.getElementById('bmChips').getBoundingClientRect(), t = document.querySelector('#bmResult .wu-row').getBoundingClientRect(), k = document.querySelector('#bodymap .section-back-btn').getBoundingClientRect();
+      return { pick: bmPick, chips: c.top >= k.bottom - 1, row: t.bottom <= innerHeight }; });
+    ok(s.pick === 'neck' && s.chips && s.row, 'a tap just beside the neck counts, and the muscle names stay in view above its stretches ' + JSON.stringify(s));
     ok(w.kept && !w.other && !w.view && !w.left, 'a timer stops when its stretch leaves the screen ' + JSON.stringify(w));
     ok(r.same && errs.length === 0, 'nothing stored, no errors ' + errs.join('|'));
     await ctx.close();

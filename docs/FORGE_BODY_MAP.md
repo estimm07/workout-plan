@@ -18,7 +18,8 @@ Evan's idea (2026-12-23): a picture of a person in the app, click a muscle group
 - [x] Test t79 and both suites
 - [x] Notes and docs
 - [x] Fixes from a second look (2026-12-24): the video button did nothing on the two Child's Pose stretches; a timer kept beeping after its stretch left the screen; the foam roller stretch had no timer
-- [x] A written explanation for all 32 stretches behind *Steps & video*: form cues, an easier version, and a back note where it matters
+- [x] A written explanation for all 32 stretches behind *Steps*: form cues, an easier version, and a back note where it matters
+- [x] Design critique (2026-12-24, asked for by Evan): the muscle names stay on screen above the stretches, brighter muscles, easier taps on small ones, a shorter intro, and *Steps* says "video" only when there is one
 - [ ] Evan looks at it on his phone
 
 ## Deferred

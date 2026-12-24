@@ -298,7 +298,8 @@ select::-ms-expand{display:none;}
 .bm-figure{max-width:220px;margin:0 auto var(--sp-4);}
 .bm-figure svg{display:block;width:100%;height:auto;}
 .bm-body{fill:var(--bg3);}
-.bm-m{fill:rgba(148,163,184,0.30);stroke:var(--bg);stroke-width:1.2;cursor:pointer;transition:fill 0.15s;}
+.bm-hit{fill:none;stroke:transparent;stroke-width:16;pointer-events:stroke;cursor:pointer;}
+.bm-m{fill:rgba(148,163,184,0.55);stroke:var(--bg);stroke-width:1.2;cursor:pointer;transition:fill 0.15s;}
 .bm-m.on{fill:var(--accent);}
 .bm-chips{display:flex;flex-wrap:wrap;gap:var(--sp-2);margin-bottom:var(--sp-5);}
 .bm-chips .posture-opt{flex:0 0 auto;font-size:var(--fs-caption);}
@@ -1182,7 +1183,7 @@ ul.info-section-body,.info-section-body ul{list-style:none;padding:0;margin:0;}
     <div class="more-card" onclick="showSubSection('plans')"><div class="more-card-icon"><svg class="ic" aria-hidden="true"><use href="#i-stack-2"/></svg></div><div class="more-card-title">Plans</div><div class="more-card-desc">Switch workout plans</div></div>
     <div class="more-card" onclick="showSubSection('summary')"><div class="more-card-icon"><svg class="ic" aria-hidden="true"><use href="#i-clipboard-list"/></svg></div><div class="more-card-title">Overview</div><div class="more-card-desc">Goals, split structure &amp; equipment</div></div>
     <div class="more-card" onclick="showSubSection('thy')"><div class="more-card-icon"><svg class="ic" aria-hidden="true"><use href="#i-barbell"/></svg></div><div class="more-card-title">The Y</div><div class="more-card-desc">Every machine &amp; exercise, hide or add your own</div></div>
-    <div class="more-card" onclick="showSubSection('bodymap')"><div class="more-card-icon"><svg class="ic" aria-hidden="true"><use href="#i-stretching"/></svg></div><div class="more-card-title">Body Map</div><div class="more-card-desc">Tap a muscle to see how to stretch it</div></div>
+    <div class="more-card" onclick="showSubSection('bodymap')"><div class="more-card-icon"><svg class="ic" aria-hidden="true"><use href="#i-stretching"/></svg></div><div class="more-card-title">Body Map</div><div class="more-card-desc">Tap a muscle for its stretches</div></div>
     <div class="more-card" onclick="showSubSection('schedule')"><div class="more-card-icon"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg></div><div class="more-card-title">Schedule</div><div class="more-card-desc" id="scheduleCardDesc">8-week phase calendar</div></div>
     <div class="more-card" onclick="showSubSection('progression')"><div class="more-card-icon"><svg class="ic" aria-hidden="true"><use href="#i-trending-up"/></svg></div><div class="more-card-title">Program Guide</div><div class="more-card-desc">Progression rules &amp; weekly blueprint</div></div>
     <div class="more-card" onclick="showSubSection('checklist')"><div class="more-card-icon"><svg class="ic" aria-hidden="true"><use href="#i-circle-check"/></svg></div><div class="more-card-title">Pre-Session</div><div class="more-card-desc">Checklist before every workout</div></div>
@@ -1198,7 +1199,7 @@ ul.info-section-body,.info-section-body ul{list-style:none;padding:0;margin:0;}
 <div id="bodymap" class="section">
   <button class="section-back-btn btn btn-quiet" onclick="showSubSection(null)">More</button>
   <div class="section-title">Body Map</div>
-  <p class="section-intro">Tap a muscle to see how to stretch it. Ease in until you feel a stretch, never a pinch, and breathe. Stop anything that hurts your back.</p>
+  <p class="section-intro">Tap a muscle for its stretches. Ease in to a stretch, never a pinch. Stop if it hurts your back.</p>
   <div id="bmViews"></div>
   <div class="bm-figure" id="bmFigure"></div>
   <div class="bm-chips" id="bmChips"></div>
@@ -2393,12 +2394,15 @@ function showBodyInfo(id){var a=bmStretch(id);showExInfo(id,a.video,BM_INFO[id])
 function bmRowHTML(a){var key='bm-'+a.id,vid=getVideo(a.video);
   return '<div class="wu-row" data-timer-key="'+key+'"><div class="wu-content"><div class="wu-name">'+a.name+'</div><div class="wu-cue">'+a.cue+'</div>'+
     '<div class="hip-links">'+(vid&&vid.url?'<a class="hip-vid" href="'+_exVidEscAttr(vid.url)+'" target="_blank" rel="noopener noreferrer">'+ico('player-play')+' Video</a>':'')+
-    '<button class="hip-info" onclick="showBodyInfo(\''+a.id+'\')">Steps &amp; video</button></div></div>'+
+    '<button class="hip-info" onclick="showBodyInfo(\''+a.id+'\')">'+(vid&&vid.url?'Steps &amp; video':'Steps')+'</button></div></div>'+
     '<div class="wu-right"><div class="wu-duration">'+a.duration+'</div>'+(a.secs?'<button class="wu-timer-btn pt-btn" onclick="startBodyTimer(\''+a.id+'\')">'+(phaseTimerRunning(key)?'Stop':'Start')+'</button>':'')+'</div>'+
     (a.secs?'<div class="pt-display"></div>':'')+'</div>';}
-function bmFigureSVG(view){var half='<path class="bm-body" d="'+BM_SILHOUETTE+'"/>',m=BM_PATHS[view],id;
+// Wide, unseen outlines (bm-hit) under the muscles catch taps that land just beside a small one, like the neck.
+function bmFigureSVG(view){var base='<path class="bm-body" d="'+BM_SILHOUETTE+'"/>',half='',m=BM_PATHS[view],id;
+  var both=function(h){return '<g>'+h+'</g><g transform="matrix(-1 0 0 1 200 0)">'+h+'</g>';};
+  for(id in m)base+='<path class="bm-hit" d="'+m[id]+'" onclick="pickMuscle(\''+id+'\')"/>';
   for(id in m)half+='<path class="bm-m'+(id===bmPick?' on':'')+'" data-m="'+id+'" d="'+m[id]+'" onclick="pickMuscle(\''+id+'\')"><title>'+bmMuscle(id)[1]+'</title></path>';
-  return '<svg viewBox="0 0 200 432" role="img" aria-label="'+(view==='f'?'Front':'Back')+' of a body. The buttons below name each muscle."><ellipse class="bm-body" cx="100" cy="35" rx="21" ry="27"/><g>'+half+'</g><g transform="matrix(-1 0 0 1 200 0)">'+half+'</g></svg>';}
+  return '<svg viewBox="0 0 200 432" role="img" aria-label="'+(view==='f'?'Front':'Back')+' of a body. The buttons below name each muscle."><ellipse class="bm-body" cx="100" cy="35" rx="21" ry="27"/>'+both(base)+both(half)+'</svg>';}
 function renderBodyMap(){
   var fig=document.getElementById('bmFigure');if(!fig)return;
   var v=function(k,l){var on=bmView===k;return '<button type="button" class="posture-opt'+(on?' on':'')+'" aria-pressed="'+on+'" onclick="setBodyView(\''+k+'\')">'+l+'</button>';};
@@ -2413,9 +2417,9 @@ function renderBodyMap(){
   m[3].forEach(function(id){paintPhaseTimer('bm-'+id);});
 }
 function setBodyView(v){bmView=v;if(bmPick&&bmMuscle(bmPick)[2].indexOf(v)===-1)bmPick=null;renderBodyMap();}
-// A tap scrolls the stretches into view: on a phone they start below the figure.
-function pickMuscle(id){bmPick=id;renderBodyMap();var t=document.querySelector('#bmResult .section-title');
-  if(t)window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-110,behavior:'smooth'});}
+// A tap scrolls to the muscle names with the stretches under them, so the next muscle is one tap away.
+function pickMuscle(id){bmPick=id;renderBodyMap();var t=document.getElementById('bmChips'),b=document.querySelector('#bodymap .section-back-btn'),n=document.querySelector('.nav-bar');
+  window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-n.offsetHeight-b.offsetHeight-8,behavior:'smooth'});}
 
 function showSection(id,btn){
   setNavH();leavePage();
