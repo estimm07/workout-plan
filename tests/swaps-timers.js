@@ -554,7 +554,7 @@ const tests = {
     await page.click('#sdone-goblet-squat-1');
     r = await rest();
     ok(r.on && r.total === 90, 'transition rest runs, 90 s ' + r.total);
-    ok(/Next:/.test(r.next) && /Incline DB Press/.test(r.next) && /2 × 12–15/.test(r.next), 'rest strip previews the next exercise ' + r.next);
+    ok(/Rest, then/.test(r.next) && /Incline DB Press/.test(r.next) && /2 × 12–15/.test(r.next), 'rest strip previews the next exercise ' + r.next);
     // tap it: go there, rest keeps running, preview goes away
     await page.click('.session-rest-next');
     r = await rest();
@@ -784,7 +784,7 @@ const tests = {
     ok(!r.rest && r.nextRow === 'chest-row-0' && r.rpe === 'rperow-incline-press-0', 'A set 1: no rest, B is next, RPE under A ' + JSON.stringify(r));
     await page.click('#sdone-chest-row-0');
     r = await st();
-    ok(r.rest && r.total === 90 && r.note === 'Next: Round 2' && r.nextRow === 'incline-press-1', 'round done: one 90 s rest naming round 2 ' + r.note);
+    ok(r.rest && r.total === 90 && /^Round 2 · .*Incline/.test(r.note) && r.nextRow === 'incline-press-1', 'round done: one 90 s rest naming round 2 ' + r.note);
     // the other way round: B first, rest still comes once the round is complete
     await page.click('#sdone-chest-row-1');
     r = await st();
@@ -3594,6 +3594,58 @@ const tests = {
     ok(r.rdl === 'Romanian Deadlift' && r.pr === 'Romanian Deadlift' && r.home === 'Light DB RDL', 'history and PRs use the name you trained under ' + [r.rdl, r.pr, r.home]);
     ok(/^Workout saved1 of \d+ sets done$/.test(r.sum) && r.ex === '1', 'finishing early says so ' + r.sum + ' / ' + r.ex);
     ok(!/Upper A|Lower A|treadmill finisher|20–30 lbs\)|upper day/i.test(r.text) && /normal progression from week 4/.test(r.text), 'the reference pages match the Full Body plan');
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
+  async t83(b) {
+    console.log('t83 design review: Start is in view on Workouts, with the daily cards under it on whichever day is open');
+    const { page, ctx, errs } = await fresh(b, [['lastSetup', 'gym']]);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.evaluate(() => { renderHipsCard(); renderPostureCard(); });
+    const look = () => page.evaluate(() => {
+      var p = document.querySelector('.day-panel.active'), y = function (n) { return n ? Math.round(n.getBoundingClientRect().top + scrollY) : -1; }, tabs = [].slice.call(document.querySelectorAll('.week-tab'));
+      return { id: p.id, start: y(p.querySelector('.start-session-btn, .rdc-btn')), strip: y(document.getElementById('todayStrip')), posture: y(document.getElementById('postureCard')), list: y(p.querySelector('.day-h-list')), inside: p.contains(document.getElementById('dailyCards')), n: document.querySelectorAll('#dailyCards').length,
+        head: p.querySelector('.day-h').textContent, rows: tabs.map(function (t) { return t.offsetTop; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).length, tabs: tabs.map(function (t) { return t.querySelector('.week-tab-name').firstChild.textContent; }).join(), over: document.documentElement.scrollWidth - innerWidth }; });
+    let r = await look();
+    ok(r.start > 0 && r.start < 700, 'Start is visible without scrolling ' + r.start);
+    ok(r.start < r.strip && r.strip < r.posture && r.posture < r.list, 'Start, Today, daily cards, then what the day holds ' + JSON.stringify(r));
+    ok(r.rows === 1 && r.tabs === 'A,Walk,B,Walk,C,Extra,Rest' && r.head === 'Full Body A' && r.over <= 0, 'seven days in one row ' + r.tabs);
+    await page.click('.week-tab[data-day="d2"]'); r = await look();
+    ok(r.id === 'd2' && r.inside && r.n === 1 && r.start < r.strip && r.head === 'Recovery', 'a walk day: same order, cards moved with it');
+    await page.click('.week-tab[data-day="d3"]');
+    const s = await page.evaluate(() => { var o = [], d = function () { var x = document.querySelectorAll('#d3 .seg-desc'); return x[0].textContent + '|' + x[1].textContent; }; o.push(d()); document.querySelectorAll('#d3 .setup-opt')[0].click(); document.querySelector('#d3 [data-length="full"]').click(); o.push(d()); return o; });
+    r = await look(); ok(s[0] !== s[1] && /Dumbbells.*\|Every set/.test(s[1]) && r.inside && r.n === 1, 'picking redraws the day, its one description line, and keeps the cards ' + s[1]);
+    await page.evaluate(() => { localStorage.setItem('planTimeline', JSON.stringify([{ plan: 'forge-ul', start: 1 }])); setActiveWeek(1); renderDay(); }); await page.click('.week-tab[data-day="d1"]'); r = await look();
+    ok(r.tabs === 'Up A,Low A,Rest,Up B,Low B,Extra,Rest' && r.inside && r.n === 1 && r.head === 'Upper A', 'the old plan too ' + r.tabs);
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
+  async t84(b) {
+    console.log('t84 design review: the rest bar stays at the bottom of the workout screen');
+    const { page, ctx, errs } = await fresh(b);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.evaluate(() => { startSession('d1'); renderSessionNav(2); }); await page.waitForTimeout(400);
+    await page.click('#sdone-incline-press-0'); await page.click('#sdone-chest-row-0');
+    const st = () => page.evaluate(() => { var z = document.getElementById('sessionRestStrip'); if (!z) return null; var c = z.getBoundingClientRect(), k = z.querySelector('.session-rest-skip'), n = document.querySelector('.session-set-row.next-row'), body = document.getElementById('sessionBody').getBoundingClientRect(); return { bottom: c.bottom, skipH: k.getBoundingClientRect().height, skip: k.textContent, clear: body.bottom <= c.top + 1, next: !n || n.getBoundingClientRect().bottom <= c.top, text: z.querySelector('.session-rest-text').textContent }; });
+    let r = await st();
+    ok(r && r.bottom === 844 && r.skipH >= 44 && r.clear, 'at the bottom edge, covering nothing ' + JSON.stringify(r));
+    ok(r.next && /Round 2/.test(r.text), 'the next set is in view above it');
+    await page.evaluate(() => { document.getElementById('sessionBody').scrollTop = 0; }); r = await st(); ok(r.bottom === 844, 'stays put when scrolled');
+    await page.evaluate(() => renderSessionNav(0)); r = await st(); ok(r && r.bottom === 844, 'still there on another card');
+    await page.evaluate(() => { session.restEnd = Date.now() - 1; _tickRest(); }); r = await st(); ok(r.skip === 'Close' && /Rest is over/.test(r.text), 'at zero it says so, and the button closes it');
+    await page.click('.session-rest-skip'); ok(await st() === null, 'closed');
+    await page.evaluate(() => { startSessionRest(60); endSession(); }); ok(await st() === null, 'gone on the summary');
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
+  async t85(b) {
+    console.log('t85 design review: exercise instructions use the full width, left-aligned');
+    const { page, ctx, errs } = await fresh(b);
+    await page.setViewportSize({ width: 390, height: 844 });
+    const rows = (sel, cue) => page.evaluate(a => [].slice.call(document.querySelectorAll(a[0])).filter(function (x) { return x.getClientRects().length; }).map(function (x) { var q = x.querySelector(a[1]).getBoundingClientRect(), r = x.getBoundingClientRect(), n = x.querySelector('.wu-name, .summary-cooldown-name').getBoundingClientRect(), t = x.querySelector('.wu-timer-btn'); return Math.abs(q.right - r.right) < 2 && Math.abs(q.left - n.left) < 2 && getComputedStyle(x.querySelector(a[1])).textAlign !== 'right' && (!t || t.getBoundingClientRect().bottom <= q.top + 1); }), [sel, cue]);
+    await page.evaluate(() => startSession('d1')); let r = await rows('#sessionBody .wu-row', '.wu-cue'); ok(r.length > 3 && r.every(Boolean), 'warm-up ' + r);
+    await page.evaluate(() => { endSession(); }); r = await rows('.summary-cooldown-row', '.summary-cooldown-cue'); ok(r.length >= 2 && r.every(Boolean), 'cool-down ' + r);
+    await page.evaluate(() => { closeSession(); showSection('workouts', document.querySelectorAll('.nav-btn')[0]); openHips(); }); r = await rows('#hipsList .wu-row', '.wu-cue'); ok(r.length === 9 && r.every(Boolean), 'Daily Hips ' + r);
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   },

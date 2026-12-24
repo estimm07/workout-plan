@@ -7,7 +7,7 @@ For new screens and noticeable layout changes. Used twice: on the mockup before 
 Check at 390 px wide, the iPhone size the tests use.
 
 1. **The point comes first.** What the screen is for is visible without scrolling. An intro is a line or two at most. *(Body Map: a long intro pushed the figure down the page.)*
-2. **Next step in reach.** Whatever you tap repeatedly, or need next, stays on screen after a tap; no scrolling back up for it. *(Body Map: the muscle names scrolled away after each pick. Daily Hips: so did the back button.)*
+2. **Next step in reach.** Whatever you tap repeatedly, or need next, stays on screen after a tap; no scrolling back up for it. A running countdown is pinned in view without covering anything. *(Body Map: the muscle names scrolled away after each pick. Workout screen: the rest timer opened below the fold.)*
 3. **One hand, mid-workout.** It works with a thumb, at arm's length, between sets: few taps, and nothing that needs precision.
 4. **Easy to tap.** Every control is at least 44 × 44 px. A shape that has to be smaller (a neck on a figure) gets an unseen larger tap area, and neighbors don't steal each other's taps. *(Body Map: neck and inner thighs.)*
 5. **Stands out from the dark background.** Text at least 4.5:1 against what is behind it; large text, icons and shapes you tap at least 3:1. Check the default theme and the one with the weakest colors for that element. Known exception: white text on the blue primary buttons, about 3.7:1. *(Body Map: muscles faded into the background.)*
