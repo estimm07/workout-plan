@@ -1,6 +1,6 @@
 # FORGE — Whole-app design review (handoff / build plan)
 
-**Status:** built. Both groups are PR #75.
+**Status:** built. Groups 1 and 2 are PR #75; the four taste changes are group 3.
 
 **Goal:** Every screen meets `DESIGN_CHECKLIST.md`.
 
@@ -31,6 +31,15 @@ Tests t83 (8), t84 (7), t85 (1).
 
 Tests t80 (4, 5, 9, 11), t81 (10), t82 (2, 3, 12, 13, 14).
 
+## Group 3 — Evan's taste (mockup agreed, 2026-12-24)
+
+- [x] Tabs at the bottom, full width, under the thumb.
+- [x] Undone sets and stretches are empty circles, with a brighter ring; only done ones show ✓.
+- [x] More is two cards wide.
+- [x] PRs: the newest 8 in one screen. *Show all* lists every lift by muscle.
+
+Test t86.
+
 ## Decisions
 
 - **New wording by Claude, not yet confirmed by Evan:** "Missed a day? Keep a day between full-body workouts" and "Busy week? Pick Medium or Short, and aim for at least 2 workouts" replace lines about the old plan's upper and lower days. Post-workout protein on Safety is now 30–40 g within 1–2 hours, as on Nutrition.
@@ -41,8 +50,10 @@ Tests t80 (4, 5, 9, 11), t81 (10), t82 (2, 3, 12, 13, 14).
 - The rest bar is a row of the workout screen below the scrolling part, not a floating layer, so it can't cover a set.
 - The day buttons say Walk, Extra and Rest for Recovery, Optional and Rest, and Up/Low for the old plan's Upper/Lower (`dayShort`). Logs and headings keep the full names.
 - "Logging for:" and the line "Tap Start for a guided workout, or log sets in the list below it" are gone, as in the mockup.
+- `--nav-h` is the height of the bottom tabs. Anything else fixed to the bottom, and the end of every page, sits above it. Nothing sticks under a top bar any more.
+- A PR row shows the week and reps of the best weight. The estimated 1RM is in the lift's history (tap the row), and on the row only when it is the only thing that is new.
+- `.more-card` has no `content-visibility`: unseen cards counted as nearly no height, so Back sometimes landed in the wrong place on More.
 
 ## Deferred items
 
-- Taste questions Evan hasn't answered, so nothing changes: tabs at the bottom, no faint tick in empty circles, two columns on More, a shorter PR list.
 - Check on a real iPhone.

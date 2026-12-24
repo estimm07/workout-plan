@@ -360,7 +360,7 @@ const tests = {
     ok(pr.repsNew && pr.e1rmNew && pr.anyNew && !pr.isNew, 'reps PR counts as new this week even though weight is not');
     await page.evaluate(() => renderPRs());
     const html = await page.evaluate(() => document.getElementById('prsContainer').textContent);
-    ok(/Best at 55 lb: 14 reps/.test(html) && /est\. 1RM 81 lb/.test(html) && /NEW PR/.test(html), 'PR card shows reps, 1RM and badge');
+    ok(/Week 2 · 14 reps/.test(html) && /New55lb/.test(html) && !/1RM/.test(html), 'PR row shows the week, reps and badge ' + html);
     await seed([[1, 0, 55, 12], [2, 0, 55, 14]], 3);
     ok(await page.evaluate(() => !getAllPRs()['goblet-squat'].anyNew), 'not new in a later week');
     await seed([[1, 0, 55, 12], [2, 0, 55, 14], [2, 1, 50, 20]], 2);
@@ -410,7 +410,7 @@ const tests = {
     await page.evaluate(() => closeExHistory());
     // from the PRs list
     await page.evaluate(() => { showSection('progress', document.querySelector('[onclick*="showSection(\'progress\'"]')); showProgTab('prs', null); renderPRs(); });
-    await page.click('#prsContainer .pr-card');
+    await page.click('#prsContainer .pr-row');
     ok(/Goblet Squat/.test(await page.textContent('#exHistTitle')) && await page.evaluate(() => document.getElementById('exHistSheet').classList.contains('open')), 'tapping a PR card opens its history');
     await page.evaluate(() => closeExHistory());
     // from workout mode
@@ -3254,10 +3254,10 @@ const tests = {
     ok(ids.length === 13 && ids.indexOf('hips') >= 0 && ids.indexOf('posture') >= 0, 'pages with a back button: ' + ids);
     for (const id of ids) {
       await page.evaluate(id => { if (id === 'hips') openHips(); else if (id === 'posture') openPosture(); else showSubSection(id); window.scrollTo({ top: 0, behavior: 'instant' }); window.scrollTo({ top: 1e6, behavior: 'instant' }); }, id);
-      const r = await page.evaluate(id => { var x = document.querySelector('#' + id + ' .section-back-btn'), q = x.getBoundingClientRect(), n = document.querySelector('.nav-bar').getBoundingClientRect();
+      const r = await page.evaluate(id => { var x = document.querySelector('#' + id + ' .section-back-btn'), q = x.getBoundingClientRect(); var n = document.querySelector('.nav-bar').getBoundingClientRect();
         var at = function (px) { return document.elementFromPoint(px, q.top + q.height / 2) === x; };
-        return { y: scrollY, gap: Math.round(q.top - n.bottom), h: q.height, l: q.left, r: q.right, hit: at(20) && at(370), bg: getComputedStyle(x).backgroundColor, wide: document.documentElement.scrollWidth }; }, id);
-      ok(r.y > 0 && Math.abs(r.gap) <= 1 && r.h >= 44 && r.hit, id + ': at the bottom of the page the button is right under the nav bar and on top ' + JSON.stringify(r));
+        return { y: scrollY, gap: Math.round(q.top), tabs: Math.round(innerHeight - n.bottom), h: q.height, l: q.left, r: q.right, hit: at(20) && at(370), bg: getComputedStyle(x).backgroundColor, wide: document.documentElement.scrollWidth }; }, id);
+      ok(r.y > 0 && Math.abs(r.gap) <= 1 && r.tabs === 0 && r.h >= 44 && r.hit, id + ': at the bottom of the page the button is at the top, the tabs at the bottom ' + JSON.stringify(r));
       ok(r.l <= 0 && r.r >= 390 && r.wide <= 390 && !/, 0\)$|transparent/.test(r.bg), id + ': a solid full-width bar, no sideways scroll');
       await page.click('#' + id + ' .section-back-btn');
       ok(await page.evaluate(() => document.querySelector('.section.active').id) === (id === 'hips' || id === 'posture' ? 'workouts' : 'more'), id + ': tapping it there goes back');
@@ -3646,6 +3646,32 @@ const tests = {
     await page.evaluate(() => startSession('d1')); let r = await rows('#sessionBody .wu-row', '.wu-cue'); ok(r.length > 3 && r.every(Boolean), 'warm-up ' + r);
     await page.evaluate(() => { endSession(); }); r = await rows('.summary-cooldown-row', '.summary-cooldown-cue'); ok(r.length >= 2 && r.every(Boolean), 'cool-down ' + r);
     await page.evaluate(() => { closeSession(); showSection('workouts', document.querySelectorAll('.nav-btn')[0]); openHips(); }); r = await rows('#hipsList .wu-row', '.wu-cue'); ok(r.length === 9 && r.every(Boolean), 'Daily Hips ' + r);
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
+  async t86(b) {
+    console.log('t86 taste changes: tabs at the bottom, empty circles, two cards wide, a short PR list');
+    const { page, ctx, errs } = await fresh(b);
+    await page.setViewportSize({ width: 390, height: 844 });
+    let r = await page.evaluate(() => { var n = document.querySelector('.nav-bar').getBoundingClientRect(), t = [].map.call(document.querySelectorAll('.nav-btn'), function (x) { var q = x.getBoundingClientRect(); return [q.width, q.height]; }); window.scrollTo({ top: 1e6, behavior: 'instant' }); var p = document.querySelector('.day-panel.active').getBoundingClientRect(); return { bottom: n.bottom, wide: n.width, t: t, clear: p.bottom <= n.top }; });
+    ok(r.bottom === 844 && r.wide === 390 && r.t.every(x => x[0] > 90 && x[1] >= 48), 'four full-width tabs at the bottom ' + JSON.stringify(r));
+    ok(r.clear, 'the end of the page scrolls clear of the tabs');
+    const tick = sel => page.evaluate(q => getComputedStyle(document.querySelector(q)).color, sel);
+    await page.evaluate(() => { startSession('d1'); renderSessionNav(1); }); await page.waitForTimeout(500);
+    ok(await tick('.session-done-btn') === 'rgba(0, 0, 0, 0)', 'an undone set is an empty circle');
+    await page.click('#sdone-goblet-squat-0'); await page.waitForTimeout(300); ok(await tick('#sdone-goblet-squat-0') !== 'rgba(0, 0, 0, 0)', 'a done one shows the tick');
+    await page.click('#sdone-goblet-squat-0'); await page.waitForTimeout(300); ok(await tick('#sdone-goblet-squat-0') === 'rgba(0, 0, 0, 0)', 'and unticking empties it again');
+    await page.evaluate(() => renderSessionNav(0)); ok(await tick('.wu-check') === 'rgba(0, 0, 0, 0)' && await page.evaluate(() => [].every.call(document.querySelectorAll('#sessionBody .wu-check'), function (x) { return x.getAttribute('aria-label'); })), 'warm-up too, each with a spoken name');
+    r = await page.evaluate(() => { closeSession(); showSection('more', document.querySelectorAll('.nav-btn')[3]); var c = document.querySelectorAll('.more-card'); return { row: c[0].offsetTop === c[1].offsetTop && c[2].offsetTop > c[0].offsetTop, h: document.querySelector('.more-grid').offsetHeight, over: document.documentElement.scrollWidth }; });
+    ok(r.row && r.h < 900 && r.over <= 390, 'More is two cards wide ' + JSON.stringify(r));
+    r = await page.evaluate(() => { [1, 2].forEach(function (w) { ['d1', 'd3', 'd5'].forEach(function (d) { if (w === 2 && d !== 'd3') return; exercisesForWeek(w)[d].forEach(function (e, i) { saveSet(w, d, e.id, 0, String(20 + w * 5 + i), true, '10', ''); }); }); }); setActiveWeek(2);
+      showSection('progress', document.querySelectorAll('.nav-btn')[2]); showProgTab('prs', document.querySelector('#progress [onclick*="prs"]')); renderPRs(); var rows = document.querySelectorAll('.pr-row'); return { n: rows.length, first: rows[0].textContent, all: Object.keys(getAllPRs()).length, more: document.querySelector('.pr-more').textContent }; });
+    ok(r.n === 8 && /Week 2.*New/.test(r.first) && r.all > 8 && r.more === 'Show all ' + r.all, 'the newest 8 first ' + JSON.stringify(r));
+    await page.click('.pr-more');
+    r = await page.evaluate(() => ({ n: document.querySelectorAll('.pr-row').length, all: Object.keys(getAllPRs()).length, heads: [].map.call(document.querySelectorAll('h3.pr-h'), function (x) { return x.textContent; }), sum: [].reduce.call(document.querySelectorAll('h3.pr-h span'), function (a, x) { return a + Number(x.textContent); }, 0) }));
+    ok(r.n === r.all && r.sum === r.all && r.heads.length > 4 && /^Chest/.test(r.heads[0]), 'Show all lists every lift by muscle ' + r.heads);
+    await page.click('.pr-more'); ok(await page.evaluate(() => document.querySelectorAll('.pr-row').length === 8), 'and back');
+    await page.click('.pr-row'); ok(await page.evaluate(() => document.getElementById('exHistSheet').classList.contains('open')), 'a row opens the history');
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   },
