@@ -12,8 +12,9 @@ The step-by-step rules live elsewhere: how a change is made in `CLAUDE.md`, code
 4. **Fit the workout to the time there is.** Evan usually has about an hour, so shorter versions and skipped sets count as real training, and nothing is asked for twice. *(`FORGE_SHORTER_WORKOUTS.md`.)*
 5. **Suggest, and let Evan decide.** The plan has defaults, and swaps, lengths and manual settings override them. The app asks before undoing a choice he made by hand. *(Swaps, the Posture Check frequency.)*
 6. **Add only what gets used.** Videos and equipment are for exercises Evan does and machines his Y has. *(`CLAUDE.md`, Exercise videos; `FORGE_Y_MACHINES.md`.)*
-7. **Guess: FORGE is for one person.** When something suits Evan but wouldn't suit other people, build it for Evan. The app does let anyone create an account.
-8. **Guess: no nagging.** Reminders wait inside the app or a widget; nothing sends notifications or scolds about a missed day.
+7. **FORGE costs nothing to run.** No paid service or membership, so it stays a web app. *(Evan turned down an iPhone app at Apple's $99 a year, 2026-12-24.)*
+8. **Guess: FORGE is for one person.** When something suits Evan but wouldn't suit other people, build it for Evan. The app does let anyone create an account.
+9. **Guess: no nagging.** Reminders wait inside the app or a widget; nothing sends notifications or scolds about a missed day.
 
 ## Design
 
@@ -34,5 +35,5 @@ The step-by-step rules live elsewhere: how a change is made in `CLAUDE.md`, code
 4. **Typed text is escaped before it is drawn.** Labels are HTML throughout the app. *(Ground rules: `esc`, `jsq`.)*
 5. **Few outside parts.** Google Fonts, Chart.js and Supabase, and nothing else without asking Evan. *(Ground rules; regression check r35 checks the allowed addresses.)*
 6. **Testing never touches Evan's data.** Tests and checks run on stand-ins, not the real Supabase project. *(The tests' stubs, the `verify` skill.)*
-7. **Guess: a tool that keeps costing nothing.** No paid service, tracking or analytics.
+7. **Guess: no tracking or analytics.** Nobody but Evan needs to know how he uses FORGE.
 8. **Guess: training notes may be public, measurements may not.** The docs here already describe the plan and the back care behind it. Body weight, logged sets and account details stay out of the repo.

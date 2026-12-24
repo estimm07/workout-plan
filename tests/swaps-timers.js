@@ -360,7 +360,7 @@ const tests = {
     ok(pr.repsNew && pr.e1rmNew && pr.anyNew && !pr.isNew, 'reps PR counts as new this week even though weight is not');
     await page.evaluate(() => renderPRs());
     const html = await page.evaluate(() => document.getElementById('prsContainer').textContent);
-    ok(/Best at 55 lb: 14 reps/.test(html) && /est\. 1RM 81 lb/.test(html) && /NEW PR/.test(html), 'PR card shows reps, 1RM and badge');
+    ok(/Week 2 · 14 reps/.test(html) && /New55lb/.test(html) && !/1RM/.test(html), 'PR row shows the week, reps and badge ' + html);
     await seed([[1, 0, 55, 12], [2, 0, 55, 14]], 3);
     ok(await page.evaluate(() => !getAllPRs()['goblet-squat'].anyNew), 'not new in a later week');
     await seed([[1, 0, 55, 12], [2, 0, 55, 14], [2, 1, 50, 20]], 2);
@@ -410,7 +410,7 @@ const tests = {
     await page.evaluate(() => closeExHistory());
     // from the PRs list
     await page.evaluate(() => { showSection('progress', document.querySelector('[onclick*="showSection(\'progress\'"]')); showProgTab('prs', null); renderPRs(); });
-    await page.click('#prsContainer .pr-card');
+    await page.click('#prsContainer .pr-row');
     ok(/Goblet Squat/.test(await page.textContent('#exHistTitle')) && await page.evaluate(() => document.getElementById('exHistSheet').classList.contains('open')), 'tapping a PR card opens its history');
     await page.evaluate(() => closeExHistory());
     // from workout mode
@@ -3254,10 +3254,10 @@ const tests = {
     ok(ids.length === 13 && ids.indexOf('hips') >= 0 && ids.indexOf('posture') >= 0, 'pages with a back button: ' + ids);
     for (const id of ids) {
       await page.evaluate(id => { if (id === 'hips') openHips(); else if (id === 'posture') openPosture(); else showSubSection(id); window.scrollTo({ top: 0, behavior: 'instant' }); window.scrollTo({ top: 1e6, behavior: 'instant' }); }, id);
-      const r = await page.evaluate(id => { var x = document.querySelector('#' + id + ' .section-back-btn'), q = x.getBoundingClientRect(), n = document.querySelector('.nav-bar').getBoundingClientRect();
+      const r = await page.evaluate(id => { var x = document.querySelector('#' + id + ' .section-back-btn'), q = x.getBoundingClientRect(); var n = document.querySelector('.nav-bar').getBoundingClientRect();
         var at = function (px) { return document.elementFromPoint(px, q.top + q.height / 2) === x; };
-        return { y: scrollY, gap: Math.round(q.top - n.bottom), h: q.height, l: q.left, r: q.right, hit: at(20) && at(370), bg: getComputedStyle(x).backgroundColor, wide: document.documentElement.scrollWidth }; }, id);
-      ok(r.y > 0 && Math.abs(r.gap) <= 1 && r.h >= 44 && r.hit, id + ': at the bottom of the page the button is right under the nav bar and on top ' + JSON.stringify(r));
+        return { y: scrollY, gap: Math.round(q.top), tabs: Math.round(innerHeight - n.bottom), h: q.height, l: q.left, r: q.right, hit: at(20) && at(370), bg: getComputedStyle(x).backgroundColor, wide: document.documentElement.scrollWidth }; }, id);
+      ok(r.y > 0 && Math.abs(r.gap) <= 1 && r.tabs === 0 && r.h >= 44 && r.hit, id + ': at the bottom of the page the button is at the top, the tabs at the bottom ' + JSON.stringify(r));
       ok(r.l <= 0 && r.r >= 390 && r.wide <= 390 && !/, 0\)$|transparent/.test(r.bg), id + ': a solid full-width bar, no sideways scroll');
       await page.click('#' + id + ' .section-back-btn');
       ok(await page.evaluate(() => document.querySelector('.section.active').id) === (id === 'hips' || id === 'posture' ? 'workouts' : 'more'), id + ': tapping it there goes back');
@@ -3646,6 +3646,106 @@ const tests = {
     await page.evaluate(() => startSession('d1')); let r = await rows('#sessionBody .wu-row', '.wu-cue'); ok(r.length > 3 && r.every(Boolean), 'warm-up ' + r);
     await page.evaluate(() => { endSession(); }); r = await rows('.summary-cooldown-row', '.summary-cooldown-cue'); ok(r.length >= 2 && r.every(Boolean), 'cool-down ' + r);
     await page.evaluate(() => { closeSession(); showSection('workouts', document.querySelectorAll('.nav-btn')[0]); openHips(); }); r = await rows('#hipsList .wu-row', '.wu-cue'); ok(r.length === 9 && r.every(Boolean), 'Daily Hips ' + r);
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
+  async t86(b) {
+    console.log('t86 taste changes: tabs at the bottom, empty circles, two cards wide, a short PR list');
+    const { page, ctx, errs } = await fresh(b);
+    await page.setViewportSize({ width: 390, height: 844 });
+    let r = await page.evaluate(() => { var n = document.querySelector('.nav-bar').getBoundingClientRect(), t = [].map.call(document.querySelectorAll('.nav-btn'), function (x) { var q = x.getBoundingClientRect(); return [q.width, q.height]; }); window.scrollTo({ top: 1e6, behavior: 'instant' }); var p = document.querySelector('.day-panel.active').getBoundingClientRect(); return { bottom: n.bottom, wide: n.width, t: t, clear: p.bottom <= n.top }; });
+    ok(r.bottom === 844 && r.wide === 390 && r.t.every(x => x[0] > 90 && x[1] >= 48), 'four full-width tabs at the bottom ' + JSON.stringify(r));
+    ok(r.clear, 'the end of the page scrolls clear of the tabs');
+    const tick = sel => page.evaluate(q => getComputedStyle(document.querySelector(q)).color, sel);
+    await page.evaluate(() => { startSession('d1'); renderSessionNav(1); }); await page.waitForTimeout(500);
+    ok(await tick('.session-done-btn') === 'rgba(0, 0, 0, 0)', 'an undone set is an empty circle');
+    await page.click('#sdone-goblet-squat-0'); await page.waitForTimeout(300); ok(await tick('#sdone-goblet-squat-0') !== 'rgba(0, 0, 0, 0)', 'a done one shows the tick');
+    await page.click('#sdone-goblet-squat-0'); await page.waitForTimeout(300); ok(await tick('#sdone-goblet-squat-0') === 'rgba(0, 0, 0, 0)', 'and unticking empties it again');
+    await page.evaluate(() => renderSessionNav(0)); ok(await tick('.wu-check') === 'rgba(0, 0, 0, 0)' && await page.evaluate(() => [].every.call(document.querySelectorAll('#sessionBody .wu-check'), function (x) { return x.getAttribute('aria-label'); })), 'warm-up too, each with a spoken name');
+    r = await page.evaluate(() => { closeSession(); showSection('more', document.querySelectorAll('.nav-btn')[3]); var c = document.querySelectorAll('.more-card'); return { row: c[0].offsetTop === c[1].offsetTop && c[2].offsetTop > c[0].offsetTop, h: document.querySelector('.more-grid').offsetHeight, over: document.documentElement.scrollWidth }; });
+    ok(r.row && r.h < 900 && r.over <= 390, 'More is two cards wide ' + JSON.stringify(r));
+    r = await page.evaluate(() => { [1, 2].forEach(function (w) { ['d1', 'd3', 'd5'].forEach(function (d) { if (w === 2 && d !== 'd3') return; exercisesForWeek(w)[d].forEach(function (e, i) { saveSet(w, d, e.id, 0, String(20 + w * 5 + i), true, '10', ''); }); }); }); setActiveWeek(2);
+      showSection('progress', document.querySelectorAll('.nav-btn')[2]); showProgTab('prs', document.querySelector('#progress [onclick*="prs"]')); renderPRs(); var rows = document.querySelectorAll('.pr-row'); return { n: rows.length, first: rows[0].textContent, all: Object.keys(getAllPRs()).length, more: document.querySelector('.pr-more').textContent }; });
+    ok(r.n === 8 && /Week 2.*New/.test(r.first) && r.all > 8 && r.more === 'Show all ' + r.all, 'the newest 8 first ' + JSON.stringify(r));
+    await page.click('.pr-more');
+    r = await page.evaluate(() => ({ n: document.querySelectorAll('.pr-row').length, all: Object.keys(getAllPRs()).length, heads: [].map.call(document.querySelectorAll('h3.pr-h'), function (x) { return x.textContent; }), sum: [].reduce.call(document.querySelectorAll('h3.pr-h span'), function (a, x) { return a + Number(x.textContent); }, 0) }));
+    ok(r.n === r.all && r.sum === r.all && r.heads.length > 4 && /^Chest/.test(r.heads[0]), 'Show all lists every lift by muscle ' + r.heads);
+    await page.click('.pr-more'); ok(await page.evaluate(() => document.querySelectorAll('.pr-row').length === 8), 'and back');
+    await page.click('.pr-row'); ok(await page.evaluate(() => document.getElementById('exHistSheet').classList.contains('open')), 'a row opens the history');
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
+  async t87(b) {
+    console.log('t87 sets saved without signal reach the cloud later, on their own');
+    const { page, ctx, errs } = await fresh(b);
+    await page.clock.install(); await setsStub(page);
+    const wait = ms => page.waitForTimeout(ms);
+    const st = () => page.evaluate(() => { var n = document.getElementById('unsentNote'), r = n.getBoundingClientRect(); return { cloud: Object.keys(_sets).length, left: Object.keys(JSON.parse(localStorage.getItem('setsToSend') || '{}')).length, note: r.height ? n.textContent : '' }; });
+    await page.evaluate(() => { startSession('d1'); saveSet(1, 'd1', 'goblet-squat', 0, '40', true, '12', ''); }); await wait(100);
+    let r = await st(); ok(r.cloud === 1 && r.left === 0 && !r.note, 'with signal: sent at once, nothing shown ' + JSON.stringify(r));
+    await page.evaluate(() => { _down = true; saveSet(1, 'd1', 'goblet-squat', 1, '40', true, '11', ''); }); await wait(100);
+    r = await st(); ok(r.cloud === 1 && r.left === 1 && /^1 set waiting for signal/.test(r.note), 'no signal: kept and shown ' + JSON.stringify(r));
+    await page.evaluate(() => { saveSet(1, 'd1', 'goblet-squat', 1, '45', true, '10', ''); saveSet(1, 'd1', 'rdl', 0, '50', true, '12', ''); }); await wait(100);
+    r = await st(); ok(r.left === 2 && /^2 sets waiting/.test(r.note), 'a changed set counts once ' + JSON.stringify(r));
+    await page.evaluate(() => { _down = false; window.dispatchEvent(new Event('online')); }); await wait(200);
+    r = await st(); const s = await page.evaluate(() => _sets['1:d1:goblet-squat:1']);
+    ok(r.cloud === 3 && r.left === 0 && !r.note && s.weight === '45' && s.reps === '10', 'signal back: both sent with the last values, note gone ' + JSON.stringify(r));
+    // Each other way back: the next set, the app reopened, a retry on its own.
+    await page.evaluate(() => { _down = true; saveSet(1, 'd1', 'rdl', 1, '50', true, '12', ''); }); await wait(100);
+    await page.evaluate(() => { _down = false; saveSet(1, 'd1', 'rdl', 2, '50', true, '12', ''); }); await wait(200);
+    r = await st(); ok(r.cloud === 5 && r.left === 0, 'the next set that gets through takes the waiting ones along ' + JSON.stringify(r));
+    await page.evaluate(() => { _down = true; saveSet(1, 'd1', 'rdl', 1, '55', true, '12', ''); }); await wait(100);
+    await page.evaluate(() => { _down = false; return new Promise(function (ok) { pullFromSupabase(ok); }); }); await wait(100);
+    r = await page.evaluate(() => ({ c: _sets['1:d1:rdl:1'].weight, l: loadSet(1, 'd1', 'rdl', 1).weight })); ok(r.c === '55' && r.l === '55', 'opening the app sends them ' + JSON.stringify(r));
+    // The widget logged the same set later: its copy stays.
+    await page.evaluate(() => { _down = true; saveSet(1, 'd1', 'rdl', 1, '60', true, '12', ''); }); await wait(100);
+    await page.evaluate(() => { _down = false; _sets['1:d1:rdl:1'] = { week: 1, day: 'd1', exercise_id: 'rdl', set_index: 1, weight: '65', reps: '9', done: true, ts: Date.now() + 5 }; window.dispatchEvent(new Event('online')); }); await wait(200);
+    r = await page.evaluate(() => _sets['1:d1:rdl:1'].weight); ok(r === '65' && (await st()).left === 0, 'a newer cloud copy is not overwritten ' + r);
+    // Discarded before it was sent: nothing to send.
+    await page.evaluate(() => { _down = true; saveSet(1, 'd1', 'hip-thrust', 0, '80', true, '12', ''); }); await wait(100);
+    await page.evaluate(() => { discardWorkout(); }); await wait(100);
+    await page.evaluate(() => { _down = false; window.dispatchEvent(new Event('online')); }); await wait(300);
+    r = await st(); ok(r.left === 0 && r.cloud === 0, 'discarded offline: nothing is sent ' + JSON.stringify(r));
+    // A request that never answers (one bar of signal) does not block the rest.
+    await page.evaluate(() => { window._from = supaClient.from; supaClient.from = function () { var b = {}; ['select', 'eq', 'in', 'upsert', 'delete', 'gte', 'lte', 'order', 'range'].forEach(function (k) { b[k] = function () { return b; }; }); b.then = function () { return new Promise(function () {}); }; return b; }; saveSet(1, 'd1', 'rdl', 0, '70', true, '12', ''); });
+    await page.clock.runFor(16000); r = await st(); ok(r.left === 1, 'no answer yet: still waiting ' + JSON.stringify(r));
+    await page.evaluate(() => { supaClient.from = _from; }); await page.clock.runFor(120000); r = await st();
+    ok(r.left === 0 && r.cloud === 1, 'retried without a tap ' + JSON.stringify(r));
+    await page.evaluate(() => { currentUser = null; saveSet(1, 'd1', 'rdl', 1, '70', true, '12', ''); currentUser = { id: 'u1' }; sendWaitingSets(); }); await page.clock.runFor(500); r = await st();
+    ok(r.left === 0 && r.cloud === 2, 'a set logged before sign-in finished loading is sent too ' + JSON.stringify(r));
+    await page.evaluate(() => { _down = true; saveSet(1, 'd1', 'rdl', 2, '70', true, '12', ''); }); await page.clock.runFor(200);
+    r = await page.evaluate(() => { showSubSection('syncdata'); return document.getElementById('syncStatusTitle').textContent; }); ok(r === '1 set waiting to upload', 'the Sync page says so ' + r);
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
+  async t88(b) {
+    console.log('t88 weeks 7-8: reps from the new target, 2 minutes rest on main lifts');
+    const { page, ctx, errs } = await fresh(b, [['lastSetup', 'gym']]);
+    await page.evaluate(() => { window.toWeek = function (w) { document.getElementById('activeWeekSelect').value = String(w); onWeekChange(); }; });
+    const go = (week, id, reps, wt, keep) => page.evaluate(([week, id, reps, wt, keep]) => {
+      if (!keep) allLogKeys().forEach(function (k) { localStorage.removeItem(k); });
+      toWeek(week - 1); [0, 1, 2].forEach(function (s) { saveSet(week - 1, 'd1', id, s, wt, true, String(reps), '8'); });
+      toWeek(week); startSession('d1'); var i = session.exercises.findIndex(function (e) { return e.id === id; }); renderSessionNav(i + 1);
+      var p = null; workoutPayload().cards.forEach(function (c) { c.ex.forEach(function (e) { if (e.id === id) p = { rest: c.rest, r: e.sets[0].r }; }); });
+      window.ex7 = EXERCISES.d1[0]; return { reps: document.getElementById('sreps-' + id + '-0').value, widget: p, text: document.getElementById('sessionBody').textContent, trans: session.exercises[i] && (transitionTo(id) || {}).secs };
+    }, [week, id, reps, wt, keep]);
+    const id = await page.evaluate(() => { toWeek(7); return EXERCISES.d1.filter(e => e.kind === 'main' && !e.pair)[0].id; });
+    let r = await go(7, id, 12, '80');
+    ok(r.reps === '8' && r.widget.r === '8', '12 reps in week 6, 5-8 now: fills 8, on the widget too ' + r.reps + ' ' + r.widget.r);
+    ok(r.widget.rest === 120 && /Rest 120s/.test(r.text) && r.trans === 90, 'rest 2 min between main sets, 90 s to the next exercise ' + r.widget.rest + ' ' + r.trans);
+    await page.evaluate(id => document.getElementById('sdone-' + id + '-0').click(), id);
+    ok(await page.evaluate(() => session.restTotal) === 120, 'the timer runs 2 minutes');
+    r = await page.evaluate(id => { saveSet(7, 'd1', id, 0, '85', true, '7', ''); renderSessionExercise(session.currentExIdx - 1); return document.getElementById('sreps-' + id + '-1').value; }, id);
+    ok(r === '7', 'after a set of 7 today, the next one starts at 7 ' + r);
+    r = await go(7, id, 6, '80'); ok(r.reps === '6', 'reps already in the new range are kept ' + r.reps);
+    r = await go(8, id, 10, '80'); ok(r.reps === '10', 'same phase: last time\'s reps, as before ' + r.reps);
+    r = await go(6, id, 14, '80'); ok(r.reps === '14' && r.widget.rest === 90, 'week 6: unchanged, 90 s ' + r.reps + ' ' + r.widget.rest);
+    r = await go(4, id, 15, '80'); ok(r.reps === '12', 'week 4 (12-15 to 8-12) too ' + r.reps);
+    // At the top dumbbell the advice is to add reps, so last time's reps stay.
+    r = await page.evaluate(() => { var ex = EXERCISES.d1.filter(function (e) { return e.kind === 'main'; })[0]; return { keep: phaseReps('12', ex, 7, 'd1', { weight: 55, addReps: true }), cut: phaseReps('12', ex, 7, 'd1', { weight: 55 }), none: phaseReps('', ex, 7, 'd1', null) }; });
+    ok(r.keep === '12' && r.cut === '8' && r.none === '', 'at 55 lb: keeps last time\'s reps ' + JSON.stringify(r));
+    r = await page.evaluate(() => { var o = null; ['d1', 'd2', 'd3', 'd4', 'd5'].forEach(function (d) { (exercisesForWeek(7)[d] || []).forEach(function (e) { if (e.targets && /10\/side/.test(e.targets[2]) && /8\/side/.test(e.targets[1])) o = [phaseReps('8', e, 7, d, null), e.rest]; }); }); return o; });
+    ok(r && (r[0] === '10' && r[1] <= 60), 'a target that goes up fills the new number; other moves keep their rest ' + r);
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   },
