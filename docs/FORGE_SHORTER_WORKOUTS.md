@@ -70,5 +70,4 @@ covered by the workout stays done when a posture move is ticked on the widget.
 ## Deferred
 
 - Pairing two accessories as a superset, if Medium still runs over after a week or two.
-- Main lifts rest 90 s in weeks 7–8; the plan text says 2 min.
-- Blank sets still start at last time's reps, even when the phase's rep range is lower.
+- Rest and reps in weeks 7–8: done since, see `FORGE_LOGGING_FIXES.md`.
