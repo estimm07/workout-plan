@@ -3749,6 +3749,27 @@ const tests = {
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   },
+  async t89(b) {
+    console.log('t89 Recovery Mode: button colors, and a restored backup swaps Start for the protocol');
+    const { page, ctx, errs } = await fresh(b);
+    const bg = sel => page.evaluate(s => getComputedStyle(document.querySelector(s)).backgroundColor, sel);
+    const days = () => page.evaluate(() => ({ rec: document.querySelectorAll('.recovery-start-btn').length, start: document.querySelectorAll('.day-panel .start-session-btn').length }));
+    const orange = 'rgb(249, 115, 22)', green = 'rgb(52, 211, 153)';
+    ok(await bg('.rm-activate-btn') === orange, 'Activate Recovery Mode is orange'); ok(await bg('.rm-cleared-btn') === green, 'Exit Recovery Mode is green');
+    const saved = await page.evaluate(() => { activateRecoveryMode(); var v = localStorage.getItem('recoveryMode'); return v; });
+    ok(await bg('.recovery-start-btn') === orange, 'Open recovery protocol is orange');
+    await page.evaluate(() => deactivateRecoveryMode()); let r = await days(); ok(r.rec === 0, 'off: no protocol buttons ' + JSON.stringify(r));
+    await page.evaluate(v => applyBackup({ keys: { recoveryMode: v } }, ['recoveryMode']), saved); r = await days(); ok(r.rec === 3, 'restored with Recovery Mode on: all three training days show the protocol ' + JSON.stringify(r));
+    await page.evaluate(() => { localStorage.removeItem('recoveryMode'); initUI(); }); r = await days(); ok(r.rec === 0, 'and back to Start when it is off after a sync ' + JSON.stringify(r));
+    const wk5 = await page.evaluate(() => {
+      activeWeek = 5; document.getElementById('activeWeekSelect').value = '5'; applyPlanForWeek(5); updatePhaseTargets();
+      var t = function () { return [].map.call(document.querySelectorAll('#d1 .ex-sets'), function (x) { return x.textContent; }).join('|'); }, was = t();
+      activateRecoveryMode(); deactivateRecoveryMode(); return { was: was, now: t() };
+    });
+    ok(wk5.was && wk5.now === wk5.was, 'week 5: the redraw keeps this week\'s sets and reps' + (wk5.now === wk5.was ? '' : ' ' + JSON.stringify(wk5)));
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
 };
 (async () => {
   const b = await chromium.launch();
