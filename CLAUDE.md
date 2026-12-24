@@ -2,6 +2,8 @@
 
 Read `docs/PROJECT_NOTES.md` first: project state, ground rules, test commands and how the work is run.
 
+`docs/PRINCIPLES.md` has the product, design and security principles, for when a change could go more than one way.
+
 ## Exercise videos
 
 Most exercises have no built-in video, just a "+ Add video" slot. Videos are added only for exercises Evan actually uses, not for the whole equipment catalog (`docs/EQUIPMENT_CATALOG.md`). Approved videos go in `DEFAULT_VIDEOS` in `index.html`, keyed by the exercise's label.
@@ -15,13 +17,13 @@ Plan, build, test and critique, release.
 
 1. **Plan.** For a new screen or a noticeable layout change, make a quick mockup at phone size, check it against `docs/DESIGN_CHECKLIST.md`, and agree on it with Evan before building.
 2. **Build.**
-3. **Test and design critique.** Run the tests (`docs/PROJECT_NOTES.md`). For a new screen or a noticeable layout change, also critique the working screen at phone size, as described in the checklist doc. Fix clear problems before showing Evan; bring him anything that is a matter of taste. Then update the checklist yourself, in the same PR and without asking, if the work taught something reusable that it doesn't cover (its *Keeping it useful* section says when).
+3. **Test and design critique.** Use the `verify` skill (`.claude/skills/verify/SKILL.md`): all the tests, then using the change and trying to break it. Nothing is called done before that. For a new screen or a noticeable layout change, also critique the working screen at phone size, as described in the checklist doc. Fix clear problems before showing Evan; bring him anything that is a matter of taste. Then update the checklist yourself, in the same PR and without asking, if the work taught something reusable that it doesn't cover (its *Keeping it useful* section says when).
 4. **Review and release.** Every pull request, small ones too:
    - **Review.** Before asking Evan to merge, run `/code-review` on the pull request's diff (`low` for a small fix or docs, `medium` for anything bigger). Check each finding against the code, fix the real ones, and review again if the fixes were more than a few lines. Put a *Review* line in the PR description: what it found, what was fixed, and what was left and why.
    - **Fix failures.** Watch the pull request until it is merged or closed. If the *Tests* check fails or a review comment comes in, find the cause and fix it on the same branch. Never skip, loosen or delete a test to get it passing. A choice that changes what Evan sees goes to him.
    - **Merge.** Evan approves the merge, once the tests pass and the review is done. Never merge or turn on auto-merge without his say-so. Merging to `main` puts it live.
 
-Small fixes and behind-the-scenes work skip the mockup and the critique, and just get tested. If it's unclear whether a layout change is noticeable, treat it as one.
+Small fixes and behind-the-scenes work skip the mockup and the critique, and just get tested with the `verify` skill. If it's unclear whether a layout change is noticeable, treat it as one.
 
 ## Documenting changes
 
