@@ -15,7 +15,7 @@ Plan, build, test and critique, release.
 
 1. **Plan.** For a new screen or a noticeable layout change, make a quick mockup at phone size, check it against `docs/DESIGN_CHECKLIST.md`, and agree on it with Evan before building.
 2. **Build.**
-3. **Test and design critique.** Run the tests (`docs/PROJECT_NOTES.md`). For a new screen or a noticeable layout change, also critique the working screen at phone size, as described in the checklist doc. Fix clear problems before showing Evan; bring him anything that is a matter of taste.
+3. **Test and design critique.** Run the tests (`docs/PROJECT_NOTES.md`). For a new screen or a noticeable layout change, also critique the working screen at phone size, as described in the checklist doc. Fix clear problems before showing Evan; bring him anything that is a matter of taste. Then update the checklist yourself, in the same PR and without asking, if the work taught something reusable that it doesn't cover (its *Keeping it useful* section says when).
 4. **Release.** Evan approves the merge. Merging to `main` puts it live.
 
 Small fixes and behind-the-scenes work skip the mockup and the critique, and just get tested. If it's unclear whether a layout change is noticeable, treat it as one.

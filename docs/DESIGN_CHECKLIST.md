@@ -28,6 +28,9 @@ Check at 390 px wide, the iPhone size the tests use.
 
 ## Keeping it useful
 
-- When a critique finds the same kind of problem a second time, add it here in the same PR, with the screen it came from.
-- Keep it to about a dozen items: merge or drop one before adding past that.
+Claude updates this list without being asked, in the same PR as the work (Evan's standing OK, 2026-12-24).
+
+- After each new screen or noticeable layout change, ask: did this teach something the list doesn't cover, that will matter on other screens? That can be a problem likely to come back, a new kind of screen or control, or a taste call Evan made that applies more widely. If so, add it or sharpen an existing check, and name the screen it came from. If not, change nothing: a new feature alone is no reason for a new check.
+- Keep it to about a dozen checks: merge overlapping ones, and drop any that no longer earn their place.
+- Say in the PR description and to Evan, in a line, what changed in the list.
 - If a check can be automated, make it a test instead. Tap size already is, for the main screens (t28); add new screens to it.
