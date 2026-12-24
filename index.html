@@ -2276,7 +2276,7 @@ window.addEventListener('resize',setNavH);
 // Where each page was scrolled to when you left it. A page opens at the top; a back button returns to where you were.
 var _pageY={};
 function goPage(y){window.scrollTo({top:y||0,behavior:'instant'});}
-function leavePage(){var a=document.querySelector('.section.active');if(a)_pageY[a.id]=window.scrollY;}
+function leavePage(){stopBodyTimer();var a=document.querySelector('.section.active');if(a)_pageY[a.id]=window.scrollY;}
 // ===== BODY MAP (docs/FORGE_BODY_MAP.md) =====
 // A reference screen: nothing is ticked or logged. Every stretch follows the plan's Lower-back care rules
 // (no arching past straight, no standing toe touches). A stretch FORGE already has keeps its name, so its video carries over.
@@ -2300,7 +2300,7 @@ var BM_STRETCHES={
   'adductor-rockback':['Adductor Rock-Back','On hands and knee, one leg straight out to the side. Sit the hips back slowly with a flat back.',0,'8/side'],
   'open-books':['Open Books','Lie on your side, knees bent and stacked. Open the top arm toward the floor behind you, eyes follow the hand.',0,'8/side'],
   'thread-needle':['Thread the Needle','On hands and knees, slide one arm under the other and rest the shoulder down. Hips stay still.',30],
-  'thoracic-roller':['Foam Roller Thoracic Extension','Roller across the upper back, never the low back. Hands behind the head, ribs down, gently extend over it.',0,'60 sec'],
+  'thoracic-roller':['Foam Roller Thoracic Extension','Roller across the upper back, never the low back. Hands behind the head, ribs down, gently extend over it.',60],
   'bench-lat-stretch':['Bench Lat Stretch','Kneel facing a bench, elbows on it, hands together. Sit your hips back and let your chest sink.',30],
   'childs-side':['Child\'s Pose Side Reach','Sit back on your heels, arms forward, then walk the hands to one side.',30],
   'knee-to-chest':['Single Knee to Chest','On your back, draw one knee toward your chest. The other foot stays on the floor.',30],
@@ -2317,7 +2317,7 @@ var BM_STRETCHES={
 // Videos saved under another screen's name (90/90, Band Face Pulls) are shared by naming them here.
 var BM_VIDEO={'hip-90-90-hold':'90/90 Hip Switches'};
 // Holds done once, not once per side.
-var BM_ONE_HOLD={'supine-reach':1,'childs-pose':1,'butterfly':1};
+var BM_ONE_HOLD={'supine-reach':1,'thoracic-roller':1,'childs-pose':1,'butterfly':1};
 // [id, name, view it is drawn on ('f', 'b' or 'fb'), stretches]
 var BM_MUSCLES=[
   ['neck','Neck','fb',['neck-side','neck-levator','chin-tucks']],
@@ -2355,7 +2355,9 @@ function bmMuscle(id){for(var i=0;i<BM_MUSCLES.length;i++)if(BM_MUSCLES[i][0]===
 function bmStretch(id){var d=BM_STRETCHES[id];return {id:id,name:d[0],cue:d[1],secs:d[2],duration:d[2]?d[2]+' sec'+(BM_ONE_HOLD[id]?'':'/side'):d[3],video:BM_VIDEO[id]||d[0]};}
 function bmPhases(a){return /\/side$/.test(a.duration)?hipPhases([['L',a.secs],['R',a.secs]]):hipPhases([['H',a.secs]]);}
 function startBodyTimer(id){var a=bmStretch(id);startPhaseTimer('bm-'+id,bmPhases(a));}
-function bmRowHTML(a){var key='bm-'+a.id,vid=getVideo(a.video),vname=_exVidEscAttr(a.video);
+// A timer stops once its row is gone (another muscle, the other view, leaving the page), so it never beeps unseen.
+function stopBodyTimer(){if(phaseTimer&&/^bm-/.test(phaseTimer.key))stopPhaseTimer();}
+function bmRowHTML(a){var key='bm-'+a.id,vid=getVideo(a.video),vname=_exVidJsAttr(a.video);
   return '<div class="wu-row" data-timer-key="'+key+'"><div class="wu-content"><div class="wu-name">'+a.name+'</div><div class="wu-cue">'+a.cue+'</div>'+
     '<div class="hip-links">'+(vid&&vid.url?'<a class="hip-vid" href="'+_exVidEscAttr(vid.url)+'" target="_blank" rel="noopener noreferrer">'+ico('player-play')+' Video</a>':'')+
     '<button class="hip-info" onclick="showExInfo(\'\',\''+vname+'\')">'+(vid&&vid.url?'Edit video':'+ Add video')+'</button></div></div>'+
@@ -2372,8 +2374,9 @@ function renderBodyMap(){
   document.getElementById('bmChips').innerHTML=BM_MUSCLES.filter(function(m){return m[2].indexOf(bmView)!==-1;}).map(function(m){var on=m[0]===bmPick;
     return '<button type="button" class="posture-opt'+(on?' on':'')+'" aria-pressed="'+on+'" data-m="'+m[0]+'" onclick="pickMuscle(\''+m[0]+'\')">'+m[1]+'</button>';}).join('');
   var box=document.getElementById('bmResult'),m=bmPick&&bmMuscle(bmPick);
-  if(!m){box.innerHTML='';return;}
+  if(!m){box.innerHTML='';stopBodyTimer();return;}
   box.innerHTML='<div class="section-title">'+m[1]+'</div><div class="hips-panel"><div class="wu-list">'+m[3].map(function(id){return bmRowHTML(bmStretch(id));}).join('')+'</div></div>';
+  if(phaseTimer&&m[3].indexOf(phaseTimer.key.slice(3))===-1)stopBodyTimer();
   m[3].forEach(function(id){paintPhaseTimer('bm-'+id);});
 }
 function setBodyView(v){bmView=v;if(bmPick&&bmMuscle(bmPick)[2].indexOf(v)===-1)bmPick=null;renderBodyMap();}

@@ -3503,6 +3503,22 @@ const tests = {
     ok(r.quads === 'Couch Stretch,Side-Lying Quad Stretch' && r.lit === 2, 'a tap on the quads lights both legs and lists the stretches ' + r.quads);
     ok(r.cleared && r.glutes === 3, 'the back view drops the front pick and the buttons work too');
     ok(r.phases === 2 && r.btn === 'Stop' && r.one === 1, 'a timer runs both sides, or one hold');
+    const v = await page.evaluate(() => {
+      var bad = [], seen = {};
+      BM_MUSCLES.forEach(function (m) { bmView = m[2].charAt(0); bmPick = m[0]; renderBodyMap();
+        [].forEach.call(document.querySelectorAll('#bmResult .hip-info'), function (x, i) { var want = bmStretch(m[3][i]).video;
+          document.getElementById('exInfoOverlay').classList.remove('open'); x.click(); seen[want] = 1;
+          if (!document.getElementById('exInfoOverlay').classList.contains('open') || document.getElementById('exInfoOverlay').textContent.indexOf(want) < 0) bad.push(want); }); });
+      document.getElementById('exInfoOverlay').classList.remove('open'); return { bad: bad, n: Object.keys(seen).length, all: Object.keys(BM_STRETCHES).length };
+    });
+    ok(v.bad.length === 0 && v.n === v.all, 'every stretch opens its video sheet, names with an apostrophe too ' + v.bad.join());
+    const w = await page.evaluate(() => {
+      var on = function () { return !!phaseTimer; }, o = {};
+      setBodyView('b'); pickMuscle('glutes'); startBodyTimer('figure-4'); renderBodyMap(); o.kept = on(); pickMuscle('calves'); o.other = on();
+      startBodyTimer('calf-bent'); setBodyView('f'); o.view = on();
+      pickMuscle('quads'); startBodyTimer('side-quad'); showSubSection(null); o.left = on(); return o;
+    });
+    ok(w.kept && !w.other && !w.view && !w.left, 'a timer stops when its stretch leaves the screen ' + JSON.stringify(w));
     ok(r.same && errs.length === 0, 'nothing stored, no errors ' + errs.join('|'));
     await ctx.close();
   },
