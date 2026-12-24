@@ -554,7 +554,7 @@ const tests = {
     await page.click('#sdone-goblet-squat-1');
     r = await rest();
     ok(r.on && r.total === 90, 'transition rest runs, 90 s ' + r.total);
-    ok(/Next:/.test(r.next) && /Incline DB Press/.test(r.next) && /2 × 12–15/.test(r.next), 'rest strip previews the next exercise ' + r.next);
+    ok(/Rest, then/.test(r.next) && /Incline DB Press/.test(r.next) && /2 × 12–15/.test(r.next), 'rest strip previews the next exercise ' + r.next);
     // tap it: go there, rest keeps running, preview goes away
     await page.click('.session-rest-next');
     r = await rest();
@@ -784,7 +784,7 @@ const tests = {
     ok(!r.rest && r.nextRow === 'chest-row-0' && r.rpe === 'rperow-incline-press-0', 'A set 1: no rest, B is next, RPE under A ' + JSON.stringify(r));
     await page.click('#sdone-chest-row-0');
     r = await st();
-    ok(r.rest && r.total === 90 && r.note === 'Next: Round 2' && r.nextRow === 'incline-press-1', 'round done: one 90 s rest naming round 2 ' + r.note);
+    ok(r.rest && r.total === 90 && /^Round 2 · .*Incline/.test(r.note) && r.nextRow === 'incline-press-1', 'round done: one 90 s rest naming round 2 ' + r.note);
     // the other way round: B first, rest still comes once the round is complete
     await page.click('#sdone-chest-row-1');
     r = await st();
@@ -1353,7 +1353,7 @@ const tests = {
     ok(r.done && String(r.reps) === '30', 'hold logged (15 s × 2 sides) ' + JSON.stringify(r));
     // summary lists the hip slot
     r = await page.evaluate(() => { endSession(); var v = [].map.call(document.querySelectorAll('#sessionBody .summary-stat-val'), x => x.textContent); closeSession(); renderLogHistory(); return { sets: v[1], exs: v[2], log: /Copenhagen Side Plank/.test(document.body.innerHTML) }; });
-    ok(r.exs === '9' && r.sets === '1', 'summary counts 9 exercises (7 lifts + 2 core) and the hold set ' + JSON.stringify(r));
+    ok(r.exs === '1' && r.sets === '1', 'summary counts the one exercise done and its hold set ' + JSON.stringify(r));
     ok(r.log, 'workout log shows the hip slot');
     // clamshell swap shares the old clamshell history
     r = await page.evaluate(() => {
@@ -3528,6 +3528,125 @@ const tests = {
     ok(s.pick === 'neck' && s.chips && s.row, 'a tap just beside the neck counts, and the muscle names stay in view above its stretches ' + JSON.stringify(s));
     ok(w.kept && !w.other && !w.view && !w.left, 'a timer stops when its stretch leaves the screen ' + JSON.stringify(w));
     ok(r.same && errs.length === 0, 'nothing stored, no errors ' + errs.join('|'));
+    await ctx.close();
+  },
+  async t80(b) {
+    console.log('t80 design review: tap sizes in the day view, Log and Plans; readable themes; chart colors');
+    const { page, ctx, errs } = await fresh(b, [['recoveryMode', '']]); await page.setViewportSize({ width: 390, height: 844 });
+    const small = () => page.evaluate(() => [].filter.call(document.querySelectorAll('.section.active button,.section.active input:not([type=checkbox]),.section.active select,.section.active .log-expand-btn'), function (e) { var r = e.getBoundingClientRect(); return e.getClientRects().length && r.width && (r.width < 43.5 || r.height < 43.5); }).map(function (e) { var r = e.getBoundingClientRect(); return e.className + ' ' + Math.round(r.width) + 'x' + Math.round(r.height); }).filter(function (x, i, a) { return a.indexOf(x) === i; }));
+    await page.evaluate(() => { saveSet(1, 'd1', 'incline-press', 0, '40', true, '10', ''); document.querySelectorAll('.day-panel.active .block-body').forEach(function (x) { x.style.display = 'block'; }); });
+    let s = await small(); ok(s.length === 0, 'an open day: every control at least 44 px ' + s.join());
+    ok(await page.evaluate(() => document.documentElement.scrollWidth <= 390), 'and nothing scrolls sideways');
+    await page.evaluate(() => { showSection('progress', document.querySelectorAll('.nav-btn')[2]); showProgTab('rawlog', document.querySelector('#progress [onclick*="rawlog"]')); renderLogHistory(); });
+    s = await small(); ok(s.length === 0, 'the Log ' + s.join());
+    for (const id of ['plans', 'themes']) { await page.evaluate((i) => showSubSection(i), id); s = await small(); ok(s.length === 0, id + ' ' + s.join()); }
+    const t = await page.evaluate(() => {
+      var lum = function (c) { var a = c.map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2]; }, rat = function (a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }, bad = [];
+      var val = function (n) { return hexToRgb(cssVar(n)); };
+      Object.keys(THEMES).forEach(function (id) { applyTheme(id);
+        if (rat(val('--text2'), val('--card')) < 4.5 || rat(val('--text2'), val('--bg3')) < 4.5) bad.push(id + ' grey');
+        if (rat(cssVar('--on-accent') === '#fff' ? [255, 255, 255] : val('--on-accent'), val('--accent')) < 3.5) bad.push(id + ' button'); });
+      applyCustomColor('accent', '#ffee00'); var custom = cssVar('--on-accent'); applyTheme('default'); return { bad: bad, custom: custom, def: cssVar('--on-accent') };
+    });
+    ok(t.bad.length === 0, 'every theme: grey text 4.5:1, button text 3.5:1 ' + t.bad.join());
+    ok(t.custom === '#0a0a0b' && t.def === '#fff', 'a light accent of your own gets dark button text; Default stays white');
+    ok(await page.evaluate(() => { window.Chart = function (c, o) { window._o = o; this.destroy = function () { }; }; renderVolume(); return _o.options.scales.y.ticks.color === cssVar('--text2') && /^#/.test(cssVar('--text2')); }), 'chart numbers get a real color');
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
+  async t81(b) {
+    console.log('t81 design review: Recovery Mode asks before ending, and stage 1 offers the protocol instead of Start');
+    const { page, ctx, errs } = await fresh(b);
+    const st = () => page.evaluate(() => { var p = document.getElementById('d1'); return { start: !!p.querySelector('.start-session-btn'), rec: !!p.querySelector('.recovery-start-btn'), on: !!localStorage.getItem('recoveryMode') }; });
+    let r = await st(); ok(r.start && !r.rec, 'normally: Start');
+    await page.evaluate(() => { activateRecoveryMode(); showSection('workouts', document.querySelectorAll('.nav-btn')[0]); showDay('d1', document.querySelector('.week-tab[data-day="d1"]')); });
+    r = await st(); ok(!r.start && r.rec, 'stage 1: the protocol, not Start');
+    await page.click('#d1 .train-anyway-btn'); ok(await page.evaluate(() => document.getElementById('sessionModal').classList.contains('open')), 'Train anyway still starts the workout'); await page.evaluate(() => closeSession());
+    await page.evaluate(() => saveCheckin('better'));
+    await page.click('.recovery-mode-deactivate-btn'); ok((await st()).on && await page.evaluate(() => document.getElementById('askSheet').classList.contains('open')), 'End asks first');
+    await page.click('#askCancel'); ok((await st()).on && await page.evaluate(() => rmLoad().checkins.length === 1), 'Keep it: check-ins kept');
+    await page.evaluate(() => showRmStage(1)); r = await st(); ok(r.start && !r.rec, 'stage 2: Start is back');
+    await page.evaluate(() => showRmStage(0)); await page.click('.recovery-mode-deactivate-btn'); await page.click('#askOk'); r = await st(); ok(!r.on && r.start, 'End it: off, and Start is back');
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
+  async t82(b) {
+    console.log('t82 design review: rest days, early finish, weekly volume, exercise names, reference pages');
+    const { page, ctx, errs } = await fresh(b, [['lastSetup', 'gym']]);
+    const r = await page.evaluate(() => {
+      var o = {}, tab = function (d) { return document.querySelector('.week-tab[data-day="' + d + '"]').classList.contains('done'); };
+      updateDayPillStates(); o.rest0 = tab('d2'); toggleRestDayComplete('d2'); o.rest1 = tab('d2');
+      ['d1', 'd3', 'd5'].forEach(function (d) { localStorage.setItem(setupKey(1, d), 'gym'); localStorage.setItem(setupKey(2, d), 'gym'); }); _exCache = {};
+      var fill = function (w, d, lb) { exercisesForWeek(w)[d].forEach(function (e) { for (var s = 0; s < setsFor(e, w); s++) saveSet(w, d, e.id, s, String(lb), true, '10', ''); }); };
+      fill(1, 'd1', 50); fill(1, 'd3', 50); fill(1, 'd5', 50); var sel = document.getElementById('activeWeekSelect'); sel.value = '2'; onWeekChange();
+      renderVolume(); o.none = document.getElementById('vol-delta').textContent;
+      fill(2, 'd1', 55); renderVolume(); o.up = document.getElementById('vol-delta').textContent;
+      o.rdl = decodeLabel(exLabelFor('rdl')); o.pr = decodeLabel(getAllPRs()['rdl'].label);
+      localStorage.setItem(setupKey(2, 'd3'), 'home'); _exCache = {}; fill(2, 'd3', 40); o.home = decodeLabel(exLabelFor('rdl'));
+      startSession('d5'); var e0 = session.exercises[0].id; saveSet(2, 'd5', e0, 0, '20', true, '10', ''); endSession();
+      o.sum = document.querySelector('.summary-title').textContent; o.ex = document.querySelectorAll('.summary-stat-val')[2].textContent; closeSession();
+      var seen = function (id) { return [].filter.call(document.querySelectorAll('#' + id + ' li,#' + id + ' .check-item'), function (x) { return x.style.display !== 'none'; }).map(function (x) { return x.textContent; }).join('|'); };
+      o.text = seen('safety') + seen('summary') + seen('checklist'); return o;
+    });
+    ok(!r.rest0 && r.rest1, 'a rest day turns green only once it is marked done');
+    ok(/Finish a workout/.test(r.none), 'a new week: no drop shown ' + r.none);
+    ok(/^↑ \+[\d,]+ lbs vs the same workout last week$/.test(r.up), 'after one workout: compared with that same one ' + r.up);
+    ok(r.rdl === 'Romanian Deadlift' && r.pr === 'Romanian Deadlift' && r.home === 'Light DB RDL', 'history and PRs use the name you trained under ' + [r.rdl, r.pr, r.home]);
+    ok(/^Workout saved1 of \d+ sets done$/.test(r.sum) && r.ex === '1', 'finishing early says so ' + r.sum + ' / ' + r.ex);
+    ok(!/Upper A|Lower A|treadmill finisher|20–30 lbs\)|upper day/i.test(r.text) && /normal progression from week 4/.test(r.text), 'the reference pages match the Full Body plan');
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
+  async t83(b) {
+    console.log('t83 design review: Start is in view on Workouts, with the daily cards under it on whichever day is open');
+    const { page, ctx, errs } = await fresh(b, [['lastSetup', 'gym']]);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.evaluate(() => { renderHipsCard(); renderPostureCard(); });
+    const look = () => page.evaluate(() => {
+      var p = document.querySelector('.day-panel.active'), y = function (n) { return n ? Math.round(n.getBoundingClientRect().top + scrollY) : -1; }, tabs = [].slice.call(document.querySelectorAll('.week-tab'));
+      return { id: p.id, start: y(p.querySelector('.start-session-btn, .rdc-btn')), strip: y(document.getElementById('todayStrip')), posture: y(document.getElementById('postureCard')), list: y(p.querySelector('.day-h-list')), inside: p.contains(document.getElementById('dailyCards')), n: document.querySelectorAll('#dailyCards').length,
+        head: p.querySelector('.day-h').textContent, rows: tabs.map(function (t) { return t.offsetTop; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).length, tabs: tabs.map(function (t) { return t.querySelector('.week-tab-name').firstChild.textContent; }).join(), over: document.documentElement.scrollWidth - innerWidth }; });
+    let r = await look();
+    ok(r.start > 0 && r.start < 700, 'Start is visible without scrolling ' + r.start);
+    ok(r.start < r.strip && r.strip < r.posture && r.posture < r.list, 'Start, Today, daily cards, then what the day holds ' + JSON.stringify(r));
+    ok(r.rows === 1 && r.tabs === 'A,Walk,B,Walk,C,Extra,Rest' && r.head === 'Full Body A' && r.over <= 0, 'seven days in one row ' + r.tabs);
+    await page.click('.week-tab[data-day="d2"]'); r = await look();
+    ok(r.id === 'd2' && r.inside && r.n === 1 && r.start < r.strip && r.head === 'Recovery', 'a walk day: same order, cards moved with it');
+    await page.click('.week-tab[data-day="d3"]');
+    const s = await page.evaluate(() => { var o = [], d = function () { var x = document.querySelectorAll('#d3 .seg-desc'); return x[0].textContent + '|' + x[1].textContent; }; o.push(d()); document.querySelectorAll('#d3 .setup-opt')[0].click(); document.querySelector('#d3 [data-length="full"]').click(); o.push(d()); return o; });
+    r = await look(); ok(s[0] !== s[1] && /Dumbbells.*\|Every set/.test(s[1]) && r.inside && r.n === 1, 'picking redraws the day, its one description line, and keeps the cards ' + s[1]);
+    await page.evaluate(() => { localStorage.setItem('planTimeline', JSON.stringify([{ plan: 'forge-ul', start: 1 }])); setActiveWeek(1); renderDay(); }); await page.click('.week-tab[data-day="d1"]'); r = await look();
+    ok(r.tabs === 'Up A,Low A,Rest,Up B,Low B,Extra,Rest' && r.inside && r.n === 1 && r.head === 'Upper A', 'the old plan too ' + r.tabs);
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
+  async t84(b) {
+    console.log('t84 design review: the rest bar stays at the bottom of the workout screen');
+    const { page, ctx, errs } = await fresh(b);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.evaluate(() => { startSession('d1'); renderSessionNav(2); }); await page.waitForTimeout(400);
+    await page.click('#sdone-incline-press-0'); await page.click('#sdone-chest-row-0');
+    const st = () => page.evaluate(() => { var z = document.getElementById('sessionRestStrip'); if (!z) return null; var c = z.getBoundingClientRect(), k = z.querySelector('.session-rest-skip'), n = document.querySelector('.session-set-row.next-row'), body = document.getElementById('sessionBody').getBoundingClientRect(); return { bottom: c.bottom, skipH: k.getBoundingClientRect().height, skip: k.textContent, clear: body.bottom <= c.top + 1, next: !n || n.getBoundingClientRect().bottom <= c.top, text: z.querySelector('.session-rest-text').textContent }; });
+    let r = await st();
+    ok(r && r.bottom === 844 && r.skipH >= 44 && r.clear, 'at the bottom edge, covering nothing ' + JSON.stringify(r));
+    ok(r.next && /Round 2/.test(r.text), 'the next set is in view above it');
+    await page.evaluate(() => { document.getElementById('sessionBody').scrollTop = 0; }); r = await st(); ok(r.bottom === 844, 'stays put when scrolled');
+    await page.evaluate(() => renderSessionNav(0)); r = await st(); ok(r && r.bottom === 844, 'still there on another card');
+    await page.evaluate(() => { session.restEnd = Date.now() - 1; _tickRest(); }); r = await st(); ok(r.skip === 'Close' && /Rest is over/.test(r.text), 'at zero it says so, and the button closes it');
+    await page.click('.session-rest-skip'); ok(await st() === null, 'closed');
+    await page.evaluate(() => { startSessionRest(60); endSession(); }); ok(await st() === null, 'gone on the summary');
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
+  async t85(b) {
+    console.log('t85 design review: exercise instructions use the full width, left-aligned');
+    const { page, ctx, errs } = await fresh(b);
+    await page.setViewportSize({ width: 390, height: 844 });
+    const rows = (sel, cue) => page.evaluate(a => [].slice.call(document.querySelectorAll(a[0])).filter(function (x) { return x.getClientRects().length; }).map(function (x) { var q = x.querySelector(a[1]).getBoundingClientRect(), r = x.getBoundingClientRect(), n = x.querySelector('.wu-name, .summary-cooldown-name').getBoundingClientRect(), t = x.querySelector('.wu-timer-btn'); return Math.abs(q.right - r.right) < 2 && Math.abs(q.left - n.left) < 2 && getComputedStyle(x.querySelector(a[1])).textAlign !== 'right' && (!t || t.getBoundingClientRect().bottom <= q.top + 1); }), [sel, cue]);
+    await page.evaluate(() => startSession('d1')); let r = await rows('#sessionBody .wu-row', '.wu-cue'); ok(r.length > 3 && r.every(Boolean), 'warm-up ' + r);
+    await page.evaluate(() => { endSession(); }); r = await rows('.summary-cooldown-row', '.summary-cooldown-cue'); ok(r.length >= 2 && r.every(Boolean), 'cool-down ' + r);
+    await page.evaluate(() => { closeSession(); showSection('workouts', document.querySelectorAll('.nav-btn')[0]); openHips(); }); r = await rows('#hipsList .wu-row', '.wu-cue'); ok(r.length === 9 && r.every(Boolean), 'Daily Hips ' + r);
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   },
 };
