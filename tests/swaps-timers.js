@@ -1353,7 +1353,7 @@ const tests = {
     ok(r.done && String(r.reps) === '30', 'hold logged (15 s × 2 sides) ' + JSON.stringify(r));
     // summary lists the hip slot
     r = await page.evaluate(() => { endSession(); var v = [].map.call(document.querySelectorAll('#sessionBody .summary-stat-val'), x => x.textContent); closeSession(); renderLogHistory(); return { sets: v[1], exs: v[2], log: /Copenhagen Side Plank/.test(document.body.innerHTML) }; });
-    ok(r.exs === '9' && r.sets === '1', 'summary counts 9 exercises (7 lifts + 2 core) and the hold set ' + JSON.stringify(r));
+    ok(r.exs === '1' && r.sets === '1', 'summary counts the one exercise done and its hold set ' + JSON.stringify(r));
     ok(r.log, 'workout log shows the hip slot');
     // clamshell swap shares the old clamshell history
     r = await page.evaluate(() => {
@@ -3528,6 +3528,73 @@ const tests = {
     ok(s.pick === 'neck' && s.chips && s.row, 'a tap just beside the neck counts, and the muscle names stay in view above its stretches ' + JSON.stringify(s));
     ok(w.kept && !w.other && !w.view && !w.left, 'a timer stops when its stretch leaves the screen ' + JSON.stringify(w));
     ok(r.same && errs.length === 0, 'nothing stored, no errors ' + errs.join('|'));
+    await ctx.close();
+  },
+  async t80(b) {
+    console.log('t80 design review: tap sizes in the day view, Log and Plans; readable themes; chart colors');
+    const { page, ctx, errs } = await fresh(b, [['recoveryMode', '']]); await page.setViewportSize({ width: 390, height: 844 });
+    const small = () => page.evaluate(() => [].filter.call(document.querySelectorAll('.section.active button,.section.active input:not([type=checkbox]),.section.active select,.section.active .log-expand-btn'), function (e) { var r = e.getBoundingClientRect(); return e.getClientRects().length && r.width && (r.width < 43.5 || r.height < 43.5); }).map(function (e) { var r = e.getBoundingClientRect(); return e.className + ' ' + Math.round(r.width) + 'x' + Math.round(r.height); }).filter(function (x, i, a) { return a.indexOf(x) === i; }));
+    await page.evaluate(() => { saveSet(1, 'd1', 'incline-press', 0, '40', true, '10', ''); document.querySelectorAll('.day-panel.active .block-body').forEach(function (x) { x.style.display = 'block'; }); });
+    let s = await small(); ok(s.length === 0, 'an open day: every control at least 44 px ' + s.join());
+    ok(await page.evaluate(() => document.documentElement.scrollWidth <= 390), 'and nothing scrolls sideways');
+    await page.evaluate(() => { showSection('progress', document.querySelectorAll('.nav-btn')[2]); showProgTab('rawlog', document.querySelector('#progress [onclick*="rawlog"]')); renderLogHistory(); });
+    s = await small(); ok(s.length === 0, 'the Log ' + s.join());
+    for (const id of ['plans', 'themes']) { await page.evaluate((i) => showSubSection(i), id); s = await small(); ok(s.length === 0, id + ' ' + s.join()); }
+    const t = await page.evaluate(() => {
+      var lum = function (c) { var a = c.map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2]; }, rat = function (a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }, bad = [];
+      var val = function (n) { return hexToRgb(cssVar(n)); };
+      Object.keys(THEMES).forEach(function (id) { applyTheme(id);
+        if (rat(val('--text2'), val('--card')) < 4.5 || rat(val('--text2'), val('--bg3')) < 4.5) bad.push(id + ' grey');
+        if (rat(cssVar('--on-accent') === '#fff' ? [255, 255, 255] : val('--on-accent'), val('--accent')) < 3.5) bad.push(id + ' button'); });
+      applyCustomColor('accent', '#ffee00'); var custom = cssVar('--on-accent'); applyTheme('default'); return { bad: bad, custom: custom, def: cssVar('--on-accent') };
+    });
+    ok(t.bad.length === 0, 'every theme: grey text 4.5:1, button text 3.5:1 ' + t.bad.join());
+    ok(t.custom === '#0a0a0b' && t.def === '#fff', 'a light accent of your own gets dark button text; Default stays white');
+    ok(await page.evaluate(() => { window.Chart = function (c, o) { window._o = o; this.destroy = function () { }; }; renderVolume(); return _o.options.scales.y.ticks.color === cssVar('--text2') && /^#/.test(cssVar('--text2')); }), 'chart numbers get a real color');
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
+  async t81(b) {
+    console.log('t81 design review: Recovery Mode asks before ending, and stage 1 offers the protocol instead of Start');
+    const { page, ctx, errs } = await fresh(b);
+    const st = () => page.evaluate(() => { var p = document.getElementById('d1'); return { start: !!p.querySelector('.start-session-btn'), rec: !!p.querySelector('.recovery-start-btn'), on: !!localStorage.getItem('recoveryMode') }; });
+    let r = await st(); ok(r.start && !r.rec, 'normally: Start');
+    await page.evaluate(() => { activateRecoveryMode(); showSection('workouts', document.querySelectorAll('.nav-btn')[0]); showDay('d1', document.querySelector('.week-tab[data-day="d1"]')); });
+    r = await st(); ok(!r.start && r.rec, 'stage 1: the protocol, not Start');
+    await page.click('#d1 .train-anyway-btn'); ok(await page.evaluate(() => document.getElementById('sessionModal').classList.contains('open')), 'Train anyway still starts the workout'); await page.evaluate(() => closeSession());
+    await page.evaluate(() => saveCheckin('better'));
+    await page.click('.recovery-mode-deactivate-btn'); ok((await st()).on && await page.evaluate(() => document.getElementById('askSheet').classList.contains('open')), 'End asks first');
+    await page.click('#askCancel'); ok((await st()).on && await page.evaluate(() => rmLoad().checkins.length === 1), 'Keep it: check-ins kept');
+    await page.evaluate(() => showRmStage(1)); r = await st(); ok(r.start && !r.rec, 'stage 2: Start is back');
+    await page.evaluate(() => showRmStage(0)); await page.click('.recovery-mode-deactivate-btn'); await page.click('#askOk'); r = await st(); ok(!r.on && r.start, 'End it: off, and Start is back');
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
+  async t82(b) {
+    console.log('t82 design review: rest days, early finish, weekly volume, exercise names, reference pages');
+    const { page, ctx, errs } = await fresh(b, [['lastSetup', 'gym']]);
+    const r = await page.evaluate(() => {
+      var o = {}, tab = function (d) { return document.querySelector('.week-tab[data-day="' + d + '"]').classList.contains('done'); };
+      updateDayPillStates(); o.rest0 = tab('d2'); toggleRestDayComplete('d2'); o.rest1 = tab('d2');
+      ['d1', 'd3', 'd5'].forEach(function (d) { localStorage.setItem(setupKey(1, d), 'gym'); localStorage.setItem(setupKey(2, d), 'gym'); }); _exCache = {};
+      var fill = function (w, d, lb) { exercisesForWeek(w)[d].forEach(function (e) { for (var s = 0; s < setsFor(e, w); s++) saveSet(w, d, e.id, s, String(lb), true, '10', ''); }); };
+      fill(1, 'd1', 50); fill(1, 'd3', 50); fill(1, 'd5', 50); var sel = document.getElementById('activeWeekSelect'); sel.value = '2'; onWeekChange();
+      renderVolume(); o.none = document.getElementById('vol-delta').textContent;
+      fill(2, 'd1', 55); renderVolume(); o.up = document.getElementById('vol-delta').textContent;
+      o.rdl = decodeLabel(exLabelFor('rdl')); o.pr = decodeLabel(getAllPRs()['rdl'].label);
+      localStorage.setItem(setupKey(2, 'd3'), 'home'); _exCache = {}; fill(2, 'd3', 40); o.home = decodeLabel(exLabelFor('rdl'));
+      startSession('d5'); var e0 = session.exercises[0].id; saveSet(2, 'd5', e0, 0, '20', true, '10', ''); endSession();
+      o.sum = document.querySelector('.summary-title').textContent; o.ex = document.querySelectorAll('.summary-stat-val')[2].textContent; closeSession();
+      var seen = function (id) { return [].filter.call(document.querySelectorAll('#' + id + ' li,#' + id + ' .check-item'), function (x) { return x.style.display !== 'none'; }).map(function (x) { return x.textContent; }).join('|'); };
+      o.text = seen('safety') + seen('summary') + seen('checklist'); return o;
+    });
+    ok(!r.rest0 && r.rest1, 'a rest day turns green only once it is marked done');
+    ok(/Finish a workout/.test(r.none), 'a new week: no drop shown ' + r.none);
+    ok(/^↑ \+[\d,]+ lbs vs the same workout last week$/.test(r.up), 'after one workout: compared with that same one ' + r.up);
+    ok(r.rdl === 'Romanian Deadlift' && r.pr === 'Romanian Deadlift' && r.home === 'Light DB RDL', 'history and PRs use the name you trained under ' + [r.rdl, r.pr, r.home]);
+    ok(/^Workout saved1 of \d+ sets done$/.test(r.sum) && r.ex === '1', 'finishing early says so ' + r.sum + ' / ' + r.ex);
+    ok(!/Upper A|Lower A|treadmill finisher|20–30 lbs\)|upper day/i.test(r.text) && /normal progression from week 4/.test(r.text), 'the reference pages match the Full Body plan');
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   },
 };
