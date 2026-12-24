@@ -1,0 +1,25 @@
+# Runs every FORGE test on each pull request into main. No secrets and read-only access: it cannot change the repo.
+name: Tests
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      # Installed next to the checkout for this run only: FORGE itself has no packages.
+      - name: Install Playwright
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Run all tests
+        run: bash tests/run-all.sh
