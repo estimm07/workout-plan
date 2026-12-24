@@ -3565,8 +3565,8 @@ const tests = {
     await page.evaluate(() => saveCheckin('better'));
     await page.click('.recovery-mode-deactivate-btn'); ok((await st()).on && await page.evaluate(() => document.getElementById('askSheet').classList.contains('open')), 'End asks first');
     await page.click('#askCancel'); ok((await st()).on && await page.evaluate(() => rmLoad().checkins.length === 1), 'Keep it: check-ins kept');
-    await page.evaluate(() => showRmStage(1)); r = await st(); ok(r.start && !r.rec, 'stage 2: Start is back');
-    await page.evaluate(() => showRmStage(0)); await page.click('.recovery-mode-deactivate-btn'); await page.click('#askOk'); r = await st(); ok(!r.on && r.start, 'End it: off, and Start is back');
+    await page.evaluate(() => setRmStage(1)); r = await st(); ok(r.start && !r.rec, 'stage 2: Start is back');
+    await page.evaluate(() => setRmStage(0)); await page.click('.recovery-mode-deactivate-btn'); await page.click('#askOk'); r = await st(); ok(!r.on && r.start, 'End it: off, and Start is back');
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   },
@@ -3767,6 +3767,22 @@ const tests = {
       activateRecoveryMode(); deactivateRecoveryMode(); return { was: was, now: t() };
     });
     ok(wk5.was && wk5.now === wk5.was, 'week 5: the redraw keeps this week\'s sets and reps' + (wk5.now === wk5.was ? '' : ' ' + JSON.stringify(wk5)));
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
+  async t90(b) {
+    console.log('t90 Recovery Mode: reading another stage does not move you there; Advance and Go back do');
+    const { page, ctx, errs } = await fresh(b);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.evaluate(() => { activateRecoveryMode(); showSubSection('recoverymode'); });
+    const st = () => page.evaluate(() => { var vis = function (x) { return x.getClientRects().length > 0; }, n = document.getElementById('rmStageNote'); return { stage: rmLoad().stage || 0, blocked: document.querySelectorAll('.recovery-start-btn').length === 3, shown: document.querySelector('.rm-stage-panel.active').id.slice(-1), note: vis(n) ? document.getElementById('rmStageNoteText').textContent : '', back: vis(document.getElementById('rmStageBack')), adv: [].filter.call(document.querySelectorAll('.rm-advance-btn'), vis).length }; });
+    const tab = n => page.click('.rm-stage-tab-btn[data-stage="' + n + '"]');
+    let r = await st(); ok(r.stage === 0 && r.blocked && !r.note && r.adv === 1, 'stage 1: no note, one Advance ' + JSON.stringify(r));
+    for (const n of [1, 2]) { await tab(n); r = await st(); ok(r.stage === 0 && r.blocked && r.shown === String(n) && /in Stage 1.*read ahead/.test(r.note) && !r.back && r.adv === 0, 'reading stage ' + (n + 1) + ': still in 1, the days keep the protocol, no Advance to skip one ' + JSON.stringify(r)); }
+    await page.evaluate(() => renderRecoveryMode()); r = await st(); ok(r.shown === '0' && r.stage === 0, 'opening the page again shows your own stage');
+    await page.dblclick('#rm-stage-0 .rm-advance-btn'); r = await st(); ok(await page.evaluate(() => scrollY) === 0 && r.stage === 1 && !r.blocked && r.shown === '1' && !r.note && r.adv === 1, 'Advance (even a double tap) moves you one stage, to its top, and Start is back ' + JSON.stringify(r));
+    await tab(0); r = await st(); ok(r.stage === 1 && !r.blocked && /in Stage 2/.test(r.note) && r.back, 'looking back changes nothing, and offers the way back ' + JSON.stringify(r));
+    await page.click('#rmStageBack'); r = await st(); ok(r.stage === 0 && r.blocked && !r.note, 'Go back to Stage 1 does it ' + JSON.stringify(r));
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   },
