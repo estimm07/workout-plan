@@ -46,6 +46,7 @@ about an hour, so **Medium is the default** (then whatever was used last). It ca
 - **Short cool-down (about 3 min):** Figure-4 and Doorway Chest Stretch. The rest, and at the Y the recovery
   room, sit under *If you have time*.
 - **Rest between exercises:** 90 s to or from a main lift, 60 s between accessories and core.
+  In weeks 7–8 the 2 minutes are between sets of a main lift; the rest before the next exercise stays 90 s.
 - The warm-up is never shortened: the hip work before squatting is what eases the back.
 
 **Lifting days cover the daily routines.** Hips: the warm-up couch stretch plus the cool-down Figure-4. Posture,
