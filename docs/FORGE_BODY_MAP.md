@@ -1,6 +1,6 @@
 # FORGE: body map for stretches
 
-Status: **built** (PR #PRNUM). Design: `docs/superpowers/specs/2026-12-23-body-map-design.md`.
+Status: **built** (PR #73). Design: `docs/superpowers/specs/2026-12-23-body-map-design.md`.
 
 ## Goal
 Tap a muscle on a front or back figure and see how to stretch it.
