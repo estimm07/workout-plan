@@ -433,6 +433,7 @@ select::-ms-expand{display:none;}
 .session-done-btn.done{background:var(--done-text);border-color:var(--done-text);color:#0a0a0b;}
 .session-rest-strip{position:relative;display:flex;align-items:center;gap:var(--sp-3);background:linear-gradient(rgba(251,146,60,0.12),rgba(251,146,60,0.12)),var(--bg);border-top:1px solid var(--warning-border);padding:var(--sp-3) var(--sp-4) calc(var(--sp-3) + env(safe-area-inset-bottom,0px));}
 #sessionRestZone{flex-shrink:0;}
+.session-unsent{flex-shrink:0;padding:var(--sp-2) var(--sp-4);border-bottom:1px solid var(--border);font-size:var(--fs-caption);line-height:1.4;color:var(--warning);}
 .session-rest-label{display:block;font-size:var(--fs-caption);color:var(--text2);}
 .session-rest-countdown{flex-shrink:0;min-width:3ch;font-family:'DM Mono',monospace;font-size:var(--fs-display);font-weight:500;color:var(--warning);line-height:1;letter-spacing:-0.02em;font-variant-numeric:tabular-nums;}
 .session-rest-bar-wrap{position:absolute;top:-1px;left:0;right:0;height:3px;overflow:hidden;}
@@ -1460,6 +1461,7 @@ ul.info-section-body,.info-section-body ul{list-style:none;padding:0;margin:0;}
     <button class="session-pause-btn" id="sessionPauseBtn" onclick="togglePauseSession()" aria-label="Pause or resume"><svg class="ic" aria-hidden="true"><use href="#i-player-pause"/></svg></button>
     <button class="session-end-btn btn btn-danger" onclick="requestFinish()">Finish</button>
   </div>
+  <div class="session-unsent" id="unsentNote" role="status" hidden></div>
   <div class="session-ex-nav" id="sessionExNav"></div>
   <div class="session-body" id="sessionBody"></div>
   <div id="sessionRestZone"></div>
@@ -2944,7 +2946,7 @@ function workoutPayload(){
     cards.push({rest:Math.max.apply(null,list.map(function(e){return e.rest||60;})),trans:tr?tr.secs:0,ex:list.map(function(e,k){
       var target=targetText(EX_PRESCRIPTIONS[e.id],e,w).replace(/ · Tempo.*$/,''),hold=holdPhases(target),dose=decodeLabel(target).replace(/^\s*\d+\s*×\s*/,''),first=(/\d+/.exec(dose)||[''])[0];
       var sugg=getSuggestedWeight(day,e.id,setsFor(e,w),w,e),lastW='',lastR='',usedW='',sets=[];
-      for(var s=0,n=shownSets(e,w);s<n;s++){var cur=loadSet(w,day,e.id,s),pf=setPrefill(cur,loadSet(prevWeek,day,e.id,s),sugg,lastW,lastR,usedW);
+      for(var s=0,n=shownSets(e,w);s<n;s++){var cur=loadSet(w,day,e.id,s),prev=loadSet(prevWeek,day,e.id,s),pf=setPrefill(cur,prev,sugg,lastW,lastR,usedW,phaseReps(prev.reps,e,w,day,sugg));
         if(pf.weight)lastW=pf.weight;if(pf.reps)lastR=pf.reps;if(cur.weight)usedW=cur.weight;
         sets.push(hold?{w:'',r:String(cur.reps||holdTotal(hold))}:{w:String(pf.weight),r:String(pf.reps||first)});}
       var o={id:e.id,label:decodeLabel(e.label),dose:dose,sets:sets};if(list.length>1)o.tag=k?'B':'A';if(hold)o.hold=1;return o;})});
@@ -3025,12 +3027,14 @@ function discardWorkout(){
 // The cloud half of a discard, kept in 'discardTodo' until it has worked, so it also survives no signal. Sets from before
 // are put back first, then what was written between Start and Discard is deleted. Values are read when it runs: anything
 // logged since then stays.
-var _discBusy=false,_discTried=false;
+var _discBusy=false,_discTried=false,_sendTried=false,_discRun=0;
 function discardList(){try{var a=JSON.parse(lsGet('discardTodo')||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}}
 function flushDiscard(cb){
   var end=function(){if(cb)cb();},t=discardList()[0];
   if(!t||_discBusy||!supaClient||!currentUser){end();return;}_discBusy=true;
-  var uid=currentUser.id,stop=function(){_discBusy=false;end();},step=function(q,next){if(!q){next();return;}q.then(function(r){if(r&&r.error)stop();else next();},stop);};
+  // A request can hang on a weak signal: after 15 s this run is given up and a later one starts over.
+  var run=++_discRun,guard=setTimeout(function(){stop();},15000);
+  var uid=currentUser.id,stop=function(){if(_discRun!==run)return;_discRun++;clearTimeout(guard);_discBusy=false;end();},step=function(q,next){if(!q){next();return;}q.then(function(r){if(_discRun!==run)return;if(r&&r.error)stop();else next();},stop);};
   var sets=[],put=[],del=[];
   t.sets.forEach(function(k){var d=null,p=k.split(':');try{d=JSON.parse(lsGet(k));}catch(e){}if(!d||p.length!==5)return;
     var ts=d.ts||1;sets.push({user_id:uid,week:t.week,day:t.day,exercise_id:p[3],set_index:parseInt(p[4].slice(1),10),weight:d.weight||'',reps:d.reps||'',done:!!d.done,rpe:d.rpe||'',ts:ts});});
@@ -3042,7 +3046,7 @@ function flushDiscard(cb){
     step(db('workout_sets').delete().eq('user_id',uid).eq('week',t.week).eq('day',t.day).gte('ts',t.from).lte('ts',t.to),function(){
       step(put.length?db('user_preferences').upsert(put,{onConflict:'user_id,key'}):null,function(){
         step(del.length?db('user_preferences').delete().eq('user_id',uid).in('key',del):null,function(){
-          var l=discardList().slice(1);try{if(l.length)localStorage.setItem('discardTodo',JSON.stringify(l));else localStorage.removeItem('discardTodo');}catch(e){}_discBusy=false;flushDiscard(cb);});});});});}catch(e){stop();}
+          var l=discardList().slice(1);try{if(l.length)localStorage.setItem('discardTodo',JSON.stringify(l));else localStorage.removeItem('discardTodo');}catch(e){}clearTimeout(guard);_discBusy=false;flushDiscard(cb);});});});});}catch(e){stop();}
 }
 // ----- Resume a workout -----
 // The open workout's place (exercise, warm-up and cardio ticks, time so far), on this device only: iPhones drop a page
@@ -3869,22 +3873,32 @@ function getSuggestedWeight(day,exId,numSets,week,curEx){
   if(curEx&&curEx.day&&numSets>last.sets.length&&numSets>mostSetsDone(exId,week))return {weight:X,label:'Stay at '+X+' lbs — you\'re adding a '+ordinal(numSets)+' set this week'};
   var wantsMore=rangeDrop||(topHit&&rpeOk);
   if(wantsMore&&X>=DB_CEILING&&setupFor(week,day)!=='gym'){
-    if(minReps<newR.hi+5){var aim=Math.min(newR.hi+5,Math.max(minReps,newR.hi)+1);return {weight:X,label:'At '+X+' lb: add reps instead — aim for '+aim+' reps on every set (up to '+(newR.hi+5)+')'};}
-    return {weight:X,label:'At '+X+' lb: next step is a 4-second lowering on every rep'};
+    if(minReps<newR.hi+5){var aim=Math.min(newR.hi+5,Math.max(minReps,newR.hi)+1);return {weight:X,addReps:true,label:'At '+X+' lb: add reps instead — aim for '+aim+' reps on every set (up to '+(newR.hi+5)+')'};}
+    return {weight:X,addReps:true,label:'At '+X+' lb: next step is a 4-second lowering on every rep'};
   }
   if(rangeDrop)return {weight:X+5,label:'Try '+(X+5)+'–'+(X+10)+' lbs — reps drop to '+newR.lo+'–'+newR.hi+' this phase'};
   if(topHit&&rpeOk)return {weight:X+5,label:'Try '+(X+5)+' lbs (+5) — every set hit '+oldR.hi+' reps'};
   if(topHit)return {weight:X,label:'Repeat '+X+' lbs — you hit '+oldR.hi+' reps but it was hard (RPE '+(Math.round(avgRpe*10)/10)+'); get it to 8.5 or lower first'};
   return {weight:X,label:'Repeat '+X+' lbs — aim for '+oldR.hi+' reps on every set'};
 }
+// Last week's reps to start a blank set from. When the phase's rep range has moved since, they are brought into the new one
+// (12 reps with 5–8 now asked: 8), except at the heaviest dumbbell, where the advice is to add reps instead of weight.
+function phaseReps(reps,ex,week,day,sugg){
+  var n=parseFloat(reps);if(!n||week<2||(sugg&&sugg.addReps))return reps;
+  var base=EX_PRESCRIPTIONS[ex.id],was=parseRepRange(targetText(base,exerciseById(week-1,ex.id,day)||ex,week-1)),now=parseRepRange(targetText(base,ex,week));
+  if(!was||!now)return reps;
+  if(now.hi<was.hi&&n>now.hi)return String(now.hi);
+  if(now.lo>was.lo&&n<now.lo)return String(now.lo);
+  return reps;
+}
 // One-tap logging: what to show in a blank set row. Weight: the last weight ticked or typed in a set above it today,
 // else the suggestion, else the previous row, else the same set last time. Reps: the previous set this session, else last time.
-// Rows already logged (or with their own values) are left alone.
-function setPrefill(cur,prev,sugg,prevW,prevR,usedW){
+// (lastReps, from phaseReps). Rows already logged (or with their own values) are left alone.
+function setPrefill(cur,prev,sugg,prevW,prevR,usedW,lastReps){
   var w=cur.weight||'',r=cur.reps||'',wPre=false,rPre=false;
   if(!cur.done){
     if(!w){var cw=usedW?usedW:(sugg&&sugg.weight>0)?String(sugg.weight):(prevW||prev.weight||'');if(cw){w=cw;wPre=true;}}
-    if(!r){var cr=prevR||prev.reps||'';if(cr){r=cr;rPre=true;}}
+    if(!r){var cr=prevR||lastReps||'';if(cr){r=cr;rPre=true;}}
   }
   return {weight:w,reps:r,wPre:wPre,rPre:rPre};
 }
@@ -3899,7 +3913,7 @@ function sessionRowsHTML(ex,tag){
     if(holdPh){var key='hold-'+id;
       out.push('<div class="session-set-row hold-row'+(cur.done?' done-row':'')+'" id="srow-'+id+'" data-timer-key="'+key+'">'+num+'<div class="session-prev-val'+(prev.reps?' has-val':'')+'">'+(prev.reps?prev.reps+'s':'—')+'</div><div class="pt-display hold-display">'+holdIdleHTML(holdPh,cur)+'</div><button class="wu-timer-btn pt-btn" onclick="startHoldTimer(\''+ex.id+'\','+s+')">'+(phaseTimerRunning(key)?'Stop':'Start')+'</button>'+tick+'</div>');
       continue;}
-    var pf=setPrefill(cur,prev,suggestion,lastW,lastR,usedW);if(pf.weight)lastW=pf.weight;if(pf.reps)lastR=pf.reps;if(cur.weight)usedW=cur.weight;
+    var pf=setPrefill(cur,prev,suggestion,lastW,lastR,usedW,phaseReps(prev.reps,ex,week,day,suggestion));if(pf.weight)lastW=pf.weight;if(pf.reps)lastR=pf.reps;if(cur.weight)usedW=cur.weight;
     out.push('<div class="session-set-row'+(cur.done?' done-row':'')+'" id="srow-'+id+'">'+num+'<div class="session-prev-val'+(prev.weight?' has-val':'')+'">'+(prev.weight?prev.weight+'lb':'—')+'</div>'+
       '<input type="number" class="session-weight-input'+(pf.rPre?' prefilled':'')+'" id="sreps-'+id+'" inputmode="numeric" placeholder="reps" min="0" step="1" value="'+pf.reps+'" oninput="this.classList.remove(\'prefilled\');saveSessionReps(\''+day+'\',\''+ex.id+'\','+s+',this.value)"/>'+
       '<input type="number" class="session-weight-input'+(pf.wPre?' prefilled':'')+'" id="sinp-'+id+'" inputmode="decimal" placeholder="lbs" min="0" step="2.5" value="'+pf.weight+'" oninput="this.classList.remove(\'prefilled\');saveSessionSet(\''+day+'\',\''+ex.id+'\','+s+',this.value,document.getElementById(\'sdone-'+id+'\').classList.contains(\'done\'));carryWeight(\''+ex.id+'\','+s+')"/>'+tick+'</div>');
@@ -4051,7 +4065,7 @@ function acquireWakeLock(){try{if(session.wakeLock||!navigator.wakeLock||!naviga
     try{l.addEventListener('release',function(){if(session.wakeLock===l)session.wakeLock=null;});}catch(e){}
   }).catch(function(){});}catch(e){}}
 function releaseWakeLock(){session.wakeWanted=false;try{var l=session.wakeLock;session.wakeLock=null;if(l)l.release();}catch(e){}}
-document.addEventListener('visibilitychange',function(){try{if(document.visibilityState!=='visible')return;refreshRoutineDays(routineRedraw);flushDiscard();takeWidgetSets();if(session.restEnd)_tickRest();if(session.wakeWanted)acquireWakeLock();}catch(e){}});
+document.addEventListener('visibilitychange',function(){try{if(document.visibilityState!=='visible')return;refreshRoutineDays(routineRedraw);flushDiscard(sendWaitingSets);takeWidgetSets();if(session.restEnd)_tickRest();if(session.wakeWanted)acquireWakeLock();}catch(e){}});
 // iOS can resume the home-screen app from memory with no reload: pick up widget ticks made meanwhile.
 window.addEventListener('pageshow',function(ev){if(ev&&ev.persisted){refreshRoutineDays(routineRedraw);takeWidgetSets();}});
 // The rest bar sits under the scrolling part of the workout screen, so it is in view on every card.
@@ -4195,7 +4209,7 @@ function catalogForSlot(r,withDeleted){
   function row(ex,name,cue,kind,tempo,kb,gym){
     var t=kind==='main'?MAIN:kind==='acc'?ACC:kind;
     var r={ex:ex,name:name,label:name,cue:cue,sets:t[0],targets:t,n:2,tempo:tempo||'—',
-      rest:kind==='main'?'90 s · 2 min wks 7–8':kind==='acc'?'60 s':'45 s',secs:kind==='main'?90:kind==='acc'?60:45,kind:kind==='main'?'main':kind==='acc'?'acc':'core'};
+      rest:kind==='main'?'90 s · 2 min wks 7–8':kind==='acc'?'60 s':'45 s',secs:kind==='main'?90:kind==='acc'?60:45,phaseSecs:kind==='main'?[90,90,120]:null,kind:kind==='main'?'main':kind==='acc'?'acc':'core'};
     if(kb)r.kb=kb;if(gym)r.gym=gym;return r;
   }
   // Accessory row with its own per-phase targets (hip slots: per-side reps).
@@ -4418,7 +4432,8 @@ var SETUPS={home:{label:'Home',desc:'Dumbbells, bench, pull-up bar, bands'},kb:{
 function planRows(plan,cb){plan.days.forEach(function(day){day.blocks.forEach(function(b){b.items.forEach(function(it){
   if(it.table)it.table.rows.forEach(function(r){if(r.ex)cb(day,r);});});});});}
 // day and kind ('main' first three slots, 'acc', 'core') let setsFor apply that workout's length and skips.
-function rowExercise(r,v,day){v=v||{};return {day:day,kind:r.kind,id:v.ex||r.ex,label:v.label||v.name||r.label||r.name,sets:r.n,rest:r.secs,main:r.main,targets:v.targets||r.targets,slot:r.ex,pair:r.pair};}
+// w: the week it is for, where the rest depends on the phase (main lifts: 2 min in weeks 7-8).
+function rowExercise(r,v,day,w){v=v||{};return {day:day,kind:r.kind,id:v.ex||r.ex,label:v.label||v.name||r.label||r.name,sets:r.n,rest:w&&r.phaseSecs?r.phaseSecs[phaseForWeek(w).num-1]:r.secs,main:r.main,targets:v.targets||r.targets,slot:r.ex,pair:r.pair};}
 function setupKey(w,day){return 'wsetup:w'+w+':'+day;}
 // Setup for one workout: the one saved for it, else the last one used, else Home + KB if the
 // old "I have kettlebells" switch was on, else Home. Plans without setups always use Home.
@@ -4783,7 +4798,7 @@ function exercisesForWeek(w,all){
   var plan=planForWeek(w);if(!plan.fromRows||all)return plan.session.exercises;
   var key=weekSig(w);if(_exCache[key])return _exCache[key];
   var out={};plan.days.forEach(function(d){out[d.id]=[];});
-  planRows(plan,function(day,r){var o=resolveRow(r,w,day.id);out[day.id].push(rowExercise(r,{ex:o.ex,name:o.label,targets:o.targets},day.id));});
+  planRows(plan,function(day,r){var o=resolveRow(r,w,day.id);out[day.id].push(rowExercise(r,{ex:o.ex,name:o.label,targets:o.targets},day.id,w));});
   return (_exCache[key]=out);
 }
 // The plan's entry for id in week w: that day's entry when day is given and lists it (a catalog swap logged on a later
@@ -5350,7 +5365,7 @@ function loadSavedTheme(){
   try{var themeId=localStorage.getItem('appTheme')||'default';if(themeId==='custom'){var custom={};try{custom=JSON.parse(localStorage.getItem('appThemeCustom')||'{}');}catch(e){}if(custom.accent)applyCustomColor('accent',custom.accent);if(custom.bg)applyCustomColor('bg',custom.bg);if(custom.surface)applyCustomColor('surface',custom.surface);var ap=document.getElementById('customAccent');if(ap&&custom.accent)ap.value=custom.accent;var bp=document.getElementById('customBg');if(bp&&custom.bg)bp.value=custom.bg;var sp=document.getElementById('customSurface');if(sp&&custom.surface)sp.value=custom.surface;}else{applyTheme(themeId);}}catch(e){}
 }
 var _origShowSubSection=showSubSection;
-showSubSection=function(id){_origShowSubSection(id);if(id==='plans')renderPlansScreen();if(id==='themes')buildThemePresets();if(id==='thy'){document.getElementById('ySearch').value='';renderYScreen(_yGroup);}if(id==='syncdata'){updateSyncUserEmail();setSyncStatus('cloud','Ready to sync','Tap below to push all your data to the cloud.');}};
+showSubSection=function(id){_origShowSubSection(id);if(id==='plans')renderPlansScreen();if(id==='themes')buildThemePresets();if(id==='thy'){document.getElementById('ySearch').value='';renderYScreen(_yGroup);}if(id==='syncdata'){updateSyncUserEmail();var ws=Object.keys(waitingSets()).length;if(ws)setSyncStatus('cloud',ws+(ws===1?' set':' sets')+' waiting to upload','Saved on this phone. FORGE sends '+(ws===1?'it':'them')+' when the signal is back.');else setSyncStatus('cloud','Ready to sync','Tap below to push all your data to the cloud.');}};
 
 
 // ═══════════════════════════════════════════════════════
@@ -5510,7 +5525,9 @@ function fetchAllRows(table,orderCols,cb){
 }
 function pullFromSupabase(cb){
   if(!supaClient||!currentUser){cb&&cb();return;}
-  if(lsGet('discardTodo')&&!_discTried){_discTried=true;flushDiscard(function(){pullFromSupabase(cb);_discTried=false;});return;}showSyncIndicator('↓ syncing...');var done=0;function checkDone(){done++;if(done>=4){hideSyncIndicator();try{if(yCatalogRefresh())applyPlanForWeek(getActiveWeek());}catch(e){console.warn('Sync: could not apply your Y exercises',e);}cb&&cb();}}
+  if(lsGet('discardTodo')&&!_discTried){_discTried=true;flushDiscard(function(){pullFromSupabase(cb);_discTried=false;});return;}
+  if(!_sendTried&&Object.keys(waitingSets()).length){_sendTried=true;sendWaitingSets(function(){pullFromSupabase(cb);_sendTried=false;});return;}
+  showSyncIndicator('↓ syncing...');var done=0;function checkDone(){done++;if(done>=4){hideSyncIndicator();try{if(yCatalogRefresh())applyPlanForWeek(getActiveWeek());}catch(e){console.warn('Sync: could not apply your Y exercises',e);}cb&&cb();}}
   fetchAllRows('workout_sets',['week','day','exercise_id','set_index'],function(data){var res={data:data};if(res.data){res.data.forEach(function(r){if(r.exercise_id==='_rest'){if(r.done)try{localStorage.setItem('rdc:w'+r.week+':'+r.day,'1');}catch(e){}return;}var k=sKey(r.week,r.day,r.exercise_id,r.set_index);var existing=null;try{existing=JSON.parse(localStorage.getItem(k));}catch(e){}if(!existing||(r.ts&&(!existing.ts||r.ts>existing.ts))){try{localStorage.setItem(k,JSON.stringify({weight:r.weight,done:r.done,reps:r.reps,rpe:r.rpe,ts:r.ts}));}catch(e){}}});}checkDone();});
   fetchAllRows('body_weight',['date'],function(data){var res={data:data};if(res.data){res.data.forEach(function(r){saveBW(r.date,r.value);});}checkDone();});
   fetchAllRows('user_preferences',['key'],function(data){var res={data:data};if(res.data){res.data.forEach(function(r){try{
@@ -5520,7 +5537,52 @@ function pullFromSupabase(cb){
     localStorage.setItem(r.key,r.value);}catch(e){}});}checkDone();});
   fetchAllRows('exercise_videos',['exercise_name'],function(data){var res={data:data};if(res.data){var all=loadVideos();res.data.forEach(function(r){if(!r||!r.exercise_name)return;var existing=all[r.exercise_name];var remoteTs=r.updated_at?new Date(r.updated_at).getTime():0;var localTs=existing&&existing.updated_at?new Date(existing.updated_at).getTime():0;if(!existing||remoteTs>localTs){all[r.exercise_name]={url:r.video_url||'',updated_at:r.updated_at||new Date().toISOString()};}});saveVideos(all);}checkDone();});
 }
-function pushSetToSupabase(w,day,exId,setIdx,data){if(!supaClient||!currentUser)return;supaClient.from('workout_sets').upsert({user_id:currentUser.id,week:w,day:day,exercise_id:exId,set_index:setIdx,weight:data.weight||'',reps:data.reps||'',done:data.done||false,rpe:data.rpe||'',ts:data.ts||Date.now()},{onConflict:'user_id,week,day,exercise_id,set_index'}).then(function(){});}
+// ----- Sets waiting for the cloud -----
+// 'setsToSend' (this device only): set key -> time of the change, from the moment a set is saved until the cloud has it.
+// Without signal they are sent later: with the next set that gets through, when signal returns, when FORGE is opened or
+// comes back on screen, and on a timer. Values are read when sending, so a set changed twice goes once.
+var _sendBusy=0,_sendTimer=null,_sendWait=0,_sendFailed=false,SEND_RETRY=15000,SEND_RETRY_MAX=300000;
+function waitingSets(){try{var o=JSON.parse(lsGet('setsToSend')||'{}');return o&&typeof o==='object'?o:{};}catch(e){return {};}}
+function saveWaitingSets(o){try{if(Object.keys(o).length)localStorage.setItem('setsToSend',JSON.stringify(o));else localStorage.removeItem('setsToSend');}catch(e){}}
+// Off the list, unless the set was changed again after the copy that was sent.
+function setSent(k,ts){var o=waitingSets();if(o[k]!==ts)return;delete o[k];saveWaitingSets(o);if(!Object.keys(o).length){_sendFailed=false;_sendWait=0;}}
+function setRow(w,day,exId,setIdx,d){return {user_id:currentUser.id,week:w,day:day,exercise_id:exId,set_index:setIdx,weight:d.weight||'',reps:d.reps||'',done:d.done||false,rpe:d.rpe||'',ts:d.ts||Date.now()};}
+function pushSetToSupabase(w,day,exId,setIdx,data){
+  var k=sKey(w,day,exId,setIdx),o=waitingSets(),ts=data.ts;o[k]=ts;saveWaitingSets(o);retrySetsLater();
+  if(!supaClient||!currentUser)return;
+  var fail=function(){_sendFailed=true;paintWaitingSets();};
+  supaClient.from('workout_sets').upsert(setRow(w,day,exId,setIdx,data),{onConflict:'user_id,week,day,exercise_id,set_index'}).then(function(r){
+    if(r&&r.error){fail();return;}setSent(k,ts);paintWaitingSets();if(_sendFailed)sendWaitingSets();},fail);
+}
+function retrySetsLater(){if(_sendTimer)return;_sendWait=Math.min(_sendWait?_sendWait*2:SEND_RETRY,SEND_RETRY_MAX);
+  _sendTimer=setTimeout(function(){_sendTimer=null;var o=waitingSets(),ks=Object.keys(o);if(!ks.length){_sendWait=0;return;}
+    if(ks.some(function(k){return o[k]<Date.now()-10000;}))_sendFailed=true;sendWaitingSets();},_sendWait);}
+// Sends what is waiting, one workout at a time. The cloud's copy is read first: the widget may have logged the same set
+// later, and the newer one stays. A discard that hasn't reached the cloud goes before it.
+function sendWaitingSets(cb){
+  var end=function(){paintWaitingSets();if(cb)cb();},o=waitingSets(),keys=Object.keys(o);
+  if(!keys.length||!supaClient||!currentUser||_sendBusy||_discBusy){if(keys.length)retrySetsLater();end();return;}
+  if(discardList().length){flushDiscard(function(){if(discardList().length){retrySetsLater();end();}else sendWaitingSets(cb);});return;}
+  var run=_sendBusy=Date.now()+Math.random(),guard=null,p=keys[0].split(':'),w=parseInt(p[1].slice(1),10),day=p[2],pre='wlog:w'+w+':'+day+':';
+  var stop=function(ok){if(_sendBusy!==run)return;_sendBusy=0;clearTimeout(guard);if(ok){sendWaitingSets(cb);return;}_sendFailed=true;retrySetsLater();end();};
+  guard=setTimeout(stop,10000); // a request can hang on a weak signal
+  try{supaClient.from('workout_sets').select('exercise_id,set_index,ts').eq('user_id',currentUser.id).eq('week',w).eq('day',day).then(function(res){
+    if(_sendBusy!==run)return;if(!res||res.error||!res.data){stop();return;}
+    var cloud={},rows=[],sent=[];res.data.forEach(function(r){cloud[sKey(w,day,r.exercise_id,r.set_index)]=r.ts||0;});
+    o=waitingSets();Object.keys(o).forEach(function(k){if(k.indexOf(pre))return;var q=k.split(':'),d=null;try{d=JSON.parse(lsGet(k));}catch(e){}
+      if(!d||cloud[k]>=(d.ts||0)){setSent(k,o[k]);return;} // deleted here since, or the cloud has it
+      rows.push(setRow(w,day,q[3],parseInt(q[4].slice(1),10),d));sent.push([k,o[k]]);});
+    if(!rows.length){stop(true);return;}
+    supaClient.from('workout_sets').upsert(rows,{onConflict:'user_id,week,day,exercise_id,set_index'}).then(function(r){
+      if(r&&r.error){stop();return;}sent.forEach(function(x){setSent(x[0],x[1]);});stop(true);},function(){stop();});
+  },function(){stop();});}catch(e){stop();}
+}
+// Shown only once sending has failed, not for the moment every set takes.
+function paintWaitingSets(){
+  var n=_sendFailed&&currentUser?Object.keys(waitingSets()).length:0,el=document.getElementById('unsentNote');
+  if(el){el.hidden=!n;el.textContent=n?n+(n===1?' set':' sets')+' waiting for signal. Saved on this phone.':'';}
+}
+window.addEventListener('online',function(){sendWaitingSets();});
 function pushBWToSupabase(dateStr,val){if(!supaClient||!currentUser)return;supaClient.from('body_weight').upsert({user_id:currentUser.id,date:dateStr,value:val},{onConflict:'user_id,date'}).then(function(){});}
 function pushPrefToSupabase(key,value){if(!supaClient||!currentUser)return;supaClient.from('user_preferences').upsert({user_id:currentUser.id,key:key,value:value},{onConflict:'user_id,key'}).then(function(){});}
 // ----- Routine days (hips:<ds>, posture:<ds>) kept in step with the cloud -----
