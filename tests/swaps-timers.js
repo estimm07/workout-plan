@@ -3251,7 +3251,7 @@ const tests = {
     const { page, ctx, errs } = await fresh(b);
     await page.setViewportSize({ width: 390, height: 500 });
     const ids = await page.evaluate(() => [].map.call(document.querySelectorAll('.section-back-btn'), x => x.closest('.section').id));
-    ok(ids.length === 12 && ids.indexOf('hips') >= 0 && ids.indexOf('posture') >= 0, 'pages with a back button: ' + ids);
+    ok(ids.length === 13 && ids.indexOf('hips') >= 0 && ids.indexOf('posture') >= 0, 'pages with a back button: ' + ids);
     for (const id of ids) {
       await page.evaluate(id => { if (id === 'hips') openHips(); else if (id === 'posture') openPosture(); else showSubSection(id); window.scrollTo({ top: 0, behavior: 'instant' }); window.scrollTo({ top: 1e6, behavior: 'instant' }); }, id);
       const r = await page.evaluate(id => { var x = document.querySelector('#' + id + ' .section-back-btn'), q = x.getBoundingClientRect(), n = document.querySelector('.nav-bar').getBoundingClientRect();
@@ -3476,6 +3476,59 @@ const tests = {
       ok(await page.evaluate(() => { hideLoginScreen(); var r = document.getElementById('newVersion').getBoundingClientRect(); return r.left >= 0 && r.right <= 390 && r.bottom <= 800 && r.height >= 44 && document.elementFromPoint(195, r.top + 5).id === 'newVersion'; }), 'on screen and big enough to tap');
       await Promise.all([page.waitForNavigation(), page.click('#newVersion')]); await page.waitForTimeout(500); ok(await page.evaluate(() => window._newer === 1) && await shown() === 0, 'a tap loads it, and the note is gone');
     } finally { await ctx.close(); srv.close(); }
+  },
+  async t79(b) {
+    console.log('t79 the body map: front and back, a tap on a muscle lists its stretches, timers, nothing logged');
+    const { page, ctx, errs } = await fresh(b); await page.setViewportSize({ width: 390, height: 844 });
+    const r = await page.evaluate(() => {
+      var keys = function () { return Object.keys(localStorage).sort().join(); }, before = keys(), o = { bad: [] };
+      showSection('more', document.querySelectorAll('.nav-btn')[3]); showSubSection('bodymap');
+      o.open = document.getElementById('bodymap').classList.contains('active');
+      BM_MUSCLES.forEach(function (m) { m[2].split('').forEach(function (v) { if (!BM_PATHS[v][m[0]]) o.bad.push('no shape ' + v + ' ' + m[0]); }); m[3].forEach(function (id) { if (!BM_STRETCHES[id]) o.bad.push('no stretch ' + id); }); });
+      ['f', 'b'].forEach(function (v) { Object.keys(BM_PATHS[v]).forEach(function (id) { if (!bmMuscle(id) || bmMuscle(id)[2].indexOf(v) < 0) o.bad.push('stray ' + v + ' ' + id); }); });
+      var fig = document.querySelector('#bmFigure svg').getBoundingClientRect(); o.fits = fig.height <= 844 && fig.right <= 390;
+      document.querySelector('#bmFigure .bm-m[data-m="quads"]').dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      o.quads = [].map.call(document.querySelectorAll('#bmResult .wu-name'), function (e) { return e.textContent; }).join();
+      o.lit = document.querySelectorAll('#bmFigure .bm-m.on').length;
+      setBodyView('b'); o.cleared = document.getElementById('bmResult').innerHTML === '' && !document.querySelector('#bmFigure [data-m="quads"]');
+      document.querySelector('#bmChips [data-m="glutes"]').click();
+      o.glutes = document.querySelectorAll('#bmResult .wu-row').length;
+      startBodyTimer('figure-4'); o.phases = phaseTimer.phases.filter(function (p) { return !p.sw; }).length; o.btn = document.querySelector('[data-timer-key="bm-figure-4"] .pt-btn').textContent; stopPhaseTimer();
+      o.one = bmPhases(bmStretch('childs-pose')).length;
+      o.same = before === keys();
+      return o;
+    });
+    ok(r.open && r.bad.length === 0, 'opens; every muscle has a shape and stretches ' + r.bad.join());
+    ok(r.fits, 'the whole figure fits a phone screen');
+    ok(r.quads === 'Couch Stretch,Side-Lying Quad Stretch' && r.lit === 2, 'a tap on the quads lights both legs and lists the stretches ' + r.quads);
+    ok(r.cleared && r.glutes === 3, 'the back view drops the front pick and the buttons work too');
+    ok(r.phases === 2 && r.btn === 'Stop' && r.one === 1, 'a timer runs both sides, or one hold');
+    const v = await page.evaluate(() => {
+      var bad = [], seen = {};
+      BM_MUSCLES.forEach(function (m) { bmView = m[2].charAt(0); bmPick = m[0]; renderBodyMap();
+        [].forEach.call(document.querySelectorAll('#bmResult .hip-info'), function (x, i) { var a = bmStretch(m[3][i]), want = a.name, t;
+          document.getElementById('exInfoOverlay').classList.remove('open'); x.click(); seen[want] = 1;
+          t = document.getElementById('exInfoBody');
+          if (!document.getElementById('exInfoOverlay').classList.contains('open') || document.getElementById('exInfoTitle').textContent !== want) bad.push(want);
+          if (t.querySelectorAll('li').length < 4 || t.textContent.indexOf('Coaching Notes') < 0 || t.textContent.indexOf('Easier:') < 0 || t.textContent.indexOf('Extra ') >= 0 || !t.querySelector('#exVideoBlock')) bad.push('explanation: ' + want); }); });
+      document.getElementById('exInfoOverlay').classList.remove('open'); return { bad: bad, n: Object.keys(seen).length, all: Object.keys(BM_STRETCHES).length };
+    });
+    ok(v.bad.length === 0 && v.n === v.all, 'every stretch opens its explanation, with the video slot, names with an apostrophe too ' + v.bad.join());
+    const w = await page.evaluate(() => {
+      var on = function () { return !!phaseTimer; }, o = {};
+      setBodyView('b'); pickMuscle('glutes'); startBodyTimer('figure-4'); renderBodyMap(); o.kept = on(); pickMuscle('calves'); o.other = on();
+      startBodyTimer('calf-bent'); setBodyView('f'); o.view = on();
+      pickMuscle('quads'); startBodyTimer('side-quad'); showSubSection(null); o.left = on(); return o;
+    });
+    await page.evaluate(() => { showSubSection('bodymap'); setBodyView('f'); });
+    const near = await page.evaluate(() => { var q = document.querySelector('#bmFigure .bm-m[data-m="neck"]').getBoundingClientRect(); return { x: q.left - 5, y: q.top + q.height / 2 }; });
+    await page.mouse.click(near.x, near.y); await page.waitForTimeout(900);
+    const s = await page.evaluate(() => { var c = document.getElementById('bmChips').getBoundingClientRect(), t = document.querySelector('#bmResult .wu-row').getBoundingClientRect(), k = document.querySelector('#bodymap .section-back-btn').getBoundingClientRect();
+      return { pick: bmPick, chips: c.top >= k.bottom - 1, row: t.bottom <= innerHeight }; });
+    ok(s.pick === 'neck' && s.chips && s.row, 'a tap just beside the neck counts, and the muscle names stay in view above its stretches ' + JSON.stringify(s));
+    ok(w.kept && !w.other && !w.view && !w.left, 'a timer stops when its stretch leaves the screen ' + JSON.stringify(w));
+    ok(r.same && errs.length === 0, 'nothing stored, no errors ' + errs.join('|'));
+    await ctx.close();
   },
 };
 (async () => {

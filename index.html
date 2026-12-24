@@ -295,6 +295,14 @@ select::-ms-expand{display:none;}
 .posture-flag{font-weight:700;color:var(--warning);margin-left:3px;}
 .posture-chart-wrap{position:relative;height:200px;margin-top:var(--sp-4);display:none;}
 .wu-list{padding:4px 0;}
+.bm-figure{max-width:220px;margin:0 auto var(--sp-4);}
+.bm-figure svg{display:block;width:100%;height:auto;}
+.bm-body{fill:var(--bg3);}
+.bm-hit{fill:none;stroke:transparent;stroke-width:16;pointer-events:stroke;cursor:pointer;}
+.bm-m{fill:rgba(148,163,184,0.55);stroke:var(--bg);stroke-width:1.2;cursor:pointer;transition:fill 0.15s;}
+.bm-m.on{fill:var(--accent);}
+.bm-chips{display:flex;flex-wrap:wrap;gap:var(--sp-2);margin-bottom:var(--sp-5);}
+.bm-chips .posture-opt{flex:0 0 auto;font-size:var(--fs-caption);}
 .wu-row{display:flex;align-items:flex-start;gap:var(--sp-3);padding:var(--sp-3) 0;border-bottom:1px solid var(--border);}
 .wu-row:last-child{border-bottom:none;}
 .wu-row.wu-done{opacity:0.5;}
@@ -1175,6 +1183,7 @@ ul.info-section-body,.info-section-body ul{list-style:none;padding:0;margin:0;}
     <div class="more-card" onclick="showSubSection('plans')"><div class="more-card-icon"><svg class="ic" aria-hidden="true"><use href="#i-stack-2"/></svg></div><div class="more-card-title">Plans</div><div class="more-card-desc">Switch workout plans</div></div>
     <div class="more-card" onclick="showSubSection('summary')"><div class="more-card-icon"><svg class="ic" aria-hidden="true"><use href="#i-clipboard-list"/></svg></div><div class="more-card-title">Overview</div><div class="more-card-desc">Goals, split structure &amp; equipment</div></div>
     <div class="more-card" onclick="showSubSection('thy')"><div class="more-card-icon"><svg class="ic" aria-hidden="true"><use href="#i-barbell"/></svg></div><div class="more-card-title">The Y</div><div class="more-card-desc">Every machine &amp; exercise, hide or add your own</div></div>
+    <div class="more-card" onclick="showSubSection('bodymap')"><div class="more-card-icon"><svg class="ic" aria-hidden="true"><use href="#i-stretching"/></svg></div><div class="more-card-title">Body Map</div><div class="more-card-desc">Tap a muscle for its stretches</div></div>
     <div class="more-card" onclick="showSubSection('schedule')"><div class="more-card-icon"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg></div><div class="more-card-title">Schedule</div><div class="more-card-desc" id="scheduleCardDesc">8-week phase calendar</div></div>
     <div class="more-card" onclick="showSubSection('progression')"><div class="more-card-icon"><svg class="ic" aria-hidden="true"><use href="#i-trending-up"/></svg></div><div class="more-card-title">Program Guide</div><div class="more-card-desc">Progression rules &amp; weekly blueprint</div></div>
     <div class="more-card" onclick="showSubSection('checklist')"><div class="more-card-icon"><svg class="ic" aria-hidden="true"><use href="#i-circle-check"/></svg></div><div class="more-card-title">Pre-Session</div><div class="more-card-desc">Checklist before every workout</div></div>
@@ -1183,6 +1192,18 @@ ul.info-section-body,.info-section-body ul{list-style:none;padding:0;margin:0;}
     <div class="more-card" onclick="showSubSection('themes')"><div class="more-card-icon"><svg class="ic" aria-hidden="true"><use href="#i-palette"/></svg></div><div class="more-card-title">Themes</div><div class="more-card-desc">Customize colors &amp; appearance</div></div>
     <div class="more-card" onclick="showSubSection('syncdata')"><div class="more-card-icon"><svg class="ic" aria-hidden="true"><use href="#i-cloud"/></svg></div><div class="more-card-title">Sync Data</div><div class="more-card-desc">Cloud sync, backup &amp; restore</div></div>
   </div>
+</div>
+
+
+<!-- ===== BODY MAP ===== -->
+<div id="bodymap" class="section">
+  <button class="section-back-btn btn btn-quiet" onclick="showSubSection(null)">More</button>
+  <div class="section-title">Body Map</div>
+  <p class="section-intro">Tap a muscle for its stretches. Ease in to a stretch, never a pinch. Stop if it hurts your back.</p>
+  <div id="bmViews"></div>
+  <div class="bm-figure" id="bmFigure"></div>
+  <div class="bm-chips" id="bmChips"></div>
+  <div id="bmResult"></div>
 </div>
 
 
@@ -2256,7 +2277,150 @@ window.addEventListener('resize',setNavH);
 // Where each page was scrolled to when you left it. A page opens at the top; a back button returns to where you were.
 var _pageY={};
 function goPage(y){window.scrollTo({top:y||0,behavior:'instant'});}
-function leavePage(){var a=document.querySelector('.section.active');if(a)_pageY[a.id]=window.scrollY;}
+function leavePage(){stopBodyTimer();var a=document.querySelector('.section.active');if(a)_pageY[a.id]=window.scrollY;}
+// ===== BODY MAP (docs/FORGE_BODY_MAP.md) =====
+// A reference screen: nothing is ticked or logged. Every stretch follows the plan's Lower-back care rules
+// (no arching past straight, no standing toe touches). A stretch FORGE already has keeps its name, so its video carries over.
+var BM_STRETCHES={
+  'neck-side':['Neck Side Tilt','Sit tall. Tip one ear toward the shoulder and let the other shoulder stay down. A light hand on the head at most.',30],
+  'neck-levator':['Look-to-Armpit Neck Stretch','Turn your nose toward one armpit and gently nod down. You should feel it behind the neck on the other side.',30],
+  'chin-tucks':['Chin Tucks','Glide the head straight back (make a double chin) and hold 3 s. Don\'t tip it down.',0,'10 reps, 3 s hold'],
+  'cross-body':['Cross-Body Shoulder Stretch','Draw one arm across your chest with the other hand. Keep the shoulder down.',30],
+  'doorway-pec-stretch':['Doorway Chest Stretch','Forearm on the door frame, elbow at shoulder height. Step through with the same-side foot. Ribs down, don\'t arch.',30],
+  'floor-angels':['Floor Angels','On your back, knees bent, low back resting on the floor. Slide the arms from a "W" toward a "Y" only as far as they stay down.',0,'8 slow reps'],
+  'wall-biceps':['Wall Biceps Stretch','Straight arm back on a wall at shoulder height, thumb down. Turn your body slowly away.',30],
+  'overhead-triceps':['Overhead Triceps Stretch','Reach one hand down your upper back and guide the elbow with the other. Ribs down.',30],
+  'wrist-flexor':['Wrist Flexor Stretch','Arm straight, palm up. Draw the fingers down and back with the other hand.',30],
+  'wrist-extensor':['Wrist Extensor Stretch','Arm straight, palm down. Draw the hand down toward you.',30],
+  'side-reach':['Tall-Kneeling Side Reach','Kneel tall, squeeze your glutes, reach one arm up and over to the side. No leaning back.',30],
+  'supine-reach':['Lying Full-Body Reach','On your back, knees bent. Reach the arms overhead and breathe into the belly, keeping the low back down.',30],
+  'half-kneel-flexor':['Half-Kneeling Hip Flexor Stretch','Back knee on a pad. Squeeze that glute, tuck the hips under, then shift forward a little. Ribs down.',45],
+  'couch-stretch':['Couch Stretch','Back knee bent, foot up against a couch or wall. Squeeze your butt, ribs down.',45],
+  'side-quad':['Side-Lying Quad Stretch','On your side, hold the top ankle and draw the heel toward your butt. Knees together, hips tucked.',30],
+  'butterfly':['Lying Butterfly','On your back, soles together, let the knees fall open. Pillows under the knees if it pulls hard.',45],
+  'adductor-rockback':['Adductor Rock-Back','On hands and knee, one leg straight out to the side. Sit the hips back slowly with a flat back.',0,'8/side'],
+  'open-books':['Open Books','Lie on your side, knees bent and stacked. Open the top arm toward the floor behind you, eyes follow the hand.',0,'8/side'],
+  'thread-needle':['Thread the Needle','On hands and knees, slide one arm under the other and rest the shoulder down. Hips stay still.',30],
+  'thoracic-roller':['Foam Roller Thoracic Extension','Roller across the upper back, never the low back. Hands behind the head, ribs down, gently extend over it.',60],
+  'bench-lat-stretch':['Bench Lat Stretch','Kneel facing a bench, elbows on it, hands together. Sit your hips back and let your chest sink.',30],
+  'childs-side':['Child\'s Pose Side Reach','Sit back on your heels, arms forward, then walk the hands to one side.',30],
+  'knee-to-chest':['Single Knee to Chest','On your back, draw one knee toward your chest. The other foot stays on the floor.',30],
+  'childs-pose':['Child\'s Pose','Knees apart, sit back toward your heels and rest your forehead. Go only as far as feels easy on the back.',45],
+  'pelvic-tilts':['Pelvic Tilts','On your back, knees bent. Gently flatten the low back to the floor, then relax to neutral.',0,'10 slow reps'],
+  'figure-4':['Figure-4 Stretch','On your back, ankle on the opposite knee, pull the bottom thigh toward you.',45],
+  'seated-figure-4':['Seated Figure-4','Sit tall, ankle on the opposite knee. Hinge forward a little with a flat back.',30],
+  'hip-90-90-hold':['90/90 Hold','One leg in front, one behind, knees at 90°. Sit tall and lean gently over the front shin.',30],
+  'ham-stretch-band':['Lying Band Hamstring Stretch','On your back, band around the foot, raise that leg straight. Other leg flat, low back relaxed.',30],
+  'seated-ham':['Seated Edge Hamstring Stretch','Sit on the edge of a bench, one heel forward, toes up. Tip forward from the hips with a flat back.',30],
+  'calf-straight':['Wall Calf Stretch — Straight Knee','Hands on a wall, back leg straight, heel down. Lean in.',30],
+  'calf-bent':['Wall Calf Stretch — Bent Knee','Same stance, bend the back knee with the heel still down. It moves lower, toward the Achilles.',30]
+};
+// The explanation behind each stretch's Steps button, laid out like a lift's (EX_INFO). Stretches not listed here use the
+// EX_INFO entry of the same id; three that have one are listed because its notes describe Daily Hips' extra right-side round.
+var BM_INFO={
+  'neck-side':{cues:['Sit tall on a chair, both feet on the floor','Let one ear drop toward the shoulder, nose still facing forward','Keep the other shoulder down; hold the edge of the seat if it creeps up','For a little more, rest a hand on the head. Don\'t pull','Feel it down the side of the neck'],notes:'Loosens the side of the neck and the top of the shoulder. <strong>Easier:</strong> no hand on the head, smaller tilt.',back:'Keep the trunk upright instead of leaning with the tilt. Stop for dizziness, or tingling or numbness in the arm or hand.'},
+  'neck-levator':{cues:['Sit tall, shoulders relaxed','Turn your nose about halfway toward one armpit','Nod down gently, as if smelling that armpit','A light hand on the back of the head at most','Feel it behind the neck, down to the shoulder blade on the other side'],notes:'Reaches the muscle that lifts the shoulder blade, a common tight spot after desk time. <strong>Easier:</strong> smaller turn and nod, no hand.',back:'Sit tall so the bend is only in the neck. Stop for dizziness, or tingling or numbness in the arm or hand.'},
+  'cross-body':{cues:['Bring one arm straight across your chest','Hold it above the elbow with the other hand and draw it closer','Keep that shoulder down, away from the ear','Don\'t turn your body along with it','Feel it in the back of the shoulder'],notes:'Stretches the back of the shoulder. <strong>Easier:</strong> let the elbow bend, or bring the arm across a little lower. Ease off if it pinches at the front of the shoulder.',back:null},
+  'floor-angels':{cues:['Lie on your back, knees bent, feet flat','Arms out in a "W": elbows bent, backs of the hands toward the floor','Slide the arms up toward a "Y", keeping them on the floor','Stop where the arms lift or the ribs flare, then slide back down','Feel it across the chest and front of the shoulders'],notes:'Opens the chest and practices reaching overhead without the back helping. <strong>Easier:</strong> smaller slides, or a folded towel under the forearms.',back:'Keep the low back resting on the floor. If it lifts, you have gone too far up.'},
+  'wall-biceps':{cues:['Stand side-on to a wall, arm straight behind you at shoulder height','Palm on the wall, thumb pointing down','Turn your chest slowly away from the wall','Keep the shoulder down and the elbow straight but not locked','Feel it in the front of the upper arm and shoulder'],notes:'Stretches the biceps where it crosses the front of the shoulder. <strong>Easier:</strong> hand lower on the wall, smaller turn. Ease off if the shoulder pinches.',back:'Turn with your feet and keep the ribs down, so the low back doesn\'t twist or arch. Stop for tingling or numbness in the arm or hand.'},
+  'overhead-triceps':{cues:['Sit or stand tall','Reach one hand up, then down between your shoulder blades','Hold that elbow with the other hand and guide it gently back','Keep your head up and ribs down','Feel it in the back of the upper arm'],notes:'Stretches the triceps and a little of the lat. <strong>Easier:</strong> do it seated, and hold the elbow without pulling.',back:'The ribs like to flare here. Squeeze your glutes and keep them down so the low back stays straight.'},
+  'wrist-flexor':{cues:['Hold one arm out in front, palm up','With the other hand, draw the fingers down and back toward you','Keep the elbow straight but not locked','Feel it along the inside of the forearm'],notes:'Good after pull-ups, rows and anything heavy on the grip. <strong>Easier:</strong> bend the elbow a little and pull more lightly.',back:null},
+  'wrist-extensor':{cues:['Hold one arm out in front, palm down','Let the hand drop, then draw the back of it toward you','Keep the elbow straight but not locked','Feel it along the top of the forearm'],notes:'Balances the palm-up version and helps forearms tired from gripping. <strong>Easier:</strong> bend the elbow a little and pull more lightly.',back:null},
+  'side-reach':{cues:['Kneel tall on a pad, knees hip-width apart','Squeeze your glutes and keep the ribs down','Reach one arm up, then over to the other side','Think long, not far: grow up before you go over','Feel it down the side, from the ribs to the hip'],notes:'Stretches the sides of the waist and the lat. <strong>Easier:</strong> do it sitting on a chair with the other hand on the seat.',back:'Bend only to the side: no leaning back, no twisting. If the low back pinches, make the reach smaller.'},
+  'supine-reach':{cues:['Lie on your back, knees bent, feet flat','Reach both arms overhead, toward the floor behind you','Stop where the low back starts to lift','Breathe slowly into the belly and let the ribs settle as you breathe out','Feel a light stretch down the front of the trunk and the lats'],notes:'A gentle way to lengthen the abs without bending backward. <strong>Easier:</strong> rest the arms on a pillow behind your head.',back:'This replaces the usual face-down press-up stretch, which arches the back. Keep the low back down the whole time.'},
+  'half-kneel-flexor':{cues:['Kneel on one knee on a pad, other foot flat in front','Squeeze the glute on the kneeling side','Tuck the hips under, like pulling your belt buckle up','Keep the tuck and shift forward an inch or two','Feel it in the front of the hip on the kneeling side'],notes:'Stretches the front of the hip that tightens with sitting. A small shift with the tuck beats a deep lunge without it. <strong>Easier:</strong> hold a chair, and just do the tuck.',back:'If your low back arches, you have gone too far forward. Come back and tuck again.'},
+  'couch-stretch':{cues:['Back knee on a pad, back foot up against a couch or wall','Squeeze the glute on the back leg before you lean in','Ribs down: don\'t let your low back arch to fake the stretch','Feel it in the front of the thigh and hip, not the low back'],notes:'Stretches the front of the thigh and the hip together. <strong>Easier:</strong> move the knee further from the wall, or do the Side-Lying Quad Stretch.',back:'If your low back arches or feels it, move the front foot further forward and squeeze the glute harder.'},
+  'side-quad':{cues:['Lie on your side, bottom knee bent for balance','Hold the top ankle and draw the heel toward your butt','Keep the knees together and the top hip stacked over the bottom one','Tuck the hips under slightly','Feel it in the front of the top thigh'],notes:'The easiest quad stretch to do without the back joining in. <strong>Easier:</strong> loop a band or towel around the ankle.',back:'Don\'t let the knee drift behind you: that arches the low back. Keep the hips tucked.'},
+  'butterfly':{cues:['Lie on your back, soles of the feet together','Let the knees fall open to the sides','Let gravity do the work, don\'t push the knees down','Breathe slowly and let the thighs get heavy','Feel it along the inner thighs'],notes:'A restful inner-thigh stretch. <strong>Easier:</strong> a pillow under each knee, or feet further away from you.',back:'Keep the low back relaxed on the floor. If it lifts, slide the feet further away.'},
+  'adductor-rockback':{cues:['Start on hands and knees, then straighten one leg out to the side, foot flat','Keep your back flat, like a tabletop','Sit the hips back slowly toward the heel','Stop before the back rounds, then rock forward again','Feel it along the inner thigh of the straight leg'],notes:'Stretches the inner thigh with movement instead of a long hold. <strong>Easier:</strong> smaller rocks, and a pad under the knee.',back:'Go only as far back as the back stays flat.'},
+  'thread-needle':{cues:['Start on hands and knees','Slide one arm under the other, palm up','Lower that shoulder and the side of your head to the floor or a pillow','Keep the hips over the knees','Feel it between the shoulder blades and behind the shoulder'],notes:'Turns and opens the upper back. <strong>Easier:</strong> rest the shoulder on a pillow, or don\'t reach as far.',back:'The turn comes from the upper back. Keep the hips level and still so the low back doesn\'t twist.'},
+  'childs-side':{cues:['Kneel and sit back toward your heels, arms long in front','Walk both hands over to one side','Keep the hips heavy and back','Breathe into the side that is being stretched','Feel it from the armpit down the side of the back'],notes:'Adds the lats and sides to a normal Child\'s Pose. <strong>Easier:</strong> a pillow between your hips and heels, smaller walk to the side.',back:'Don\'t force the hips down. If rounding bothers your low back, use the Bench Lat Stretch instead.'},
+  'knee-to-chest':{cues:['Lie on your back, knees bent, feet flat','Hold behind one thigh and draw that knee toward your chest','Leave the other foot on the floor','Keep your head and shoulders down','Feel it in the low back and glute on that side'],notes:'Eases a stiff low back one side at a time. <strong>Easier:</strong> don\'t pull as close. Holding behind the thigh is kinder to the knee.',back:'It should feel like relief. Stop if it brings on pain in the back or down the leg.'},
+  'childs-pose':{cues:['Kneel with your knees apart, big toes close together','Sit your hips back toward your heels','Rest your forehead on the floor or a pillow, arms long','Breathe slowly into your low back','Feel a light stretch along the back and hips'],notes:'A resting position more than a hard stretch. <strong>Easier:</strong> a pillow between your hips and heels, or under your chest.',back:'Go only as far back as feels easy. If rounding bothers your low back, do Pelvic Tilts instead.'},
+  'pelvic-tilts':{cues:['Lie on your back, knees bent, feet flat','Breathe out and gently press the low back toward the floor','Hold for a breath','Relax back to your normal, neutral position','Repeat 10 times, slow and small'],notes:'Gets a stiff back moving gently. <strong>Easier:</strong> make the movement smaller.',back:'Return to neutral only. Don\'t push into an arch on the way back.'},
+  'figure-4':{cues:['Lie on your back, ankle on the opposite knee','Pull the bottom thigh toward your chest','Keep your low back and head on the floor','Feel it in the outer hip and glute'],notes:'Your right side was the stiff one in your hip self-check, so repeat that side if you have time. <strong>Easier:</strong> leave the bottom foot on the floor and gently press the top knee away.',back:'Keep the low back on the floor. Pull less if the hips curl up.'},
+  'seated-figure-4':{cues:['Sit tall near the front of a chair','Rest one ankle on the opposite knee','Keep that foot flexed and let the knee relax down','Tip forward a little from the hips, chest up','Feel it in the outer hip and glute'],notes:'The version for a desk or a gym bench. <strong>Easier:</strong> stay upright instead of tipping forward.',back:'Hinge from the hips with a flat back. Rounding forward takes the stretch away from the glute.'},
+  'hip-90-90-hold':{cues:['Sit with one leg in front and one to the side, both knees at about 90°','Sit tall, a hand on the floor each side if you need it','Lean gently over the front shin, chest up','Keep the front foot flexed','Feel it in the outer hip and glute of the front leg'],notes:'Works on turning the hip out. The video shows the moving version, Hip Switches. <strong>Easier:</strong> sit on a folded towel or a pad.',back:'Lean from the hips with a flat back. If the knee hurts, open its angle or do the Figure-4 Stretch.'},
+  'ham-stretch-band':{cues:['Lie on your back, other leg flat on the floor','Loop a band around the foot and raise that leg straight','Pull gently until you feel the back of the thigh','Keep your low back relaxed on the floor'],notes:'Lying down keeps the spine supported while the hamstring lengthens. <strong>Easier:</strong> bend the other knee with that foot flat, or use a towel instead of a band.',back:'If you feel it in the low back or down the leg rather than the back of the thigh, lower the leg and bend the knee slightly.'},
+  'seated-ham':{cues:['Sit on the front edge of a bench or chair','Put one heel forward on the floor, leg nearly straight, toes up','Sit tall, hands on the other thigh','Tip forward from the hips with a flat back','Feel it in the back of the thigh'],notes:'Does the job of a standing toe touch without loading the back. <strong>Easier:</strong> bend the front knee a little more.',back:'Stop as soon as the back starts to round. Tingling down the leg means ease off.'},
+  'calf-straight':{cues:['Face a wall, hands on it at chest height','Step one foot back, toes pointing straight ahead','Keep the back knee straight and the heel down','Lean in toward the wall','Feel it high in the calf'],notes:'Stretches the larger, upper calf muscle. <strong>Easier:</strong> a shorter step back.',back:'Lean your whole body as one straight line. Don\'t let the hips sag forward.'},
+  'calf-bent':{cues:['Same position as the straight-knee stretch, back foot a little closer','Bend the back knee, heel still down','Let the knee travel forward over the toes','Stay tall, hands light on the wall','Feel it lower down, toward the Achilles'],notes:'Stretches the deeper calf muscle, which helps your ankles bend in squats. <strong>Easier:</strong> bend the knee less, or move the foot closer to the wall.',back:null}
+};
+// Videos saved under another screen's name (90/90, Band Face Pulls) are shared by naming them here.
+var BM_VIDEO={'hip-90-90-hold':'90/90 Hip Switches'};
+// Holds done once, not once per side.
+var BM_ONE_HOLD={'supine-reach':1,'thoracic-roller':1,'childs-pose':1,'butterfly':1};
+// [id, name, view it is drawn on ('f', 'b' or 'fb'), stretches]
+var BM_MUSCLES=[
+  ['neck','Neck','fb',['neck-side','neck-levator','chin-tucks']],
+  ['shoulders','Shoulders','fb',['cross-body','doorway-pec-stretch']],
+  ['chest','Chest','f',['doorway-pec-stretch','floor-angels','open-books']],
+  ['biceps','Biceps','f',['wall-biceps','doorway-pec-stretch']],
+  ['triceps','Triceps','b',['overhead-triceps','cross-body']],
+  ['forearms','Forearms','fb',['wrist-flexor','wrist-extensor']],
+  ['core','Abs & sides','f',['side-reach','supine-reach']],
+  ['hipflexors','Hip flexors','f',['half-kneel-flexor','couch-stretch']],
+  ['quads','Quads','f',['couch-stretch','side-quad']],
+  ['adductors','Inner thighs','f',['butterfly','adductor-rockback']],
+  ['upperback','Upper back','b',['thread-needle','open-books','thoracic-roller']],
+  ['lats','Lats','b',['bench-lat-stretch','childs-side']],
+  ['lowerback','Lower back','b',['knee-to-chest','childs-pose','pelvic-tilts']],
+  ['glutes','Glutes','b',['figure-4','seated-figure-4','hip-90-90-hold']],
+  ['hamstrings','Hamstrings','b',['ham-stretch-band','seated-ham']],
+  ['calves','Calves','b',['calf-straight','calf-bent']]
+];
+// One half of the figure (the left of the drawing); it is mirrored for the other half. viewBox 200 x 432.
+var BM_SILHOUETTE='M100.5 62L90 62L89 70C80 76 66 73 56 83C48 91 46 105 46 118L40 160L32 196L26 228C21 237 22 251 28 254C34 257 39 249 40 238L51 200L59 166L65 128L69 160L73 194C68 210 63 226 65 246L71 300L73 318C69 334 69 352 76 374L80 404C72 410 68 422 78 423L95 423L94 404L93 374C97 352 97 334 93 318L97 272L100.5 236Z';
+var BM_ARM='M49 110C46 124 43 138 45 151L57 153C61 139 63 122 61 108Z',BM_FOREARM='M44 156C38 172 32 196 29 225L39 228C45 206 54 180 57 158Z';
+var BM_DELT='M76 77C61 76 48 86 48 107L61 105C63 93 68 84 80 80Z',BM_NECK='M90 60L99.4 60L99.4 74L89 71Z';
+var BM_PATHS={
+  f:{neck:BM_NECK,shoulders:BM_DELT,chest:'M99.4 82L80 82C69 87 63 98 65 111C74 122 90 121 99.4 114Z',biceps:BM_ARM,forearms:BM_FOREARM,
+    core:'M99.4 120C88 126 76 122 69 118L73 150L77 190L99.4 201Z',hipflexors:'M76 193L99.4 204L99.4 230L91 236C86 222 79 212 72 208Z',
+    quads:'M70 213C80 218 85 228 88 240C90 262 90 290 89 311L75 311C69 280 65 240 70 213Z',adductors:'M90.5 240L99.4 234C99 254 96 276 93 298C91 280 91.5 260 90.5 240Z'},
+  b:{neck:BM_NECK,shoulders:BM_DELT,upperback:'M99.4 64L90 72L79 81C74 90 78 100 84 108L99.4 138Z',triceps:BM_ARM,forearms:BM_FOREARM,
+    lats:'M67 98C74 104 80 106 83 111L96 140C92 154 86 162 76 170C72 148 66 122 67 98Z',lowerback:'M99.4 141L97 143C93 157 86 166 77 174L76 189L99.4 191Z',
+    glutes:'M99.4 195L76 192C68 204 64 224 67 241C78 252 93 250 99.4 240Z',hamstrings:'M68 248C78 255 89 254 97.5 247C96 270 93 294 91 312L74 312C71 292 68 270 68 248Z',
+    calves:'M75 319L91 319C97 336 96 354 91 374L79 374C72 354 71 336 75 319Z'}
+};
+var bmView='f',bmPick=null;
+function bmMuscle(id){for(var i=0;i<BM_MUSCLES.length;i++)if(BM_MUSCLES[i][0]===id)return BM_MUSCLES[i];return null;}
+function bmStretch(id){var d=BM_STRETCHES[id];return {id:id,name:d[0],cue:d[1],secs:d[2],duration:d[2]?d[2]+' sec'+(BM_ONE_HOLD[id]?'':'/side'):d[3],video:BM_VIDEO[id]||d[0]};}
+function bmPhases(a){return /\/side$/.test(a.duration)?hipPhases([['L',a.secs],['R',a.secs]]):hipPhases([['H',a.secs]]);}
+function startBodyTimer(id){var a=bmStretch(id);startPhaseTimer('bm-'+id,bmPhases(a));}
+// A timer stops once its row is gone (another muscle, the other view, leaving the page), so it never beeps unseen.
+function stopBodyTimer(){if(phaseTimer&&/^bm-/.test(phaseTimer.key))stopPhaseTimer();}
+// The sheet keeps the video under a.video, but its title is the stretch's own name.
+function showBodyInfo(id){var a=bmStretch(id);showExInfo(id,a.video,BM_INFO[id]);document.getElementById('exInfoTitle').textContent=a.name;}
+function bmRowHTML(a){var key='bm-'+a.id,vid=getVideo(a.video);
+  return '<div class="wu-row" data-timer-key="'+key+'"><div class="wu-content"><div class="wu-name">'+a.name+'</div><div class="wu-cue">'+a.cue+'</div>'+
+    '<div class="hip-links">'+(vid&&vid.url?'<a class="hip-vid" href="'+_exVidEscAttr(vid.url)+'" target="_blank" rel="noopener noreferrer">'+ico('player-play')+' Video</a>':'')+
+    '<button class="hip-info" onclick="showBodyInfo(\''+a.id+'\')">'+(vid&&vid.url?'Steps &amp; video':'Steps')+'</button></div></div>'+
+    '<div class="wu-right"><div class="wu-duration">'+a.duration+'</div>'+(a.secs?'<button class="wu-timer-btn pt-btn" onclick="startBodyTimer(\''+a.id+'\')">'+(phaseTimerRunning(key)?'Stop':'Start')+'</button>':'')+'</div>'+
+    (a.secs?'<div class="pt-display"></div>':'')+'</div>';}
+// Wide, unseen outlines (bm-hit) under the muscles catch taps that land just beside a small one, like the neck.
+function bmFigureSVG(view){var base='<path class="bm-body" d="'+BM_SILHOUETTE+'"/>',half='',m=BM_PATHS[view],id;
+  var both=function(h){return '<g>'+h+'</g><g transform="matrix(-1 0 0 1 200 0)">'+h+'</g>';};
+  for(id in m)base+='<path class="bm-hit" d="'+m[id]+'" onclick="pickMuscle(\''+id+'\')"/>';
+  for(id in m)half+='<path class="bm-m'+(id===bmPick?' on':'')+'" data-m="'+id+'" d="'+m[id]+'" onclick="pickMuscle(\''+id+'\')"><title>'+bmMuscle(id)[1]+'</title></path>';
+  return '<svg viewBox="0 0 200 432" role="img" aria-label="'+(view==='f'?'Front':'Back')+' of a body. The buttons below name each muscle."><ellipse class="bm-body" cx="100" cy="35" rx="21" ry="27"/>'+both(base)+both(half)+'</svg>';}
+function renderBodyMap(){
+  var fig=document.getElementById('bmFigure');if(!fig)return;
+  var v=function(k,l){var on=bmView===k;return '<button type="button" class="posture-opt'+(on?' on':'')+'" aria-pressed="'+on+'" onclick="setBodyView(\''+k+'\')">'+l+'</button>';};
+  document.getElementById('bmViews').innerHTML='<div class="posture-opts" role="group" aria-label="View">'+v('f','Front')+v('b','Back')+'</div>';
+  fig.innerHTML=bmFigureSVG(bmView);
+  document.getElementById('bmChips').innerHTML=BM_MUSCLES.filter(function(m){return m[2].indexOf(bmView)!==-1;}).map(function(m){var on=m[0]===bmPick;
+    return '<button type="button" class="posture-opt'+(on?' on':'')+'" aria-pressed="'+on+'" data-m="'+m[0]+'" onclick="pickMuscle(\''+m[0]+'\')">'+m[1]+'</button>';}).join('');
+  var box=document.getElementById('bmResult'),m=bmPick&&bmMuscle(bmPick);
+  if(!m){box.innerHTML='';stopBodyTimer();return;}
+  box.innerHTML='<div class="section-title">'+m[1]+'</div><div class="hips-panel"><div class="wu-list">'+m[3].map(function(id){return bmRowHTML(bmStretch(id));}).join('')+'</div></div>';
+  if(phaseTimer&&m[3].indexOf(phaseTimer.key.slice(3))===-1)stopBodyTimer();
+  m[3].forEach(function(id){paintPhaseTimer('bm-'+id);});
+}
+function setBodyView(v){bmView=v;if(bmPick&&bmMuscle(bmPick)[2].indexOf(v)===-1)bmPick=null;renderBodyMap();}
+// A tap scrolls to the muscle names with the stretches under them, so the next muscle is one tap away.
+function pickMuscle(id){bmPick=id;renderBodyMap();var t=document.getElementById('bmChips'),b=document.querySelector('#bodymap .section-back-btn'),n=document.querySelector('.nav-bar');
+  window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-n.offsetHeight-b.offsetHeight-8,behavior:'smooth'});}
+
 function showSection(id,btn){
   setNavH();leavePage();
   document.querySelectorAll('.section').forEach(function(s){s.classList.remove('active');});
@@ -2273,6 +2437,7 @@ function showSubSection(id){
   if(id===null){var m=document.getElementById('more');if(m)m.classList.add('active');}
   else{var s=document.getElementById(id);if(s)s.classList.add('active');}
   document.querySelectorAll('.nav-btn').forEach(function(b){b.classList.toggle('active',b.textContent.trim()==='More');});
+  if(id==='bodymap')renderBodyMap();
   goPage(id===null?_pageY.more:0);
 }
 function showDay(id,btn){
@@ -3585,8 +3750,8 @@ function removeVideoFromModal(label){
     var block=document.getElementById('exVideoBlock');if(block)block.innerHTML=_exVidBlockContentHTML(label);
   },'Keep');
 }
-function showExInfo(exId,label){
-  var info=EX_INFO[exId];var overlay=document.getElementById('exInfoOverlay');var titleEl=document.getElementById('exInfoTitle');var bodyEl=document.getElementById('exInfoBody');if(!overlay||!titleEl||!bodyEl)return;
+function showExInfo(exId,label,own){
+  var info=own||EX_INFO[exId];var overlay=document.getElementById('exInfoOverlay');var titleEl=document.getElementById('exInfoTitle');var bodyEl=document.getElementById('exInfoBody');if(!overlay||!titleEl||!bodyEl)return;
   titleEl.textContent=label;
   var html=_exVidBlockHTML(label);
   if(!info){html+='<div class="info-section"><div class="info-section-body">No additional notes for this exercise.</div></div>';}
@@ -3594,7 +3759,7 @@ function showExInfo(exId,label){
   bodyEl.innerHTML=html;
   overlay.classList.add('open');
 }
-function closeExInfo(e){if(e&&e.target!==document.getElementById('exInfoOverlay'))return;var overlay=document.getElementById('exInfoOverlay');if(overlay)overlay.classList.remove('open');try{var hp=document.getElementById('hips');if(hp&&hp.classList.contains('active'))renderHips();var pp=document.getElementById('posture');if(pp&&pp.classList.contains('active'))renderPostureRoutine();var sm=document.getElementById('sessionModal');if(sm&&sm.classList.contains('open')&&isWarmupIdx(session.currentExIdx))renderWarmup();}catch(err){}}
+function closeExInfo(e){if(e&&e.target!==document.getElementById('exInfoOverlay'))return;var overlay=document.getElementById('exInfoOverlay');if(overlay)overlay.classList.remove('open');try{var hp=document.getElementById('hips');if(hp&&hp.classList.contains('active'))renderHips();var pp=document.getElementById('posture');if(pp&&pp.classList.contains('active'))renderPostureRoutine();var bm=document.getElementById('bodymap');if(bm&&bm.classList.contains('active'))renderBodyMap();var sm=document.getElementById('sessionModal');if(sm&&sm.classList.contains('open')&&isWarmupIdx(session.currentExIdx))renderWarmup();}catch(err){}}
 function dKey(w,day){return 'wdur:w'+w+':'+day;}
 function saveDuration(w,day,mins){var key=dKey(w,day);try{localStorage.setItem(key,String(mins));}catch(e){}pushPrefToSupabase(key,String(mins));}
 function loadDuration(w,day){try{var v=localStorage.getItem(dKey(w,day));return v?parseInt(v,10):null;}catch(e){return null;}}
