@@ -3786,6 +3786,17 @@ const tests = {
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   },
+  async t91(b) {
+    console.log('t91 installed on an iPhone, the tabs and the rest bar stay above the home bar');
+    for (const [name, standalone, tall, gap] of [['installed', true, 852, 34], ['installed, with a Home button', true, 667, 8], ['in Safari', false, 852, 8]]) {
+      const ctx = await b.newContext({ viewport: { width: 390, height: 793 }, screen: { width: 393, height: tall } }), page = await ctx.newPage();
+      await page.addInitScript(v => { Object.defineProperty(navigator, 'standalone', { value: v }); }, standalone);
+      await page.route(/^https?:/, r => r.abort()); await page.goto(URL); await page.evaluate(() => { hideLoginScreen(); initApp(); buildTrackers(); renderDay(); });
+      const r = await page.evaluate(() => { var n = document.querySelector('.nav-bar').getBoundingClientRect(), t = document.querySelector('.nav-btn').getBoundingClientRect(); startSession('d1'); startSessionRest(60); var s = document.querySelector('.session-rest-skip'), z = document.getElementById('sessionRestStrip').getBoundingClientRect(); return { tabs: Math.round(n.bottom - t.bottom), edge: Math.round(innerHeight - n.bottom), rest: Math.round(z.bottom - s.getBoundingClientRect().bottom), navH: getComputedStyle(document.documentElement).getPropertyValue('--nav-h'), h: n.height }; });
+      ok(r.tabs === gap && r.edge === 0 && r.rest >= gap && r.navH === r.h + 'px', name + ': ' + gap + ' px under the tabs ' + JSON.stringify(r));
+      await ctx.close();
+    }
+  },
 };
 (async () => {
   const b = await chromium.launch();
