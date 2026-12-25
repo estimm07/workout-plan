@@ -846,6 +846,8 @@ ul.info-section-body,.info-section-body ul{list-style:none;padding:0;margin:0;}
 .recovery-mode-deactivate-btn{cursor:pointer;transition:background 0.15s;touch-action:manipulation;}
 .rm-stage-tabs{display:flex;gap:var(--sp-2);margin-bottom:var(--sp-5);overflow-x:auto;}
 .rm-stage-tab-btn{font-size:var(--fs-caption);padding:9px 16px;border-radius:999px;border:1px solid var(--border2);background:transparent;color:var(--text2);cursor:pointer;white-space:nowrap;transition:all 0.15s;min-height:36px;touch-action:manipulation;}
+.rm-stage-note{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);margin-bottom:var(--sp-4);font-size:var(--fs-body);color:var(--recovery-text);}
+.rm-stage-note .btn{flex:none;}
 .rm-stage-tab-btn:hover{border-color:var(--recovery-border);color:var(--recovery-text);}
 .rm-stage-tab-btn.active{background:var(--recovery-accent);border-color:var(--recovery-accent);color:#0a0a0b;font-weight:500;}
 .rm-stage-panel{display:none;}
@@ -1281,10 +1283,11 @@ ul.info-section-body,.info-section-body ul{list-style:none;padding:0;margin:0;}
   </div>
   <div id="rmActive" style="display:none;">
     <div class="rm-stage-tabs">
-      <button class="rm-stage-tab-btn active" data-stage="0" onclick="showRmStage(0,this)">Stage 1 · Flare</button>
-      <button class="rm-stage-tab-btn" data-stage="1" onclick="showRmStage(1,this)">Stage 2 · Reactivation</button>
-      <button class="rm-stage-tab-btn" data-stage="2" onclick="showRmStage(2,this)">Stage 3 · Return</button>
+      <button class="rm-stage-tab-btn active" data-stage="0" onclick="showRmStage(0)">Stage 1 · Flare</button>
+      <button class="rm-stage-tab-btn" data-stage="1" onclick="showRmStage(1)">Stage 2 · Reactivation</button>
+      <button class="rm-stage-tab-btn" data-stage="2" onclick="showRmStage(2)">Stage 3 · Return</button>
     </div>
+    <div id="rmStageNote" class="rm-stage-note" style="display:none;"><span id="rmStageNoteText"></span><button id="rmStageBack" class="btn btn-secondary"></button></div>
     <!-- STAGE 1 -->
     <div class="rm-stage-panel active" id="rm-stage-0">
       <div class="rm-stage-header">
@@ -1341,7 +1344,7 @@ ul.info-section-body,.info-section-body ul{list-style:none;padding:0;margin:0;}
       <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--r-md);padding:var(--sp-4);font-size:var(--fs-caption);color:var(--text2);line-height:1.9;">· Sit-stand intervals: 25–30 min max — don't sit 2 hrs then suddenly stand<br>· Picking anything up: hinge at hips, brace first, every time<br>· Chair height: hips at or above knee — too low tilts pelvis posteriorly<br>· Morning: apply heat pad before you start moving around</div>
       <div style="margin-top:var(--sp-5);">
         <div id="stage1UnlockNotice" class="rm-unlock-notice" style="display:none;"><div class="rm-unlock-icon"><svg class="ic" aria-hidden="true"><use href="#i-circle-check"/></svg></div><div class="rm-unlock-text">You've logged improvement. Stage 2 is unlocked — move there when the sudden-tightening feeling is <strong>gone, not just better</strong>.</div></div>
-        <button class="rm-advance-btn btn btn-secondary" onclick="showRmStage(1,null)">Advance to Stage 2 →</button>
+        <button class="rm-advance-btn btn btn-secondary" onclick="setRmStage(1)">Advance to Stage 2 →</button>
       </div>
     </div>
     <!-- STAGE 2 -->
@@ -1368,7 +1371,7 @@ ul.info-section-body,.info-section-body ul{list-style:none;padding:0;margin:0;}
       </div>
       <div class="rm-section-label">Continue Stage 1 Stretches</div>
       <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--r-md);padding:var(--sp-4);font-size:var(--fs-caption);color:var(--text2);line-height:1.65;">Keep doing the Stage 1 stretch sequence at least once a day during Stage 2. Don't drop it just because you feel better — it's keeping you out of guarding.</div>
-      <button class="rm-advance-btn btn btn-secondary" onclick="showRmStage(2,null)">Advance to Stage 3 →</button>
+      <button class="rm-advance-btn btn btn-secondary" onclick="setRmStage(2)">Advance to Stage 3 →</button>
     </div>
     <!-- STAGE 3 -->
     <div class="rm-stage-panel" id="rm-stage-2">
@@ -5450,8 +5453,21 @@ function saveCheckin(val){
   for(var i=0;i<checkins.length;i++){if(checkins[i].date===today){checkins[i].value=val;found=true;break;}}
   if(!found)checkins.push({date:today,value:val});d.checkins=checkins;rmSave(d);renderRmCheckin(d);
 }
-function showRmStage(idx){
+// Your stage changes only with an Advance button, or "Go back to Stage N" on an earlier one. The tabs only show a stage.
+function setRmStage(idx){
   var d=rmLoad();if(d){d.stage=idx;rmSave(d);updateRecoveryBanner();paintRecoveryStart();}
+  showRmStage(idx);
+  window.scrollTo({top:0,behavior:'instant'}); // start at its top; a double tap must not hit the next Advance
+}
+function showRmStage(idx){
+  var d=rmLoad(),now=d&&d.stage||0,note=document.getElementById('rmStageNote'),back=document.getElementById('rmStageBack');
+  if(note){
+    note.style.display=idx===now?'none':'flex';
+    document.getElementById('rmStageNoteText').textContent="You're in Stage "+(now+1)+'.'+(idx>now?' This is just to read ahead.':'');
+    back.style.display=idx<now?'':'none';back.textContent='Go back to Stage '+(idx+1);back.onclick=function(){setRmStage(idx);};
+  }
+  // Advance belongs to the stage you are in, so reading ahead can't skip one.
+  document.querySelectorAll('.rm-advance-btn').forEach(function(b){b.style.display=idx===now?'':'none';});
   document.querySelectorAll('.rm-stage-tab-btn').forEach(function(b){b.classList.toggle('active',parseInt(b.getAttribute('data-stage'),10)===idx);});
   document.querySelectorAll('.rm-stage-panel').forEach(function(p){p.classList.toggle('active',p.id==='rm-stage-'+idx);});
 }
