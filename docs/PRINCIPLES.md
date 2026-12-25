@@ -1,6 +1,6 @@
 # FORGE principles
 
-What to weigh when a change could go more than one way. Each comes from something already decided or built, named in brackets. **Guess** marks one that Claude inferred and Evan hasn't confirmed: treat it as a suggestion, and ask when it would decide something. When Evan confirms one, remove the mark; when he rejects one, delete it.
+What to weigh when a change could go more than one way. Each comes from something already decided or built, named in brackets, and Evan confirmed the list on 2026-12-25. Mark a new one that Claude inferred with **Guess** until he confirms it: treat it as a suggestion, and ask when it would decide something. When Evan confirms one, remove the mark; when he rejects one, delete it.
 
 The step-by-step rules live elsewhere: how a change is made in `CLAUDE.md`, code rules under *Ground rules* in `PROJECT_NOTES.md`, screens in `DESIGN_CHECKLIST.md`, testing in the `verify` skill.
 
@@ -13,8 +13,8 @@ The step-by-step rules live elsewhere: how a change is made in `CLAUDE.md`, code
 5. **Suggest, and let Evan decide.** The plan has defaults, and swaps, lengths and manual settings override them. The app asks before undoing a choice he made by hand. *(Swaps, the Posture Check frequency.)*
 6. **Add only what gets used.** Videos and equipment are for exercises Evan does and machines his Y has. *(`CLAUDE.md`, Exercise videos; `FORGE_Y_MACHINES.md`.)*
 7. **FORGE costs nothing to run.** No paid service or membership, so it stays a web app. *(Evan turned down an iPhone app at Apple's $99 a year, 2026-12-24.)*
-8. **Guess: FORGE is for one person.** When something suits Evan but wouldn't suit other people, build it for Evan. The app does let anyone create an account.
-9. **Guess: no nagging.** Reminders wait inside the app or a widget; nothing sends notifications or scolds about a missed day.
+8. **FORGE is for one person.** When something suits Evan but wouldn't suit other people, build it for Evan. The app does let anyone create an account. *(Evan, 2026-12-25.)*
+9. **No nagging.** Reminders wait inside the app or a widget; nothing sends notifications or scolds about a missed day. *(Evan, 2026-12-25.)*
 
 ## Design
 
@@ -25,7 +25,7 @@ The step-by-step rules live elsewhere: how a change is made in `CLAUDE.md`, code
 3. **Mistakes can be undone, and big ones ask first.** In an in-app sheet, never a browser pop-up. *(Discard workout, Ending Recovery Mode.)*
 4. **One look.** New screens use the existing colors, sizes and parts, and stay readable in all six themes. *(`FORGE_DESIGN_REVIEW.md`.)*
 5. **Matters of taste are Evan's.** Clear problems get fixed; style questions go to him together, with a picture. *(`DESIGN_CHECKLIST.md`, Running the critique.)*
-6. **Guess: plain words.** Short everyday sentences, with a gym term only where it is the clearest name.
+6. **Plain words.** Short everyday sentences, with a gym term only where it is the clearest name. *(Evan, 2026-12-25.)*
 
 ## Security and privacy
 
@@ -35,5 +35,5 @@ The step-by-step rules live elsewhere: how a change is made in `CLAUDE.md`, code
 4. **Typed text is escaped before it is drawn.** Labels are HTML throughout the app. *(Ground rules: `esc`, `jsq`.)*
 5. **Few outside parts.** Google Fonts, Chart.js and Supabase, and nothing else without asking Evan. *(Ground rules; regression check r35 checks the allowed addresses.)*
 6. **Testing never touches Evan's data.** Tests and checks run on stand-ins, not the real Supabase project. *(The tests' stubs, the `verify` skill.)*
-7. **Guess: no tracking or analytics.** Nobody but Evan needs to know how he uses FORGE.
-8. **Guess: training notes may be public, measurements may not.** The docs here already describe the plan and the back care behind it. Body weight, logged sets and account details stay out of the repo.
+7. **No tracking or analytics.** Nobody but Evan needs to know how he uses FORGE. *(Evan, 2026-12-25.)*
+8. **Training notes may be public, measurements may not.** The docs here already describe the plan and the back care behind it. Body weight, logged sets and account details stay out of the repo. *(Evan, 2026-12-25.)*
