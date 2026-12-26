@@ -1516,7 +1516,7 @@ const tests = {
     r = await page.evaluate(() => { showDay('d1', document.querySelector('.week-tab[data-day="d1"]')); var t = document.getElementById('d1').textContent; var h = t.indexOf('Lying Band Hamstring Stretch'), p = t.indexOf('Doorway Chest Stretch', h), l = t.indexOf('Bench Lat Stretch', h); return { h: h, p: p, l: l }; });
     ok(r.h > 0 && r.p > r.h && r.l > r.p, 'plan view: chest then lat stretch after the hamstring stretch ' + JSON.stringify(r));
     // log a set so the volume chart has something; the cool-down must not change it
-    const vol0 = await page.evaluate(() => { saveSet(getActiveWeek(), 'd1', 'goblet-squat', 0, '35', true, '12', ''); return JSON.stringify(getMuscleVolume('all')); });
+    const vol0 = await page.evaluate(() => { saveSet(getActiveWeek(), 'd1', 'goblet-squat', 0, '35', true, '12', ''); var k = sKey(getActiveWeek(), 'd1', 'goblet-squat', 0), s = JSON.parse(localStorage.getItem(k)); s.ts -= 2 * 86400000; localStorage.setItem(k, JSON.stringify(s)); /* logged earlier: a set today would mark the routines done */ return JSON.stringify(getMuscleVolume('all')); });
     // workout summary: new rows have timers and no data-hip; running them alone doesn't complete Daily Hips
     await page.clock.install();
     r = await page.evaluate(() => { localStorage.removeItem('hips:' + hipDateStr()); startSession('d1'); endSession(); var rows = document.querySelectorAll('.summary-cooldown-row'); return { hip: document.querySelectorAll('.summary-cooldown-row[data-hip="1"]').length, pecHip: rows[4].hasAttribute('data-hip'), latHip: rows[5].hasAttribute('data-hip'), pecBtn: !!rows[4].querySelector('.pt-btn'), latBtn: !!rows[5].querySelector('.pt-btn'), pecName: rows[4].querySelector('.summary-cooldown-name').firstChild.textContent.trim() }; });
@@ -3218,31 +3218,46 @@ const tests = {
     r = await day('2026-12-23');
     ok(JSON.parse(r[0]).w === 1 && !JSON.parse(r[0]).c, 'warm-up stretch is remembered, not enough alone ' + r[0]);
     r = await cards();
-    ok(/Covered by today's workout/.test(r.h) && /Figure-4 to go/.test(r.h) && /Pulling lift and chest stretch to go/.test(r.p), 'cards mid-workout ' + r.h + ' | ' + r.p);
-    await page.evaluate(() => { session.warmupStates = {}; startSession('d1'); saveSet(1, 'd1', 'chest-row', 0, '30', true, '12', ''); endSession(); });
-    await chest();
-    ok(!JSON.parse((await day('2026-12-23'))[1]).c, 'pulling lift half done: posture not covered');
-    // past midnight: still the day it started
+    ok(/Covered by today's workout/.test(r.h) && /Marked done when you finish it/.test(r.h) && /Marked done when you finish it/.test(r.p), 'cards mid-workout ' + r.h + ' | ' + r.p);
+    // one set logged, then Finish past midnight: both done for the day it started, no move ticked that wasn't done
+    await page.evaluate(() => { saveSet(1, 'd1', 'chest-row', 0, '30', true, '12', ''); });
     await page.clock.runFor(100 * 60000);
-    await page.evaluate(() => { saveSet(1, 'd1', 'chest-row', 1, '30', true, '12', ''); });
-    await figure4(); await page.evaluate(() => document.querySelector('[data-timer-key="cd-4"]').classList.remove('cd-done')); await chest();
-    r = await day('2026-12-23'); const next = await day('2026-12-24');
-    const h = JSON.parse(r[0]), p = JSON.parse(r[1]);
-    ok(h.c === 1 && h.k === 1 && h.d.filter(Boolean).length === 2 && h.d[1] && h.d[2], 'hips done, two moves ticked ' + r[0]);
-    ok(p.c === 1 && p.k === 1 && p.d.filter(Boolean).length === 1 && p.d[6], 'posture done, one move ticked ' + r[1]);
-    ok(next[0] === null && next[1] === null, 'nothing on the next day');
+    await page.evaluate(() => endSession());
+    r = await day('2026-12-23'); let next = await day('2026-12-24');
+    let h = JSON.parse(r[0]), p = JSON.parse(r[1]);
+    ok(h.c === 1 && h.k === 1 && !h.d.some(Boolean), 'Finish marks hips done, nothing ticked ' + r[0]);
+    ok(p.c === 1 && p.k === 1 && p.d.filter(Boolean).length === 1 && p.d[6], 'Finish marks posture done, with one set logged ' + r[1]);
+    // the cool-down still ticks its own moves afterwards
+    await figure4(); await page.evaluate(() => togglePostureItem(6)); await chest();
+    r = await day('2026-12-23'); next = await day('2026-12-24');
+    h = JSON.parse(r[0]); p = JSON.parse(r[1]);
+    ok(h.c === 1 && h.d.filter(Boolean).length === 2 && h.d[1] && h.d[2], 'then the stretches tick their two moves ' + r[0]);
+    ok(p.c === 1 && p.k === 1 && p.d[6], 'posture stays done ' + r[1]);
+    ok(next[0] === null, 'nothing on the next day for hips');
+    await page.evaluate(() => localStorage.removeItem('posture:2026-12-24'));
     // unticking keeps the day; cards
     r = await page.evaluate(() => { var o = {}; session.ds = null; var d = hipDateStr(); localStorage.setItem('hips:' + d, localStorage.getItem('hips:2026-12-23')); localStorage.setItem('posture:' + d, localStorage.getItem('posture:2026-12-23')); togglePostureItem(2); togglePostureItem(2); o.c = postureDoneOn(d); renderHipsCard(); renderPostureCard(); o.h = document.getElementById('hipsCard').textContent; o.p = document.getElementById('postureCard').textContent; return o; });
     ok(r.c && /✓ Done · workout/.test(r.h) && /✓ Done · workout/.test(r.p) && /10 chin tucks/.test(r.p), 'stays done; cards say workout; chin tucks when the head test was flagged ' + r.p);
     // a cloud copy without the warm-up mark still gets the credit
     r = await page.evaluate(() => { session.ds = '2026-12-23'; localStorage.setItem('hips:2026-12-23', '{"d":[],"w":1,"p":1}'); var seen = null, orig = routineWrite; routineWrite = function (k, ds, op) { var c = { d: [] }; op(c); seen = c; return orig(k, ds, op); }; creditHipsFromWorkout(); routineWrite = orig; return seen.c === 1; });
     ok(r, 'credit does not depend on the cloud copy');
-    // Maintenance: only the move
-    r = await page.evaluate(() => { localStorage.setItem('postureFreq', 'maint'); return creditPostureFromWorkout(); });
-    ok(r === false, 'Maintenance: unchanged');
-    // finished and closed without the figure-4
+    // Maintenance too; a day already done by hand keeps its own record; finishing an older workout again marks nothing
+    r = await page.evaluate(() => {
+      var o = {}, d = hipDateStr(), get = k => JSON.parse(localStorage.getItem(k + ':' + d) || 'null'), clear = () => { localStorage.removeItem('hips:' + d); localStorage.removeItem('posture:' + d); };
+      closeSession(); clear(); localStorage.setItem('postureFreq', 'maint'); localStorage.setItem('hips:' + d, '{"d":[true],"c":1,"p":1}');
+      startSession('d1'); saveSet(1, 'd1', 'chest-row', 0, '30', true, '12', ''); endSession();
+      o.p = get('posture'); o.h = get('hips'); closeSession(); clear();
+      localStorage.setItem('postureFreq', 'daily');
+      Object.keys(localStorage).filter(k => k.indexOf('wlog:') === 0).forEach(k => { var s = JSON.parse(localStorage.getItem(k)); s.ts = Date.now() - 3 * 86400000; localStorage.setItem(k, JSON.stringify(s)); });
+      startSession('d1'); endSession(); o.old = [get('hips'), get('posture')]; closeSession(); clear();
+      startSession('d1'); saveSet(1, 'd1', 'chest-row', 1, '30', true, '12', ''); endSession(); o.on = get('hips').c + get('posture').c; discardWorkout(); o.off = [get('hips'), get('posture')].map(x => !!(x && x.c)); return o; });
+    ok(r.p.c === 1 && r.p.k === 1, 'Maintenance: a finished workout marks posture too');
+    ok(r.h.c === 1 && !r.h.k && r.h.d.length === 1, 'hips already done by hand is left alone ' + JSON.stringify(r.h));
+    ok(r.old[0] === null && r.old[1] === null, 'an older workout finished again marks nothing ' + JSON.stringify(r.old));
+    ok(r.on === 2 && !r.off[0] && !r.off[1], 'Discard takes both back ' + JSON.stringify(r));
+    // finished and closed without a set or a stretch
     r = await page.evaluate(() => { localStorage.clear(); localStorage.setItem('planTimeline', JSON.stringify([{ plan: 'full-body', start: 1 }])); startSession('d1'); endSession(); closeSession(); renderHipsCard(); return document.getElementById('hipsCard').textContent; });
-    ok(/Not done yet today/.test(r) && !/Covered/.test(r), 'a finished workout without them leaves hips to do ' + r);
+    ok(/Not done yet today/.test(r) && !/Covered/.test(r), 'a workout with nothing logged leaves hips to do ' + r);
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   },
@@ -3416,7 +3431,7 @@ const tests = {
   async t76(b) {
     console.log('t76 Discard workout');
     const { page, ctx, errs } = await fresh(b); await page.setViewportSize({ width: 390, height: 800 }); await setsStub(page);
-    const snap = () => page.evaluate(async () => { await new Promise((r) => setTimeout(r, 60)); var l = {}; for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (!/^(sessionUndo|sessionResume|discardTodo)$/.test(k)) l[k] = localStorage.getItem(k); } var c = Object.assign({}, _cloud); delete c.widgetSession; delete c.widgetRest;
+    const snap = () => page.evaluate(async () => { await new Promise((r) => setTimeout(r, 60)); var l = {}; for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (!/^(sessionUndo|sessionResume|discardTodo|creditTodo)$/.test(k)) l[k] = localStorage.getItem(k); } var c = Object.assign({}, _cloud); delete c.widgetSession; delete c.widgetRest;
       var o = (x) => JSON.stringify(Object.keys(x).sort().map((k) => [k, x[k]])); return { l: o(l), c: o(c), s: o(_sets) }; });
     // a real earlier set on this day, a real one last week, and hips partly done
     await page.evaluate(() => { var id = exercisesForWeek(1).d1[0].id; saveSet(1, 'd1', id, 0, '70', true, '8', '7'); saveSet(1, 'd3', 'pullups', 0, '', true, '6', ''); setWorkoutLength(1, 'd1', 'medium'); routineWrite('hips', hipDateStr(), (st) => { st.d[0] = true; }); });
@@ -3796,6 +3811,49 @@ const tests = {
       ok(r.tabs === gap && r.edge === 0 && r.rest >= gap && r.navH === r.h + 'px', name + ': ' + gap + ' px under the tabs ' + JSON.stringify(r));
       await ctx.close();
     }
+  },
+  async t92(b) {
+    console.log('t92 a workout finished without signal still marks both routines done in the cloud');
+    const { page, ctx, errs } = await fresh(b); await setsStub(page); const wait = ms => page.waitForTimeout(ms);
+    const st = () => page.evaluate(() => { var d = hipDateStr(), g = v => { try { return JSON.parse(v); } catch (e) { return null; } }, c = k => g(_cloud[k + ':' + d]), l = k => g(localStorage.getItem(k + ':' + d)); return { cloud: [c('hips'), c('posture')], done: [l('hips'), l('posture')].map(x => !!(x && x.c)), wait: localStorage.getItem('creditTodo') }; });
+    const workout = () => page.evaluate(() => { startSession('d1'); saveSet(1, 'd1', 'goblet-squat', 0, '40', true, '12', ''); endSession(); });
+    // hips partly ticked in the cloud this morning, posture not at all; signal gone during the workout
+    await page.evaluate(() => routineWrite('hips', hipDateStr(), s => { s.d[0] = true; })); await wait(50);
+    await page.evaluate(() => { _down = true; }); await workout(); await wait(50);
+    let r = await st(); ok(r.done[0] && r.done[1] && !r.cloud[0].c && !r.cloud[1] && r.wait, 'no signal: done here, not in the cloud yet ' + JSON.stringify(r));
+    await page.evaluate(() => { _down = false; closeSession(); return new Promise(f => pullFromSupabase(f)); }); await wait(150);
+    r = await st(); ok(r.done[0] && r.done[1] && r.cloud[0].c === 1 && r.cloud[0].d[0] === true && r.cloud[1].c === 1, 'FORGE reopened with signal: done in both, the ticked move kept ' + JSON.stringify(r));
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await wait(150);
+    r = await st(); ok(!r.wait && r.done[0] && r.done[1], 'seen in the cloud: no longer waiting ' + JSON.stringify(r));
+    // discarded before the signal is back: not sent
+    await page.evaluate(() => { var d = hipDateStr(); ['hips:', 'posture:'].forEach(k => { delete _cloud[k + d]; localStorage.removeItem(k + d); }); _down = true; }); await workout(); await page.evaluate(() => discardWorkout()); await wait(50);
+    await page.evaluate(() => { _down = false; window.dispatchEvent(new Event('online')); }); await wait(150);
+    r = await st(); ok(!r.wait && !r.done[0] && !r.done[1] && !r.cloud[0] && !r.cloud[1], 'discarded offline: nothing is marked ' + JSON.stringify(r));
+    // finished with signal, discarded without: the cloud follows later, and a move ticked in the widget stays
+    await page.evaluate(() => localStorage.clear()); await workout(); await wait(100);
+    await page.evaluate(() => routineWrite('hips', hipDateStr(), s => { s.d[3] = true; })); await wait(50);
+    r = await st(); ok(r.cloud[0].c === 1 && r.cloud[1].c === 1, 'finished with signal: in the cloud');
+    await page.evaluate(() => { _down = true; discardWorkout(); }); await wait(50);
+    await page.evaluate(() => { _down = false; document.dispatchEvent(new Event('visibilitychange')); }); await wait(200);
+    r = await st(); ok(!r.done[0] && !r.done[1] && !r.cloud[0].c && !r.cloud[0].k && r.cloud[0].d[3] === true && !r.cloud[1].c, 'signal back: both taken back, the ticked move kept ' + JSON.stringify(r));
+    // a move done again by hand after an offline Discard is not taken back; a cool-down tick that completed posture is
+    r = await page.evaluate(async () => { var pause = ms => new Promise(f => setTimeout(f, ms)), d = hipDateStr(); localStorage.clear(); Object.keys(_cloud).forEach(k => delete _cloud[k]);
+      routineWrite('posture', d, s => { s.d = [true, true, true, true, true, true]; }); await pause(30); startSession('d1'); endSession(); postureTickFromCooldown('doorway-pec-stretch'); await pause(30); var o = { full: JSON.parse(_cloud['posture:' + d]).c };
+      _down = true; discardWorkout(); await pause(30); o.after = postureDoneOn(d); _down = false; togglePostureItem(6); await pause(30); document.dispatchEvent(new Event('visibilitychange')); await pause(150);
+      o.again = [postureDoneOn(d), JSON.parse(_cloud['posture:' + d]).d[6], localStorage.getItem('creditTodo')]; return o; });
+    ok(r.full === 1 && !r.after, 'posture completed by the cool-down, then discarded: not done ' + JSON.stringify(r)); ok(r.again[0] && r.again[1] === true, 'done again by hand: stays');
+    // two workouts without signal: both days arrive
+    r = await page.evaluate(async () => { _down = true; var pause = ms => new Promise(f => setTimeout(f, ms)); _cloud['hips:2026-01-05'] = '{"d":[true],"p":1}'; creditDay('2026-01-05'); creditDay('2026-01-07'); await pause(50); _down = false; await new Promise(f => pullFromSupabase(f)); await pause(150);
+      return ['hips:2026-01-05', 'posture:2026-01-05', 'hips:2026-01-07', 'posture:2026-01-07'].map(k => JSON.parse(_cloud[k] || '{}').c === 1 && JSON.parse(localStorage.getItem(k) || '{}').c === 1); });
+    ok(r.every(Boolean), 'two workouts finished offline: both days are marked ' + r);
+    // sets logged in the widget that this phone hasn't read when Finish is tapped
+    r = await page.evaluate(async () => { localStorage.clear(); Object.keys(_cloud).forEach(k => delete _cloud[k]); Object.keys(_sets).forEach(k => delete _sets[k]); startSession('d1'); _sets['1:d1:goblet-squat:0'] = { week: 1, day: 'd1', exercise_id: 'goblet-squat', set_index: 0, weight: '40', reps: '12', done: true, rpe: '', ts: Date.now() }; endSession(); var a = hipsDoneOn(hipDateStr()); await new Promise(f => setTimeout(f, 80)); return [a, hipsDoneOn(hipDateStr()), postureDoneOn(hipDateStr())]; });
+    ok(!r[0] && r[1] && r[2], 'widget sets not read yet still count ' + r);
+    // left before midnight, resumed after: the day it started
+    r = await page.evaluate(() => { closeSession(); localStorage.clear(); startSession('d1'); saveSet(1, 'd1', 'goblet-squat', 0, '40', true, '12', ''); renderSessionNav(2); saveSessState();
+      var d = hipDateStr(new Date(Date.now() - 86400000)), u = JSON.parse(localStorage.getItem('sessionUndo')); u.ds = d; localStorage.setItem('sessionUndo', JSON.stringify(u)); startSession('d1', resumeFor('d1')); endSession(); return [hipsDoneOn(d), postureDoneOn(d), hipsDoneOn(hipDateStr())]; });
+    ok(r[0] && r[1] && !r[2], 'resumed after midnight: the day it started ' + r);
+    ok(errs.length === 0, 'no page errors ' + errs.join('|')); await ctx.close();
   },
 };
 (async () => {

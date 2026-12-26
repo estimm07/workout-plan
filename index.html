@@ -1749,7 +1749,7 @@ function removeVideo(name){if(!name)return;if(DEFAULT_VIDEOS[name]||oldNameVideo
 // From the Nov 2026 hip vs. back self-check: tight hip flexors and front thighs on both sides,
 // right hip stiffer (figure-4 and internal rotation). Back-bend pain dropped 3 -> 1 after this routine,
 // so the hips are the main driver. On Full Body training days the work is split: a short round before lifting
-// (HIP_WARMUP) and the long holds after (HIP_COOLDOWN), and the warm-up couch stretch plus the figure-4 count as that day's Daily Hips.
+// (HIP_WARMUP) and the long holds after (HIP_COOLDOWN), and a finished workout counts as that day's Daily Hips.
 // Timer spec: list of [side, secs]; side 'L' / 'R' / 'H' (hold). A 5 s switch runs between entries.
 var HIP_SWITCH_SECS=5;
 var HIP_MOVES={
@@ -1938,7 +1938,7 @@ function hipRowHTML(act,key,done,onToggle,onStart,infoFn){
 
 // ----- Daily Hips storage: 'hips:YYYY-MM-DD' = {d:[bool...], c:1 when complete} -----
 // d is indexed by HIP_DAILY position; days stored before the strength finish have 7 entries (missing = not ticked).
-// k:1 marks a day completed by the training-day cool-down, r:1 one completed by the morning reset.
+// k:1 marks a day completed by a workout (finished, or its cool-down), r:1 one completed by the morning reset.
 // p is the hip phase the day was done at (1 or 2; missing = 1); a day not stored yet uses the current phase.
 // Every write goes through routineWrite (merges with the cloud copy, which the iPhone widget also ticks).
 function hipDateStr(d){d=d||new Date();return d.getFullYear()+'-'+(d.getMonth()<9?'0':'')+(d.getMonth()+1)+'-'+(d.getDate()<10?'0':'')+d.getDate();}
@@ -1947,7 +1947,7 @@ function loadHipDay(ds){var v=null;try{v=localStorage.getItem('hips:'+ds);}catch
 function hipsDoneOn(ds){return !!loadHipDay(ds).c;}
 // A finished cool-down is that day's Daily Hips: the stretch moves ticked, day complete. The strength moves keep
 // whatever state they had (not ticked unless done), since the cool-down doesn't include them.
-function completeHipsFromCooldown(){var ds=workoutDate();routineWrite('hips',ds,function(st){if(st.c)return false;
+function completeHipsFromCooldown(){var ds=workoutDate();noteTicks('hips',HIP_DAILY.filter(function(id){return HIP_DAILY_STRENGTH.indexOf(id)<0;}));routineWrite('hips',ds,function(st){if(st.c&&!st.k)return false;
   HIP_DAILY.forEach(function(id,i){if(HIP_DAILY_STRENGTH.indexOf(id)<0)st.d[i]=true;else st.d[i]=!!st.d[i];});
   st.c=1;st.k=1;});try{renderHipsCard();}catch(e){}}
 function toggleMorningItem(i){var ds=hipDateStr(),cur=loadHipDay(ds),v=!(cur.m&&cur.m[i]);routineWrite('hips',ds,function(st){st.m=st.m||[];st.m[i]=v;morningCheck(st);});renderHips();renderHipsCard();}
@@ -1965,7 +1965,7 @@ function hipRecheckDue(){var all=hipChecksAll();var last=new Date(all[all.length
 function renderHipsCard(){
   var el=document.getElementById('hipsCard');if(!el)return;
   var st=loadHipDay(hipDateStr()),done=!!st.c,streak=hipStreak(),rc=hipRecheckDue(),ph=hipsPhase(),o=workoutToday(),open=!done&&o&&!o.fin;
-  var lift=liftingLine(done,st.w?'Figure-4 to go':'Couch stretch and figure-4 to go');
+  var lift=liftingLine(done);
   el.classList.toggle('done',done);
   el.innerHTML='<div class="hips-card-main"><div class="hips-card-kicker">Daily Hips · Phase '+ph+' · '+HIP_PHASE_MINS[ph]+' min</div>'+
     '<div class="hips-card-title">'+(done?(st.k?'✓ Done · workout':'✓ Done today'):open?'Covered by today\'s workout':'Not done yet today')+'</div>'+
@@ -2158,7 +2158,7 @@ function togglePostureItem(i){var ds=hipDateStr();routineWrite('posture',ds,post
 function startPostureTimer(i){var act=postureMove(POSTURE_DAILY[i]);if(!act.phases)return;
   startPhaseTimer('posture-'+i,act.phases,function(){postureTick(i);renderPostureRoutine();renderPostureCard();});}
 // A finished cool-down timer for a move that is also in the routine (the Doorway Chest Stretch) ticks that move only.
-function postureTickFromCooldown(id){var i=POSTURE_DAILY.indexOf(id);if(i<0)return;postureTick(i,workoutDate());try{renderPostureCard();}catch(e){}}
+function postureTickFromCooldown(id){var i=POSTURE_DAILY.indexOf(id);if(i<0)return;noteTicks('posture',[id]);postureTick(i,workoutDate());try{renderPostureCard();}catch(e){}}
 // Each move's info sheet adds the safety copy (Band Face Pulls reuses the face-pull lift's EX_INFO as is).
 function showPostureInfo(id,label){showExInfo(id,label);var b=document.getElementById('exInfoBody');
   if(b)b.insertAdjacentHTML('beforeend','<div class="info-section posture-safety"><div class="info-section-label">Safety</div><div class="info-section-body">'+POSTURE_SAFETY+'</div></div>');}
@@ -2168,7 +2168,7 @@ function renderPostureRoutine(){
   var box=document.getElementById('postureSchedule');
   if(box){var b=function(v){var on=f===v;return '<button type="button" class="posture-opt'+(on?' on':'')+'" aria-pressed="'+(on?'true':'false')+'" data-freq="'+v+'" onclick="setPostureFreq(\''+v+'\',true)">'+POSTURE_FREQ_LABEL[v]+'</button>';};
     box.innerHTML='<div class="posture-opts" role="group" aria-label="How often">'+b('daily')+b('maint')+'</div>'+
-      '<p class="hips-p">'+(f==='daily'?'Every day. On lifting days your workout covers it: the pulling lift plus the Doorway Chest Stretch in the cool-down.':'Tue, Thu and Sat, your non-training days. Other days never count for or against the streak.')+
+      '<p class="hips-p">'+(f==='daily'?'Every day. A finished workout counts as that day\'s Daily Posture.':'Tue, Thu and Sat, your non-training days. Other days never count for or against the streak. A finished workout counts as that day\'s Daily Posture.')+
       (postureFreqManual()?' Set by you: your next Posture Check asks before changing it.':postureLastCheck()?' Set by your Posture Check.':'')+'</p>'+
       (sched?'':'<p class="hips-p posture-unsched"><strong>Not scheduled today.</strong> You can still do it; it doesn\'t count toward the streak.</p>');}
   POSTURE_DAILY.forEach(function(id,i){rows+=hipRowHTML(postureMove(id),'posture-'+i,!!st.d[i],'togglePostureItem('+i+')','startPostureTimer('+i+')','showPostureInfo');});
@@ -2185,7 +2185,7 @@ function renderPostureCard(){
   if(!last){el.classList.remove('done');el.innerHTML='<div class="hips-card-main"><div class="hips-card-kicker">Daily Posture</div><div class="hips-card-title">Take your Posture Check (3 min)</div>'+
     '<div class="hips-card-sub">Four quick home tests decide how often you do the posture routine</div></div><span class="hips-card-arrow">→</span>';return;}
   var n=postureFlagged(last).length,f=postureFreqNow(),rc=postureRecheckDue(),ds=hipDateStr(),done=postureDoneOn(ds),sched=postureScheduledOn(ds),streak=postureStreak();
-  var byLift=f==='daily',o=workoutToday(),open=!done&&byLift&&o&&!o.fin,lift=byLift?liftingLine(done,'Pulling lift and chest stretch to go'):'',lifted=o||(done&&loadPostureDay(ds).k);
+  var byLift=f==='daily',o=workoutToday(),open=!done&&byLift&&o&&!o.fin,lift=byLift?liftingLine(done):'',lifted=o||(done&&loadPostureDay(ds).k);
   // The head test is the one thing lifting doesn't train.
   var chin=byLift&&lifted&&postureFlagged(last).indexOf('head')>=0?'<div class="hips-card-sub">Add 10 chin tucks today, anywhere</div>':'';
   el.classList.toggle('done',done);
@@ -3021,7 +3021,8 @@ function widgetPlace(card){
 }
 // ----- Discard workout -----
 // 'sessionUndo' (this device only): what a workout can change, as it was before Start. Everything restores exactly, except
-// Daily Hips and Daily Posture, where only what the workout credited is taken back: moves can be ticked elsewhere meanwhile.
+// Daily Hips and Daily Posture, where only what the workout itself marked is taken back (uncreditOp): moves can be ticked
+// elsewhere meanwhile.
 function undoKeys(w,day){
   var exact=['lastSetup','lastLength','workoutToday',setupKey(w,day),lengthKey(w,day),skipKey(w,day),dKey(w,day),nKey(w,day),recKey(w,day)],pre=['wlog:w'+w+':'+day+':','wswap:w'+w+':'+day+':','swap:'],out={};
   try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(exact.indexOf(k)>=0||pre.some(function(p){return k.indexOf(p)===0;}))out[k]=localStorage.getItem(k);}}catch(e){}
@@ -3047,10 +3048,15 @@ function discardWorkout(){
     if(k.indexOf('wlog:')===0){if(old!==undefined)todo.sets.push(k);}else if(k!=='workoutToday')todo.prefs.push(k);});
   // Sets from before that the widget changed: put back too, though the change was never seen here.
   Object.keys(u.keys).forEach(function(k){if(k.indexOf('wlog:')===0&&todo.sets.indexOf(k)<0)todo.sets.push(k);});
-  ['hips','posture'].forEach(function(kind){
-    var old={};try{old=JSON.parse(u[kind]||'{}')||{};}catch(e){}var cur=null;try{cur=JSON.parse(lsGet(kind+':'+u.ds)||'null');}catch(e){}
-    if(!cur||((!cur.w||old.w)&&(!cur.k||old.k)))return;
-    routineWrite(kind,u.ds,function(st){if(!old.w)delete st.w;if(st.k&&!old.k){delete st.k;delete st.c;if(old.c)st.c=old.c;st.d=(old.d||[]).slice();}});});
+  var off={},changed=false,hadK=false;
+  ['hips','posture'].forEach(function(kind){var old={};try{old=JSON.parse(u[kind]||'{}')||{};}catch(e){}if(old.k)hadK=true;
+    off[kind]={w:old.w?1:0,k:old.k?1:0,c:old.c?1:0,m:(session.ticked||{})[kind]||[]};
+    var key=kind+':'+u.ds,op=uncreditOp(kind,off[kind]);if(lsGet(key)===null||routineApply(kind,lsGet(key),op)===null)return;
+    changed=true;routineWrite(kind,u.ds,op);
+    // No such day before, and nothing left in it: no empty copy stays behind.
+    if(!u[kind])try{var left=JSON.parse(lsGet(key));if(!left.d.some(Boolean)&&!Object.keys(left).some(function(k){return k!=='d'&&k!=='p';}))localStorage.removeItem(key);}catch(e){}});
+  // Kept until the cloud agrees, like the credit itself.
+  queueCredits(creditList().filter(function(x){return hadK||x.ds!==u.ds;}).concat(changed?[{ds:u.ds,off:off}]:[]));
   try{localStorage.setItem('discardTodo',JSON.stringify(discardList().concat([todo])));localStorage.removeItem('sessionUndo');}catch(e){}
   clearSessState();_exCache={};flushDiscard();
   applyPlanForWeek(getActiveWeek());closeSession();
@@ -3108,9 +3114,9 @@ window.addEventListener('pagehide',function(){saveSessState();});
 function startSession(day,resume){
   try{
     stopPhaseTimer();setSessionTopbar(false);
-    session.day=day;session.week=getActiveWeek();session.exercises=EXERCISES[day]||[];session.currentExIdx=0;document.getElementById('sessionBody').scrollTop=0;session.startTime=Date.now();session.ds=hipDateStr();session.paused=false;session.pausedAt=null;clearInterval(session.restInterval);session.restEnd=0;session.restNext=null;session.restRemaining=0;session.restActive=false;session.warmupStates={};session.cardioStates={};clearInterval(session.cardioInterval);session.cardioInterval=null;session.live=true;
+    session.day=day;session.week=getActiveWeek();session.exercises=EXERCISES[day]||[];session.currentExIdx=0;document.getElementById('sessionBody').scrollTop=0;session.startTime=Date.now();session.ds=hipDateStr();session.ticked={hips:[],posture:[]};session.paused=false;session.pausedAt=null;clearInterval(session.restInterval);session.restEnd=0;session.restNext=null;session.restRemaining=0;session.restActive=false;session.warmupStates={};session.cardioStates={};clearInterval(session.cardioInterval);session.cardioInterval=null;session.live=true;
     // Reloaded partway: the same workout goes on (for the widget and for Discard). Anything else is a new one.
-    var goesOn=resume&&!resume.fin&&resume.wid&&undoFor(session.week,day);session.wid=goesOn?resume.wid:Date.now();session.restTs=goesOn?resume.restTs||0:session.wid;session.atTs=goesOn?resume.atTs||0:session.wid;if(!goesOn)keepUndo(session.week,day);
+    var goesOn=resume&&!resume.fin&&resume.wid&&undoFor(session.week,day);session.wid=goesOn?resume.wid:Date.now();session.restTs=goesOn?resume.restTs||0:session.wid;session.atTs=goesOn?resume.atTs||0:session.wid;if(goesOn)session.ds=goesOn.ds||session.ds;else keepUndo(session.week,day);
     if(resume){session.warmupStates=resume.wu;session.cardioStates=resume.cd;session.startTime=Date.now()-resume.secs*1000;}
     lockWorkoutSetup(session.week,day);lockWorkoutSwaps(session.week,day);lockWorkoutLength(session.week,day);applyPlanForWeek(getActiveWeek());session.exercises=exercisesForWeek(session.week)[day]||session.exercises;var stl=setupLabelFor(session.week,day);
     var nameEl=document.getElementById('sessionDayName');if(nameEl)nameEl.textContent=(DAY_TITLES[day]||day)+(stl?' · '+stl:'');
@@ -4267,7 +4273,7 @@ function catalogForSlot(r,withDeleted){
     [{name:'Band Pull-Aparts'},'15 reps','Straight arms, squeeze shoulder blades'],
     [{name:'Bodyweight Box Squats'},'10 reps','Sit back to the box, stand tall']])}}]};
   var POST={icon:'post-rec',ico:'rotate-clockwise',title:'Post-Workout',meta:'12 min',items:[
-    {note:'<strong>Medium and Short keep two stretches (about 3 min):</strong> Figure-4 and Doorway Chest Stretch. The rest waits under <em>If you have time</em>. The warm-up couch stretch plus Figure-4 count as that day\'s Daily Hips; the pulling lift plus the chest stretch count as Daily Posture when it\'s set to Daily.'},
+    {note:'<strong>Medium and Short keep two stretches (about 3 min):</strong> Figure-4 and Doorway Chest Stretch. The rest waits under <em>If you have time</em>. Finishing the workout marks that day\'s Daily Hips and Daily Posture done, with or without the cool-down.'},
     {note:'<strong>Full does it all:</strong> four hip stretches (about 6 min), then two upper-body stretches for the chest and lats (about 2 min), since every session presses. In workout mode each stretch has a timer; the extra time goes to the right side.'},
     {table:{head:['Movement','Amount','Cue'],rows:HIP_COOLDOWN.map(function(id){var m=HIP_MOVES[id];return [{name:m.name},m.duration,m.cue];}).concat(UPPER_COOLDOWN.map(function(m){return [{name:m.name},m.duration,m.cue];}))}},
     {rec:{ico:'cylinder',name:'Foam Roller',detail:'Quads, glutes, upper back and lats, 30–45 sec each.',tags:[['roll','Roll']]}},
@@ -5157,7 +5163,7 @@ function sessionPRs(){
   return out;
 }
 function endSession(){
-  if(setsLeft())saveSessState(true);else clearSessState();session.live=false;publishWorkout();
+  if(setsLeft())saveSessState(true);else clearSessState();session.live=false;publishWorkout();creditRoutines();
   stopPhaseTimer();clearInterval(session.elapsedInterval);clearInterval(session.restInterval);clearInterval(session.cardioInterval);session.restEnd=0;clearRestZone();releaseWakeLock();
   var secs=Math.floor((Date.now()-session.startTime)/1000);var mins=Math.round(secs/60)||1;saveDuration(session.week,session.day,mins);
   var totalVol=0,setsDone=0,exDone=0,left=setsLeft(),newPRs=[];
@@ -5222,33 +5228,92 @@ function showRecoveryInfo(id){
   overlay.classList.add('open');
 }
 function startCooldownTimer(i){var c=cooldownList(session.day)[i];var ph=c&&cooldownPhases(c);if(!ph)return;
-  startPhaseTimer('cd-'+i,ph,function(){var row=document.querySelector('[data-timer-key="cd-'+i+'"]');if(row)row.classList.add('cd-done');checkCooldownHips();if(c.id==='figure-4')creditHipsFromWorkout();if(c.id==='doorway-pec-stretch'&&!creditPostureFromWorkout())postureTickFromCooldown(c.id);});}
-// ----- What a workout counts for (Full Body plan) -----
-// Hips: the warm-up couch stretch (w:1 on that day, so it survives a reload) plus the cool-down figure-4.
-// Posture, set to Daily: every set of the superset's pulling lift plus the doorway chest stretch.
-// Both mark the day the workout started, done (k:1), and tick only the moves that were done.
-// Finishing all four cool-down hip stretches also still counts (checkCooldownHips).
+  startPhaseTimer('cd-'+i,ph,function(){var row=document.querySelector('[data-timer-key="cd-'+i+'"]');if(row)row.classList.add('cd-done');checkCooldownHips();if(c.id==='figure-4')creditHipsFromWorkout();if(c.id==='doorway-pec-stretch')postureTickFromCooldown(c.id);});}
+// ----- What a workout counts for -----
+// Finishing a workout with at least one set logged marks Daily Hips and Daily Posture done (k:1) for the day it started,
+// whatever sets are left and with or without the cool-down (Evan, 2026-12-26). Moves are ticked only if they were done.
+// The stretches still count for hips when no set was logged: the warm-up couch stretch (w:1 on that day, so it survives
+// a reload) plus the cool-down figure-4, or all four cool-down hip stretches (checkCooldownHips).
 function workoutDate(){return session.ds||hipDateStr();}
 function markWarmupStretch(idx){var act=(WARMUP_DATA[session.day]||[])[idx];if(!act||act.info!=='couch-stretch'||!planForWeek(session.week).lengths)return;
   var on=!!session.warmupStates[idx];routineWrite('hips',workoutDate(),function(st){if(!!st.w===on)return false;if(on)st.w=1;else delete st.w;});}
-function creditHipsFromWorkout(){
-  var ds=workoutDate();if(!loadHipDay(ds).w)return;
-  routineWrite('hips',ds,function(st){st.w=1;if(st.c)return false;['couch-stretch','figure-4'].forEach(function(id){st.d[HIP_DAILY.indexOf(id)]=true;});st.c=1;st.k=1;});
-  try{renderHipsCard();}catch(e){}
+// Only sets from the workout's own day on count, so opening and finishing an older workout again marks nothing.
+function creditRoutines(){
+  var ds=workoutDate(),w=session.week,day=session.day,since=new Date(ds+'T00:00:00').getTime();
+  if(setSince(w,day,since)){creditDay(ds);return;}
+  // Logged in the widget and not read yet: ask the cloud before deciding that nothing was done.
+  if(!supaClient||!currentUser)return;
+  try{supaClient.from('workout_sets').select('done,ts').eq('user_id',currentUser.id).eq('week',w).eq('day',day).then(function(res){
+    var u=undoFor(w,day); // gone once discarded
+    if(res&&!res.error&&u&&u.ds===ds&&(res.data||[]).some(function(r){return r.done&&r.ts>=since;}))creditDay(ds);
+  },function(){});}catch(e){}
 }
-function pullingLiftDone(){var pull=null;(session.exercises||[]).forEach(function(e){if(e.pair)pull=ssPartner(e);});return !!pull&&isExerciseDone(pull.ex);}
-function creditPostureFromWorkout(){
-  if(postureFreqNow()!=='daily'||!pullingLiftDone())return false;
-  routineWrite('posture',workoutDate(),function(st){if(st.c)return false;st.d[POSTURE_DAILY.indexOf('doorway-pec-stretch')]=true;st.c=1;st.k=1;});
-  try{renderPostureCard();}catch(e){}return true;
+function creditDay(ds){
+  queueCredits(creditList().filter(function(x){return x.ds!==ds;}).concat([{ds:ds,on:1}]));
+  ['hips','posture'].forEach(function(kind){routineWrite(kind,ds,creditOp);});
+  routineRedraw();
+}
+function creditOp(st){if(st.c)return false;st.c=1;st.k=1;}
+// Moves the cool-down is about to tick that weren't ticked yet: what Discard has to untick again.
+function noteTicks(kind,ids){var all=kind==='hips'?HIP_DAILY:POSTURE_DAILY,st=routineParse(kind,lsGet(kind+':'+workoutDate())),d=st.d;
+  if(kind==='hips'&&st.c&&!st.k)return; // done by hand: the cool-down leaves that day alone
+  var l=(session.ticked=session.ticked||{hips:[],posture:[]})[kind];
+  ids.forEach(function(id){var i=all.indexOf(id);if(i>=0&&!d[i]&&l.indexOf(i)<0)l.push(i);});}
+// Discard: takes back the credit and the workout's own ticks. old = that day before Start ({w,k,c}) and m, the moves to
+// untick. Moves ticked by hand or in the widget stay, and so does a day they complete.
+function uncreditOp(kind,old){return function(st){
+  var was=JSON.stringify(st),n=(kind==='hips'?HIP_DAILY:POSTURE_DAILY).length,all=true;
+  if(!old.w)delete st.w;
+  if(old.m.length){old.m.forEach(function(i){if(st.d[i])st.d[i]=false;});while(st.d.length&&!st.d[st.d.length-1])st.d.pop();}
+  for(var i=0;i<n;i++)if(!st.d[i])all=false;
+  var had=st.k&&!old.k;if(had)delete st.k;
+  if(!old.c&&!st.r&&!all&&(had||(kind==='posture'&&!st.k)))delete st.c;
+  if(JSON.stringify(st)===was)return false;};}
+// Something new was done that day after a Discard: a Discard still waiting for the cloud must not take it back.
+function trimUncredit(kind,ds,before,after){
+  var l=creditList(),hit=false;l=l.filter(function(x){if(!x.off||x.ds!==ds)return true;
+    if(after.k&&!before.k){hit=true;return false;}
+    x.off[kind].m=x.off[kind].m.filter(function(i){var again=after.d[i]&&!before.d[i];if(again)hit=true;return !again;});return true;});
+  if(hit)saveCredits(l);
+}
+// 'creditTodo' (this device only): credits given ({ds,on:1}) or taken back ({ds,off}) that the cloud has not been seen to
+// hold yet. Without it, a workout finished or discarded without signal would lose that to the cloud's older copy of the
+// day. Checked a moment later (so a move ticked by hand after a Discard isn't unticked by it), after every read of
+// routine days, on opening and when signal returns.
+function creditList(){try{var a=JSON.parse(lsGet('creditTodo')||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}}
+function queueCredits(a){saveCredits(a);setTimeout(sendCredits,2000);}
+function saveCredits(a){try{if(a.length)localStorage.setItem('creditTodo',JSON.stringify(a));else localStorage.removeItem('creditTodo');}catch(e){}}
+function sendCredits(){
+  var list=creditList(),keys=[];if(!list.length||!supaClient||!currentUser)return;
+  list.forEach(function(x){keys.push('hips:'+x.ds,'posture:'+x.ds);});
+  try{supaClient.from('user_preferences').select('key,value').eq('user_id',currentUser.id).in('key',keys).then(function(res){
+    if(!res||res.error||!res.data)return;var cloud={};res.data.forEach(function(r){cloud[r.key]=r.value;});
+    creditList().forEach(function(x){
+      if(keys.indexOf('hips:'+x.ds)<0)return;var sent=true;
+      ['hips','posture'].forEach(function(kind){
+        var key=kind+':'+x.ds,row=cloud[key],op=x.on?creditOp:uncreditOp(kind,x.off[kind]);
+        if(_routineQ[key]){sent=false;return;} // a write is on its way: look again after the next read
+        if(typeof row==='string'?routineApply(kind,row,op)!==null:x.on){sent=false;routineWrite(kind,x.ds,op);return;}
+        // The cloud has it; a slow read may have put an older copy on this phone since.
+        if(typeof row==='string'&&routineApply(kind,lsGet(key),op)!==null)try{localStorage.setItem(key,row);}catch(e){}
+      });
+      if(sent){var id=JSON.stringify(x);saveCredits(creditList().filter(function(y){return JSON.stringify(y)!==id;}));}
+    });
+    routineRedraw();
+  },function(){});}catch(e){}
+}
+function creditHipsFromWorkout(){
+  var ds=workoutDate();if(!loadHipDay(ds).w)return;noteTicks('hips',['couch-stretch','figure-4']);
+  routineWrite('hips',ds,function(st){st.w=1;if(st.c&&!st.k)return false;['couch-stretch','figure-4'].forEach(function(id){st.d[HIP_DAILY.indexOf(id)]=true;});st.c=1;st.k=1;});
+  try{renderHipsCard();}catch(e){}
 }
 // Today's workout as the routine cards see it: 'open' once started, 'finished' once closed from its summary, else null.
 function workoutToday(){var o=null;try{o=JSON.parse(lsGet('workoutToday')||'null');}catch(e){}return o&&o.ds===hipDateStr()?o:null;}
 function noteWorkoutToday(finished){if(!planForWeek(session.week).lengths)return;try{localStorage.setItem('workoutToday',JSON.stringify({ds:workoutDate(),fin:finished?1:0}));}catch(e){}}
-// The line the routine cards add about lifting. left: what the workout still has to do for the credit.
-function liftingLine(done,left){
+// The line the routine cards add about lifting.
+function liftingLine(done){
   if(done||!planForWeek(getActiveWeek()).lengths)return '';var o=workoutToday();
-  if(o&&!o.fin)return left;
+  if(o&&!o.fin)return 'Marked done when you finish it';
   return !o&&[1,3,5].indexOf(new Date().getDay())>=0?'Lifting today? Your workout covers this.':'';
 }
 // Once every hip stretch in the cool-down has run, the day's Daily Hips is done.
@@ -5572,7 +5637,7 @@ function pullFromSupabase(cb){
   if(!supaClient||!currentUser){cb&&cb();return;}
   if(lsGet('discardTodo')&&!_discTried){_discTried=true;flushDiscard(function(){pullFromSupabase(cb);_discTried=false;});return;}
   if(!_sendTried&&Object.keys(waitingSets()).length){_sendTried=true;sendWaitingSets(function(){pullFromSupabase(cb);_sendTried=false;});return;}
-  showSyncIndicator('↓ syncing...');var done=0;function checkDone(){done++;if(done>=4){hideSyncIndicator();try{if(yCatalogRefresh())applyPlanForWeek(getActiveWeek());}catch(e){console.warn('Sync: could not apply your Y exercises',e);}cb&&cb();}}
+  showSyncIndicator('↓ syncing...');var done=0;function checkDone(){done++;if(done>=4){hideSyncIndicator();try{if(yCatalogRefresh())applyPlanForWeek(getActiveWeek());}catch(e){console.warn('Sync: could not apply your Y exercises',e);}cb&&cb();sendCredits();}}
   fetchAllRows('workout_sets',['week','day','exercise_id','set_index'],function(data){var res={data:data};if(res.data){res.data.forEach(function(r){if(r.exercise_id==='_rest'){if(r.done)try{localStorage.setItem('rdc:w'+r.week+':'+r.day,'1');}catch(e){}return;}var k=sKey(r.week,r.day,r.exercise_id,r.set_index);var existing=null;try{existing=JSON.parse(localStorage.getItem(k));}catch(e){}if(!existing||(r.ts&&(!existing.ts||r.ts>existing.ts))){try{localStorage.setItem(k,JSON.stringify({weight:r.weight,done:r.done,reps:r.reps,rpe:r.rpe,ts:r.ts}));}catch(e){}}});}checkDone();});
   fetchAllRows('body_weight',['date'],function(data){var res={data:data};if(res.data){res.data.forEach(function(r){saveBW(r.date,r.value);});}checkDone();});
   fetchAllRows('user_preferences',['key'],function(data){var res={data:data};if(res.data){res.data.forEach(function(r){try{
@@ -5627,7 +5692,7 @@ function paintWaitingSets(){
   var n=_sendFailed&&currentUser?Object.keys(waitingSets()).length:0,el=document.getElementById('unsentNote');
   if(el){el.hidden=!n;el.textContent=n?n+(n===1?' set':' sets')+' waiting for signal. Saved on this phone.':'';}
 }
-window.addEventListener('online',function(){sendWaitingSets();});
+window.addEventListener('online',function(){sendWaitingSets();sendCredits();});
 function pushBWToSupabase(dateStr,val){if(!supaClient||!currentUser)return;supaClient.from('body_weight').upsert({user_id:currentUser.id,date:dateStr,value:val},{onConflict:'user_id,date'}).then(function(){});}
 function pushPrefToSupabase(key,value){if(!supaClient||!currentUser)return;supaClient.from('user_preferences').upsert({user_id:currentUser.id,key:key,value:value},{onConflict:'user_id,key'}).then(function(){});}
 // ----- Routine days (hips:<ds>, posture:<ds>) kept in step with the cloud -----
@@ -5648,7 +5713,7 @@ function routineRedraw(){try{renderHipsCard();}catch(e){}try{renderPostureCard()
 // as it is. A key with a write queued or started since the read began is skipped: that write carries the newer copy.
 // cb gets the keys whose cloud row was read.
 function refreshRoutineDays(cb){
-  var done=function(read){if(cb)try{cb(read||[]);}catch(e){}};
+  var done=function(read){if(cb)try{cb(read||[]);}catch(e){}sendCredits();};
   if(!supaClient||!currentUser){done([]);return;}
   var keys=routineKeysNear(),gen={};keys.forEach(function(k){gen[k]=_routineGen[k]||0;});
   try{supaClient.from('user_preferences').select('key,value').eq('user_id',currentUser.id).in('key',keys).then(function(res){
@@ -5663,7 +5728,7 @@ function refreshRoutineDays(cb){
 // runs twice: on the local copy now and on the fresh cloud copy after.
 function routineWrite(kind,ds,op){
   var key=kind+':'+ds,v=null;try{v=localStorage.getItem(key);}catch(e){}
-  var nv=routineApply(kind,v,op);if(nv!==null)try{localStorage.setItem(key,nv);}catch(e){}
+  var nv=routineApply(kind,v,op);if(nv!==null){try{localStorage.setItem(key,nv);}catch(e){}trimUncredit(kind,ds,routineParse(kind,v),routineParse(kind,nv));}
   _routineGen[key]=(_routineGen[key]||0)+1;
   if(!supaClient||!currentUser)return;
   (_routineQ[key]=_routineQ[key]||[]).push(op);

@@ -49,9 +49,10 @@ about an hour, so **Medium is the default** (then whatever was used last). It ca
   In weeks 7–8 the 2 minutes are between sets of a main lift; the rest before the next exercise stays 90 s.
 - The warm-up is never shortened: the hip work before squatting is what eases the back.
 
-**Lifting days cover the daily routines.** Hips: the warm-up couch stretch plus the cool-down Figure-4. Posture,
-when set to Daily: every set of the day's row or pulldown plus the Doorway Chest Stretch. The other four days do
-Daily Hips and Daily Posture (about 19 min). It goes by the workout done, not the weekday. If the last Posture Check
+**Lifting days cover the daily routines.** Finishing a workout with at least one set logged marks Daily Hips and
+Daily Posture done, with or without the cool-down (Evan, 2026-12-26). The stretches in the warm-up and cool-down are
+still worth doing: they are the hip and chest work that day. The other four days do Daily Hips and Daily Posture
+(about 19 min). It goes by the workout done, not the weekday. If the last Posture Check
 flagged the head test, add 10 chin tucks on lifting days. If a two-week recheck gets worse, put the dropped
 stretches back into lifting days.
 
@@ -222,9 +223,8 @@ the range the stretches opened:
 The lift-off is hard because the hip flexors are weakest near the top of their range (above 90°);
 struggling is expected. Both are rep-based (tick when done); their video slots are left for the user.
 Daily Hips lives behind a card at the top of the Workouts tab, with a daily streak; the full session
-needs all nine moves. On a lifting day the workout counts instead: the warm-up couch stretch plus the
-cool-down Figure-4 (or all four cool-down hip stretches), without the two strength moves, since lifting
-days already have strength work (the warm-up alone doesn't count). Days completed before the strength finish was added stay complete.
+needs all nine moves. On a lifting day a finished workout counts instead (see *Workout length*), since
+lifting days already have strength work. Days completed before the strength finish was added stay complete.
 
 **Hip Phase 2** (from `FORGE_HIP_STRENGTH.md`, item 3): once the hips have opened up, Daily Hips shifts
 from mostly stretching to mostly strength. Same nine moves in the same order, new doses:
@@ -271,8 +271,7 @@ https://youtu.be/Fp10ZKML8WM. Couch stretch and figure-4 videos are added by the
 
 **Cool-down additions** (item 1): every session presses (incline press, flat bench, fly), so the shared
 training-day cool-down adds a Doorway Chest Stretch (30 s per side) and a Bench Lat Stretch (30 s)
-after the four hip stretches, about 2 minutes. Both have timers. They are not hip moves: Daily Hips
-credit still comes from the hip stretches only, and stretches never count in the volume-by-muscle
+after the four hip stretches, about 2 minutes. Both have timers. They are not hip moves, and stretches never count in the volume-by-muscle
 chart.
 
 **Posture Check** (item 2): a 3-minute self-test at home, instead of assuming the shoulders are
@@ -307,8 +306,8 @@ therapist.
 | Doorway chest stretch | 30 s per side (timer) |
 
 Rep moves are ticked by hand; the timed ones tick themselves. The day is done when all seven are ticked.
-**Daily** (2+ flags): every day; on lifting days the workout covers it (see *Workout length*), and without the
-pulling lift the cool-down's doorway chest stretch ticks that move only. **Maintenance** (0–1 flags): Tue, Thu and Sat, the non-training days; on other days the card says
+**Daily** (2+ flags): every day; on lifting days a finished workout covers it (see *Workout length*); the
+cool-down's doorway chest stretch also ticks its move. **Maintenance** (0–1 flags): Tue, Thu and Sat, the non-training days; on other days the card says
 "Not scheduled today" and the routine still opens. The streak counts scheduled days only, so an
 unscheduled day never breaks it. The frequency can be changed by hand on the page; the next check then
 asks before changing it again. Every move's info sheet carries the safety note: effort and a stretch,

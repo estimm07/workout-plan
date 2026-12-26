@@ -67,6 +67,11 @@
 `forge-status` was redeployed on 2026-12-22 (version 4, Verify JWT off) through the Supabase connector, so a day
 covered by the workout stays done when a posture move is ticked on the widget.
 
+## Changed since
+
+- 2026-12-26 (PR #84): finishing a workout with at least one set logged marks both routines done. The stretch and
+  pulling-lift conditions in Task 4 no longer apply.
+
 ## Deferred
 
 - Pairing two accessories as a superset, if Medium still runs over after a week or two.
