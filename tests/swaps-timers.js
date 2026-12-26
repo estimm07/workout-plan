@@ -2893,13 +2893,13 @@ const tests = {
     ok(r.ids[0] === '' && /Original/.test(r.names[0]) && !r.more, 'the slot\'s own version is found, still tagged Original ' + r.names[0]);
     await box.fill('front squat'); r = await state();
     ok(r.ids.indexOf('barbell-front-squat') >= 0 && r.vis, 'finds a "More at the Y" exercise without opening the list ' + r.ids);
-    ok(r.ids.every(x => all.ids.indexOf(x) >= 0), 'only exercises the slot offers');
+    ok(r.ids.slice(0, 2).every(x => all.ids.indexOf(x) >= 0), 'exercises the slot offers come first ' + r.ids);
     await box.fill('leg press'); r = await state(); ok(r.ids[0] === 'leg-press', 'finds the hand-picked swaps ' + r.ids);
-    await box.fill('curl <i>'); r = await state();
+    await box.fill('zercher <i>'); r = await state();
     const none = await page.evaluate(() => (document.querySelector('#swapList .search-none') || {}).textContent || '');
-    ok(r.ids.length === 0 && /curl <i>/.test(none), 'nothing that fits the slot: says so ' + none);
+    ok(r.ids.length === 0 && /zercher <i>/.test(none), 'nothing at the Y matches: says so ' + none);
     await page.click('#swapList .swap-add-link');
-    ok(await page.locator('#yAddName').inputValue() === 'curl <i>', 'Add to the Y is filled in with what was typed');
+    ok(await page.locator('#yAddName').inputValue() === 'zercher <i>', 'Add to the Y is filled in with what was typed');
     await page.evaluate(() => closeYAdd());
     await open(4, 'd1', 'goblet-squat'); r = await state();
     ok(await box.inputValue() === '' && r.ids.join() === all.ids.join() && r.more, 'opening the sheet again starts with no search');
@@ -3796,6 +3796,54 @@ const tests = {
       ok(r.tabs === gap && r.edge === 0 && r.rest >= gap && r.navH === r.h + 'px', name + ': ' + gap + ' px under the tabs ' + JSON.stringify(r));
       await ctx.close();
     }
+  },
+  async t94(b) {
+    console.log('t94 swap search finds any exercise at the Y; your own show in every swap sheet, and their sets count');
+    // Evan's case (2026-12-26): Day 3 Walking Lunges at the Y, looking for a leg curl.
+    const mine = { ex: 'y-leg-curl-machine', name: 'Leg curl machine', machine: 'Leg curl machine', group: 'Hamstrings', move: 'hamstring-curl', cue: 'Precor leg curl machine' };
+    const { page, ctx, errs } = await fresh(b, [['lastSetup', 'gym'], ['yCustom', JSON.stringify([mine])]]);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.evaluate(() => { activeWeek = 5; applyPlanForWeek(5); openSwapSheet('d3', 'walking-lunge', 'plan'); });
+    const list = () => page.evaluate(() => ({ ids: [].map.call(document.querySelectorAll('#swapList .swap-opt'), e => e.getAttribute('data-ex')), heads: [].map.call(document.querySelectorAll('#swapList .search-other'), e => e.textContent) }));
+    let r = await list();
+    ok(r.ids.indexOf(mine.ex) >= 0 && r.ids.indexOf('precor-seated-leg-curl') < 0, 'your own exercise is under More at the Y though its movement is another; the Y\'s other movements are not');
+    await page.fill('#swapSearch', 'curl'); r = await list();
+    ok(r.ids[0] === mine.ex && r.ids.indexOf('precor-seated-leg-curl') > 0 && r.heads[0] === 'Other kinds of exercise', '"curl" finds yours first, then the Y\'s ' + r.ids.slice(0, 4) + ' / ' + r.heads);
+    ok(r.ids.length === new Set(r.ids).size, 'nothing is listed twice');
+    await page.fill('#swapSearch', 'lunge'); r = await list();
+    const fits = await page.evaluate(() => { const c = catalogEntry(document.querySelector('#swapList .swap-opt[data-ex]:not([data-ex=""])').getAttribute('data-ex')); return !c || c.move === 'lunge'; });
+    ok(fits, 'exercises that fit the slot come first ' + r.ids.slice(0, 3));
+    await page.evaluate(() => setYHidden('egym-leg-curl', true));
+    await page.evaluate(() => openSwapSheet('d3', 'walking-lunge', 'plan')); await page.fill('#swapSearch', 'leg curl');
+    ok((await list()).ids.indexOf('egym-leg-curl') < 0, 'one hidden from swaps stays out of the search');
+    await page.click('#swapList .swap-opt[data-ex="precor-seated-leg-curl"]');
+    r = await page.evaluate(() => {
+      const e = exercisesForWeek(5).d3.filter(x => x.slot === 'walking-lunge')[0];
+      saveSet(5, 'd3', e.id, 0, '90', true, '12', '');
+      const pr = getAllPRs()[e.id], h = exerciseHistory(e.id), last = lastSessionOf(e.id, 6, 'd3');
+      return { id: e.id, targets: e.targets, vol: getWeekVolume(5), ham: getMuscleVolume('all').Hamstrings, pr: pr && pr.val, label: pr && pr.label, hist: h.weeks.length, last: last && last.sets.length };
+    });
+    ok(r.id === 'precor-seated-leg-curl', 'a leg curl can take the lunge slot ' + r.id);
+    ok(r.vol === 1080 && r.ham === 1 && r.pr === 90 && r.label === 'Seated Leg Curl' && r.hist === 1 && r.last === 1, 'its set counts in volume, muscles, PRs, history and the next suggestion ' + JSON.stringify(r));
+    // In a slot that is timed or per side, another kind of exercise gets plain reps.
+    r = await page.evaluate(() => { setSlotSwap(5, 'd3', 'side-plank', 'y-leg-curl-machine'); return exercisesForWeek(5).d3.filter(x => x.slot === 'side-plank')[0]; });
+    ok(r.id === mine.ex && !/sec|side/.test(r.targets.join()), 'a rep move in the Side Plank slot shows reps, not seconds ' + r.targets[1]);
+    // Never another slot's own version, even one that only starts in week 4 or is swapped away: the two would share a log.
+    r = await page.evaluate(() => { const has = (w, d, s, id) => yOtherFor(findSlot(w, d, s), w, d).some(c => c.ex === id); setSlotSwap(5, 'd5', 'slider-curl', 'nordic'); return [has(2, 'd1', 'lat-raise', 'machine-hip-thrust'), has(5, 'd5', 'bss', 'leg-curl'), has(5, 'd1', 'lat-raise', 'leg-curl')]; });
+    ok(!r[0] && !r[1] && r[2], 'another slot\'s own version is not offered ' + r);
+    // The suggestion reads the dose it was done at, not that of the slot it usually fits.
+    r = await page.evaluate(() => { setSlotSwap(7, 'd3', 'walking-lunge', 'barbell-rdl'); [0, 1, 2].forEach(s => saveSet(7, 'd3', 'barbell-rdl', s, '100', true, '10', '7')); return [lastSessionOf('barbell-rdl', 8, 'd3').ex.targets[2], exerciseById(7, 'barbell-rdl', 'd3').targets[2]]; });
+    ok(r[0] === '3 × 10–12' && r[1] === '3 × 10–12', 'last week\'s dose is the one it was done at ' + r);
+    // Adding one of another movement from the sheet brings you back to it.
+    await page.evaluate(() => openSwapSheet('d3', 'shoulder-press', 'plan')); await page.fill('#swapSearch', 'zercher machine'); await page.click('#swapList .swap-add-link');
+    await page.selectOption('#yAddGroup', 'Quads'); await page.selectOption('#yAddMove', 'squat'); await page.fill('#yAddCue', 'Stand tall'); await page.click('#yAddSave');
+    await page.waitForTimeout(500); // the sheet slides in
+    r = await page.evaluate(() => { const o = document.querySelector('#swapList .swap-opt[data-ex="y-zercher-machine"]'), q = o && o.getBoundingClientRect(); return { on: !!o && o.offsetHeight > 0 && q.top >= 0 && q.bottom <= innerHeight, focus: document.activeElement === o }; });
+    ok(r.on && r.focus, 'after adding, the new exercise is on screen and focused ' + JSON.stringify(r));
+    await page.click('#swapList .swap-opt[data-ex="y-zercher-machine"]');
+    ok(await page.evaluate(() => exercisesForWeek(5).d3.some(e => e.id === 'y-zercher-machine' && e.slot === 'shoulder-press')), 'and can be picked');
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
   },
 };
 (async () => {
