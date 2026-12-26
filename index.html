@@ -4035,7 +4035,7 @@ function toggleSessionSet(day,exId,setIdx,restSecs,hasNextSet){
   if(done){if(inp)inp.classList.remove('prefilled');if(repsInp)repsInp.classList.remove('prefilled');carryWeight(exId,setIdx);}
   paintNextRow();
   updateSessionVolume();buildSessionNav();paintSkipRow();
-  if(done){showRpeRow(day,exId,setIdx,restSecs,hasNextSet);}else{var old=document.getElementById('rperow-'+exId+'-'+setIdx);if(old)old.parentNode.removeChild(old);}
+  if(done){showRpeRow(day,exId,setIdx,restSecs,hasNextSet);}else{if(session.restNext&&session.restNext.swap)skipRest();var old=document.getElementById('rperow-'+exId+'-'+setIdx);if(old)old.parentNode.removeChild(old);}
 }
 // RPE is optional: rest starts the moment a set is ticked, and a row of 6-10 chips appears under that set.
 var TRANSITION_REST_SECS=90,TRANSITION_REST_LIGHT=60;

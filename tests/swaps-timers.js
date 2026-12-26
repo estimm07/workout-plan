@@ -3814,6 +3814,8 @@ const tests = {
     // 10 sits above the next set's tick: a double tap must not tick that set
     await page.dblclick('.rpe-chip >> nth=4'); await page.waitForFunction(() => !document.querySelector('.rpe-row'));
     ok(await page.evaluate(() => loadSet(1, 'd1', 'incline-press', 0).rpe === '10' && !loadSet(1, 'd1', 'chest-row', 0).done), 'double tap saves RPE 10 once and ticks nothing');
+    await page.click('#sdone-incline-press-0'); ok(await page.evaluate(() => !session.restActive && !document.querySelector('.session-rest-strip')), 'unticking stops the changeover');
+    await page.click('#sdone-incline-press-0');
     ok(await page.evaluate(() => { skipLastSet(); var n = document.querySelector('.session-rest-note').textContent, on = session.restActive; undoSkip(); return on && /^Chest/.test(n); }), 'skipping the last round keeps the changeover and its name');
     await page.click('#sdone-chest-row-0'); r = await st(); ok(r === 'Round 1:✓ Done:2|Round 2:Now:2', 'round done, the next is now ' + r);
     await page.click('#sdone-incline-press-0'); r = await st(); ok(r === 'Round 1:Now:2|Round 2::2', 'unticking goes back ' + r);
