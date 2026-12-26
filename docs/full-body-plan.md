@@ -223,9 +223,8 @@ the range the stretches opened:
 The lift-off is hard because the hip flexors are weakest near the top of their range (above 90°);
 struggling is expected. Both are rep-based (tick when done); their video slots are left for the user.
 Daily Hips lives behind a card at the top of the Workouts tab, with a daily streak; the full session
-needs all nine moves. On a lifting day the workout counts instead: the warm-up couch stretch plus the
-cool-down Figure-4 (or all four cool-down hip stretches), without the two strength moves, since lifting
-days already have strength work (the warm-up alone doesn't count). Days completed before the strength finish was added stay complete.
+needs all nine moves. On a lifting day a finished workout counts instead (see *Workout length*), since
+lifting days already have strength work. Days completed before the strength finish was added stay complete.
 
 **Hip Phase 2** (from `FORGE_HIP_STRENGTH.md`, item 3): once the hips have opened up, Daily Hips shifts
 from mostly stretching to mostly strength. Same nine moves in the same order, new doses:

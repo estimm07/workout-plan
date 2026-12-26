@@ -3431,7 +3431,7 @@ const tests = {
   async t76(b) {
     console.log('t76 Discard workout');
     const { page, ctx, errs } = await fresh(b); await page.setViewportSize({ width: 390, height: 800 }); await setsStub(page);
-    const snap = () => page.evaluate(async () => { await new Promise((r) => setTimeout(r, 60)); var l = {}; for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (!/^(sessionUndo|sessionResume|discardTodo)$/.test(k)) l[k] = localStorage.getItem(k); } var c = Object.assign({}, _cloud); delete c.widgetSession; delete c.widgetRest;
+    const snap = () => page.evaluate(async () => { await new Promise((r) => setTimeout(r, 60)); var l = {}; for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (!/^(sessionUndo|sessionResume|discardTodo|creditTodo)$/.test(k)) l[k] = localStorage.getItem(k); } var c = Object.assign({}, _cloud); delete c.widgetSession; delete c.widgetRest;
       var o = (x) => JSON.stringify(Object.keys(x).sort().map((k) => [k, x[k]])); return { l: o(l), c: o(c), s: o(_sets) }; });
     // a real earlier set on this day, a real one last week, and hips partly done
     await page.evaluate(() => { var id = exercisesForWeek(1).d1[0].id; saveSet(1, 'd1', id, 0, '70', true, '8', '7'); saveSet(1, 'd3', 'pullups', 0, '', true, '6', ''); setWorkoutLength(1, 'd1', 'medium'); routineWrite('hips', hipDateStr(), (st) => { st.d[0] = true; }); });
@@ -3815,7 +3815,7 @@ const tests = {
   async t92(b) {
     console.log('t92 a workout finished without signal still marks both routines done in the cloud');
     const { page, ctx, errs } = await fresh(b); await setsStub(page); const wait = ms => page.waitForTimeout(ms);
-    const st = () => page.evaluate(() => { var d = hipDateStr(), g = v => { try { return JSON.parse(v); } catch (e) { return null; } }, c = k => g(_cloud[k + ':' + d]), l = k => g(localStorage.getItem(k + ':' + d)); return { cloud: [c('hips'), c('posture')], done: [l('hips'), l('posture')].map(x => !!(x && x.c)), wait: localStorage.getItem('creditToSend') }; });
+    const st = () => page.evaluate(() => { var d = hipDateStr(), g = v => { try { return JSON.parse(v); } catch (e) { return null; } }, c = k => g(_cloud[k + ':' + d]), l = k => g(localStorage.getItem(k + ':' + d)); return { cloud: [c('hips'), c('posture')], done: [l('hips'), l('posture')].map(x => !!(x && x.c)), wait: localStorage.getItem('creditTodo') }; });
     const workout = () => page.evaluate(() => { startSession('d1'); saveSet(1, 'd1', 'goblet-squat', 0, '40', true, '12', ''); endSession(); });
     // hips partly ticked in the cloud this morning, posture not at all; signal gone during the workout
     await page.evaluate(() => routineWrite('hips', hipDateStr(), s => { s.d[0] = true; })); await wait(50);
@@ -3829,6 +3829,24 @@ const tests = {
     await page.evaluate(() => { var d = hipDateStr(); ['hips:', 'posture:'].forEach(k => { delete _cloud[k + d]; localStorage.removeItem(k + d); }); _down = true; }); await workout(); await page.evaluate(() => discardWorkout()); await wait(50);
     await page.evaluate(() => { _down = false; window.dispatchEvent(new Event('online')); }); await wait(150);
     r = await st(); ok(!r.wait && !r.done[0] && !r.done[1] && !r.cloud[0] && !r.cloud[1], 'discarded offline: nothing is marked ' + JSON.stringify(r));
+    // finished with signal, discarded without: the cloud follows later, and a move ticked in the widget stays
+    await page.evaluate(() => localStorage.clear()); await workout(); await wait(100);
+    await page.evaluate(() => routineWrite('hips', hipDateStr(), s => { s.d[3] = true; })); await wait(50);
+    r = await st(); ok(r.cloud[0].c === 1 && r.cloud[1].c === 1, 'finished with signal: in the cloud');
+    await page.evaluate(() => { _down = true; discardWorkout(); }); await wait(50);
+    await page.evaluate(() => { _down = false; document.dispatchEvent(new Event('visibilitychange')); }); await wait(200);
+    r = await st(); ok(!r.done[0] && !r.done[1] && !r.cloud[0].c && !r.cloud[0].k && r.cloud[0].d[3] === true && !r.cloud[1].c, 'signal back: both taken back, the ticked move kept ' + JSON.stringify(r));
+    // two workouts without signal: both days arrive
+    r = await page.evaluate(async () => { _down = true; var pause = ms => new Promise(f => setTimeout(f, ms)); _cloud['hips:2026-01-05'] = '{"d":[true],"p":1}'; creditDay('2026-01-05'); creditDay('2026-01-07'); await pause(50); _down = false; await new Promise(f => pullFromSupabase(f)); await pause(150);
+      return ['hips:2026-01-05', 'posture:2026-01-05', 'hips:2026-01-07', 'posture:2026-01-07'].map(k => JSON.parse(_cloud[k] || '{}').c === 1 && JSON.parse(localStorage.getItem(k) || '{}').c === 1); });
+    ok(r.every(Boolean), 'two workouts finished offline: both days are marked ' + r);
+    // sets logged in the widget that this phone hasn't read when Finish is tapped
+    r = await page.evaluate(async () => { localStorage.clear(); Object.keys(_cloud).forEach(k => delete _cloud[k]); Object.keys(_sets).forEach(k => delete _sets[k]); startSession('d1'); _sets['1:d1:goblet-squat:0'] = { week: 1, day: 'd1', exercise_id: 'goblet-squat', set_index: 0, weight: '40', reps: '12', done: true, rpe: '', ts: Date.now() }; endSession(); var a = hipsDoneOn(hipDateStr()); await new Promise(f => setTimeout(f, 80)); return [a, hipsDoneOn(hipDateStr()), postureDoneOn(hipDateStr())]; });
+    ok(!r[0] && r[1] && r[2], 'widget sets not read yet still count ' + r);
+    // left before midnight, resumed after: the day it started
+    r = await page.evaluate(() => { closeSession(); localStorage.clear(); startSession('d1'); saveSet(1, 'd1', 'goblet-squat', 0, '40', true, '12', ''); renderSessionNav(2); saveSessState();
+      var d = hipDateStr(new Date(Date.now() - 86400000)), u = JSON.parse(localStorage.getItem('sessionUndo')); u.ds = d; localStorage.setItem('sessionUndo', JSON.stringify(u)); startSession('d1', resumeFor('d1')); endSession(); return [hipsDoneOn(d), postureDoneOn(d), hipsDoneOn(hipDateStr())]; });
+    ok(r[0] && r[1] && !r[2], 'resumed after midnight: the day it started ' + r);
     ok(errs.length === 0, 'no page errors ' + errs.join('|')); await ctx.close();
   },
 };
