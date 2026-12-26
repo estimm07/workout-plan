@@ -3836,6 +3836,12 @@ const tests = {
     await page.evaluate(() => { _down = true; discardWorkout(); }); await wait(50);
     await page.evaluate(() => { _down = false; document.dispatchEvent(new Event('visibilitychange')); }); await wait(200);
     r = await st(); ok(!r.done[0] && !r.done[1] && !r.cloud[0].c && !r.cloud[0].k && r.cloud[0].d[3] === true && !r.cloud[1].c, 'signal back: both taken back, the ticked move kept ' + JSON.stringify(r));
+    // a move done again by hand after an offline Discard is not taken back; a cool-down tick that completed posture is
+    r = await page.evaluate(async () => { var pause = ms => new Promise(f => setTimeout(f, ms)), d = hipDateStr(); localStorage.clear(); Object.keys(_cloud).forEach(k => delete _cloud[k]);
+      routineWrite('posture', d, s => { s.d = [true, true, true, true, true, true]; }); await pause(30); startSession('d1'); endSession(); postureTickFromCooldown('doorway-pec-stretch'); await pause(30); var o = { full: JSON.parse(_cloud['posture:' + d]).c };
+      _down = true; discardWorkout(); await pause(30); o.after = postureDoneOn(d); _down = false; togglePostureItem(6); await pause(30); document.dispatchEvent(new Event('visibilitychange')); await pause(150);
+      o.again = [postureDoneOn(d), JSON.parse(_cloud['posture:' + d]).d[6], localStorage.getItem('creditTodo')]; return o; });
+    ok(r.full === 1 && !r.after, 'posture completed by the cool-down, then discarded: not done ' + JSON.stringify(r)); ok(r.again[0] && r.again[1] === true, 'done again by hand: stays');
     // two workouts without signal: both days arrive
     r = await page.evaluate(async () => { _down = true; var pause = ms => new Promise(f => setTimeout(f, ms)); _cloud['hips:2026-01-05'] = '{"d":[true],"p":1}'; creditDay('2026-01-05'); creditDay('2026-01-07'); await pause(50); _down = false; await new Promise(f => pullFromSupabase(f)); await pause(150);
       return ['hips:2026-01-05', 'posture:2026-01-05', 'hips:2026-01-07', 'posture:2026-01-07'].map(k => JSON.parse(_cloud[k] || '{}').c === 1 && JSON.parse(localStorage.getItem(k) || '{}').c === 1); });

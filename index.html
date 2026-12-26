@@ -5255,7 +5255,9 @@ function creditDay(ds){
 }
 function creditOp(st){if(st.c)return false;st.c=1;st.k=1;}
 // Moves the cool-down is about to tick that weren't ticked yet: what Discard has to untick again.
-function noteTicks(kind,ids){var all=kind==='hips'?HIP_DAILY:POSTURE_DAILY,d=routineParse(kind,lsGet(kind+':'+workoutDate())).d,l=(session.ticked=session.ticked||{hips:[],posture:[]})[kind];
+function noteTicks(kind,ids){var all=kind==='hips'?HIP_DAILY:POSTURE_DAILY,st=routineParse(kind,lsGet(kind+':'+workoutDate())),d=st.d;
+  if(kind==='hips'&&st.c&&!st.k)return; // done by hand: the cool-down leaves that day alone
+  var l=(session.ticked=session.ticked||{hips:[],posture:[]})[kind];
   ids.forEach(function(id){var i=all.indexOf(id);if(i>=0&&!d[i]&&l.indexOf(i)<0)l.push(i);});}
 // Discard: takes back the credit and the workout's own ticks. old = that day before Start ({w,k,c}) and m, the moves to
 // untick. Moves ticked by hand or in the widget stay, and so does a day they complete.
@@ -5264,8 +5266,16 @@ function uncreditOp(kind,old){return function(st){
   if(!old.w)delete st.w;
   if(old.m.length){old.m.forEach(function(i){if(st.d[i])st.d[i]=false;});while(st.d.length&&!st.d[st.d.length-1])st.d.pop();}
   for(var i=0;i<n;i++)if(!st.d[i])all=false;
-  if(st.k&&!old.k){delete st.k;if(!old.c&&!st.r&&!all)delete st.c;}
+  var had=st.k&&!old.k;if(had)delete st.k;
+  if(!old.c&&!st.r&&!all&&(had||(kind==='posture'&&!st.k)))delete st.c;
   if(JSON.stringify(st)===was)return false;};}
+// Something new was done that day after a Discard: a Discard still waiting for the cloud must not take it back.
+function trimUncredit(kind,ds,before,after){
+  var l=creditList(),hit=false;l=l.filter(function(x){if(!x.off||x.ds!==ds)return true;
+    if(after.k&&!before.k){hit=true;return false;}
+    x.off[kind].m=x.off[kind].m.filter(function(i){var again=after.d[i]&&!before.d[i];if(again)hit=true;return !again;});return true;});
+  if(hit)saveCredits(l);
+}
 // 'creditTodo' (this device only): credits given ({ds,on:1}) or taken back ({ds,off}) that the cloud has not been seen to
 // hold yet. Without it, a workout finished or discarded without signal would lose that to the cloud's older copy of the
 // day. Checked a moment later (so a move ticked by hand after a Discard isn't unticked by it), after every read of
@@ -5718,7 +5728,7 @@ function refreshRoutineDays(cb){
 // runs twice: on the local copy now and on the fresh cloud copy after.
 function routineWrite(kind,ds,op){
   var key=kind+':'+ds,v=null;try{v=localStorage.getItem(key);}catch(e){}
-  var nv=routineApply(kind,v,op);if(nv!==null)try{localStorage.setItem(key,nv);}catch(e){}
+  var nv=routineApply(kind,v,op);if(nv!==null){try{localStorage.setItem(key,nv);}catch(e){}trimUncredit(kind,ds,routineParse(kind,v),routineParse(kind,nv));}
   _routineGen[key]=(_routineGen[key]||0)+1;
   if(!supaClient||!currentUser)return;
   (_routineQ[key]=_routineQ[key]||[]).push(op);
