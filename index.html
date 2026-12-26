@@ -24,8 +24,11 @@ body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;fon
 ::-webkit-scrollbar{width:0;height:0;}
 ::selection{background:rgba(59,130,246,0.25);}
 /* S2 NAV */
+/* --home-bar: the strip at the bottom of an iPhone that belongs to its home bar. An installed FORGE draws over it and iOS reports it as 0, so .home-bar sets it. */
+:root{--home-bar:env(safe-area-inset-bottom,0px);}
+:root.home-bar{--home-bar:34px;}
 /* The tabs sit at the bottom, under the thumb. --nav-h is their height (setNavH): anything else fixed to the bottom goes above it. */
-.nav-bar{position:fixed;bottom:0;left:0;right:0;z-index:100;background:rgba(10,10,11,0.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--border2);display:grid;grid-template-columns:repeat(4,minmax(0,160px));justify-content:center;padding-bottom:max(8px,env(safe-area-inset-bottom,0px));}
+.nav-bar{position:fixed;bottom:0;left:0;right:0;z-index:100;background:rgba(10,10,11,0.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--border2);display:grid;grid-template-columns:repeat(4,minmax(0,160px));justify-content:center;padding-bottom:max(8px,var(--home-bar));}
 /* On an iPhone the bottom edge of the page can sit above the home bar, with the page scrolling on behind it: fill that strip. */
 .nav-bar::after,.session-modal::after{content:'';position:absolute;top:100%;left:0;right:0;height:60px;background:var(--bg);}
 html{scroll-padding-bottom:var(--nav-h,64px);}
@@ -434,7 +437,7 @@ select::-ms-expand{display:none;}
 .session-done-btn{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--text2);background:none;color:transparent;font-size:var(--fs-headline);cursor:pointer;display:flex;align-items:center;justify-content:center;margin:0 auto;transition:border-color 0.15s,background 0.15s,color 0.15s;}
 .session-done-btn:hover{border-color:var(--done-text);}
 .session-done-btn.done{background:var(--done-text);border-color:var(--done-text);color:#0a0a0b;}
-.session-rest-strip{position:relative;display:flex;align-items:center;gap:var(--sp-3);background:linear-gradient(rgba(251,146,60,0.12),rgba(251,146,60,0.12)),var(--bg);border-top:1px solid var(--warning-border);padding:var(--sp-3) var(--sp-4) calc(var(--sp-3) + env(safe-area-inset-bottom,0px));}
+.session-rest-strip{position:relative;display:flex;align-items:center;gap:var(--sp-3);background:linear-gradient(rgba(251,146,60,0.12),rgba(251,146,60,0.12)),var(--bg);border-top:1px solid var(--warning-border);padding:var(--sp-3) var(--sp-4) max(var(--sp-3),var(--home-bar));}
 #sessionRestZone{flex-shrink:0;}
 .session-unsent{flex-shrink:0;padding:var(--sp-2) var(--sp-4);border-bottom:1px solid var(--border);font-size:var(--fs-caption);line-height:1.4;color:var(--warning);}
 .session-rest-label{display:block;font-size:var(--fs-caption);color:var(--text2);}
@@ -2312,6 +2315,8 @@ function toggleBlock(el){var trigger=el&&el.classList&&el.classList.contains('bl
 // The nav bar's height, for what sticks under it (back button, The Y's search box). Hidden behind the login screen it is 0.
 function setNavH(){var n=document.querySelector('.nav-bar');if(n&&n.offsetHeight)document.documentElement.style.setProperty('--nav-h',n.offsetHeight+'px');}
 window.addEventListener('resize',setNavH);
+// Opened from the Home Screen on an iPhone without a Home button (812 px tall or more): keep the tabs and the rest bar above the home bar.
+if(navigator.standalone===true&&screen.height>=812)document.documentElement.classList.add('home-bar');
 // Where each page was scrolled to when you left it. A page opens at the top; a back button returns to where you were.
 var _pageY={};
 function goPage(y){window.scrollTo({top:y||0,behavior:'instant'});}
@@ -5528,7 +5533,7 @@ function initSupabase(){try{supaClient=supabase.createClient(SUPA_URL,SUPA_KEY);
 function showSyncIndicator(msg){var el=document.getElementById('syncIndicator');if(el){el.textContent=msg||'↑ syncing';el.style.display='block';}}
 function hideSyncIndicator(){var el=document.getElementById('syncIndicator');if(el)el.style.display='none';}
 function showLoginScreen(){var ls=document.getElementById('loginScreen');if(ls)ls.style.display='flex';var nav=document.querySelector('.nav-bar');var main=document.querySelector('.main');if(nav)nav.style.display='none';if(main)main.style.display='none';}
-function hideLoginScreen(){var ls=document.getElementById('loginScreen');if(ls)ls.style.display='none';var nav=document.querySelector('.nav-bar');var main=document.querySelector('.main');if(nav)nav.style.display='';if(main)main.style.display='';}
+function hideLoginScreen(){var ls=document.getElementById('loginScreen');if(ls)ls.style.display='none';var nav=document.querySelector('.nav-bar');var main=document.querySelector('.main');if(nav)nav.style.display='';if(main)main.style.display='';setNavH();}
 function setLoginMsg(msg,type){var el=document.getElementById('loginMsg');if(!el)return;el.textContent=msg;el.className='login-msg '+(type||'error');el.style.display=msg?'block':'none';}
 function handleLogin(){var email=document.getElementById('loginEmail').value.trim();var pass=document.getElementById('loginPassword').value;if(!email||!pass){setLoginMsg('Please enter email and password.');return;}var btn=document.getElementById('loginBtn');btn.disabled=true;btn.textContent='Signing in...';supaClient.auth.signInWithPassword({email:email,password:pass}).then(function(res){btn.disabled=false;btn.textContent='Sign In';if(res.error){setLoginMsg(res.error.message);return;}currentUser=res.data.user;setLoginMsg('');onAuthSuccess();});}
 function handleSignup(){var email=document.getElementById('loginEmail').value.trim();var pass=document.getElementById('loginPassword').value;if(!email||!pass){setLoginMsg('Please enter email and password.');return;}if(pass.length<6){setLoginMsg('Password must be at least 6 characters.');return;}var btn=document.getElementById('signupBtn');btn.disabled=true;btn.textContent='Creating account...';supaClient.auth.signUp({email:email,password:pass}).then(function(res){btn.disabled=false;btn.textContent='Create Account';if(res.error){setLoginMsg(res.error.message);return;}if(res.data&&res.data.user&&res.data.user.id){currentUser=res.data.user;setLoginMsg('');onAuthSuccess();}else{setLoginMsg('Account created! Check your email to confirm, then sign in.','success');}});}

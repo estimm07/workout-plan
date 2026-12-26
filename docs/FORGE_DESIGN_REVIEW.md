@@ -33,7 +33,7 @@ Tests t80 (4, 5, 9, 11), t81 (10), t82 (2, 3, 12, 13, 14).
 
 ## Group 3 — Evan's taste (mockup agreed, 2026-12-24)
 
-- [x] Tabs at the bottom, full width, under the thumb.
+- [x] Tabs at the bottom, full width, under the thumb. Raised 26 px on 2026-12-25: on Evan's iPhone they sat on the home bar (test t91).
 - [x] Undone sets and stretches are empty circles, with a brighter ring; only done ones show ✓.
 - [x] More is two cards wide.
 - [x] PRs: the newest 8 in one screen. *Show all* lists every lift by muscle.
@@ -42,7 +42,7 @@ Test t86.
 
 ## Decisions
 
-- **New wording by Claude, not yet confirmed by Evan:** "Missed a day? Keep a day between full-body workouts" and "Busy week? Pick Medium or Short, and aim for at least 2 workouts" replace lines about the old plan's upper and lower days. Post-workout protein on Safety is now 30–40 g within 1–2 hours, as on Nutrition.
+- **New wording by Claude, confirmed by Evan (2026-12-25):** "Missed a day? Keep a day between full-body workouts" and "Busy week? Pick Medium or Short, and aim for at least 2 workouts" replace lines about the old plan's upper and lower days. Post-workout protein on Safety is now 30–40 g within 1–2 hours, as on Nutrition.
 - White text stays on the accent unless it is under 3.5:1, so Default keeps white on blue (3.7:1).
 - Rest days still count as complete for picking the next day; only their color changed.
 
@@ -56,4 +56,4 @@ Test t86.
 
 ## Deferred items
 
-- Check on a real iPhone.
+- Checked on Evan's iPhone (2026-12-25): only the tabs needed a change. The raised tabs still need a look there.
