@@ -785,14 +785,14 @@ const tests = {
     await page.click('.session-ex-arrow >> nth=1');
     await page.click('#sdone-incline-press-0');
     r = await st();
-    ok(!r.rest && r.nextRow === 'chest-row-0' && r.rpe === 'rperow-incline-press-0', 'A set 1: no rest, B is next, RPE under A ' + JSON.stringify(r));
+    ok(r.rest && r.total === 30 && /^Chest-Supported/.test(r.note) && r.nextRow === 'chest-row-0' && r.rpe === 'rperow-incline-press-0', 'A set 1: 30 s to change over, naming B, RPE under A ' + JSON.stringify(r));
     await page.click('#sdone-chest-row-0');
     r = await st();
     ok(r.rest && r.total === 90 && /^Round 2 · .*Incline/.test(r.note) && r.nextRow === 'incline-press-1', 'round done: one 90 s rest naming round 2 ' + r.note);
     // the other way round: B first, rest still comes once the round is complete
     await page.click('#sdone-chest-row-1');
     r = await st();
-    ok(!r.rest && r.nextRow === 'incline-press-1', 'B ticked first: no rest yet, A still next');
+    ok(r.rest && r.total === 30 && /^Incline/.test(r.note) && r.nextRow === 'incline-press-1', 'B ticked first: 30 s, naming A');
     await page.click('#sdone-incline-press-1');
     r = await st();
     ok(r.rest && r.total === 90 && r.next && r.next.id === 'hip-thrust' && r.nextRow === '', 'last round: rest leads to the next exercise ' + JSON.stringify(r.next));
@@ -808,9 +808,9 @@ const tests = {
       ok(r.indexOf(a) >= 0 && r.indexOf(bb) > r.indexOf(a), day + ' pair on one card ' + r);
     }
     // a timed hold inside a pair keeps its timer, and finishing it counts as that side of the round
-    r = await page.evaluate(() => { startSession('d1'); var e = session.exercises[2]; session.exercises[2] = Object.assign({}, e, { id: 'plank', label: 'Plank', targets: ['2 × 30 sec', '3 × 30 sec', '3 × 45 sec'] }); renderSessionNav(2);
-      var o = { btn: document.querySelectorAll('.ss-card .hold-row .pt-btn').length }; toggleSessionSet('d1', 'incline-press', 0, 90, true); o.rest0 = session.restActive; saveHold('plank', 0, 30, true); o.rest1 = session.restActive; o.card = !!document.querySelector('.ss-card'); o.done = document.getElementById('sdone-plank-0').classList.contains('done'); return o; });
-    ok(r.btn === 2 && !r.rest0 && r.rest1 && r.card && r.done, 'timed hold in a pair ' + JSON.stringify(r));
+    r = await page.evaluate(() => { localStorage.removeItem(sKey(1, 'd1', 'incline-press', 0)); startSession('d1'); var e = session.exercises[2]; session.exercises[2] = Object.assign({}, e, { id: 'side-plank', label: 'Side Plank', targets: ['2 × 30 sec', '3 × 30 sec', '3 × 45 sec'] }); renderSessionNav(2);
+      var o = { btn: document.querySelectorAll('.ss-card .hold-row .pt-btn').length }; toggleSessionSet('d1', 'incline-press', 0, 90, true); o.rest0 = session.restTotal; saveHold('side-plank', 0, 30, true); o.rest1 = session.restTotal; o.card = !!document.querySelector('.ss-card'); o.done = document.getElementById('sdone-side-plank-0').classList.contains('done'); return o; });
+    ok(r.btn === 2 && r.rest0 === 30 && r.rest1 === 90 && r.card && r.done, 'timed hold in a pair ' + JSON.stringify(r));
     // a swapped lift keeps its pairing (pairs follow the slot)
     r = await page.evaluate(() => { startSession('d1'); var e = session.exercises[1]; var copy = Object.assign({}, e, { id: 'push-up', label: 'Push-Ups' }); session.exercises[1] = copy; var pt = ssPartner(copy); return pt ? pt.ex.slot : null; });
     ok(r === 'chest-row', 'swapped lift still finds its partner ' + r);
@@ -3384,6 +3384,7 @@ const tests = {
     let p = await pub(); const shown = await page.evaluate(() => { var out = []; session.exercises.forEach((ex, i) => { if (ssIndexOf(cardExercises(i)[0]) !== i) return; renderSessionNav(i + 1); out.push(cardExercises(i).map((e) => ({ id: e.id, rows: document.querySelectorAll('[id^="srow-' + e.id + '-"]').length }))); }); renderSessionNav(0); return out; });
     ok(p.live === 1 && p.v === 1 && p.at === 0 && p.day === 'd1' && p.week === 1 && JSON.stringify(p.cards.map((c) => c.ex.map((e) => ({ id: e.id, rows: e.sets.length })))) === JSON.stringify(shown), 'cards, supersets and set counts as on screen');
     ok(p.cards.some((c) => c.ex.length === 2 && c.ex[0].tag === 'A' && c.ex[1].tag === 'B') && p.cards.every((c) => c.rest > 0 && c.ex.every((e) => e.sets.every((s) => /^\d+$/.test(s.r)) && !/[&<]/.test(e.label))) && p.cards[p.cards.length - 1].trans === 0 && p.cards[0].trans > 0, 'tags, rests, reps for every set, plain names');
+    ok(p.cards.every((c) => c.swap === (c.ex.length === 2 ? 30 : undefined)), 'the changeover is published on supersets only');
     ok(p.cards.some((c) => c.ex.some((e) => e.hold && !e.sets[0].w)), 'holds are marked');
     // typing a weight and ticking: carried to the later sets, and the rest is there
     await page.evaluate(() => { renderSessionNav(1); }); const ex = p.cards[0].ex[0].id;
@@ -3802,7 +3803,7 @@ const tests = {
     }
   },
   async t93(b) {
-    console.log('t93 superset rounds in boxes: Now and Done; a picked RPE closes its row');
+    console.log('t93 superset rounds in boxes: Now and Done; a picked RPE closes its row; skipping keeps the changeover');
     const { page, ctx, errs } = await fresh(b);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.evaluate(() => { startSession('d1'); renderSessionNav(2); });
@@ -3813,6 +3814,7 @@ const tests = {
     // 10 sits above the next set's tick: a double tap must not tick that set
     await page.dblclick('.rpe-chip >> nth=4'); await page.waitForFunction(() => !document.querySelector('.rpe-row'));
     ok(await page.evaluate(() => loadSet(1, 'd1', 'incline-press', 0).rpe === '10' && !loadSet(1, 'd1', 'chest-row', 0).done), 'double tap saves RPE 10 once and ticks nothing');
+    ok(await page.evaluate(() => { skipLastSet(); var n = document.querySelector('.session-rest-note').textContent, on = session.restActive; undoSkip(); return on && /^Chest/.test(n); }), 'skipping the last round keeps the changeover and its name');
     await page.click('#sdone-chest-row-0'); r = await st(); ok(r === 'Round 1:✓ Done:2|Round 2:Now:2', 'round done, the next is now ' + r);
     await page.click('#sdone-incline-press-0'); r = await st(); ok(r === 'Round 1:Now:2|Round 2::2', 'unticking goes back ' + r);
     await page.click('#sdone-incline-press-0'); await page.click('#sdone-incline-press-1'); await page.click('#sdone-chest-row-1'); r = await st(); ok(r === 'Round 1:✓ Done:2|Round 2:✓ Done:2', 'all done ' + r);

@@ -2982,7 +2982,7 @@ function workoutPayload(){
     var list=cardExercises(i);if(ssIndexOf(list[0])!==i)return;
     if(i<=session.currentExIdx-1)at=cards.length;
     var tr=transitionTo(list[list.length-1].id);
-    cards.push({rest:Math.max.apply(null,list.map(function(e){return e.rest||60;})),trans:tr?tr.secs:0,ex:list.map(function(e,k){
+    cards.push({rest:Math.max.apply(null,list.map(function(e){return e.rest||60;})),swap:list.length>1?SS_SWAP_SECS:undefined,trans:tr?tr.secs:0,ex:list.map(function(e,k){
       var target=targetText(EX_PRESCRIPTIONS[e.id],e,w).replace(/ · Tempo.*$/,''),hold=holdPhases(target),dose=decodeLabel(target).replace(/^\s*\d+\s*×\s*/,''),first=(/\d+/.exec(dose)||[''])[0];
       var sugg=getSuggestedWeight(day,e.id,setsFor(e,w),w,e),lastW='',lastR='',usedW='',sets=[];
       for(var s=0,n=shownSets(e,w);s<n;s++){var cur=loadSet(w,day,e.id,s),prev=loadSet(prevWeek,day,e.id,s),pf=setPrefill(cur,prev,sugg,lastW,lastR,usedW,phaseReps(prev.reps,e,w,day,sugg));
@@ -3985,7 +3985,7 @@ function saveSkips(change){
   buildSessionNav();renderSessionExercise(session.currentExIdx-1);if(m)addRpeRow(day,m[1],+m[2]);
   // Resting before a set that is now skipped: that rest leads to the next exercise.
   var list=cardExercises(session.currentExIdx-1);
-  if(session.restActive){session.restNext=list.every(isExerciseDone)?transitionTo(list[list.length-1].id):null;_renderRestZone();}
+  if(session.restActive){session.restNext=list.every(isExerciseDone)?transitionTo(list[list.length-1].id):session.restNext&&session.restNext.swap?session.restNext:null;_renderRestZone();}
 }
 function skipLastSet(){var list=cardExercises(session.currentExIdx-1);
   saveSkips(function(o,w){var top=Math.max.apply(null,list.map(function(e){return setsFor(e,w);}));list.forEach(function(e){if(setsFor(e,w)===top&&canSkip(e,w))o[e.slot]=skipCount(w,e.day,e.slot)+1;});});}
@@ -4014,7 +4014,7 @@ function renderSessionExercise(idx){
     if(pair){
       var rest=Math.max(list[0].rest||60,list[1].rest||60),rounds=Math.max(info[0].rows.length,info[1].rows.length),rows=sessionColsHTML(info[0].hold&&info[1].hold,true);
       for(var s=0;s<rounds;s++)rows+='<div class="ss-box"><div class="ss-head"><div class="ss-round">Round '+(s+1)+'</div><div class="ss-state"></div></div>'+(info[0].rows[s]||'')+(info[1].rows[s]||'')+'</div>';
-      html='<div class="session-ex-card ss-card"><div class="session-ex-header">'+navRow+'<div class="session-ss-tag">'+ico('bolt')+' Superset · one set of each, then rest '+rest+'s</div>'+
+      html='<div class="session-ex-card ss-card"><div class="session-ex-header">'+navRow+'<div class="session-ss-tag">'+ico('bolt')+' Superset · rest '+SS_SWAP_SECS+'s after A, '+rest+'s after B</div>'+
         list.map(function(e,k){return '<div class="ss-ex">'+sessionNameRowHTML(e,k?'B':'A')+'<div class="session-ex-prescription">'+target(e)+'</div>'+(info[k].suggestion?'<div class="session-suggestion">'+info[k].suggestion+'</div>':'')+'</div>';}).join('')+'</div>'+rows+skipRowHTML(list)+'</div>';
     }else{
       var ex=list[0];
@@ -4050,12 +4050,13 @@ function transitionTo(exId){
 function ssPartner(ex){if(!ex)return null;var found=null;
   (session.exercises||[]).forEach(function(e,k){if(e===ex||e.id===ex.id)return;if((ex.pair&&e.slot===ex.pair)||(e.pair&&e.pair===ex.slot))found={ex:e,idx:k};});return found;}
 function ssIndexOf(ex){var i=-1;(session.exercises||[]).forEach(function(e,k){if(e.id===ex.id)i=k;});return i;}
-// Rest after a superset set, whichever side was ticked last: none until the round is complete, then one rest that names
+// Rest after a superset set, whichever side was ticked last: a short one to change over, then after the round one that names
 // the next round, or the usual rest before the next exercise once every row is ticked. False for a single exercise.
+var SS_SWAP_SECS=30;
 function ssAfterSet(exId,setIdx){
   var me=sessionExById(exId),pt=ssPartner(me);if(!me||!pt)return false;
   var w=session.week,day=session.day,open=function(e,s){return s<shownSets(e,w)&&!loadSet(w,day,e.id,s).done;};
-  if(open(pt.ex,setIdx)){skipRest();return true;}
+  if(open(pt.ex,setIdx)){startSessionRest(SS_SWAP_SECS,{swap:1,note:pt.ex.label});return true;}
   for(var s=0;s<Math.max(shownSets(me,w),shownSets(pt.ex,w));s++)if(open(me,s)||open(pt.ex,s)){startSessionRest(Math.max(me.rest||60,pt.ex.rest||60),{note:'Round '+(s+1)+' · '+[me,pt.ex].filter(function(e){return open(e,s);}).sort(function(a,b){return ssIndexOf(a)-ssIndexOf(b);})[0].label});return true;}
   var nx=transitionTo(exId);if(nx)startSessionRest(nx.secs,nx);else skipRest();return true;
 }
