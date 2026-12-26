@@ -458,7 +458,14 @@ select::-ms-expand{display:none;}
 .ss-ex .session-ex-prescription{margin-bottom:var(--sp-1);padding-left:34px;}
 .ss-ex .session-suggestion{margin:var(--sp-2) 0 0;font-size:var(--fs-caption);}
 .ss-tag{flex:0 0 auto;align-self:center;width:22px;height:22px;border-radius:50%;border:1px solid var(--warning-border);color:var(--warning);font-family:'DM Mono',monospace;font-size:var(--fs-label);display:flex;align-items:center;justify-content:center;}
-.ss-round{font-family:'DM Mono',monospace;font-size:var(--fs-label);letter-spacing:0.1em;text-transform:uppercase;color:var(--text2);padding:var(--sp-3) var(--sp-2) 2px;}
+.ss-box{margin:var(--sp-4) -9px 0;padding:0 var(--sp-2) var(--sp-2);background:var(--surface);border:1px solid rgba(255,255,255,0.16);border-radius:var(--r-md);}
+.ss-box.cur{border-color:var(--warning);}
+.ss-box.fin{border-color:var(--done-border);}
+.ss-box .session-set-row{border-bottom:none;}
+.ss-head{display:flex;justify-content:space-between;padding:var(--sp-3) var(--sp-2) var(--sp-1);font-family:'DM Mono',monospace;font-size:var(--fs-label);letter-spacing:0.1em;text-transform:uppercase;}
+.ss-round{color:var(--text);font-weight:500;}
+.ss-box.cur .ss-state{color:var(--warning);}
+.ss-box.fin .ss-state{color:var(--done-text);}
 .session-set-row.next-row{box-shadow:inset 3px 0 0 var(--warning);}
 .set-skip{display:flex;align-items:center;justify-content:flex-end;gap:var(--sp-2);padding-top:var(--sp-2);}
 .set-skip-btn{min-height:44px;padding:0 var(--sp-3);background:none;border:none;color:var(--accent-text);font-family:inherit;font-size:var(--fs-caption);cursor:pointer;}
@@ -3987,10 +3994,14 @@ function undoSkip(){var list=cardExercises(session.currentExIdx-1);
 // The exercises drawn on the card of exercise idx: a superset pair, else just that one.
 function cardExercises(idx){var ex=session.exercises[idx],pt=ssPartner(ex);return !ex?[]:pt?(pt.idx<idx?[pt.ex,ex]:[ex,pt.ex]):[ex];}
 function onCurrentCard(exId){return !!cardExercises(session.currentExIdx-1).filter(function(e){return e.id===exId;}).length;}
-// The next row to do on a superset card: the first unticked one, working down the rounds.
+// The next row to do on a superset card: the first unticked one, working down the rounds. Its round's box says Now,
+// and a box with every row ticked says Done.
 function paintNextRow(){
   var rows=document.querySelectorAll('.ss-card .session-set-row'),hit=false;
   for(var i=0;i<rows.length;i++){var on=!hit&&!rows[i].classList.contains('done-row');if(on)hit=true;rows[i].classList.toggle('next-row',on);}
+  var boxes=document.querySelectorAll('.ss-card .ss-box');
+  for(var b=0;b<boxes.length;b++){var cur=!!boxes[b].querySelector('.next-row'),fin=!boxes[b].querySelector('.session-set-row:not(.done-row)');
+    boxes[b].classList.toggle('cur',cur);boxes[b].classList.toggle('fin',fin);boxes[b].querySelector('.ss-state').textContent=cur?'Now':fin?'✓ Done':'';}
 }
 function renderSessionExercise(idx){
   try{
@@ -4002,7 +4013,7 @@ function renderSessionExercise(idx){
     var html;
     if(pair){
       var rest=Math.max(list[0].rest||60,list[1].rest||60),rounds=Math.max(info[0].rows.length,info[1].rows.length),rows=sessionColsHTML(info[0].hold&&info[1].hold,true);
-      for(var s=0;s<rounds;s++)rows+='<div class="ss-round">Round '+(s+1)+'</div>'+(info[0].rows[s]||'')+(info[1].rows[s]||'');
+      for(var s=0;s<rounds;s++)rows+='<div class="ss-box"><div class="ss-head"><div class="ss-round">Round '+(s+1)+'</div><div class="ss-state"></div></div>'+(info[0].rows[s]||'')+(info[1].rows[s]||'')+'</div>';
       html='<div class="session-ex-card ss-card"><div class="session-ex-header">'+navRow+'<div class="session-ss-tag">'+ico('bolt')+' Superset · one set of each, then rest '+rest+'s</div>'+
         list.map(function(e,k){return '<div class="ss-ex">'+sessionNameRowHTML(e,k?'B':'A')+'<div class="session-ex-prescription">'+target(e)+'</div>'+(info[k].suggestion?'<div class="session-suggestion">'+info[k].suggestion+'</div>':'')+'</div>';}).join('')+'</div>'+rows+skipRowHTML(list)+'</div>';
     }else{
@@ -4071,12 +4082,15 @@ function showNextRow(rpe){
   if(by>0)body.scrollTop+=by;
 }
 function clearRpeRows(){var rows=document.querySelectorAll('.rpe-row');for(var i=0;i<rows.length;i++)rows[i].parentNode.removeChild(rows[i]);}
-// Tapping a chip saves that RPE; tapping the chosen one again clears it.
+// Tapping a chip saves that RPE and closes the row; tapping the one saved before clears it. The row shows the choice
+// for a moment and takes no more taps, so a double tap can't land on the set that moves up into its place.
+var RPE_CLOSE_MS=350;
 function selectRpe(day,exId,setIdx,rpe){
   var cur=loadSet(session.week,day,exId,setIdx),val=String(cur.rpe)===String(rpe)?'':String(rpe);
   saveSet(session.week,day,exId,setIdx,cur.weight,cur.done,cur.reps,val);
   var row=document.getElementById('rperow-'+exId+'-'+setIdx);if(!row)return;
   var chips=row.querySelectorAll('.rpe-chip');for(var i=0;i<chips.length;i++)chips[i].classList.toggle('sel',chips[i].textContent===val);
+  row.style.pointerEvents='none';setTimeout(function(){if(row.parentNode)row.parentNode.removeChild(row);},RPE_CLOSE_MS);
 }
 // Rest runs off an end timestamp, so it stays right when the phone locks or the app is backgrounded.
 function _primeAudio(){try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!_hipAudio)_hipAudio=new AC();if(_hipAudio.state==='suspended')_hipAudio.resume();}catch(e){}}

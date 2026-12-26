@@ -51,6 +51,7 @@
 - [x] `ssFirstIdx(idx)`, card with rounds, next-row highlight, one pill, one stop
 - [x] Rest once both sides of a round are ticked
 - [x] 60 s between accessories and core, 90 s otherwise
+- [x] Added 2026-12-26 (PR #85, t93): each round in its own box, *Now* on the current one, *Done* on finished ones
 
 ### Task 4 — Short ending, hips and posture credit (t67, t68)
 

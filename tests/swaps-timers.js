@@ -280,6 +280,10 @@ const tests = {
     ok(await page.evaluate(() => loadSet(session.week, 'd1', 'goblet-squat', 0).rpe === '8'), 'one tap saves RPE 8');
     ok(await page.evaluate(() => document.querySelector('#rperow-goblet-squat-0 .rpe-chip.sel').textContent === '8'), 'chip highlighted');
     ok(await page.evaluate(() => { const s = loadSet(session.week, 'd1', 'goblet-squat', 0); return s.done && s.weight === '30' && String(s.reps) === '12'; }), 'rest of the set untouched');
+    await page.waitForFunction(() => !document.querySelector('.rpe-row'));
+    ok(await page.evaluate(() => session.restActive), 'the row closes after a pick, rest goes on');
+    await page.click('#sdone-goblet-squat-0'); await page.click('#sdone-goblet-squat-0');
+    ok(await page.evaluate(() => document.querySelector('#rperow-goblet-squat-0 .rpe-chip.sel').textContent === '8'), 'unticking and ticking brings the row back with the choice');
     await page.click('#rperow-goblet-squat-0 .rpe-chip.sel');
     ok(await page.evaluate(() => loadSet(session.week, 'd1', 'goblet-squat', 0).rpe === ''), 'tapping the chosen chip clears it');
     // ignoring RPE is fine: next set moves the row on
@@ -3796,6 +3800,26 @@ const tests = {
       ok(r.tabs === gap && r.edge === 0 && r.rest >= gap && r.navH === r.h + 'px', name + ': ' + gap + ' px under the tabs ' + JSON.stringify(r));
       await ctx.close();
     }
+  },
+  async t93(b) {
+    console.log('t93 superset rounds in boxes: Now and Done; a picked RPE closes its row');
+    const { page, ctx, errs } = await fresh(b);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.evaluate(() => { startSession('d1'); renderSessionNav(2); });
+    const st = () => page.evaluate(() => [].map.call(document.querySelectorAll('.ss-box'), x => x.querySelector('.ss-round').textContent + ':' + x.querySelector('.ss-state').textContent + ':' + x.querySelectorAll('.session-set-row').length).join('|'));
+    let r = await st(); ok(r === 'Round 1:Now:2|Round 2::2', 'round 1 is now ' + r);
+    await page.click('#sdone-incline-press-0'); r = await st(); ok(r === 'Round 1:Now:2|Round 2::2', 'half a round is still now ' + r);
+    ok(await page.evaluate(() => document.querySelector('.rpe-row').parentNode === document.querySelector('.ss-box')), 'the RPE row is inside its round');
+    // 10 sits above the next set's tick: a double tap must not tick that set
+    await page.dblclick('.rpe-chip >> nth=4'); await page.waitForFunction(() => !document.querySelector('.rpe-row'));
+    ok(await page.evaluate(() => loadSet(1, 'd1', 'incline-press', 0).rpe === '10' && !loadSet(1, 'd1', 'chest-row', 0).done), 'double tap saves RPE 10 once and ticks nothing');
+    await page.click('#sdone-chest-row-0'); r = await st(); ok(r === 'Round 1:✓ Done:2|Round 2:Now:2', 'round done, the next is now ' + r);
+    await page.click('#sdone-incline-press-0'); r = await st(); ok(r === 'Round 1:Now:2|Round 2::2', 'unticking goes back ' + r);
+    await page.click('#sdone-incline-press-0'); await page.click('#sdone-incline-press-1'); await page.click('#sdone-chest-row-1'); r = await st(); ok(r === 'Round 1:✓ Done:2|Round 2:✓ Done:2', 'all done ' + r);
+    await page.evaluate(() => { renderSessionNav(1); renderSessionNav(2); }); ok(await st() === r, 'the same after coming back to the card');
+    for (const w of [390, 320]) { await page.setViewportSize({ width: w, height: 844 }); ok(await page.evaluate(() => { var c = document.querySelector('.ss-card').getBoundingClientRect(), s = document.getElementById('sessionBody'); return s.scrollWidth <= s.clientWidth && [].every.call(document.querySelectorAll('.ss-box'), x => { var q = x.getBoundingClientRect(); return q.left > c.left && q.right < c.right && [].every.call(x.querySelectorAll('.session-done-btn'), y => y.getBoundingClientRect().right < q.right); }); }), 'boxes fit the card at ' + w + ' px'); }
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
   },
 };
 (async () => {
