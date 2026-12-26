@@ -1,6 +1,6 @@
 # FORGE — Exercise search (handoff / build plan)
 
-**Status:** built (PR #65; swap search widened in PR #PRNUM).
+**Status:** built (PR #65; swap search widened in PR #86).
 
 **Goal:** Type a few letters and get to an exercise, on The Y page and in the swap sheet at the Y.
 
@@ -13,7 +13,7 @@
 - **Two places:** The Y page and the swap sheet. Not PRs or the workout log (they only list what's been logged), and not one app-wide search (another screen, and the swap sheet would still need scrolling).
 - Search matches the exercise name, machine, equipment area and muscles. Every word must match; order doesn't matter; partial words work.
 - On The Y page a search covers all muscle groups, whatever chip is picked.
-- In the swap sheet only exercises that fit the slot are searched, without opening "More at the Y". *(Changed in PR #PRNUM, below.)*
+- In the swap sheet only exercises that fit the slot are searched, without opening "More at the Y". *(Changed in PR #86, below.)*
 - A count, an ✕ to clear, and "Add your own" when nothing matches.
 
 ## Approaches considered
@@ -33,7 +33,7 @@
 - "Add your own" from an empty search fills in the name you typed.
 - Swap sheet: the keyboard doesn't open by itself; tapping the box makes the sheet taller so results aren't behind the keyboard.
 
-## Swap search finds everything (PR #PRNUM, Dec 26 2026)
+## Swap search finds everything (PR #86, Dec 26 2026)
 
 Swapping Walking Lunges, Evan searched "curl" for the leg curl, got nothing, added it by hand, and still got nothing. Nothing was lost: the sheet listed and searched only the slot's movement (lunge), and every leg curl, his own included, is a hamstring curl.
 

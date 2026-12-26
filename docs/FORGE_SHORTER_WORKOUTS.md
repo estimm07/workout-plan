@@ -51,6 +51,8 @@
 - [x] `ssFirstIdx(idx)`, card with rounds, next-row highlight, one pill, one stop
 - [x] Rest once both sides of a round are ticked
 - [x] 60 s between accessories and core, 90 s otherwise
+- [x] Added 2026-12-26 (PR #85, t93): each round in its own box, *Now* on the current one, *Done* on finished ones
+- [x] Added 2026-12-26 (PR #85, t19): 30 s to change over between A and B; before, there was no rest until the round was done
 
 ### Task 4 — Short ending, hips and posture credit (t67, t68)
 
@@ -66,6 +68,11 @@
 
 `forge-status` was redeployed on 2026-12-22 (version 4, Verify JWT off) through the Supabase connector, so a day
 covered by the workout stays done when a posture move is ticked on the widget.
+
+## Changed since
+
+- 2026-12-26 (PR #84): finishing a workout with at least one set logged marks both routines done. The stretch and
+  pulling-lift conditions in Task 4 no longer apply.
 
 ## Deferred
 

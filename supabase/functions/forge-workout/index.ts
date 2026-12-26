@@ -17,7 +17,7 @@ const MAX_IDLE = 6 * 3600000; // a workout left open with no activity for this l
 
 type Prefill = { w: string; r: string };
 type Ex = { id: string; label: string; tag?: string; hold?: number; dose?: string; sets: Prefill[] };
-type Card = { rest: number; trans: number; ex: Ex[] };
+type Card = { rest: number; swap?: number; trans: number; ex: Ex[] };
 export type Pub = { v: number; id: number; week: number; day: string; title: string; live: number; ts: number; at: number; atTs: number; restEnd: number; restTotal: number; restTs: number; cards: Card[] };
 export type Rest = { id: number; card: number; restEnd: number; restTotal: number; ts: number; last?: { ex: string; s: number } | null };
 export type SetRow = { exercise_id: string; set_index: number; weight: string | null; reps: string | null; done: boolean | null; rpe: string | null };
@@ -78,10 +78,10 @@ export function applySet(pub: any, restRow: Rest | null, rows: SetRow[], body: a
   const at = typeof body.at === "number" && Math.abs(body.at - now) < 120000 ? Math.round(body.at) : now, pre = step.ex.sets[step.s];
   const reps = body.reps !== undefined && String(body.reps) !== "" ? String(body.reps) : String(cur?.reps || pre.r || "");
   const set = { week: pub.week, day: pub.day, exercise_id: step.ex.id, set_index: step.s, weight: String(cur?.weight || pre.w || ""), reps, done: body.value, rpe: cur?.rpe || "", ts: at };
-  // Rest as FORGE gives it: none until a superset round is complete, then the card's rest, then the one before the next exercise.
+  // Rest as FORGE gives it: the short changeover (swap) inside a superset round, then the card's rest, then the one before the next exercise.
   const card = pub.cards[step.card], open = steps.filter((t) => t !== step && !find(t)?.done), here = open.filter((t) => t.card === step.card);
   let secs = 0;
-  if (body.value) secs = here.some((t) => t.round === step.round) ? 0 : here.length ? card.rest : open.length ? card.trans : 0;
+  if (body.value) secs = here.some((t) => t.round === step.round) ? card.swap || 0 : here.length ? card.rest : open.length ? card.trans : 0;
   return { set, rest: { id: pub.id, card: step.card, restEnd: secs ? at + secs * 1000 : 0, restTotal: secs, ts: at, last: body.value ? { ex: step.ex.id, s: step.s } : null } };
 }
 
