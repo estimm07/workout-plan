@@ -168,7 +168,7 @@ The march and the knee raise are different movements, so each keeps its own hist
 - Main work: the lifts above (Day A 6, Day B 6, Day C 7, including the hip slots on A and C).
   Three pairs are supersets in workout mode: incline press + chest-supported row (A), shoulder press +
   pull-ups (B), DB fly + one-arm row (C). Each pair is one card in workout mode, laid out by round (set 1 of
-  each, then set 2 of each) with one rest after each round, the longer of the two rests. Pairs follow the slot, so a swapped
+  each, then set 2 of each) with 30 seconds to change over between A and B and one full rest after each round, the longer of the two rests. Pairs follow the slot, so a swapped
   lift keeps its partner.
 - Core finisher (8–10 min): the day's two core slots. Plank 2×30 s → 3×45 s; side plank 2×20 s/side →
   3×30 s/side; bird dog 2×6/side → 3×8/side (5 s holds).

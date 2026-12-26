@@ -17,7 +17,7 @@ console.log('forge-workout');
 let d = play(), s = d.see();
 ok(s.live && s.cur.ex === 'squat' && s.cur.s === 0 && s.cur.n === 2 && s.cur.w === '90' && s.cur.r === '8' && s.done === 0 && s.total === 6 && !s.last, 'starts on the first set, pre-filled ' + J(s));
 const seq = []; for (let i = 0, t = now; i < 6; i++, t += 200000) { const c = d.see(t).cur; d.tap({}, t); seq.push(c.ex + c.s + ':' + d.rest.restTotal); }
-ok(seq.join() === 'squat0:120,squat1:90,press0:0,row0:75,press1:60,plank0:0', 'order and rests: set rest, change of exercise, none inside a superset round, none at the end ' + seq);
+ok(seq.join() === 'squat0:120,squat1:90,press0:0,row0:75,press1:60,plank0:0', 'order and rests: set rest, change of exercise, none inside a superset round without a changeover, none at the end ' + seq);
 s = d.see(now + 1000001); ok(s.live && !s.cur && s.done === 6 && !s.restEnd, 'all sets done');
 ok(s.list.map((x) => x.label + x.done + '/' + x.n).join() === 'Squat2/2,Press2/2,Row1/1,Plank1/1' && !s.list.some((x) => x.on), 'the exercise list with sets done');
 d = play(); let r = d.tap({ reps: '6' });
@@ -38,6 +38,7 @@ d.rest = { id: 3, card: 2, restEnd: now + 5000, restTotal: 75, ts: now }; ok(d.s
 ok(play(pub({ restEnd: now + 40000, restTotal: 90, restTs: now - 50000 })).see().restEnd === now + 40000, 'a rest started in FORGE shows');
 d = play(); d.rows = [{ exercise_id: 'squat', set_index: 0, weight: '95', reps: '7', done: false, rpe: '8' }]; r = d.tap(); ok(r.set.weight === '95' && r.set.reps === '7' && r.set.rpe === '8', 'values typed in FORGE beat the pre-fill');
 d = play(); r = d.tap({ at: now - 3000 }); ok(d.rest.restEnd === now - 3000 + 120000, 'rest counts from the tap'); d = play(); d.tap({ at: 5 }); ok(d.rest.ts === now, 'a wrong phone clock is not used');
+d = play(); d.p.cards[1].swap = 30; d.rows = [0, 1].map((s) => ({ exercise_id: 'squat', set_index: s, done: true })); d.tap(); ok(d.rest.restTotal === 30 && d.see(now + 1000).cur.ex === 'row' && d.see(now + 1000).restEnd === now + 30000, 'the changeover inside a round, when FORGE sends one'); d.tap({}, now + 40000); ok(d.rest.restTotal === 75, 'then the full rest');
 d = play(); d.p.cards[1].ex[0].sets.length = 1; d.rows = [{ exercise_id: 'row', set_index: 0, done: true }]; d.p.at = 1; d.tap(); ok(d.rest.restTotal === 60, 'superset ticked B first: rest comes when A completes the round');
 // The handler itself, against an in-memory stand-in for the database's REST address.
 {
