@@ -1554,7 +1554,7 @@ ul.info-section-body,.info-section-body ul{list-style:none;padding:0;margin:0;}
     <div class="info-modal-handle"></div>
     <button class="info-modal-close" onclick="closeSwapSheet()" aria-label="Close">✕</button>
     <div class="info-modal-title" id="swapTitle"></div>
-    <div class="search-wrap" id="swapSearchWrap" hidden><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input type="search" class="search-input" id="swapSearch" placeholder="Search swaps" aria-label="Search swaps for this exercise" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" oninput="renderSwapList()" onkeydown="if(event.key==='Enter')this.blur()" onfocus="this.closest('.info-modal').classList.add('searching')"><button type="button" class="search-clear" id="swapSearchClear" onclick="clearSearch('swapSearch')" aria-label="Clear search" hidden>✕</button></div>
+    <div class="search-wrap" id="swapSearchWrap" hidden><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input type="search" class="search-input" id="swapSearch" placeholder="Search exercises" aria-label="Search exercises to swap in" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" oninput="renderSwapList()" onkeydown="if(event.key==='Enter')this.blur()" onfocus="this.closest('.info-modal').classList.add('searching')"><button type="button" class="search-clear" id="swapSearchClear" onclick="clearSearch('swapSearch')" aria-label="Clear search" hidden>✕</button></div>
     </div>
     <div class="swap-list" id="swapList"></div>
   </div>
@@ -2765,8 +2765,8 @@ function forEachSetOf(exId,cb,weeks){
 function setVolume(d){var w=parseFloat(d.weight)||0,r=parseFloat(d.reps)||0;return r>0?w*r:w;}
 // days (optional): only these days of the week.
 function getWeekVolume(week,days){
-  var exs=exercisesForWeek(week,true);
-  var total=0;Object.keys(exs).forEach(function(day){if(days&&days.indexOf(day)<0)return;exs[day].forEach(function(ex){if(BW_EXERCISES.has(ex.id))return;for(var s=0;s<ex.sets+2;s++){var d=loadSet(week,day,ex.id,s);if(d.done&&d.weight)total+=setVolume(d);}});});return Math.round(total);
+  var exs=exercisesForWeek(week,true),logged=loggedExIds();
+  var total=0;Object.keys(exs).forEach(function(day){if(days&&days.indexOf(day)<0)return;exs[day].forEach(function(ex){if(!logged[ex.id]||BW_EXERCISES.has(ex.id))return;for(var s=0;s<ex.sets+2;s++){var d=loadSet(week,day,ex.id,s);if(d.done&&d.weight)total+=setVolume(d);}});});return Math.round(total);
 }
 // Estimated one-rep max (Epley): weight × (1 + reps / 30). 0 when weight or reps are missing.
 function epley1RM(w,r){w=parseFloat(w)||0;r=parseFloat(r)||0;return (w>0&&r>0)?w*(1+r/30):0;}
@@ -3882,7 +3882,8 @@ function lastSessionOf(exId,week,day){
       for(var j=0;j<list.length;j++){
         if(list[j].id!==exId)continue;
         var sets=[];for(var s=0;s<list[j].sets+2;s++){var d=loadSet(w,days[i],exId,s);if(d.done&&parseFloat(d.weight)>0)sets.push(d);}
-        if(sets.length)return {week:w,day:days[i],ex:list[j],sets:sets};
+        // The dose it was done at: the workout's own entry (another kind of slot has another dose), else the list's.
+        if(sets.length)return {week:w,day:days[i],ex:exerciseById(w,exId,days[i])||list[j],sets:sets};
       }
     }
   }
@@ -4254,6 +4255,10 @@ function catalogForSlot(r,withDeleted){
   Y_AREAS.concat([Y_ADDED]).forEach(function(a){all.forEach(function(c){if(c.area===a&&tags.indexOf(c.move)>=0)out.push(c);});});
   return out;
 }
+// Whether a catalog exercise is the slot's kind of movement. One that isn't can still be swapped in at the Y (search, or
+// one of your own); it then gets the accessory dose, because the slot's may be seconds, per side or heavy reps.
+function fitsSlot(r,c){return (SLOT_MOVES[r.ex]||[]).indexOf(c.move)>=0;}
+var OTHER_DOSE=['2 × 12–15','3 × 10–12','3 × 10–12'];
 // ----- FULL BODY 3x/WEEK (spec: docs/full-body-plan.md) -----
 // Row-based plan with Home / Home + KB / Gym versions of each slot.
 (function(){
@@ -4519,13 +4524,13 @@ function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}pushPrefToSupabase(
 // True if the workout has a logged (done or weighted) set of this exercise.
 function hasLoggedSet(w,day,ex){for(var s=0;s<6;s++){var d=loadSet(w,day,ex,s);if(d.done||d.weight)return true;}return false;}
 // The alternative with this ex id that fits the workout's setup and isn't the setup version itself.
-// At the Y (Gym setup) that can also be a catalog exercise for the slot's movement that isn't one of r.alts
-// (those keep their own setups). One of your exercises you deleted still fits a workout that logged it.
+// At the Y (Gym setup) that can also be any catalog exercise that isn't one of r.alts (those keep their own setups). One of your exercises you deleted still fits a workout that logged it.
 function fittingAlt(r,w,day,ex){if(!ex||!r.alts)return null;var st=setupFor(w,day),verEx=resolveVersion(r,w,day).ex,old=preGymFrom(r,w,day);
   if(old&&old.ex===ex&&ex!==verEx)return old;
   var a=r.alts.filter(function(a){return a.ex===ex&&a.ex!==verEx&&a.setups.indexOf(st)>=0;})[0];if(a)return a;
   if(st!=='gym'||ex===verEx||r.alts.some(function(x){return x.ex===ex;}))return null;
-  var c=catalogEntry(ex)||(hasLoggedSet(w,day,ex)?catalogEntry(ex,true):null);return c&&(SLOT_MOVES[r.ex]||[]).indexOf(c.move)>=0?catalogOption(c,w,day):null;}
+  var c=catalogEntry(ex)||(hasLoggedSet(w,day,ex)?catalogEntry(ex,true):null);if(!c)return null;
+  var o=catalogOption(c,w,day);if(!o.targets&&!fitsSlot(r,c))o.targets=OTHER_DOSE;return o;}
 // A catalog exercise as a swap option. A reused id keeps the name the plan's history already gives it.
 function catalogOption(c,w,day){var lab=null;((planForWeek(w).session.exercises||{})[day]||[]).forEach(function(e){if(!lab&&e.id===c.ex)lab=e.label;});
   var o={ex:c.ex,name:lab||c.name,cue:c.cue,cat:true};if(c.back)o.back=c.back;if(c.targets)o.targets=c.targets;return o;}
@@ -4578,13 +4583,25 @@ function yTopFor(r,w,day){
   yUsedFor(r,day).concat(cur&&cur.cat?[catalogEntry(cur.ex)]:[]).forEach(function(c){if(c&&!skip[c.ex]){skip[c.ex]=1;out.push(catalogOption(c,w,day));}});
   return out;
 }
-// "More at the Y": the slot's catalog matches minus r.alts, the setup version, exercises other slots use that day,
+// "More at the Y": the slot's catalog matches and all your own exercises, whatever their movement, minus r.alts, the setup version, exercises other slots use that day,
 // hidden ones and the top list (top: yTopFor's result, when the caller already has it). Gym setup only.
 function yMoreFor(r,w,day,top){
   if(!r||!r.alts||setupFor(w,day)!=='gym')return [];
   var skip=Object.assign(yHiddenSet(),usedBySlots(r,w,day));skip[resolveVersion(r,w,day).ex]=1;
   r.alts.forEach(function(a){skip[a.ex]=1;});(top||yTopFor(r,w,day)).forEach(function(o){skip[o.ex]=1;});
-  return catalogForSlot(r).filter(function(c){return !skip[c.ex];});
+  return catalogForSlot(r).concat(catalogAll().filter(function(c){return c.custom&&!fitsSlot(r,c);})).filter(function(c){return !skip[c.ex];});
+}
+// The rest of the Y's catalog, for the sheet's search only: other movements, minus hidden ones, exercises other slots
+// use that day, and other slots' own versions (a slot goes back to its version on Original or from a gymFrom week, and
+// two slots on one exercise would share a log). Gym setup only. In Y_AREAS order.
+function yOtherFor(r,w,day){
+  if(!r||!r.alts||setupFor(w,day)!=='gym')return [];
+  var skip=Object.assign(yHiddenSet(),usedBySlots(r,w,day)),out=[];
+  planRows(planForWeek(w),function(d,o){if(d.id===day&&o.ex!==r.ex)[o,o.gym,o.gymFrom&&o.gymFrom.ver].forEach(function(v){if(v)skip[v.ex||o.ex]=1;});});
+  skip[resolveVersion(r,w,day).ex]=1;r.alts.forEach(function(a){skip[a.ex]=1;});
+  var all=catalogAll().filter(function(c){return !c.custom&&!skip[c.ex]&&!fitsSlot(r,c);});
+  Y_AREAS.forEach(function(a){all.forEach(function(c){if(c.area===a)out.push(c);});});
+  return out;
 }
 // Swap a slot ('' or null = back to the setup version): remembered for this setup and recorded for this workout.
 // Original chosen where a gymFrom version applies: the workout records the version's id ('gym|<id>', an explicit
@@ -4592,7 +4609,7 @@ function yMoreFor(r,w,day,top){
 function setSlotSwap(w,day,slotEx,altEx){var v=altEx||'';
   var st=setupFor(w,day),r=findSlot(w,day,slotEx),old=r&&preGymFrom(r,w,day),rv=!v&&old?resolveVersion(r,w,day).ex:v,c=catalogEntry(v);
   // The old version itself (e.g. Hack Squat, offered only to the workout logged on it) is never a standing swap.
-  var sv=old&&v===old.ex&&!r.alts.some(function(a){return a.ex===v;})&&!(c&&(SLOT_MOVES[r.ex]||[]).indexOf(c.move)>=0)?'':v;
+  var sv=old&&v===old.ex&&!r.alts.some(function(a){return a.ex===v;})&&!c?'':v;
   lsSet(swapKey(planForWeek(w).id,st,day,slotEx),sv);lsSet(wswapKey(w,day,slotEx),st+'|'+rv);_exCache={};}
 // Records every slot's swap when a workout starts, so it stays put if the standing swap changes later.
 function lockWorkoutSwaps(w,day){var plan=planForWeek(w);if(!plan.fromRows)return;
@@ -4611,6 +4628,7 @@ function searchHit(tokens,text){var ws=searchWords(text),all=ws.concat(ws.slice(
 // ("Squat rack (legs and glutes)") names muscles, so it only counts for 1.
 function searchRank(tokens,c){var nm=c.name+' | '+(c.machine||'').replace(/\(.*?\)/g,'');
   return searchHit(tokens,nm)?2:searchHit(tokens,[nm,c.machine,c.area,c.group,c.primary,c.secondary].join(' | '))?1:0;}
+var SEARCH_UNFIT='<div class="search-other">Other kinds of exercise</div>';
 var SEARCH_OTHER='<div class="search-other">Other matches: muscles and equipment</div>';
 function searchVal(id){var i=document.getElementById(id),v=i?i.value.trim():'',c=document.getElementById(id+'Clear');if(c)c.hidden=!(i&&i.value);return searchTokens(v).length?v:'';}
 function clearSearch(id){var i=document.getElementById(id);i.value='';if(id==='ySearch')ySearchInput();else renderSwapList();i.focus();}
@@ -4632,24 +4650,29 @@ function openSwapSheet(day,slotEx,ctx){
   var item=function(o,ex,area){return {o:o,area:area,find:Object.assign({group:MUSCLE_MAP[ex]},catalogEntry(ex)||{},{name:o.name})};};
   _swapCtx.opts=opts.map(function(o){return item(o,o.ex||ver.ex,'');});
   _swapCtx.more=more.map(function(c){return item(opt(catalogOption(c,w,day)),c.ex,c.area);});
+  // Search only: exercises of another movement. One already swapped in is in the top list.
+  var shown={};opts.forEach(function(o){shown[o.ex]=1;});
+  _swapCtx.other=yOtherFor(r,w,day).filter(function(c){return !shown[c.ex];}).map(function(c){return item(opt(catalogOption(c,w,day)),c.ex,c.area);});
+  _swapCtx.more.forEach(function(i){i.unfit=!fitsSlot(r,catalogEntry(i.o.ex));});
   _swapCtx.gym=setupFor(w,day)==='gym';
   document.getElementById('swapTitle').textContent='Swap: '+ver.name;
-  document.getElementById('swapSearch').value='';document.getElementById('swapSearchWrap').hidden=!more.length;
+  document.getElementById('swapSearch').value='';document.getElementById('swapSearchWrap').hidden=!_swapCtx.gym;
   document.querySelector('#swapSheet .info-modal').classList.remove('searching');
   renderSwapList();
   var sh=document.getElementById('swapSheet');sh.classList.add('open');
   var first=sh.querySelector('.swap-opt.current')||sh.querySelector('.swap-opt');if(first)first.focus();
 }
-// The sheet's list: every option with "More at the Y" closed, or the search's matches from both.
+// The sheet's list: every option with "More at the Y" closed, or the search's matches from the whole Y: names that fit the
+// slot, then names of other kinds of exercise (yours first), then matches on muscles and equipment.
 function renderSwapList(){
   var c=_swapCtx,q=searchVal('swapSearch');if(!c||!c.opts)return;
   var draw=function(items){var area='';return items.map(function(i){var h=i.area!==area&&i.area?'<div class="swap-area">'+i.area+'</div>':'';area=i.area;return h+swapOptHTML(i.o);}).join('');};
   var h='',add='Don\'t see it? Add to the Y';
   if(q){
-    var t=searchTokens(q),hit=[[],[],[]];c.opts.concat(c.more).forEach(function(i){hit[searchRank(t,i.find)].push(i);});
-    var n=hit[1].length+hit[2].length;
-    h=n?'<div class="y-count" role="status">'+n+(n===1?' match':' matches')+'</div>'+draw(hit[2])+(hit[1].length?(hit[2].length?SEARCH_OTHER:'')+draw(hit[1]):''):
-      '<p class="search-none" role="status">Nothing that fits this slot matches \u201c'+esc(q)+'\u201d.</p>';
+    var t=searchTokens(q),hit=[[],[],[]],unfit=[];c.opts.concat(c.more,c.other).forEach(function(i){var k=searchRank(t,i.find);(k===2&&(i.unfit||c.other.indexOf(i)>=0)?unfit:hit[k]).push(i);});
+    var n=hit[1].length+hit[2].length+unfit.length;
+    h=n?'<div class="y-count" role="status">'+n+(n===1?' match':' matches')+'</div>'+draw(hit[2])+(unfit.length?SEARCH_UNFIT+draw(unfit):'')+(hit[1].length?(hit[2].length||unfit.length?SEARCH_OTHER:'')+draw(hit[1]):''):
+      '<p class="search-none" role="status">Nothing at the Y matches \u201c'+esc(q)+'\u201d. Exercises already in this workout or hidden from swaps aren\'t listed.</p>';
   }else h=draw(c.opts)+(c.more.length?'<div class="swap-more"><button type="button" class="swap-more-btn" aria-expanded="false" aria-controls="swapMoreList" onclick="toggleSwapMore(this)">More at the Y ('+c.more.length+')</button><div class="swap-more-list" id="swapMoreList" hidden>'+draw(c.more)+'</div></div>':'');
   document.getElementById('swapList').innerHTML=h+(c.gym?'<button type="button" class="hip-info swap-add-link" onclick="openYAddFromSwap()">'+add+'</button>':'');
   document.querySelector('#swapSheet .info-modal').scrollTop=0;
@@ -4736,7 +4759,7 @@ function openYAdd(ex,pre){
   var f=function(id,label,val,ph){return '<label class="hips-field"><span>'+label+'</span><input type="text" id="'+id+'" maxlength="'+(id==='yAddCue'?160:60)+'" autocomplete="off" value="'+esc(val||'')+'"'+(ph?' placeholder="'+ph+'"':'')+'></label>';};
   _yAddEx=c?c.ex:'';_yAddFrom=null;
   document.getElementById('yAddTitle').textContent=c?'Edit exercise':'Add to the Y';
-  document.getElementById('yAddBody').innerHTML='<p class="hips-p">'+(c?'Changes show everywhere it\'s used.':'It shows in the swap sheet at the Y for its movement, under Your additions.')+'</p><div class="y-form">'+
+  document.getElementById('yAddBody').innerHTML='<p class="hips-p">'+(c?'Changes show everywhere it\'s used.':'It shows in every swap sheet at the Y, under Your additions.')+'</p><div class="y-form">'+
     f('yAddName','Name',v.name)+f('yAddMachine','Equipment (optional)',v.machine,'e.g. Smith machine')+
     '<label class="hips-field"><span>Muscle group</span>'+sel('yAddGroup',Y_GROUPS,v.group)+'</label>'+
     '<label class="hips-field"><span>Movement</span>'+sel('yAddMove',Y_MOVES,v.move,yMoveLabel)+'</label>'+
@@ -4759,7 +4782,8 @@ function saveYAdd(){
   var id=saveYCustom({ex:_yAddEx,name:val('yAddName'),machine:val('yAddMachine'),group:val('yAddGroup'),move:val('yAddMove'),cue:val('yAddCue'),bw:document.getElementById('yAddBw').checked});
   if(!id){document.getElementById('yAddErr').textContent='Add a name, a muscle group, a movement and a cue.';return;}
   closeYAdd();
-  if(from){openSwapSheet(from.day,from.slot,from.ctx);var mb=document.querySelector('#swapList .swap-more-btn');if(mb)toggleSwapMore(mb);}
+  if(from){openSwapSheet(from.day,from.slot,from.ctx);var mb=document.querySelector('#swapList .swap-more-btn');if(mb)toggleSwapMore(mb);
+    var mine=document.querySelector('#swapList .swap-opt[data-ex="'+id+'"]');if(mine){mine.scrollIntoView({block:'center'});mine.focus({preventScroll:true});}}
 }
 function closeSwapSheet(){var sh=document.getElementById('swapSheet');if(sh)sh.classList.remove('open');_swapCtx=null;}
 // Swap the open slot. Sets already logged stay saved under their exercise. Mid-workout the
@@ -4834,6 +4858,12 @@ function finalizeRowPlan(plan){
     if(all[day.id].some(function(e){return e.id===c.ex;}))return;
     var e=rowExercise(r,{ex:c.ex,name:labelOf(c.ex)||c.name,targets:c.targets},day.id);e.cat=true;all[day.id].push(e);
     if(!pres[c.ex])pres[c.ex]=c.targets?c.targets[0]:pres[r.ex];});});
+  // Then the rest of the catalog on every workout day (any of it can be swapped in at the Y), or its sets would be missing
+  // from the history, PRs and charts.
+  var own={};Object.keys(all).forEach(function(d){all[d].forEach(function(e){if(!own[e.id])own[e.id]=e.label;});});
+  plan.days.forEach(function(d){var has={};if(!all[d.id].length)return;all[d.id].forEach(function(e){has[e.id]=1;});
+    catalogAll(true).forEach(function(c){if(has[c.ex])return;var t=c.targets||OTHER_DOSE;if(!pres[c.ex])pres[c.ex]=t[0];
+      all[d.id].push({day:d.id,kind:'acc',id:c.ex,label:own[c.ex]||c.name,sets:2,rest:60,targets:t,cat:true});});});
   s.exercises=all;s.prescriptions=pres;s.titles=titles;s.warmup=s.warmup||{};s.cardio=s.cardio||{};s.cooldown=s.cooldown||{};
   plan.fromRows=true;
 }
@@ -4854,10 +4884,11 @@ function exercisesForWeek(w,all){
   planRows(plan,function(day,r){var o=resolveRow(r,w,day.id);out[day.id].push(rowExercise(r,{ex:o.ex,name:o.label,targets:o.targets},day.id,w));});
   return (_exCache[key]=out);
 }
-// The plan's entry for id in week w: that day's entry when day is given and lists it (a catalog swap logged on a later
-// day than the id's first listing), else the first one.
+// The plan's entry for id in week w: with a day, the one that workout uses, else that day's listing (a catalog swap logged
+// on a later day than the id's first listing); else the first one.
 function exerciseById(w,id,day){var exs=exercisesForWeek(w,true),found=null;
-  if(day&&exs[day])exs[day].forEach(function(e){if(e.id===id&&!found)found=e;});
+  if(day)(exercisesForWeek(w)[day]||[]).forEach(function(e){if(e.id===id&&!found)found=e;});
+  if(!found&&day&&exs[day])exs[day].forEach(function(e){if(e.id===id&&!found)found=e;});
   eachPlanExercise(exs,function(d,e){if(e.id===id&&!found)found=e;});return found;}
 // Sets × reps text for this week: an exercise's targets list (one per phase) if it has one,
 // otherwise the base text with its leading set count replaced by this week's count.
