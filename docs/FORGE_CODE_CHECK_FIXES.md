@@ -23,7 +23,7 @@ Claude's calls, open to change:
 
 - Checklist ticks are not saved: they last until *Reset* or until FORGE is reloaded.
 - Deleting a workout keeps the Daily Hips and Daily Posture credit it gave.
-- A theme picked without signal is sent at the next opening with signal, instead of being replaced by the cloud's.
+- A theme picked without signal is sent once there is signal again, instead of being replaced by the cloud's.
 - Progress shows its numbers at once; the charts follow when the chart file is there.
 
 ## Tasks

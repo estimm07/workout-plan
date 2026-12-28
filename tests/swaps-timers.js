@@ -3988,12 +3988,14 @@ const tests = {
     await page.waitForTimeout(50);
     const left = () => page.evaluate(() => { var f = d => k => new RegExp('^(wlog|wdur|wnote|wsetup|wlen|wskip|rec|wswap):w1:' + d + '(:|$)').test(k), ls = Object.keys(localStorage), cl = Object.keys(_cloud);
       return { d1: ls.filter(f('d1')), c1: cl.filter(f('d1')), s1: Object.keys(_sets).filter(k => /^1:d1:/.test(k)), d3: ls.filter(f('d3')).length, c3: cl.filter(f('d3')).length, s3: Object.keys(_sets).filter(k => /^1:d3:/.test(k)).length, w11: [localStorage.getItem('wnote:w11:d1'), _cloud['wnote:w11:d1'], !!_sets['11:d1:goblet-squat:0'], loadSet(11, 'd1', 'goblet-squat', 0).done].join(), resume: !!resumeFor('d1') }; });
+    await page.evaluate(() => { _cloud.widgetSession = '{"live":1}'; });
     const before = await left(); ok(before.d1.length >= 8 && before.c1.length >= 7 && before.resume, 'a workout with everything saved ' + JSON.stringify([before.d1, before.c1, before.resume]));
     await page.evaluate(() => { showSection('progress', document.querySelectorAll('.nav-btn')[2]); showProgTab('rawlog', document.querySelector('#progress [onclick*="rawlog"]')); });
     await page.click('#logControlsNormal .log-select-btn'); await page.click('#logcard-1-d1'); await page.click('#logDeleteBtn'); await page.waitForTimeout(50);
     const r = await left();
     ok(!r.d1.length && !r.c1.length && !r.s1.length, 'nothing of it is left ' + JSON.stringify([r.d1, r.c1, r.s1]));
     ok(!r.resume, 'starting it again does not offer to resume');
+    ok(await page.evaluate(() => JSON.parse(_cloud.widgetSession).live) === 0, 'the workout widget no longer shows it as open');
     ok(r.d3 === before.d3 && r.c3 === before.c3 && r.s3 === 1 && r.w11 === before.w11 && r.w11 === 'keep,keep,true,true', 'the other workouts are untouched ' + JSON.stringify(r));
     await page.evaluate(() => new Promise(f => pullFromSupabase(f))); ok(!(await left()).d1.length, 'a pull brings nothing back');
     // the resume place of another workout stays
@@ -4014,7 +4016,7 @@ const tests = {
     ok(await page.evaluate(() => _cloud.appTheme) === 'violet' && await accent() === '#c084fc', 'the other device\'s theme is kept and shown ' + await accent());
     // picked here: saved and sent
     await page.evaluate(() => applyTheme('matrix')); await page.waitForTimeout(30);
-    ok(await page.evaluate(() => _cloud.appTheme === 'matrix' && localStorage.getItem('themeToSend') === null), 'picked here: in the cloud');
+    ok(await page.evaluate(() => _cloud.appTheme === 'matrix' && !localStorage.getItem('themeToSend')), 'picked here: in the cloud');
     // own colors from another device, over a preset
     await page.evaluate(() => { _cloud.appTheme = 'custom'; _cloud.appThemeCustom = '{"accent":"#ffee00","isCustom":true}'; }); await open();
     ok(await page.evaluate(() => { var s = document.documentElement.style; return s.getPropertyValue('--accent') === '#ffee00' && s.getPropertyValue('--text') === THEMES['default'].text && s.getPropertyValue('--bg') === THEMES['default'].bg; }), 'own colors on the default, nothing of the last theme left');
@@ -4025,6 +4027,26 @@ const tests = {
     ok(await accent() === '#ff4500' && await page.evaluate(() => _cloud.appTheme === 'blood-orange' && localStorage.getItem('themeToSend') === null), 'signal back: sent, not replaced');
     await page.evaluate(() => { _down = true; applyCustomColor('accent', '#00aaff'); _down = false; }); await open(); await page.waitForTimeout(30);
     ok(await page.evaluate(() => _cloud.appTheme === 'custom' && JSON.parse(_cloud.appThemeCustom).accent === '#00aaff'), 'own color picked: sent');
+    // a preset leaves the cloud's own colors alone: another device may have newer ones
+    await page.evaluate(() => { _cloud.appThemeCustom = '{"accent":"#123456"}'; applyTheme('matrix'); }); await page.waitForTimeout(30);
+    ok(await page.evaluate(() => _cloud.appTheme === 'matrix' && _cloud.appThemeCustom === '{"accent":"#123456"}'), 'a preset sends only itself');
+    // uploads that answer late, oldest last: the last shade of a drag is what stays
+    let r = await page.evaluate(async () => { var real = supaClient.from, delay = 60, max = 0, on = 0, pause = ms => new Promise(f => setTimeout(f, ms));
+      supaClient.from = t => { var q = real(t), up = q.upsert; q.upsert = d => { var ms = delay; delay = 5; on++; max = Math.max(max, on); return { then: (a, b) => pause(ms).then(() => up(d)).then(x => { on--; return x; }).then(a, b) }; }; return q; };
+      ['#0000ff', '#800080', '#ff0000'].forEach(c => applyCustomColor('accent', c)); await pause(150); supaClient.from = real; return [JSON.parse(_cloud.appThemeCustom).accent, max, localStorage.getItem('themeToSend')]; });
+    ok(r[0] === '#ff0000' && r[1] === 1 && r[2] === null, 'dragging a color: one upload at a time, the last shade stays ' + r);
+    // picked while a pull is under way, and uploaded before the pull's older answer is used
+    r = await page.evaluate(async () => { var real = fetchAllRows, pause = ms => new Promise(f => setTimeout(f, ms)); fetchAllRows = (t, o, cb) => real(t, o, rows => setTimeout(() => cb(rows), 40)); _cloud.appTheme = 'arctic';
+      var p = new Promise(f => pullFromSupabase(f)); await pause(10); applyTheme('violet'); await p; fetchAllRows = real; return [localStorage.getItem('appTheme'), _cloud.appTheme, document.documentElement.style.getPropertyValue('--accent')]; });
+    ok(r.join() === 'violet,violet,#c084fc', 'picked during a pull: stays ' + r);
+    // no signal, then the signal returns, then another device changes it
+    await page.evaluate(() => { _down = true; applyTheme('matrix'); }); await page.waitForTimeout(30); await page.evaluate(() => { _down = false; window.dispatchEvent(new Event('online')); }); await page.waitForTimeout(30);
+    ok(await page.evaluate(() => _cloud.appTheme === 'matrix' && !localStorage.getItem('themeToSend')), 'signal back: sent without reopening');
+    await page.evaluate(() => { localStorage.setItem('themeToSend', 'appTheme'); forceSyncNow(); }); await page.waitForTimeout(100); await page.evaluate(() => { _cloud.appTheme = 'violet'; }); await open();
+    ok(await accent() === '#c084fc', 'after Sync Now the other device\'s newer theme is taken ' + await accent());
+    // restored from a backup without signal
+    await page.evaluate(() => { _down = true; applyBackup({ keys: { appTheme: 'matrix' } }, ['appTheme']); }); await page.waitForTimeout(900); await page.evaluate(() => { _down = false; }); await open(); await page.waitForTimeout(30);
+    ok(await accent() === '#00ff41' && await page.evaluate(() => _cloud.appTheme) === 'matrix', 'restored from a backup without signal: stays, and is sent');
     ok(errs.length === 0, 'no page errors ' + errs.join('|')); await ctx.close();
   },
   async t99(b) {

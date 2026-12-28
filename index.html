@@ -2833,10 +2833,12 @@ function deleteSelectedLogs(){
     var prefs=[dKey(week,day),nKey(week,day),setupKey(week,day),lengthKey(week,day),skipKey(week,day),recKey(week,day)],gone=prefs.slice();
     try{for(var i=0;i<localStorage.length;i++){var lk=localStorage.key(i);if(lk.indexOf('wlog:'+id)===0)gone.push(lk);else if(lk.indexOf('wswap:'+id)===0){gone.push(lk);prefs.push(lk);}}}catch(e){}
     gone.forEach(function(lk){try{localStorage.removeItem(lk);}catch(e){}});
-    try{st=JSON.parse(lsGet('sessionResume')||'null');}catch(e){}if(st&&st.week===week&&st.day===day)clearSessState();
+    try{st=JSON.parse(lsGet('sessionResume')||'null');}catch(e){}var left=!!st&&st.week===week&&st.day===day;if(left)clearSessState();
     if(supaClient&&currentUser){
       supaClient.from('workout_sets').delete().eq('user_id',currentUser.id).eq('week',week).eq('day',day).then(function(){});
       supaClient.from('user_preferences').delete().eq('user_id',currentUser.id).in('key',prefs).then(function(){});
+      // Left partway: the workout widget still shows it as open.
+      if(left)pushPrefToSupabase('widgetSession',JSON.stringify({v:1,id:st.wid||0,live:0,ts:Date.now(),cards:[]}));
     }
   });
   logSelectedKeys={};_exCache={};updateDeleteBtn();renderLogHistory();renderProgress();applyPlanForWeek(getActiveWeek());redrawDays();
@@ -5366,13 +5368,18 @@ function saveLogDuration(week,day){var inp=document.getElementById('logdurInp-'+
 
 var THEMES={'default':{name:'Default',desc:'Dark with electric blue',accent:'#3b82f6',accent2:'#fb923c',accent3:'#34d399',bg:'#0a0a0b',bg2:'#111113',bg3:'#18181b',border:'rgba(255,255,255,0.06)',card:'#141416',text:'#f1f1f3',muted:'#a1a1aa'},'blood-orange':{name:'Blood Orange',desc:'Warm and aggressive',accent:'#ff4500',accent2:'#ffb347',accent3:'#ff6b6b',bg:'#1a0800',bg2:'#220c02',bg3:'#2e1206',border:'rgba(255,255,255,0.08)',card:'#261005',text:'#f5ede8',muted:'#b98f78'},'arctic':{name:'Arctic',desc:'Cold and clean',accent:'#7dd3fc',accent2:'#22d3ee',accent3:'#e0f2fe',bg:'#040d14',bg2:'#071320',bg3:'#0d1e2e',border:'rgba(255,255,255,0.08)',card:'#091828',text:'#e8f4fd',muted:'#86a9c0'},'violet':{name:'Violet',desc:'Dark and premium',accent:'#c084fc',accent2:'#f472b6',accent3:'#818cf8',bg:'#0d0414',bg2:'#140820',bg3:'#1c102e',border:'rgba(255,255,255,0.06)',card:'#180c26',text:'#f0eeff',muted:'#a093c4'},'matrix':{name:'Matrix',desc:'All green, all day',accent:'#00ff41',accent2:'#39ff14',accent3:'#00cc33',bg:'#000000',bg2:'#030d03',bg3:'#061206',border:'rgba(255,255,255,0.06)',card:'#040f04',text:'#e0ffe0',muted:'#5cb05c'},'monochrome':{name:'Monochrome',desc:'Minimal and clean',accent:'#ffffff',accent2:'#cccccc',accent3:'#999999',bg:'#0f0f0f',bg2:'#161616',bg3:'#1f1f1f',border:'rgba(255,255,255,0.08)',card:'#1a1a1a',text:'#f0f0f0',muted:'#a0a0a0'}};
 // The paint functions only draw a theme. applyTheme and applyCustomColor are a choice made here, so they save and upload it.
-// 'themeToSend' (this device only): when the theme was last changed here, until the cloud has it.
-function applyTheme(themeId){if(!THEMES[themeId])return;paintTheme(themeId);try{localStorage.setItem('appTheme',themeId);}catch(e){}sendTheme(true);}
-function sendTheme(changed){
-  if(changed)try{localStorage.setItem('themeToSend',String(Date.now()+Math.random()));}catch(e){}
-  var stamp=lsGet('themeToSend');if(!stamp||!supaClient||!currentUser)return;
-  var rows=['appTheme','appThemeCustom'].filter(function(k){return lsGet(k)!==null;}).map(function(k){return {user_id:currentUser.id,key:k,value:lsGet(k)};});if(!rows.length)return;
-  supaClient.from('user_preferences').upsert(rows,{onConflict:'user_id,key'}).then(function(r){if(!(r&&r.error)&&lsGet('themeToSend')===stamp)try{localStorage.removeItem('themeToSend');}catch(e){}},function(){});
+// 'themeToSend' (this device only): the theme keys changed here that the cloud doesn't have yet. One upload at a time, so
+// dragging a color can't leave an older shade in the cloud. _themeGen counts the changes made since FORGE was opened.
+var _themeGen=0,_themeBusy=0;
+function applyTheme(themeId){if(!THEMES[themeId])return;paintTheme(themeId);try{localStorage.setItem('appTheme',themeId);}catch(e){}themeChanged(['appTheme']);}
+function themeToSend(){return (lsGet('themeToSend')||'').split(',').filter(Boolean);}
+function themeChanged(keys){_themeGen++;var l=themeToSend();keys.forEach(function(k){if(l.indexOf(k)<0)l.push(k);});try{localStorage.setItem('themeToSend',l.join(','));}catch(e){}sendTheme();}
+function themeSent(gen){if(gen===_themeGen)try{localStorage.removeItem('themeToSend');}catch(e){}}
+function sendTheme(){
+  var l=themeToSend();if(!l.length||_themeBusy||!supaClient||!currentUser)return;
+  var gen=_themeGen,run=_themeBusy=Math.random(),end=function(ok){if(_themeBusy!==run)return;_themeBusy=0;clearTimeout(guard);if(!ok)return;themeSent(gen);sendTheme();};
+  var guard=setTimeout(function(){end(false);},10000); // a request can hang on a weak signal
+  supaClient.from('user_preferences').upsert(l.map(function(k){return {user_id:currentUser.id,key:k,value:lsGet(k)||''};}),{onConflict:'user_id,key'}).then(function(r){end(!(r&&r.error));},function(){end(false);});
 }
 function paintTheme(themeId){
   var t=THEMES[themeId];if(!t)return;var root=document.documentElement;
@@ -5398,7 +5405,7 @@ function applyCustomColor(type,value){
     paintCustomColor(type,value);
     var cur={};try{cur=JSON.parse(localStorage.getItem('appThemeCustom')||'{}');}catch(e){}
     if(type==='accent')cur.accent=value;if(type==='bg')cur.bg=value;if(type==='surface')cur.surface=value;cur.isCustom=true;
-    localStorage.setItem('appThemeCustom',JSON.stringify(cur));localStorage.setItem('appTheme','custom');sendTheme(true);
+    localStorage.setItem('appThemeCustom',JSON.stringify(cur));localStorage.setItem('appTheme','custom');themeChanged(['appTheme','appThemeCustom']);
   }catch(e){}
 }
 function paintCustomColor(type,value){
@@ -5432,7 +5439,8 @@ function forceSyncPush(read,btn,pullBtn){
   function checkDone(err){if(err)hadError=true;done++;if(done>=total){localStorage.setItem('supa_migrated','1');if(btn)btn.disabled=false;if(pullBtn)pullBtn.disabled=false;if(hadError){setSyncStatus('alert-triangle','Sync issue','Some data may not have synced. Try again.');}else{setSyncStatus('circle-check','Sync complete','All '+sets.length+' sets, '+(bwEntries.length)+' body weight entries, '+videos.length+' videos pushed to cloud.');}}}
   if(sets.length){supaClient.from('workout_sets').upsert(sets,{onConflict:'user_id,week,day,exercise_id,set_index'}).then(function(r){checkDone(r.error);});}else checkDone();
   if(bwEntries.length){supaClient.from('body_weight').upsert(bwEntries,{onConflict:'user_id,date'}).then(function(r){checkDone(r.error);});}else if(total>1)checkDone();
-  if(prefs.length){supaClient.from('user_preferences').upsert(prefs,{onConflict:'user_id,key'}).then(function(r){checkDone(r.error);});}else if(total>2)checkDone();
+  var themeGen=_themeGen;
+  if(prefs.length){supaClient.from('user_preferences').upsert(prefs,{onConflict:'user_id,key'}).then(function(r){if(!r.error)themeSent(themeGen);checkDone(r.error);});}else if(total>2)checkDone();
   if(videos.length){supaClient.from('exercise_videos').upsert(videos,{onConflict:'user_id,exercise_name'}).then(function(r){checkDone(r.error);});}else if(total>3)checkDone();
 }
 function forcePullNow(){
@@ -5490,7 +5498,7 @@ function applyBackup(data,entries){
       localStorage.setItem(k,incoming);restored++;
     }catch(e){}
   });
-  try{loadSavedTheme();}catch(e){}
+  try{loadSavedTheme();var th=['appTheme','appThemeCustom'].filter(function(k){return entries.indexOf(k)>=0;});if(th.length)themeChanged(th);}catch(e){}
   try{initUI();}catch(e){}
   var msg=restored+(restored===1?' item':' items')+' restored'+(keptNewer?', '+keptNewer+(keptNewer===1?' newer set':' newer sets')+' on this device kept':'')+'.';
   if(supaClient&&currentUser){setSyncStatus('circle-check','Backup restored',msg+' Pushing to the cloud…');setTimeout(forceSyncNow,800);}
@@ -5682,13 +5690,13 @@ function pullFromSupabase(cb){
   if(!supaClient||!currentUser){cb&&cb();return;}
   if(lsGet('discardTodo')&&!_discTried){_discTried=true;flushDiscard(function(){pullFromSupabase(cb);_discTried=false;});return;}
   if(!_sendTried&&Object.keys(waitingSets()).length){_sendTried=true;sendWaitingSets(function(){pullFromSupabase(cb);_sendTried=false;});return;}
-  showSyncIndicator('↓ syncing...');var done=0,myTheme=!!lsGet('themeToSend');sendTheme();function checkDone(){done++;if(done>=4){hideSyncIndicator();loadSavedTheme();try{if(yCatalogRefresh())applyPlanForWeek(getActiveWeek());}catch(e){console.warn('Sync: could not apply your Y exercises',e);}cb&&cb();sendCredits();}}
+  showSyncIndicator('↓ syncing...');var done=0,themeGen=_themeGen,myTheme=themeToSend().length>0;sendTheme();function checkDone(){done++;if(done>=4){hideSyncIndicator();loadSavedTheme();try{if(yCatalogRefresh())applyPlanForWeek(getActiveWeek());}catch(e){console.warn('Sync: could not apply your Y exercises',e);}cb&&cb();sendCredits();}}
   fetchAllRows('workout_sets',['week','day','exercise_id','set_index'],function(data){var res={data:data};if(res.data){res.data.forEach(function(r){if(r.exercise_id==='_rest'){if(r.done)try{localStorage.setItem('rdc:w'+r.week+':'+r.day,'1');}catch(e){}return;}var k=sKey(r.week,r.day,r.exercise_id,r.set_index);var existing=null;try{existing=JSON.parse(localStorage.getItem(k));}catch(e){}if(!existing||(r.ts&&(!existing.ts||r.ts>existing.ts))){try{localStorage.setItem(k,JSON.stringify({weight:r.weight,done:r.done,reps:r.reps,rpe:r.rpe,ts:r.ts}));}catch(e){}}});}checkDone();});
   fetchAllRows('body_weight',['date'],function(data){var res={data:data};if(res.data){res.data.forEach(function(r){saveBW(r.date,r.value);});}checkDone();});
   fetchAllRows('user_preferences',['key'],function(data){var res={data:data};if(res.data){res.data.forEach(function(r){try{
     if(r.key==='widgetSession'||r.key==='widgetRest')return; // the widget's, only for an open workout
-    // A theme picked here that the cloud didn't have yet stays.
-    if((r.key==='appTheme'||r.key==='appThemeCustom')&&(myTheme||lsGet('themeToSend')))return;
+    // A theme picked here stays if the cloud didn't have it yet when this pull began.
+    if((r.key==='appTheme'||r.key==='appThemeCustom')&&(myTheme||themeGen!==_themeGen))return;
     // An exercise added on this device while offline must survive the pull (and goes back up).
     if(r.key==='yCustom'){var m=yMergeCustom(localStorage.getItem('yCustom'),r.value);if(m.localOnly)lsSet('yCustom',m.raw);else localStorage.setItem('yCustom',m.raw);return;}
     localStorage.setItem(r.key,r.value);}catch(e){}});}checkDone();});
@@ -5739,7 +5747,7 @@ function paintWaitingSets(){
   var n=_sendFailed&&currentUser?Object.keys(waitingSets()).length:0,el=document.getElementById('unsentNote');
   if(el){el.hidden=!n;el.textContent=n?n+(n===1?' set':' sets')+' waiting for signal. Saved on this phone.':'';}
 }
-window.addEventListener('online',function(){sendWaitingSets();sendCredits();});
+window.addEventListener('online',function(){sendWaitingSets();sendCredits();sendTheme();});
 function pushBWToSupabase(dateStr,val){if(!supaClient||!currentUser)return;supaClient.from('body_weight').upsert({user_id:currentUser.id,date:dateStr,value:val},{onConflict:'user_id,date'}).then(function(){});}
 function pushPrefToSupabase(key,value){if(!supaClient||!currentUser)return;supaClient.from('user_preferences').upsert({user_id:currentUser.id,key:key,value:value},{onConflict:'user_id,key'}).then(function(){});}
 // ----- Routine days (hips:<ds>, posture:<ds>) kept in step with the cloud -----
