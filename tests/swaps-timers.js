@@ -3933,7 +3933,7 @@ const tests = {
   },
   async t101(b) {
     console.log('t101 carries in feet; sets logged in meters before the switch read as feet and are not rewritten');
-    const { ctx, page, errs } = await fresh(b);
+    const { ctx, page, errs } = await fresh(b, [['lastSetup', 'gym']]);
     // Week 1's carry is stored as it was in meters; week 2's was logged in feet.
     await page.evaluate(() => {
       const put = (w, s, reps, ts) => localStorage.setItem('wlog:w' + w + ':d5:suitcase-carry:s' + s, JSON.stringify({ weight: '30', done: true, reps, rpe: '8', ts }));
@@ -3963,6 +3963,14 @@ const tests = {
     // Editing an old set saves it in feet once; it isn't converted again.
     r = await page.evaluate(() => { const d = loadSet(1, 'd5', 'suitcase-carry', 1); saveSet(1, 'd5', 'suitcase-carry', 1, d.weight, true, d.reps, '9'); return loadSet(1, 'd5', 'suitcase-carry', 1).reps; });
     ok(r === '100', 'an old set edited later stays 100 ft ' + r);
+    // A carry of your own is in feet in any slot; next to a lift in a superset the heading names both.
+    r = await page.evaluate(() => {
+      lsSet('yCustom', JSON.stringify([{ ex: 'y-sandbag-carry', name: 'Sandbag carry', machine: '', group: 'Core', move: 'carry', cue: 'Walk tall' }])); yCatalogRefresh();
+      document.getElementById('activeWeekSelect').value = '3'; onWeekChange(); setSlotSwap(3, 'd5', 'one-arm-row', 'y-sandbag-carry'); startSession('d5');
+      renderSessionNav(session.exercises.findIndex(e => e.id === 'y-sandbag-carry') + 1);
+      const c = document.querySelector('.session-ex-card.ss-card'), h = c && c.querySelectorAll('.session-col-label')[2]; return { dist: DISTANCE_EXERCISES.has('y-sandbag-carry'), text: c && c.innerText, head: h && h.textContent, wraps: h && h.offsetHeight > 24 };
+    });
+    ok(r.dist && /2 × 100 ft/.test(r.text) && r.head === 'Reps / ft' && !r.wraps, 'your own carry is in feet, in a superset too ' + JSON.stringify(r));
     // Another exercise's card still says Reps.
     await page.evaluate(() => renderSessionNav(session.exercises.findIndex(e => e.id === 'back-extension-45' || e.id === 'side-hip-abduction') + 1));
     ok(await page.evaluate(() => /reps/i.test(document.querySelector('.session-ex-card').innerText)), 'other exercises still say Reps');
