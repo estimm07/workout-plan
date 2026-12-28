@@ -3989,12 +3989,14 @@ const tests = {
     const left = () => page.evaluate(() => { var f = d => k => new RegExp('^(wlog|wdur|wnote|wsetup|wlen|wskip|rec|wswap):w1:' + d + '(:|$)').test(k), ls = Object.keys(localStorage), cl = Object.keys(_cloud);
       return { d1: ls.filter(f('d1')), c1: cl.filter(f('d1')), s1: Object.keys(_sets).filter(k => /^1:d1:/.test(k)), d3: ls.filter(f('d3')).length, c3: cl.filter(f('d3')).length, s3: Object.keys(_sets).filter(k => /^1:d3:/.test(k)).length, w11: [localStorage.getItem('wnote:w11:d1'), _cloud['wnote:w11:d1'], !!_sets['11:d1:goblet-squat:0'], loadSet(11, 'd1', 'goblet-squat', 0).done].join(), resume: !!resumeFor('d1') }; });
     await page.evaluate(() => { _cloud.widgetSession = '{"live":1}'; });
+    ok(/when you finish it/.test(await page.evaluate(() => { routineRedraw(); return document.getElementById('hipsCard').textContent; })), 'left partway: Daily Hips waits for its end');
     const before = await left(); ok(before.d1.length >= 8 && before.c1.length >= 7 && before.resume, 'a workout with everything saved ' + JSON.stringify([before.d1, before.c1, before.resume]));
     await page.evaluate(() => { showSection('progress', document.querySelectorAll('.nav-btn')[2]); showProgTab('rawlog', document.querySelector('#progress [onclick*="rawlog"]')); });
     await page.click('#logControlsNormal .log-select-btn'); await page.click('#logcard-1-d1'); await page.click('#logDeleteBtn'); await page.waitForTimeout(50);
     const r = await left();
     ok(!r.d1.length && !r.c1.length && !r.s1.length, 'nothing of it is left ' + JSON.stringify([r.d1, r.c1, r.s1]));
     ok(!r.resume, 'starting it again does not offer to resume');
+    ok(await page.evaluate(() => !workoutToday() && !/when you finish it/.test(document.getElementById('hipsCard').textContent)), 'Daily Hips no longer waits for it');
     ok(await page.evaluate(() => JSON.parse(_cloud.widgetSession).live) === 0, 'the workout widget no longer shows it as open');
     ok(r.d3 === before.d3 && r.c3 === before.c3 && r.s3 === 1 && r.w11 === before.w11 && r.w11 === 'keep,keep,true,true', 'the other workouts are untouched ' + JSON.stringify(r));
     await page.evaluate(() => new Promise(f => pullFromSupabase(f))); ok(!(await left()).d1.length, 'a pull brings nothing back');
@@ -4044,6 +4046,11 @@ const tests = {
     ok(await page.evaluate(() => _cloud.appTheme === 'matrix' && !localStorage.getItem('themeToSend')), 'signal back: sent without reopening');
     await page.evaluate(() => { localStorage.setItem('themeToSend', 'appTheme'); forceSyncNow(); }); await page.waitForTimeout(100); await page.evaluate(() => { _cloud.appTheme = 'violet'; }); await open();
     ok(await accent() === '#c084fc', 'after Sync Now the other device\'s newer theme is taken ' + await accent());
+    // Sync Now while an older shade is still on its way: the newest one stays
+    r = await page.evaluate(async () => { var real = supaClient.from, slow = true, pause = ms => new Promise(f => setTimeout(f, ms));
+      supaClient.from = t => { var q = real(t), up = q.upsert; q.upsert = d => { if (!slow) return up(d); slow = false; return { then: (a, b) => pause(80).then(() => up(d)).then(a, b) }; }; return q; };
+      applyCustomColor('accent', '#0000ff'); applyCustomColor('accent', '#ff0000'); forceSyncNow(); await pause(200); supaClient.from = real; return [JSON.parse(_cloud.appThemeCustom).accent, localStorage.getItem('themeToSend')]; });
+    ok(r[0] === '#ff0000' && r[1] === null, 'Sync Now during a slow upload: the newest stays ' + r);
     // restored from a backup without signal
     await page.evaluate(() => { _down = true; applyBackup({ keys: { appTheme: 'matrix' } }, ['appTheme']); }); await page.waitForTimeout(900); await page.evaluate(() => { _down = false; }); await open(); await page.waitForTimeout(30);
     ok(await accent() === '#00ff41' && await page.evaluate(() => _cloud.appTheme) === 'matrix', 'restored from a backup without signal: stays, and is sent');

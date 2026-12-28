@@ -2833,7 +2833,8 @@ function deleteSelectedLogs(){
     var prefs=[dKey(week,day),nKey(week,day),setupKey(week,day),lengthKey(week,day),skipKey(week,day),recKey(week,day)],gone=prefs.slice();
     try{for(var i=0;i<localStorage.length;i++){var lk=localStorage.key(i);if(lk.indexOf('wlog:'+id)===0)gone.push(lk);else if(lk.indexOf('wswap:'+id)===0){gone.push(lk);prefs.push(lk);}}}catch(e){}
     gone.forEach(function(lk){try{localStorage.removeItem(lk);}catch(e){}});
-    try{st=JSON.parse(lsGet('sessionResume')||'null');}catch(e){}var left=!!st&&st.week===week&&st.day===day;if(left)clearSessState();
+    try{st=JSON.parse(lsGet('sessionResume')||'null');}catch(e){}var left=!!st&&st.week===week&&st.day===day,today=workoutToday();
+    if(left){clearSessState();if(today&&!today.fin)try{localStorage.removeItem('workoutToday');}catch(e){}}
     if(supaClient&&currentUser){
       supaClient.from('workout_sets').delete().eq('user_id',currentUser.id).eq('week',week).eq('day',day).then(function(){});
       supaClient.from('user_preferences').delete().eq('user_id',currentUser.id).in('key',prefs).then(function(){});
@@ -2841,7 +2842,7 @@ function deleteSelectedLogs(){
       if(left)pushPrefToSupabase('widgetSession',JSON.stringify({v:1,id:st.wid||0,live:0,ts:Date.now(),cards:[]}));
     }
   });
-  logSelectedKeys={};_exCache={};updateDeleteBtn();renderLogHistory();renderProgress();applyPlanForWeek(getActiveWeek());redrawDays();
+  logSelectedKeys={};_exCache={};updateDeleteBtn();renderLogHistory();renderProgress();applyPlanForWeek(getActiveWeek());redrawDays();routineRedraw();
 }
 function buildLogGroups(wfv,dfv){
   var grouped={};var allowedWeeks=null;
@@ -5440,7 +5441,7 @@ function forceSyncPush(read,btn,pullBtn){
   if(sets.length){supaClient.from('workout_sets').upsert(sets,{onConflict:'user_id,week,day,exercise_id,set_index'}).then(function(r){checkDone(r.error);});}else checkDone();
   if(bwEntries.length){supaClient.from('body_weight').upsert(bwEntries,{onConflict:'user_id,date'}).then(function(r){checkDone(r.error);});}else if(total>1)checkDone();
   var themeGen=_themeGen;
-  if(prefs.length){supaClient.from('user_preferences').upsert(prefs,{onConflict:'user_id,key'}).then(function(r){if(!r.error)themeSent(themeGen);checkDone(r.error);});}else if(total>2)checkDone();
+  if(prefs.length){supaClient.from('user_preferences').upsert(prefs,{onConflict:'user_id,key'}).then(function(r){if(!r.error&&!_themeBusy)themeSent(themeGen);checkDone(r.error);});}else if(total>2)checkDone();
   if(videos.length){supaClient.from('exercise_videos').upsert(videos,{onConflict:'user_id,exercise_name'}).then(function(r){checkDone(r.error);});}else if(total>3)checkDone();
 }
 function forcePullNow(){
