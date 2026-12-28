@@ -34,8 +34,8 @@ Claude's calls, open to change:
 - [x] 4. Loading a theme never saves or uploads it; the cloud's theme shows after a pull (t98)
 - [x] 5. `hipsPhase` in the backup file; the test compares the backup's list with Sync Now's (t99)
 - [x] 6. Progress works without Chart.js (t99)
-- [x] 7. Unused functions and variables removed
-- [x] 8. Unused styles removed
+- [x] 7. Unused code removed: `clearRestDayComplete`, `renderWeekTabs`, `clearAllLogs`, `sessionNavCount`, `roundTo5`, `setHasKettlebells`, `PHASE_MAP`, `PHASE_CLS`, `syncPending`, `updateCurrentFocus`, `getPhaseLabel`, `getDayLabel`, and the calls to `renderCycle2Banner`, which didn't exist
+- [x] 8. Unused styles removed: `current-focus-*`, `current-chip`, `today-indicator`, `plan-toggle*`, `log-item`, `select-wrap`, `select-field`, `input-with-icon`, `selectish`, `sync-btn`, `theme-action-btn`, `noop`
 
 ## Deferred
 
