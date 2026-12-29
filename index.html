@@ -60,13 +60,13 @@ html{scroll-padding-bottom:var(--nav-h,64px);}
 .cycle2-sub{font-size:var(--fs-caption);color:var(--text2);margin-top:2px;}
 .cycle2-body{font-size:var(--fs-caption);color:var(--text);line-height:1.6;}
 .cycle2-actions{display:flex;justify-content:flex-end;}
-.cycle2-dismiss,.session-end-btn,.rdc-btn,.summary-done-btn,.bw-save-btn,.sync-btn,.theme-action-btn{transition:background 0.15s,border-color 0.15s,color 0.15s,transform 0.1s;touch-action:manipulation;}
+.cycle2-dismiss,.session-end-btn,.rdc-btn,.summary-done-btn,.bw-save-btn{transition:background 0.15s,border-color 0.15s,color 0.15s,transform 0.1s;touch-action:manipulation;}
 .cycle2-dismiss{cursor:pointer;}
 .week-selector-bar{margin-bottom:var(--sp-3);}
 .week-selector-row{display:flex;align-items:center;gap:var(--sp-3);}
-.select-wrap,.week-select-wrap,.date-input-wrap,.input-with-icon{position:relative;display:flex;align-items:center;}
-.select-wrap::after,.week-select-wrap::after,.date-input-wrap::after,.input-with-icon.selectish::after{content:'▾';position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:var(--fs-caption);color:var(--text2);pointer-events:none;line-height:1;}
-.week-select,.select-field,select{appearance:none;-webkit-appearance:none;-moz-appearance:none;padding-right:38px;background-image:none;}
+.week-select-wrap,.date-input-wrap{position:relative;display:flex;align-items:center;}
+.week-select-wrap::after,.date-input-wrap::after{content:'▾';position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:var(--fs-caption);color:var(--text2);pointer-events:none;line-height:1;}
+.week-select,select{appearance:none;-webkit-appearance:none;-moz-appearance:none;padding-right:38px;background-image:none;}
 .bw-date-picker{padding-right:12px;}
 .date-input-wrap::after{display:none;}
 select::-ms-expand{display:none;}
@@ -92,17 +92,8 @@ select::-ms-expand{display:none;}
 .week-tab.active.done{background:var(--accent);border-color:var(--accent);color:var(--on-accent);}
 .day-panel{display:none;}
 .day-panel.active{display:block;}
-.current-focus-card{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--sp-4);background:linear-gradient(180deg,rgba(59,130,246,0.12),rgba(59,130,246,0.06));border:1px solid var(--accent-border);border-radius:var(--r-lg);padding:var(--sp-4);margin-bottom:var(--sp-4);}
-.current-focus-label{font-family:'DM Mono',monospace;font-size:var(--fs-label);letter-spacing:0.1em;text-transform:uppercase;color:var(--accent-text);margin-bottom:6px;}
-.current-focus-title{font-family:'Inter Tight',sans-serif;font-size:var(--fs-title);font-weight:700;letter-spacing:-0.02em;color:var(--text);line-height:1.1;}
-.current-focus-sub{font-size:var(--fs-caption);color:var(--text2);margin-top:6px;}
-.current-focus-meta{display:flex;align-items:center;gap:var(--sp-2);flex-wrap:wrap;margin-top:var(--sp-3);}
-.current-chip{font-size:var(--fs-caption);padding:5px 10px;border-radius:999px;border:1px solid var(--accent-border);background:rgba(59,130,246,0.08);color:var(--accent-text);}
-.today-indicator{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-caption);color:var(--done-text);}
-.today-indicator::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--done-text);box-shadow:0 0 0 4px rgba(52,211,153,0.10);}
 .week-tab.today{box-shadow:inset 0 0 0 1px var(--done-border);}
 .day-h{font-family:'Inter Tight',sans-serif;font-size:var(--fs-title);font-weight:600;letter-spacing:-0.02em;color:var(--text);margin:0 0 var(--sp-3);}.day-h-list{margin-top:var(--sp-6);}
-@media(max-width:600px){.current-focus-card{flex-direction:column;align-items:flex-start;}.current-focus-title{font-size:var(--fs-headline);}}
 /* S4 WORKOUT BLOCKS */
 .recovery-start-btn,.train-anyway-btn{width:100%;margin-bottom:var(--sp-2);}.train-anyway-btn{margin-bottom:var(--sp-4);font-size:var(--fs-body);}
 .start-session-btn{width:100%;padding:15px var(--sp-4);border-radius:var(--r-md);background:var(--accent);border:none;color:var(--on-accent);font-family:'Inter Tight',sans-serif;font-size:var(--fs-body);font-weight:600;letter-spacing:0.04em;cursor:pointer;margin-bottom:var(--sp-5);transition:background 0.15s,transform 0.1s;display:flex;align-items:center;justify-content:center;gap:var(--sp-2);}
@@ -201,9 +192,6 @@ select::-ms-expand{display:none;}
 .setup-opt-name{font-size:var(--fs-body);font-weight:600;}
 .setup-opt-desc{font-size:var(--fs-label);color:var(--text2);line-height:1.3;}
 .log-setup-tag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;font-size:var(--fs-label);font-weight:600;vertical-align:middle;background:var(--accent-dim);color:var(--accent-text);border:1px solid var(--accent-border);}
-.plan-toggle{display:flex;gap:var(--sp-3);align-items:flex-start;background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);padding:var(--sp-4);cursor:pointer;font-size:var(--fs-body);color:var(--text);line-height:1.5;}
-.plan-toggle input{width:20px;height:20px;margin-top:2px;accent-color:var(--accent);flex-shrink:0;}
-.plan-toggle-sub{font-size:var(--fs-caption);color:var(--text2);}
 .plan-history-row{display:flex;justify-content:space-between;gap:var(--sp-3);padding:var(--sp-3) 0;border-bottom:1px solid var(--border);font-size:var(--fs-caption);color:var(--text);}
 .plan-history-row span:last-child{font-size:var(--fs-caption);color:var(--text2);white-space:nowrap;}
 .note-box{background:var(--accent-dim);border:1px solid var(--accent-border);border-radius:var(--r-md);padding:var(--sp-3) var(--sp-4);font-size:var(--fs-caption);color:var(--text);margin-top:var(--sp-4);line-height:1.6;}
@@ -372,7 +360,7 @@ select::-ms-expand{display:none;}
 .check-item{display:flex;align-items:flex-start;gap:var(--sp-4);padding:var(--sp-3) var(--sp-5);border-bottom:1px solid rgba(255,255,255,0.03);cursor:pointer;transition:background 0.15s;user-select:none;}
 .check-item:last-child{border-bottom:none;}
 .check-item:hover{background:rgba(255,255,255,0.02);}
-.check-box{width:18px;height:18px;border:1.5px solid var(--border2);border-radius:var(--r-sm);flex-shrink:0;margin-top:3px;display:flex;align-items:center;justify-content:center;font-size:var(--fs-label);transition:all 0.15s;}
+.check-box{width:18px;height:18px;border:1.5px solid var(--border2);border-radius:var(--r-sm);flex-shrink:0;margin-top:3px;display:flex;align-items:center;justify-content:center;font-size:var(--fs-label);color:transparent;transition:all 0.15s;}
 .check-item.checked .check-box{background:var(--accent);border-color:var(--accent);color:var(--on-accent);}
 .check-item.checked .check-text{color:var(--text2);text-decoration:line-through;}
 .check-text{font-size:var(--fs-body);flex:1;color:var(--text);}
@@ -821,7 +809,7 @@ ul.info-section-body,.info-section-body ul{list-style:none;padding:0;margin:0;}
 #loginBtn{background:var(--accent);color:var(--on-accent);}
 #loginBtn:hover{background:#2563eb;}
 .login-btn:disabled{opacity:0.5;cursor:not-allowed;}
-@media(max-width:600px){.main{padding:var(--sp-4) var(--sp-3) calc(var(--nav-h,64px) + var(--sp-6));}.section-title{font-size:var(--fs-title);margin-bottom:var(--sp-4);}.ex-name{font-size:var(--fs-body);}.ex-cue{font-size:var(--fs-caption);}.set-bubble{min-width:100px;}.set-tracker{padding:var(--sp-3);}.more-card{padding:14px;}.log-item{padding:var(--sp-3) 0;}}
+@media(max-width:600px){.main{padding:var(--sp-4) var(--sp-3) calc(var(--nav-h,64px) + var(--sp-6));}.section-title{font-size:var(--fs-title);margin-bottom:var(--sp-4);}.ex-name{font-size:var(--fs-body);}.ex-cue{font-size:var(--fs-caption);}.set-bubble{min-width:100px;}.set-tracker{padding:var(--sp-3);}.more-card{padding:14px;}}
 /* Phone: each table row becomes a card. The name and cue take the full width, the numbers sit under them. */
 @media(max-width:600px){
   .exercise-table,.exercise-table tbody{display:block;}
@@ -1171,10 +1159,10 @@ ul.info-section-body,.info-section-body ul{list-style:none;padding:0;margin:0;}
 <div id="checklist" class="section">
   <button class="section-back-btn btn btn-quiet" onclick="showSubSection(null)">More</button>
   <div class="section-title">Pre-Session Checklist</div><p class="section-intro">Tap each item before you start. Reset between workouts.</p>
-  <div class="checklist"><div class="checklist-header"><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg> Equipment &amp; Setup</div><div class="checklist-body"><div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Dumbbells selected and staged for first exercise</div><div class="check-sub">Have the next weight up nearby too</div></div></div><div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Bench / box in position and stable</div></div></div><div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Resistance bands accessible</div></div></div><div data-plan-only="forge-ul" class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Treadmill on and set to starting grade</div></div></div><div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Water bottle filled (16 oz minimum)</div></div></div><div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Heating pad plugged in and applied to lower back</div><div class="check-sub">8–10 min before training starts</div></div></div><div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Foam roller, massage ball &amp; massage gun within reach</div><div class="check-sub">Pre-workout rolling done before warm-up</div></div></div><div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Ice pack in freezer (ready if needed post-workout)</div></div></div></div></div>
-  <div class="checklist"><div class="checklist-header"><svg class="ic" aria-hidden="true"><use href="#i-brain"/></svg> Mental &amp; Physical State</div><div class="checklist-body"><div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Slept at least 6+ hours last night</div><div class="check-sub">If under 6 hrs: reduce weight 10%, drop 1 set</div></div></div><div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Eaten a meal 1–2 hours prior (protein + carbs)</div></div></div><div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Lower back feels neutral — no tightness or soreness</div><div class="check-sub">Tightness = extra 5 min warm-up + reduce hinge range</div></div></div><div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">No lingering pain from last session</div></div></div></div></div>
-  <div class="checklist"><div class="checklist-header"><svg class="ic" aria-hidden="true"><use href="#i-activity"/></svg> Warm-Up Reminders</div><div class="checklist-body"><div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Completed the full warm-up</div><div class="check-sub">Never skip. Ever.</div></div></div><div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Glutes feel activated (glute bridges done)</div></div></div><div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Broke a light sweat before first main set</div></div></div></div></div>
-  <div class="checklist"><div class="checklist-header"><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg> Key Form Cues (Review Before You Start)</div><div class="checklist-body"><div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Hip Thrust: Drive heels, squeeze glutes, neutral neck</div></div></div><div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">RDL: Hinge at hip (not waist), soft knees, back flat, stop mid-shin</div></div></div><div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Rows: Brace core before each rep, NO rounding of lower back</div></div></div><div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Pull-Ups: Dead hang start, elbows drive DOWN, no kipping</div></div></div><div data-plan-only="forge-ul" class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Treadmill: No holding rails, arms swinging, slight forward lean</div></div></div></div></div>
+  <div class="checklist"><div class="checklist-header"><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg> Equipment &amp; Setup</div><div class="checklist-body"><div class="check-item" role="checkbox" aria-checked="false" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Dumbbells selected and staged for first exercise</div><div class="check-sub">Have the next weight up nearby too</div></div></div><div class="check-item" role="checkbox" aria-checked="false" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Bench / box in position and stable</div></div></div><div class="check-item" role="checkbox" aria-checked="false" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Resistance bands accessible</div></div></div><div data-plan-only="forge-ul" class="check-item" role="checkbox" aria-checked="false" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Treadmill on and set to starting grade</div></div></div><div class="check-item" role="checkbox" aria-checked="false" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Water bottle filled (16 oz minimum)</div></div></div><div class="check-item" role="checkbox" aria-checked="false" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Heating pad plugged in and applied to lower back</div><div class="check-sub">8–10 min before training starts</div></div></div><div class="check-item" role="checkbox" aria-checked="false" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Foam roller, massage ball &amp; massage gun within reach</div><div class="check-sub">Pre-workout rolling done before warm-up</div></div></div><div class="check-item" role="checkbox" aria-checked="false" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Ice pack in freezer (ready if needed post-workout)</div></div></div></div></div>
+  <div class="checklist"><div class="checklist-header"><svg class="ic" aria-hidden="true"><use href="#i-brain"/></svg> Mental &amp; Physical State</div><div class="checklist-body"><div class="check-item" role="checkbox" aria-checked="false" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Slept at least 6+ hours last night</div><div class="check-sub">If under 6 hrs: reduce weight 10%, drop 1 set</div></div></div><div class="check-item" role="checkbox" aria-checked="false" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Eaten a meal 1–2 hours prior (protein + carbs)</div></div></div><div class="check-item" role="checkbox" aria-checked="false" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Lower back feels neutral — no tightness or soreness</div><div class="check-sub">Tightness = extra 5 min warm-up + reduce hinge range</div></div></div><div class="check-item" role="checkbox" aria-checked="false" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">No lingering pain from last session</div></div></div></div></div>
+  <div class="checklist"><div class="checklist-header"><svg class="ic" aria-hidden="true"><use href="#i-activity"/></svg> Warm-Up Reminders</div><div class="checklist-body"><div class="check-item" role="checkbox" aria-checked="false" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Completed the full warm-up</div><div class="check-sub">Never skip. Ever.</div></div></div><div class="check-item" role="checkbox" aria-checked="false" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Glutes feel activated (glute bridges done)</div></div></div><div class="check-item" role="checkbox" aria-checked="false" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Broke a light sweat before first main set</div></div></div></div></div>
+  <div class="checklist"><div class="checklist-header"><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg> Key Form Cues (Review Before You Start)</div><div class="checklist-body"><div class="check-item" role="checkbox" aria-checked="false" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Hip Thrust: Drive heels, squeeze glutes, neutral neck</div></div></div><div class="check-item" role="checkbox" aria-checked="false" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">RDL: Hinge at hip (not waist), soft knees, back flat, stop mid-shin</div></div></div><div class="check-item" role="checkbox" aria-checked="false" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Rows: Brace core before each rep, NO rounding of lower back</div></div></div><div class="check-item" role="checkbox" aria-checked="false" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Pull-Ups: Dead hang start, elbows drive DOWN, no kipping</div></div></div><div data-plan-only="forge-ul" class="check-item" role="checkbox" aria-checked="false" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Treadmill: No holding rails, arms swinging, slight forward lean</div></div></div></div></div>
   <button class="reset-btn btn btn-quiet" onclick="resetChecklist()">↺ Reset Checklist</button>
 </div>
 
@@ -1712,8 +1700,6 @@ var EXERCISES = {
   ],
 };
 
-var PHASE_MAP = {1:'Foundation',2:'Foundation',3:'Foundation',4:'Hypertrophy',5:'Hypertrophy',6:'Hypertrophy',7:'Intensification',8:'Intensification'};
-var PHASE_CLS = {Foundation:'p1',Hypertrophy:'p2',Intensification:'p3'};
 var DAY_LABELS = {'d1':'Day 1 · Upper A','d2':'Day 2 · Lower A','d3':'Day 3 · Rest','d4':'Day 4 · Upper B','d5':'Day 5 · Lower B','d6':'Day 6 · Optional','d7':'Day 7 · Rest'};
 var BW_EXERCISES = new Set(['pullups','chinups','nordic']);
 // Holds logged in seconds (the set's reps field holds the seconds).
@@ -2330,8 +2316,11 @@ function saveRestDayComplete(week,day,value){
   if(supaClient&&currentUser){supaClient.from('workout_sets').upsert({user_id:currentUser.id,week:week,day:day,exercise_id:'_rest',set_index:0,weight:'',reps:'',done:complete,rpe:'',ts:Date.now()},{onConflict:'user_id,week,day,exercise_id,set_index'}).then(function(){});}
 }
 function loadRestDayComplete(week,day){try{return localStorage.getItem('rdc:w'+week+':'+day)==='1';}catch(e){return false;}}
-function clearRestDayComplete(week,day){try{localStorage.removeItem('rdc:w'+week+':'+day);}catch(e){}}
 
+// Pre-Session Checklist. The ticks are for the workout about to start, so they aren't saved.
+function setCheck(el,on){el.classList.toggle('checked',on);el.setAttribute('aria-checked',on?'true':'false');}
+function toggleCheck(el){setCheck(el,!el.classList.contains('checked'));}
+function resetChecklist(){document.querySelectorAll('#checklist .check-item').forEach(function(el){setCheck(el,false);});}
 function toggleNutriBlock(el){var trigger=el&&el.classList&&el.classList.contains('nutr-block-header')?el:(el&&el.closest?el.closest('.nutr-block-header'):null);if(!trigger)return;var body=trigger.nextElementSibling;if(!body||!body.classList||!body.classList.contains('nutr-block-body'))return;var isOpen=getComputedStyle(body).display!=='none';body.style.display=isOpen?'none':'flex';trigger.setAttribute('aria-expanded',isOpen?'false':'true');var icon=trigger.querySelector('.nutr-block-toggle');if(icon){icon.classList.toggle('open',!isOpen);}}
 function toggleBlock(el){var trigger=el&&el.classList&&el.classList.contains('block-header')?el:(el&&el.closest?el.closest('.block-header'):null);if(!trigger)return;var body=trigger.nextElementSibling;if(!body||!body.classList||!body.classList.contains('block-body'))return;var isOpen=getComputedStyle(body).display!=='none';body.style.display=isOpen?'none':'block';trigger.setAttribute('aria-expanded',isOpen?'false':'true');var icon=trigger.querySelector('.block-toggle');if(icon){icon.classList.toggle('open',!isOpen);}}
 // The nav bar's height, for what sticks under it (back button, The Y's search box). Hidden behind the login screen it is 0.
@@ -2511,7 +2500,6 @@ function showDay(id,btn){
   var el=document.getElementById(id);if(el)el.classList.add('active');
   placeDaily();
   if(btn){btn.classList.add('active');btn.setAttribute('aria-pressed','true');}
-  updateCurrentFocus(id);
   updateDayPillStates();
 }
 function isDayComplete(week,day){
@@ -2550,7 +2538,6 @@ function updateDayPillStates(){
 }
 var activeWeek=null;
 function getActiveWeek(){return activeWeek||1;}
-function getPhaseLabel(week){return 'Phase '+phaseForWeek(week).num;}
 function renderWeekSelect(){
   var select=document.getElementById('activeWeekSelect');if(!select)return;
   var t=loadPlanTimeline(),html='';
@@ -2561,19 +2548,6 @@ function renderWeekSelect(){
   });
   select.innerHTML=html;
   if(activeWeek)select.value=String(activeWeek);
-}
-function getDayLabel(dayId){var btn=document.querySelector('.week-tab[data-day="'+dayId+'"]');return btn?btn.getAttribute('data-day-label'):dayId;}
-function updateCurrentFocus(dayId){
-  var title=document.getElementById('currentFocusTitle');
-  var sub=document.getElementById('currentFocusSub');
-  var chip=document.getElementById('currentPhaseChip');
-  if(!title||!sub||!chip)return;
-  var week=getActiveWeek();
-  var phase=getPhaseLabel(week);
-  var dayLabel=getDayLabel(dayId||'d1');
-  title.textContent='Week '+localWeek(week)+' · '+dayLabel;
-  sub.textContent=(dayLabel.indexOf('Rest')!==-1||dayLabel.indexOf('Optional')!==-1)?'Recovery or optional day based on your plan.':'This is your active workout target for today.';
-  chip.textContent=phase;
 }
 function updateWeekIndicator(){
   var badge=document.getElementById('weekInfoBadge');
@@ -2618,15 +2592,7 @@ function onWeekChange(){
   }
   renderDay();
 }
-function renderWeekTabs(){
-  updateDayPillStates();
-}
-function renderDay(){
-  var activeBtn=document.querySelector('.week-tab.active');
-  var activeId=activeBtn?(activeBtn.getAttribute('data-day') || ((activeBtn.getAttribute('onclick')||'').match(/'([^']+)'/)||[])[1]):'d1';
-  updateCurrentFocus(activeId);
-  updateDayPillStates();
-}
+function renderDay(){updateDayPillStates();}
 function toggleRestDayComplete(dayId){
   var week=getActiveWeek();
   saveRestDayComplete(week,dayId,!loadRestDayComplete(week,dayId));
@@ -2662,7 +2628,6 @@ function initUI(){
   try{autoSelectNextDay();}catch(e){}
   buildTrackers();
   try{renderStreakBanner();}catch(e){}
-  try{renderCycle2Banner();}catch(e){}
   try{updateRecoveryBanner();}catch(e){}
   try{updateRecoveryMoreCard();}catch(e){}
   try{paintRecoveryStart();}catch(e){}
@@ -2876,8 +2841,25 @@ function exitLogSelectMode(){logSelectMode=false;logSelectedKeys={};var n=docume
 function selectAllLogs(){var df=document.getElementById('logDayFilter');var dfv=df?df.value:'';var grouped=buildLogGroups('',dfv);Object.keys(grouped).forEach(function(week){Object.keys(grouped[week]).forEach(function(day){logSelectedKeys[week+'|'+day]=true;});});updateDeleteBtn();renderLogHistory();}
 function toggleLogSelect(week,day){var k=week+'|'+day;if(logSelectedKeys[k])delete logSelectedKeys[k];else logSelectedKeys[k]=true;updateDeleteBtn();var card=document.getElementById('logcard-'+week+'-'+day);if(card){card.classList.toggle('log-selected',!!logSelectedKeys[k]);var chk=card.querySelector('.log-select-check');if(chk)chk.textContent=logSelectedKeys[k]?'✓':'';}}
 function updateDeleteBtn(){var btn=document.getElementById('logDeleteBtn');if(!btn)return;var count=Object.keys(logSelectedKeys).length;btn.textContent='Delete ('+count+')';btn.disabled=count===0;}
-function deleteSelectedLogs(){Object.keys(logSelectedKeys).forEach(function(k){var parts=k.split('|');var week=parseInt(parts[0],10);var day=parts[1];allLogKeys().forEach(function(lk){if(lk.indexOf('wlog:w'+week+':'+day+':')===0){try{localStorage.removeItem(lk);}catch(e){}}});if(supaClient&&currentUser){supaClient.from('workout_sets').delete().eq('user_id',currentUser.id).eq('week',week).eq('day',day).then(function(){});}});logSelectedKeys={};updateDeleteBtn();renderLogHistory();renderProgress();buildTrackers();}
-function clearAllLogs(){clearSessState();allLogKeys().forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});if(supaClient&&currentUser){supaClient.from('workout_sets').delete().eq('user_id',currentUser.id).then(function(){});}renderLogHistory();buildTrackers();renderProgress();}
+// Everything saved for that workout goes, not only its sets, so starting it again starts clean. Daily Hips and Posture
+// keep their credit.
+function deleteSelectedLogs(){
+  Object.keys(logSelectedKeys).forEach(function(k){
+    var parts=k.split('|'),week=parseInt(parts[0],10),day=parts[1],id='w'+week+':'+day+':',st=null;
+    var prefs=[dKey(week,day),nKey(week,day),setupKey(week,day),lengthKey(week,day),skipKey(week,day),recKey(week,day)],gone=prefs.slice();
+    try{for(var i=0;i<localStorage.length;i++){var lk=localStorage.key(i);if(lk.indexOf('wlog:'+id)===0)gone.push(lk);else if(lk.indexOf('wswap:'+id)===0){gone.push(lk);prefs.push(lk);}}}catch(e){}
+    gone.forEach(function(lk){try{localStorage.removeItem(lk);}catch(e){}});
+    try{st=JSON.parse(lsGet('sessionResume')||'null');}catch(e){}var left=!!st&&st.week===week&&st.day===day,today=workoutToday();
+    if(left){clearSessState();if(today&&!today.fin)try{localStorage.removeItem('workoutToday');}catch(e){}}
+    if(supaClient&&currentUser){
+      supaClient.from('workout_sets').delete().eq('user_id',currentUser.id).eq('week',week).eq('day',day).then(function(){});
+      supaClient.from('user_preferences').delete().eq('user_id',currentUser.id).in('key',prefs).then(function(){});
+      // Left partway: the workout widget still shows it as open.
+      if(left)pushPrefToSupabase('widgetSession',JSON.stringify({v:1,id:st.wid||0,live:0,ts:Date.now(),cards:[]}));
+    }
+  });
+  logSelectedKeys={};_exCache={};updateDeleteBtn();renderLogHistory();renderProgress();applyPlanForWeek(getActiveWeek());redrawDays();routineRedraw();
+}
 function buildLogGroups(wfv,dfv){
   var grouped={};var allowedWeeks=null;
   var pe=planEntryForWeek(getActiveWeek()),pEnd=planEndWeek(pe),aw;
@@ -2897,7 +2879,7 @@ function showProgTab(id,btn){
   document.querySelectorAll('.prog-tab').forEach(function(t){t.classList.remove('active');});document.querySelectorAll('.prog-subtab').forEach(function(b){b.classList.remove('active');});
   var el=document.getElementById('prog-'+id);if(el)el.classList.add('active');if(btn)btn.classList.add('active');
   if(id==='rawlog')renderLogHistory();
-  if(id==='body'){if(typeof Chart==='undefined'){var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js';s.onload=function(){renderBWTab();};document.head.appendChild(s);}else{renderBWTab();}}
+  if(id==='body')renderBWTab();
 }
 function setRange(weeks,btn){volRange=weeks;document.querySelectorAll('.prog-range-toggle .range-btn').forEach(function(b){b.classList.remove('active');});btn.classList.add('active');renderVolume();}
 function setMuscleRange(mode,btn){muscleRange=mode;btn.closest('.prog-range-toggle').querySelectorAll('.range-btn').forEach(function(b){b.classList.remove('active');});btn.classList.add('active');renderMuscles();}
@@ -2963,13 +2945,14 @@ function renderBWTab(){
   renderBWChart(entries);
 }
 function renderBWChart(entries){
-  if(typeof Chart==='undefined')return;
+  if(typeof Chart==='undefined'){withChartJs(function(){renderBWChart(entries);});return;}
   var labels=entries.map(function(e){var parts=e.date.split('-');var months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];return months[parseInt(parts[1],10)-1]+' '+parseInt(parts[2],10);});
   var vals=entries.map(function(e){return e.val;});var canvas=document.getElementById('bwChart');if(!canvas)return;if(canvas._chart){canvas._chart.destroy();}
   var minVal=Math.min.apply(null,vals)-2;var maxVal=Math.max.apply(null,vals)+2;
   canvas._chart=new Chart(canvas,{type:'line',data:{labels:labels,datasets:[{data:vals,borderColor:'#34d399',backgroundColor:'rgba(52,211,153,0.08)',borderWidth:2,pointBackgroundColor:'#34d399',pointRadius:4,tension:0.3,fill:true}]},options:{responsive:true,maintainAspectRatio:true,animation:(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)?false:undefined,plugins:{legend:{display:false},tooltip:{callbacks:{label:function(ctx){return ctx.parsed.y+' lbs';}}}},scales:{x:{ticks:{color:cssVar('--text2'),font:{size:12}},grid:{color:'rgba(255,255,255,0.04)'}},y:{min:minVal,max:maxVal,ticks:{color:cssVar('--text2'),font:{size:12},callback:function(v){return v+' lbs';}},grid:{color:'rgba(255,255,255,0.06)'}}}}});
 }
-function loadAndRenderProgress(){if(typeof Chart==='undefined'){var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js';s.onload=function(){renderProgress();};document.head.appendChild(s);}else{renderProgress();}}
+// The numbers show at once; the charts follow when Chart.js is there.
+function loadAndRenderProgress(){renderProgress();if(typeof Chart==='undefined')withChartJs(renderVolume);}
 
 var DAY_TITLES={d1:'Day 1 · Upper A',d2:'Day 2 · Lower A',d4:'Day 4 · Upper B',d5:'Day 5 · Lower B'};
 var EX_PRESCRIPTIONS={'bench-press':'3 × 10–12 · Tempo 3-1-1','pullups':'3 × 6–8 · Tempo 2-1-2','incline-press':'3 × 10–12 · Tempo 3-1-1','bent-row':'3 × 10–12 · Tempo 2-1-2','db-curl':'3 × 10/side · Tempo 2-1-2','chest-row':'3 × 12 · Tempo 2-1-2','hip-thrust':'3 × 10–12 · Tempo 2-2-1','goblet-squat':'3 × 12 · Tempo 3-1-1','rdl':'3 × 12 · Tempo 3-1-1','rev-lunge':'3 × 10/side · Tempo 2-1-2','calf-raise':'3 × 15 · Tempo 2-1-2','shoulder-press':'3 × 10–12 · Tempo 3-1-1','chinups':'3 × 6–8 · Tempo 2-1-2','lat-raise':'3 × 12–15 · Tempo 2-1-3','skull-crusher':'3 × 10–12 · Tempo 3-1-1','face-pull':'3 × 15 · Tempo 2-1-2','oh-tricep':'3 × 12 · Tempo 3-1-1','sl-hip-thrust':'3 × 10/side · Tempo 2-2-1','bss':'3 × 8–10/side · Tempo 3-1-1','nordic':'3 × 5–6 · Tempo 4-0-1','clamshell':'3 × 15/side · Tempo 2-1-2','dead-bug':'3 × 8/side · Tempo 3-1-1','plank':'3 × 30–45 sec'};
@@ -2978,7 +2961,6 @@ var CARDIO_DATA={d1:[{name:'Ramp-up',detail:'5% grade · 3.0 mph',duration:'2 mi
 var session={day:null,week:null,exercises:[],currentExIdx:0,startTime:null,elapsedInterval:null,restInterval:null,restRemaining:0,restTotal:0,restEnd:0,restNext:null,wakeLock:null,wakeWanted:false,cardioInterval:null,warmupStates:{},cardioStates:{}};
 // Days with no cardio finisher (e.g. Full Body, whose walks are on recovery days) skip that step.
 function hasCardio(){return (CARDIO_DATA[session.day]||[]).length>0;}
-function sessionNavCount(){return session.exercises.length+2;}
 function isWarmupIdx(i){return i===0;}
 function isCardioIdx(i){return i===session.exercises.length+1;}
 function exIdx(navIdx){return navIdx-1;}
@@ -3083,8 +3065,9 @@ function discardWorkout(){
   try{localStorage.setItem('discardTodo',JSON.stringify(discardList().concat([todo])));localStorage.removeItem('sessionUndo');}catch(e){}
   clearSessState();_exCache={};flushDiscard();
   applyPlanForWeek(getActiveWeek());closeSession();
-  try{planForWeek(getActiveWeek()).days.forEach(function(d){if(d.start)refreshDayPanel(d.id);});updatePhaseTargets();renderDay();updateDayPillStates();}catch(e){}
+  redrawDays();
 }
+function redrawDays(){try{planForWeek(getActiveWeek()).days.forEach(function(d){if(d.start)refreshDayPanel(d.id);});updatePhaseTargets();renderDay();}catch(e){}}
 // The cloud half of a discard, kept in 'discardTodo' until it has worked, so it also survives no signal. Sets from before
 // are put back first, then what was written between Start and Discard is deleted. Values are read when it runs: anything
 // logged since then stays.
@@ -3183,9 +3166,13 @@ function renderWarmup(){
     activities.forEach(function(act,i){if(act.hip)paintPhaseTimer('wu-'+i);});
   }catch(e){console.error('renderWarmup error:',e);}
 }
-function toggleWarmupItem(idx){session.warmupStates[idx]=!session.warmupStates[idx];markWarmupStretch(idx);buildSessionNav();renderWarmup();if(isWarmupComplete())setTimeout(function(){renderSessionNav(1);},400);}
+function onWarmup(){return session.live&&isWarmupIdx(session.currentExIdx);}
+// Redraws only while the warm-up is on screen: a stretch timer can end after you've moved on to a lift.
+function warmupChanged(idx){markWarmupStretch(idx);buildSessionNav();if(!onWarmup())return;renderWarmup();
+  if(isWarmupComplete())setTimeout(function(){if(onWarmup()&&isWarmupComplete())renderSessionNav(1);},400);}
+function toggleWarmupItem(idx){session.warmupStates[idx]=!session.warmupStates[idx];warmupChanged(idx);}
 function startWarmupPhases(idx){var act=(WARMUP_DATA[session.day]||[])[idx];if(!act||!act.phases)return;
-  startPhaseTimer('wu-'+idx,act.phases,function(){session.warmupStates[idx]=true;markWarmupStretch(idx);buildSessionNav();renderWarmup();if(isWarmupComplete())setTimeout(function(){renderSessionNav(1);},400);});}
+  startPhaseTimer('wu-'+idx,act.phases,function(){session.warmupStates[idx]=true;warmupChanged(idx);});}
 function startWarmupTimer(idx,totalSecs){
   var display=document.getElementById('wu-timer-'+idx);var btn=document.getElementById('wubtn-'+idx);if(!display)return;
   if(btn&&btn.dataset.running==='1'){clearInterval(btn._interval);btn.dataset.running='0';btn.textContent='Start';return;}
@@ -3882,7 +3869,6 @@ function editLogNote(week,day){var box=document.getElementById('lognote-'+week+'
   box.onclick=null;var t=document.getElementById('lognoteInp-'+week+'-'+day);if(t)t.focus();}
 function finishLogNote(week,day){var t=document.getElementById('lognoteInp-'+week+'-'+day);if(t)saveNote(+week,day,t.value);
   var box=document.getElementById('lognote-'+week+'-'+day);if(box){var tmp=document.createElement('div');tmp.innerHTML=logNoteHTML(week,day);box.parentNode.replaceChild(tmp.firstChild,box);}}
-function roundTo5(val){return Math.round(val/5)*5;}
 // Rep range from a prescription like "3 × 8–12" -> {lo:8,hi:12}. Timed holds ("30 sec") have none.
 function parseRepRange(text){
   text=String(text||'');if(/sec/.test(text))return null;
@@ -4997,8 +4983,6 @@ function weeksWithLogs(from,to){
   return Object.keys(weeks).length;
 }
 function hasKettlebells(){try{return localStorage.getItem('hasKettlebells')==='1';}catch(e){return false;}}
-function setHasKettlebells(on){var v=on?'1':'0';try{localStorage.setItem('hasKettlebells',v);}catch(e){}pushPrefToSupabase('hasKettlebells',v);
-  if(applyPlanForWeek(getActiveWeek())){buildTrackers();updatePhaseTargets();renderDay();}}
 // Pick the setup for one workout. Sets already logged stay saved under their exercise;
 // switching back shows them again.
 function setWorkoutSetup(day,id){
@@ -5402,7 +5386,21 @@ function editLogDuration(week,day,statEl){var valEl=document.getElementById('log
 function saveLogDuration(week,day){var inp=document.getElementById('logdurInp-'+week+'-'+day);if(!inp)return;var val=parseInt(inp.value,10)||1;saveDuration(+week,day,val);var valEl=document.getElementById('logdur-'+week+'-'+day);if(valEl)valEl.textContent=val+' min';}
 
 var THEMES={'default':{name:'Default',desc:'Dark with electric blue',accent:'#3b82f6',accent2:'#fb923c',accent3:'#34d399',bg:'#0a0a0b',bg2:'#111113',bg3:'#18181b',border:'rgba(255,255,255,0.06)',card:'#141416',text:'#f1f1f3',muted:'#a1a1aa'},'blood-orange':{name:'Blood Orange',desc:'Warm and aggressive',accent:'#ff4500',accent2:'#ffb347',accent3:'#ff6b6b',bg:'#1a0800',bg2:'#220c02',bg3:'#2e1206',border:'rgba(255,255,255,0.08)',card:'#261005',text:'#f5ede8',muted:'#b98f78'},'arctic':{name:'Arctic',desc:'Cold and clean',accent:'#7dd3fc',accent2:'#22d3ee',accent3:'#e0f2fe',bg:'#040d14',bg2:'#071320',bg3:'#0d1e2e',border:'rgba(255,255,255,0.08)',card:'#091828',text:'#e8f4fd',muted:'#86a9c0'},'violet':{name:'Violet',desc:'Dark and premium',accent:'#c084fc',accent2:'#f472b6',accent3:'#818cf8',bg:'#0d0414',bg2:'#140820',bg3:'#1c102e',border:'rgba(255,255,255,0.06)',card:'#180c26',text:'#f0eeff',muted:'#a093c4'},'matrix':{name:'Matrix',desc:'All green, all day',accent:'#00ff41',accent2:'#39ff14',accent3:'#00cc33',bg:'#000000',bg2:'#030d03',bg3:'#061206',border:'rgba(255,255,255,0.06)',card:'#040f04',text:'#e0ffe0',muted:'#5cb05c'},'monochrome':{name:'Monochrome',desc:'Minimal and clean',accent:'#ffffff',accent2:'#cccccc',accent3:'#999999',bg:'#0f0f0f',bg2:'#161616',bg3:'#1f1f1f',border:'rgba(255,255,255,0.08)',card:'#1a1a1a',text:'#f0f0f0',muted:'#a0a0a0'}};
-function applyTheme(themeId){
+// The paint functions only draw a theme. applyTheme and applyCustomColor are a choice made here, so they save and upload it.
+// 'themeToSend' (this device only): the theme keys changed here that the cloud doesn't have yet. One upload at a time, so
+// dragging a color can't leave an older shade in the cloud. _themeGen counts the changes made since FORGE was opened.
+var _themeGen=0,_themeBusy=0;
+function applyTheme(themeId){if(!THEMES[themeId])return;paintTheme(themeId);try{localStorage.setItem('appTheme',themeId);}catch(e){}themeChanged(['appTheme']);}
+function themeToSend(){return (lsGet('themeToSend')||'').split(',').filter(Boolean);}
+function themeChanged(keys){_themeGen++;var l=themeToSend();keys.forEach(function(k){if(l.indexOf(k)<0)l.push(k);});try{localStorage.setItem('themeToSend',l.join(','));}catch(e){}sendTheme();}
+function themeSent(gen){if(gen===_themeGen)try{localStorage.removeItem('themeToSend');}catch(e){}}
+function sendTheme(){
+  var l=themeToSend();if(!l.length||_themeBusy||!supaClient||!currentUser)return;
+  var gen=_themeGen,run=_themeBusy=Math.random(),end=function(ok){if(_themeBusy!==run)return;_themeBusy=0;clearTimeout(guard);if(!ok)return;themeSent(gen);sendTheme();};
+  var guard=setTimeout(function(){end(false);},10000); // a request can hang on a weak signal
+  supaClient.from('user_preferences').upsert(l.map(function(k){return {user_id:currentUser.id,key:k,value:lsGet(k)||''};}),{onConflict:'user_id,key'}).then(function(r){end(!(r&&r.error));},function(){end(false);});
+}
+function paintTheme(themeId){
   var t=THEMES[themeId];if(!t)return;var root=document.documentElement;
   root.style.setProperty('--accent',t.accent);root.style.setProperty('--on-accent',onAccent(t.accent));root.style.setProperty('--accent2',t.accent2||t.accent);root.style.setProperty('--accent3',t.accent3||t.accent);
   root.style.setProperty('--bg',t.bg);root.style.setProperty('--bg2',t.bg2||t.bg);root.style.setProperty('--bg3',t.bg3||t.bg);
@@ -5412,7 +5410,6 @@ function applyTheme(themeId){
   root.style.setProperty('--accent-dim','rgba('+hexToRgb(t.accent).join(',')+',0.10)');
   root.style.setProperty('--accent-border','rgba('+hexToRgb(t.accent).join(',')+',0.28)');
   root.style.setProperty('--accent-text',lightenHex(t.accent,60));
-  try{localStorage.setItem('appTheme',themeId);}catch(e){}pushPrefToSupabase('appTheme',themeId);
   var ap=document.getElementById('customAccent');if(ap)ap.value=t.accent;var bp=document.getElementById('customBg');if(bp)bp.value=t.bg;var sp=document.getElementById('customSurface');if(sp)sp.value=t.bg3;
   document.querySelectorAll('.theme-preset-card').forEach(function(c){c.classList.toggle('active',c.dataset.theme===themeId);});
 }
@@ -5423,16 +5420,19 @@ function onAccent(hex){var l=hexToRgb(hex).map(function(v){v/=255;return v<=0.03
 function lightenHex(hex,amt){try{var c=hexToRgb(hex);return rgbToHex(c[0]+amt,c[1]+amt,c[2]+amt);}catch(e){return hex;}}
 function shiftHue(hex,deg){try{var c=hexToRgb(hex);var r=c[0]/255,g=c[1]/255,b=c[2]/255;var max=Math.max(r,g,b),min=Math.min(r,g,b),h,s,l=(max+min)/2;if(max===min){h=s=0;}else{var d=max-min;s=l>0.5?d/(2-max-min):d/(max+min);if(max===r)h=((g-b)/d+(g<b?6:0))/6;else if(max===g)h=((b-r)/d+2)/6;else h=((r-g)/d+4)/6;}h=(h*360+deg+360)%360/360;function hue2rgb(p,q,t){if(t<0)t+=1;if(t>1)t-=1;if(t<1/6)return p+(q-p)*6*t;if(t<1/2)return q;if(t<2/3)return p+(q-p)*(2/3-t)*6;return p;}var q2=l<0.5?l*(1+s):l+s-l*s,p2=2*l-q2;return rgbToHex(hue2rgb(p2,q2,h+1/3)*255,hue2rgb(p2,q2,h)*255,hue2rgb(p2,q2,h-1/3)*255);}catch(e){return hex;}}
 function applyCustomColor(type,value){
-  var root=document.documentElement;
   try{
-    if(type==='accent'){root.style.setProperty('--accent',value);root.style.setProperty('--on-accent',onAccent(value));root.style.setProperty('--accent2',shiftHue(value,30));root.style.setProperty('--accent3',shiftHue(value,-40));root.style.setProperty('--accent-dim','rgba('+hexToRgb(value).join(',')+',0.10)');root.style.setProperty('--accent-border','rgba('+hexToRgb(value).join(',')+',0.28)');root.style.setProperty('--accent-text',lightenHex(value,60));}
-    else if(type==='bg'){root.style.setProperty('--bg',value);root.style.setProperty('--bg2',lightenHex(value,8));}
-    else if(type==='surface'){root.style.setProperty('--bg3',value);root.style.setProperty('--card',lightenHex(value,4));}
-    document.querySelectorAll('.theme-preset-card').forEach(function(c){c.classList.remove('active');});
+    paintCustomColor(type,value);
     var cur={};try{cur=JSON.parse(localStorage.getItem('appThemeCustom')||'{}');}catch(e){}
     if(type==='accent')cur.accent=value;if(type==='bg')cur.bg=value;if(type==='surface')cur.surface=value;cur.isCustom=true;
-    localStorage.setItem('appThemeCustom',JSON.stringify(cur));localStorage.setItem('appTheme','custom');pushPrefToSupabase('appTheme','custom');pushPrefToSupabase('appThemeCustom',JSON.stringify(cur));
+    localStorage.setItem('appThemeCustom',JSON.stringify(cur));localStorage.setItem('appTheme','custom');themeChanged(['appTheme','appThemeCustom']);
   }catch(e){}
+}
+function paintCustomColor(type,value){
+  var root=document.documentElement;
+  if(type==='accent'){root.style.setProperty('--accent',value);root.style.setProperty('--on-accent',onAccent(value));root.style.setProperty('--accent2',shiftHue(value,30));root.style.setProperty('--accent3',shiftHue(value,-40));root.style.setProperty('--accent-dim','rgba('+hexToRgb(value).join(',')+',0.10)');root.style.setProperty('--accent-border','rgba('+hexToRgb(value).join(',')+',0.28)');root.style.setProperty('--accent-text',lightenHex(value,60));}
+  else if(type==='bg'){root.style.setProperty('--bg',value);root.style.setProperty('--bg2',lightenHex(value,8));}
+  else if(type==='surface'){root.style.setProperty('--bg3',value);root.style.setProperty('--card',lightenHex(value,4));}
+  document.querySelectorAll('.theme-preset-card').forEach(function(c){c.classList.remove('active');});
 }
 function buildThemePresets(){
   var container=document.getElementById('themePresets');if(!container)return;var saved='';try{saved=localStorage.getItem('appTheme')||'default';}catch(e){}
@@ -5458,7 +5458,8 @@ function forceSyncPush(read,btn,pullBtn){
   function checkDone(err){if(err)hadError=true;done++;if(done>=total){localStorage.setItem('supa_migrated','1');if(btn)btn.disabled=false;if(pullBtn)pullBtn.disabled=false;if(hadError){setSyncStatus('alert-triangle','Sync issue','Some data may not have synced. Try again.');}else{setSyncStatus('circle-check','Sync complete','All '+sets.length+' sets, '+(bwEntries.length)+' body weight entries, '+videos.length+' videos pushed to cloud.');}}}
   if(sets.length){supaClient.from('workout_sets').upsert(sets,{onConflict:'user_id,week,day,exercise_id,set_index'}).then(function(r){checkDone(r.error);});}else checkDone();
   if(bwEntries.length){supaClient.from('body_weight').upsert(bwEntries,{onConflict:'user_id,date'}).then(function(r){checkDone(r.error);});}else if(total>1)checkDone();
-  if(prefs.length){supaClient.from('user_preferences').upsert(prefs,{onConflict:'user_id,key'}).then(function(r){checkDone(r.error);});}else if(total>2)checkDone();
+  var themeGen=_themeGen;
+  if(prefs.length){supaClient.from('user_preferences').upsert(prefs,{onConflict:'user_id,key'}).then(function(r){if(!r.error&&!_themeBusy)themeSent(themeGen);checkDone(r.error);});}else if(total>2)checkDone();
   if(videos.length){supaClient.from('exercise_videos').upsert(videos,{onConflict:'user_id,exercise_name'}).then(function(r){checkDone(r.error);});}else if(total>3)checkDone();
 }
 function forcePullNow(){
@@ -5469,7 +5470,7 @@ function forcePullNow(){
 // ===== BACKUP / RESTORE =====
 // Only FORGE's own keys are exported or restored (never Supabase login tokens).
 var BACKUP_PREFIXES=['wlog:','wdur:','wnote:','wsetup:','wlen:','wskip:','rdc:','bw:','hips:','posture:','swap:','wswap:','rec:'];
-var BACKUP_EXACT_KEYS=['appTheme','appThemeCustom','recoveryMode','planTimeline','hasKettlebells','lastSetup','lastLength','hipChecks','hasHipHook','hipHookSecs','postureChecks','postureFreq','postureFreqManual','yHidden','yCustom',VIDEOS_KEY];
+var BACKUP_EXACT_KEYS=['appTheme','appThemeCustom','recoveryMode','planTimeline','hasKettlebells','lastSetup','lastLength','hipChecks','hasHipHook','hipHookSecs','hipsPhase','postureChecks','postureFreq','postureFreqManual','yHidden','yCustom',VIDEOS_KEY];
 function isBackupKey(k){
   if(typeof k!=='string')return false;
   if(BACKUP_EXACT_KEYS.indexOf(k)!==-1)return true;
@@ -5516,14 +5517,21 @@ function applyBackup(data,entries){
       localStorage.setItem(k,incoming);restored++;
     }catch(e){}
   });
-  try{loadSavedTheme();}catch(e){}
+  try{loadSavedTheme();var th=['appTheme','appThemeCustom'].filter(function(k){return entries.indexOf(k)>=0;});if(th.length)themeChanged(th);}catch(e){}
   try{initUI();}catch(e){}
   var msg=restored+(restored===1?' item':' items')+' restored'+(keptNewer?', '+keptNewer+(keptNewer===1?' newer set':' newer sets')+' on this device kept':'')+'.';
   if(supaClient&&currentUser){setSyncStatus('circle-check','Backup restored',msg+' Pushing to the cloud…');setTimeout(forceSyncNow,800);}
   else{setSyncStatus('circle-check','Backup restored',msg);}
 }
+// Draws the saved theme, starting from the default so nothing of the one before shows through. Never saves or uploads it.
 function loadSavedTheme(){
-  try{var themeId=localStorage.getItem('appTheme')||'default';if(themeId==='custom'){var custom={};try{custom=JSON.parse(localStorage.getItem('appThemeCustom')||'{}');}catch(e){}if(custom.accent)applyCustomColor('accent',custom.accent);if(custom.bg)applyCustomColor('bg',custom.bg);if(custom.surface)applyCustomColor('surface',custom.surface);var ap=document.getElementById('customAccent');if(ap&&custom.accent)ap.value=custom.accent;var bp=document.getElementById('customBg');if(bp&&custom.bg)bp.value=custom.bg;var sp=document.getElementById('customSurface');if(sp&&custom.surface)sp.value=custom.surface;}else{applyTheme(themeId);}}catch(e){}
+  try{
+    var id=lsGet('appTheme')||'default',c={};if(id!=='custom'){paintTheme(id);return;}
+    try{c=JSON.parse(lsGet('appThemeCustom')||'{}')||{};}catch(e){}
+    paintTheme('default');
+    [['accent',c.accent,'customAccent'],['bg',c.bg,'customBg'],['surface',c.surface,'customSurface']].forEach(function(x){
+      if(!x[1])return;paintCustomColor(x[0],x[1]);var el=document.getElementById(x[2]);if(el)el.value=x[1];});
+  }catch(e){}
 }
 var _origShowSubSection=showSubSection;
 showSubSection=function(id){_origShowSubSection(id);if(id==='plans')renderPlansScreen();if(id==='themes')buildThemePresets();if(id==='thy'){document.getElementById('ySearch').value='';renderYScreen(_yGroup);}if(id==='syncdata'){updateSyncUserEmail();var ws=Object.keys(waitingSets()).length;if(ws)setSyncStatus('cloud',ws+(ws===1?' set':' sets')+' waiting to upload','Saved on this phone. FORGE sends '+(ws===1?'it':'them')+' when the signal is back.');else setSyncStatus('cloud','Ready to sync','Tap below to push all your data to the cloud.');}};
@@ -5655,7 +5663,7 @@ window.addEventListener('load',function(){checkVersion(true);setTimeout(function
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')checkVersion();});
 var SUPA_URL='https://zvcpzvxngfijqzluwyxc.supabase.co';
 var SUPA_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp2Y3B6dnhuZ2ZpanF6bHV3eXhjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ4ODA2MzQsImV4cCI6MjA5MDQ1NjYzNH0.zFXTkKPTcmJgal1KoPtSr_7Q6dk7Bd6OZT--KyBoa4I';
-var supaClient=null;var currentUser=null;var syncPending=false;
+var supaClient=null;var currentUser=null;
 // Offline support: saves the app and its CDN files so it opens with poor signal (needs https or localhost).
 try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}catch(e){}
 function initSupabase(){try{supaClient=supabase.createClient(SUPA_URL,SUPA_KEY);}catch(e){console.error('Supabase init failed:',e);}}
@@ -5701,11 +5709,13 @@ function pullFromSupabase(cb){
   if(!supaClient||!currentUser){cb&&cb();return;}
   if(lsGet('discardTodo')&&!_discTried){_discTried=true;flushDiscard(function(){pullFromSupabase(cb);_discTried=false;});return;}
   if(!_sendTried&&Object.keys(waitingSets()).length){_sendTried=true;sendWaitingSets(function(){pullFromSupabase(cb);_sendTried=false;});return;}
-  showSyncIndicator('↓ syncing...');var done=0;function checkDone(){done++;if(done>=4){hideSyncIndicator();try{if(yCatalogRefresh())applyPlanForWeek(getActiveWeek());}catch(e){console.warn('Sync: could not apply your Y exercises',e);}cb&&cb();sendCredits();}}
+  showSyncIndicator('↓ syncing...');var done=0,themeGen=_themeGen,myTheme=themeToSend().length>0;sendTheme();function checkDone(){done++;if(done>=4){hideSyncIndicator();loadSavedTheme();try{if(yCatalogRefresh())applyPlanForWeek(getActiveWeek());}catch(e){console.warn('Sync: could not apply your Y exercises',e);}cb&&cb();sendCredits();}}
   fetchAllRows('workout_sets',['week','day','exercise_id','set_index'],function(data){var res={data:data};if(res.data){res.data.forEach(function(r){if(r.exercise_id==='_rest'){if(r.done)try{localStorage.setItem('rdc:w'+r.week+':'+r.day,'1');}catch(e){}return;}var k=sKey(r.week,r.day,r.exercise_id,r.set_index);var existing=null;try{existing=JSON.parse(localStorage.getItem(k));}catch(e){}if(!existing||(r.ts&&(!existing.ts||r.ts>existing.ts))){try{localStorage.setItem(k,JSON.stringify({weight:r.weight,done:r.done,reps:r.reps,rpe:r.rpe,ts:r.ts}));}catch(e){}}});}checkDone();});
   fetchAllRows('body_weight',['date'],function(data){var res={data:data};if(res.data){res.data.forEach(function(r){saveBW(r.date,r.value);});}checkDone();});
   fetchAllRows('user_preferences',['key'],function(data){var res={data:data};if(res.data){res.data.forEach(function(r){try{
     if(r.key==='widgetSession'||r.key==='widgetRest')return; // the widget's, only for an open workout
+    // A theme picked here stays if the cloud didn't have it yet when this pull began.
+    if((r.key==='appTheme'||r.key==='appThemeCustom')&&(myTheme||themeGen!==_themeGen))return;
     // An exercise added on this device while offline must survive the pull (and goes back up).
     if(r.key==='yCustom'){var m=yMergeCustom(localStorage.getItem('yCustom'),r.value);if(m.localOnly)lsSet('yCustom',m.raw);else localStorage.setItem('yCustom',m.raw);return;}
     localStorage.setItem(r.key,r.value);}catch(e){}});}checkDone();});
@@ -5756,7 +5766,7 @@ function paintWaitingSets(){
   var n=_sendFailed&&currentUser?Object.keys(waitingSets()).length:0,el=document.getElementById('unsentNote');
   if(el){el.hidden=!n;el.textContent=n?n+(n===1?' set':' sets')+' waiting for signal. Saved on this phone.':'';}
 }
-window.addEventListener('online',function(){sendWaitingSets();sendCredits();});
+window.addEventListener('online',function(){sendWaitingSets();sendCredits();sendTheme();});
 function pushBWToSupabase(dateStr,val){if(!supaClient||!currentUser)return;supaClient.from('body_weight').upsert({user_id:currentUser.id,date:dateStr,value:val},{onConflict:'user_id,date'}).then(function(){});}
 function pushPrefToSupabase(key,value){if(!supaClient||!currentUser)return;supaClient.from('user_preferences').upsert({user_id:currentUser.id,key:key,value:value},{onConflict:'user_id,key'}).then(function(){});}
 // ----- Routine days (hips:<ds>, posture:<ds>) kept in step with the cloud -----
@@ -5819,9 +5829,9 @@ function pushVideoToSupabase(name,url,updatedAt){if(!supaClient||!currentUser)re
 function deleteVideoFromSupabase(name){if(!supaClient||!currentUser)return;supaClient.from('exercise_videos').delete().eq('user_id',currentUser.id).eq('exercise_name',name).then(function(){});}
 function initApp(){buildSchedule();document.querySelectorAll('.block-body').forEach(function(b){if(b.style.display!=='block')b.style.display='none';});loadSavedTheme();initUI();}
 initSupabase();
-supaClient.auth.getSession().then(function(res){if(res.data&&res.data.session&&res.data.session.user){currentUser=res.data.session.user;hideLoginScreen();initApp();pullFromSupabase(function(){try{autoSelectNextDay();}catch(e){}buildTrackers();try{renderStreakBanner();}catch(e){}try{renderCycle2Banner();}catch(e){}try{renderHipsCard();}catch(e){}try{renderPostureCard();}catch(e){}renderDay();});}else{showLoginScreen();}});
+supaClient.auth.getSession().then(function(res){if(res.data&&res.data.session&&res.data.session.user){currentUser=res.data.session.user;hideLoginScreen();initApp();pullFromSupabase(function(){try{autoSelectNextDay();}catch(e){}buildTrackers();try{renderStreakBanner();}catch(e){}try{renderHipsCard();}catch(e){}try{renderPostureCard();}catch(e){}renderDay();});}else{showLoginScreen();}});
 </script>
 </body>
 </html>
 
-<style id="dropdown-fix">.week-select-wrap:hover::after,.select-wrap:hover::after,.date-input-wrap:hover::after{color:var(--text);} .week-select:focus+.noop,.select-field:focus+.noop,.bw-date-picker:focus+.noop{} </style>
+<style id="dropdown-fix">.week-select-wrap:hover::after,.date-input-wrap:hover::after{color:var(--text);} </style>
