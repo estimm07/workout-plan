@@ -100,7 +100,7 @@ Same-movement swaps share one history (e.g. DB Row and KB Row).
 
 | Slot | Home | Home + KB | Gym (reel) |
 |---|---|---|---|
-| Single leg | Bulgarian Split Squat | Bulgarian Split Squat | Split Squat |
+| Single leg | Bulgarian Split Squat | Bulgarian Split Squat | DB Split Squat (a dumbbell in each hand) |
 | Push | DB Chest Fly (bench) | DB Chest Fly | Chest Fly |
 | Pull | One-Arm DB Row | KB Row | Chest-Supported Row |
 | Arms | Incline DB Curl | Incline DB Curl | Incline Bicep Curls |

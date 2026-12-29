@@ -1744,7 +1744,7 @@ var DEFAULT_VIDEOS={'90/90 Hip Switches':'https://youtu.be/HUZimFZJZWU','Windshi
   'Hip Thrust Elite':'https://youtu.be/L_QnpO3jcbg','45° Back Extension':'https://youtu.be/H8Swl1N-uis'};
 // Gym exercises renamed after the Y's machines (ids kept): a video saved under an old name still shows until one is
 // saved (or removed) under the new name.
-var VIDEO_OLD_NAMES={'Hip Thrust Elite':['Hip Thrust Machine'],'Prone Leg Curl':['Lying Leg Curl'],'Machine Lat Pulldown':['Lat Pulldown'],
+var VIDEO_OLD_NAMES={'DB Split Squat':['Split Squat'],'Hip Thrust Elite':['Hip Thrust Machine'],'Prone Leg Curl':['Lying Leg Curl'],'Machine Lat Pulldown':['Lat Pulldown'],
   'Machine Chest Press (Horizontal Grip)':['Machine Chest Press'],'Leg Press (Feet Mid)':['Leg Press'],'Seated Cable Row (Close Grip)':['Seated Cable Row'],
   'Machine Shoulder Press (Neutral Grip)':['Machine Shoulder Press'],'Cable Pushdown (Bar)':['Cable Pushdown'],'Cable Fly (Chest Height)':['Cable Fly','Chest Fly (Machine or Cable)'],
   'Machine Rear Delt Fly (Neutral Grip)':['Reverse Pec Deck'],'Machine Row (Neutral Grip)':['Machine Row'],
@@ -3614,7 +3614,7 @@ var Y_CATALOG=(function(){
     ['db-front-squat','DB Front Squat','Quads','squat','Quads','Glute max, upper back','Bells on the shoulders, elbows up, sit straight down'],
     ['db-sumo-squat','DB Sumo Squat','Quads','squat','Adductors, glute max','Quads','Wide stance, toes out, bell between the legs, knees out'],
     ['bss','Bulgarian Split Squat','Quads','lunge','Quads, glute max','Adductors, glute med','Rear foot on the bench, drop straight down, front knee tracks the toes'],
-    ['split-squat','DB Split Squat','Quads','lunge','Quads, glute max','Adductors','Both feet on the floor, drop straight down'],
+    ['split-squat','DB Split Squat','Quads','lunge','Quads, glute max','Adductors','A dumbbell in each hand, both feet on the floor, drop straight down'],
     ['rev-lunge','DB Reverse Lunge','Quads','lunge','Glute max, quads','Glute med','Step back, back knee just above the floor, torso tall'],
     ['db-forward-lunge','DB Forward Lunge','Quads','lunge','Quads, glute max','Adductors','Step forward, drop the back knee, push back to standing'],
     ['walking-lunge','DB Walking Lunge','Quads','lunge','Quads, glute max','Adductors','Dumbbells at your sides, long steps'],
@@ -4158,7 +4158,7 @@ Object.assign(EX_INFO,{
   'kb-deadlift':{cues:['Bell between the feet, under the hips','Push hips back, soft knees, flat back','Grip, brace, then stand up by driving the floor away','Finish tall with glutes squeezed, no leaning back'],notes:'A slow, controlled pull from the floor. Not a swing: no momentum.',back:'Keep the spine neutral and the bell close. If you can\'t reach it with a flat back, raise it on a step.'},
   'lat-pulldown':{cues:['Thighs locked under the pad','Grip a bit wider than shoulders','Pull the bar to the upper chest, elbows down and back','Control it up to a full stretch'],notes:'A good way to load the pull-up pattern in the gym. Pull-ups can be logged on the Home version instead.',back:null},
   'walking-lunge':{cues:['Long step forward, torso tall','Back knee drops just above the floor','Front shin roughly vertical','Push through the front heel into the next step'],notes:'Each step counts as one rep per leg. Short hallway? Do reverse-and-step lunges in place.',back:'Stay upright. Leaning forward under load puts more stress on the lower back.'},
-  'split-squat':{cues:['Staggered stance, both feet on the floor','Drop straight down, back knee toward the floor','Front knee tracks over the toes','Drive up through the front foot'],notes:'The floor-based version of the Bulgarian split squat: easier to balance and to load heavy.',back:null},
+  'split-squat':{cues:['A dumbbell in each hand, arms straight at your sides','Staggered stance, both feet on the floor','Drop straight down, back knee toward the floor','Front knee tracks over the toes','Drive up through the front foot'],notes:'The floor-based version of the Bulgarian split squat: easier to balance and to load heavy.',back:null},
   'db-fly':{cues:['Lie flat, dumbbells over the chest, palms facing','Slight bend in the elbows, locked in place','Open wide until you feel a chest stretch','Bring them back up like hugging a tree'],notes:'Go lighter than you think: this is a stretch and squeeze, not a press.',back:null},
   'machine-fly':{cues:['Seat set so handles line up with mid-chest','Slight elbow bend, fixed','Bring the handles together and squeeze','Return slowly to a comfortable stretch'],notes:'Constant tension makes the machine or cable version harder at the top than dumbbells.',back:null},
   'one-arm-row':{cues:['Hand and knee on the bench, back flat','Weight hangs straight below the shoulder','Pull toward the hip, elbow close to the body','Lower to a full stretch without twisting'],notes:'With a kettlebell the handle sits higher, so the pull feels a little shorter. Same movement, same history.',back:'Brace on the bench so the spine stays still. No twisting to heave the weight up.'},
@@ -4359,7 +4359,7 @@ var OTHER_DOSE=['2 × 12–15','3 × 10–12','3 × 10–12'];
       restDay('d4','Day 4 · Recovery',RECOVERY),
       trainingDay('d5','Day 5 · Full Body C','Day 5 · Full Body C','Main Workout — Full Body C','Single Leg · Push · Pull · Arms · Rear Delts · Hips',[
         row('bss','Bulgarian Split Squat','Rear foot on the bench, torso tall. Squeeze the back glute, don\'t arch','main','3-1-1',null,
-          {ex:'split-squat',name:'Split Squat',cue:'Both feet on the floor, drop straight down'}),
+          {ex:'split-squat',name:'DB Split Squat',cue:'A dumbbell in each hand, both feet on the floor, drop straight down'}),
         pr('one-arm-row',row('db-fly','DB Chest Fly (Bench)','Slight elbow bend, stretch without pain','main','3-1-1',
           {name:'DB Chest Fly'},{ex:'machine-fly',name:'Cable Fly (Chest Height)',cue:'Hug a big tree, squeeze in the middle'})),
         row('one-arm-row','One-Arm DB Row','Hand and knee on the bench, pull to the hip','main','2-1-2',
@@ -4408,7 +4408,7 @@ var OTHER_DOSE=['2 × 12–15','3 × 10–12','3 × 10–12'];
     revLunge:alt('rev-lunge','Reverse Lunge','Step back, back knee just above the floor, torso tall',ALL),
     stepUp:alt('step-up','Step-Ups','Whole foot on the box, drive through the top leg',ALL)};
   var ALTS={
-    d1:{'goblet-squat':[alt('db-box-squat','DB Box Squat','Dumbbell at the chest, sit back to the box',ALL),alt('split-squat','Split Squat','Both feet on the floor, drop straight down',ALL),A.legPress,alt('goblet-squat','Goblet Squat','Dumbbell at the chest, elbows inside the knees',G)],
+    d1:{'goblet-squat':[alt('db-box-squat','DB Box Squat','Dumbbell at the chest, sit back to the box',ALL),alt('split-squat','DB Split Squat','A dumbbell in each hand, both feet on the floor, drop straight down',ALL),A.legPress,alt('goblet-squat','Goblet Squat','Dumbbell at the chest, elbows inside the knees',G)],
       'incline-press':[A.bench,A.pushup,alt('machine-press','Machine Chest Press (Horizontal Grip)','Handles at mid-chest, shoulder blades back',G)],
       'chest-row':[A.oneArm,A.bandRow,A.cableRow],
       'hip-thrust':[A.bridge,alt('sl-hip-thrust','Single-Leg Hip Thrust','Upper back on the bench, one foot down, ribs down',ALL),alt('machine-hip-thrust','Hip Thrust Elite',CUE.hte,G)],

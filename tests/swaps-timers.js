@@ -4073,6 +4073,23 @@ const tests = {
     ok(await page.evaluate(() => document.getElementById('bwInput').value === '198.5' && _charts.join() === 'line'), 'the late chart is drawn, the typed weight stays');
     ok(errs.length === 0, 'no page errors ' + errs.join('|')); await ctx.close();
   },
+  async t100(b) {
+    console.log('t100 the split squat says dumbbells, and keeps its sets and video from before the rename');
+    const { page, ctx, errs } = await fresh(b, [['lastSetup', 'gym'], ['forge_exercise_videos', JSON.stringify({ 'Split Squat': { url: 'https://youtu.be/aaaaaaaaaaa' } })]]);
+    const r = await page.evaluate(() => {
+      saveSet(4, 'd5', 'split-squat', 0, '20', true, '12', '8');
+      activeWeek = 5; applyPlanForWeek(5);
+      const e = exercisesForWeek(5).d5.filter(x => x.slot === 'bss')[0], v = getVideo(e.label), last = lastSessionOf(e.id, 5, 'd5');
+      const cue = rowVersion(findSlot(5, 'd5', 'bss'), 5, 'd5').cue;
+      showExInfo(e.id, e.label);
+      return { id: e.id, label: e.label, cue: cue, last: last && last.sets.length, video: v && v.url, sheet: document.body.innerText };
+    });
+    ok(r.id === 'split-squat' && r.label === 'DB Split Squat' && /dumbbell in each hand/.test(r.cue), 'the Day C Gym version names dumbbells ' + r.label + ': ' + r.cue);
+    ok(/A dumbbell in each hand/.test(r.sheet), 'and so do the form cues on its info sheet');
+    ok(r.last === 1 && r.video === 'https://youtu.be/aaaaaaaaaaa', 'sets and a video saved under the old name still show ' + r.last + ' ' + r.video);
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
   async t101(b) {
     console.log('t101 carries in feet; sets logged in meters before the switch read as feet and are not rewritten');
     const { ctx, page, errs } = await fresh(b, [['lastSetup', 'gym']]);
