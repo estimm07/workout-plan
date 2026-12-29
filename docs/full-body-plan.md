@@ -110,6 +110,9 @@ Same-movement swaps share one history (e.g. DB Row and KB Row).
 | Core finisher | Suitcase Carry (DB) | Suitcase Carry (KB) | Suitcase Carry |
 | Core finisher 2 | Bird Dog | Bird Dog | Weeks 1–3: Bird Dog / weeks 4–8: 45° Back Extension (`2 × 10` → `2 × 10` → `3 × 10`, both sides at once) |
 
+Carries are measured in feet: the Suitcase Carry is `2 × 100 ft/side` → `3 × 100 ft/side` → `3 × 130 ft/side`
+(100 ft is about 40 steps). One set is both sides.
+
 ## Swaps
 
 Every slot (6–7 lifts + 2 core per day) has 2–4 alternatives, matched to the movement and kept

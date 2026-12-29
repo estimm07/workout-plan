@@ -3931,7 +3931,148 @@ const tests = {
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   },
-  // t95 to t99 belong to PR #87.
+  async t95(b) {
+    console.log('t95 Pre-Session Checklist: tapping ticks and unticks, Reset clears all');
+    const { page, ctx, errs } = await fresh(b);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.evaluate(() => showSubSection('checklist'));
+    const st = i => page.evaluate(n => { var e = document.querySelectorAll('#checklist .check-item')[n]; return [e.classList.contains('checked'), e.getAttribute('aria-checked'), document.querySelectorAll('#checklist .check-item.checked').length].join(); }, i);
+    const mark = () => page.evaluate(() => { var x = document.querySelector('#checklist .check-box'); x.style.transition = 'none'; return getComputedStyle(x).color; });
+    ok(await mark() === 'rgba(0, 0, 0, 0)', 'an empty box shows no tick');
+    await page.click('#checklist .check-item >> nth=0'); ok(await st(0) === 'true,true,1', 'a tap ticks it ' + await st(0)); ok(await mark() !== 'rgba(0, 0, 0, 0)', 'and the tick shows');
+    await page.click('#checklist .check-item >> nth=0'); ok(await st(0) === 'false,false,0', 'a second tap unticks it');
+    await page.click('#checklist .check-item >> nth=0'); await page.click('#checklist .check-item >> nth=2'); await page.click('#checklist .reset-btn');
+    ok(await st(0) === 'false,false,0' && await st(2) === 'false,false,0', 'Reset clears them all');
+    ok(errs.length === 0, 'no page errors ' + errs.join('|')); await ctx.close();
+  },
+  async t96(b) {
+    console.log('t96 a warm-up stretch timer that ends during a lift ticks its stretch and leaves the lift on screen');
+    const { page, ctx, errs } = await fresh(b);
+    await page.clock.install({ time: new Date('2026-12-28T17:00:00') });
+    await page.setViewportSize({ width: 390, height: 844 });
+    const idx = await page.evaluate(() => { startSession('d1'); return WARMUP_DATA.d1.findIndex(a => a.phases); });
+    const start = () => page.click('[data-timer-key="wu-' + idx + '"] .pt-btn');
+    const lift = await page.evaluate(() => { renderSessionNav(1); var h = document.getElementById('sessionBody').querySelectorAll('.session-set-row').length; renderSessionNav(0); return h; });
+    const rows = () => page.evaluate(() => document.querySelectorAll('#sessionBody .session-set-row').length);
+    await start(); await page.evaluate(() => renderSessionNav(1)); await page.clock.runFor(400000);
+    let r = await page.evaluate(i => [session.currentExIdx, !!session.warmupStates[i], document.querySelectorAll('#sessionBody [data-timer-key^="wu-"]').length], idx);
+    ok(r[0] === 1 && r[1] && !r[2] && await rows() === lift && lift > 0, 'the lift stays, the stretch is ticked ' + r);
+    // it was the last thing in the warm-up, and you are two lifts on: nothing jumps back
+    await page.evaluate(i => { WARMUP_DATA.d1.forEach((a, n) => { session.warmupStates[n] = n !== i; }); renderSessionNav(0); }, idx);
+    await start(); await page.evaluate(() => renderSessionNav(2)); await page.clock.runFor(400000);
+    ok(await page.evaluate(() => session.currentExIdx === 2 && isWarmupComplete()), 'warm-up done meanwhile: still on the second lift');
+    // still at the warm-up: it goes on to the first lift by itself, as before
+    await page.evaluate(i => { session.warmupStates[i] = false; renderSessionNav(0); }, idx);
+    await start(); await page.clock.runFor(400000);
+    ok(await page.evaluate(() => session.currentExIdx) === 1, 'watched to the end: on to the first lift');
+    // the last tick by hand, then a quick tap ahead
+    await page.evaluate(i => { session.warmupStates[i] = false; renderSessionNav(0); toggleWarmupItem(i); renderSessionNav(2); }, idx); await page.clock.runFor(1000);
+    ok(await page.evaluate(() => session.currentExIdx) === 2, 'ticked and moved on at once: not pulled back');
+    // unticked again before it moves on
+    await page.evaluate(i => { session.warmupStates[i] = false; renderSessionNav(0); toggleWarmupItem(i); toggleWarmupItem(i); }, idx); await page.clock.runFor(1000);
+    ok(await page.evaluate(() => session.currentExIdx) === 0, 'ticked by mistake and unticked: stays on the warm-up');
+    // finished with the timer running: the summary stays
+    await page.evaluate(i => { session.warmupStates[i] = false; renderSessionNav(0); }, idx); await start(); await page.evaluate(() => endSession()); await page.clock.runFor(400000);
+    ok(await page.evaluate(() => !document.querySelector('#sessionBody .wu-row') || !!document.querySelector('.summary-done-btn')), 'the summary stays');
+    ok(errs.length === 0, 'no page errors ' + errs.join('|')); await ctx.close();
+  },
+  async t97(b) {
+    console.log('t97 deleting a workout from the log removes all it saved, here and in the cloud, and nothing of the others');
+    const { page, ctx, errs } = await fresh(b); await setsStub(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.evaluate(() => {
+      ['d1', 'd3'].forEach(d => { startSession(d); saveSet(1, d, exercisesForWeek(1)[d][0].id, 0, '40', true, '12', ''); renderSessionNav(2); closeSession();
+        ['wdur', 'wnote', 'wsetup', 'wlen', 'wskip', 'rec'].forEach(p => lsSet(p + ':w1:' + d, p === 'wsetup' ? 'home' : p === 'wlen' ? 'short' : p === 'wskip' ? '{}' : '7')); lsSet('wswap:w1:' + d + ':lat-raise', 'x'); });
+      saveSet(11, 'd1', 'goblet-squat', 0, '50', true, '10', ''); lsSet('wnote:w11:d1', 'keep'); startSession('d1'); renderSessionNav(2); closeSession();
+    });
+    await page.waitForTimeout(50);
+    const left = () => page.evaluate(() => { var f = d => k => new RegExp('^(wlog|wdur|wnote|wsetup|wlen|wskip|rec|wswap):w1:' + d + '(:|$)').test(k), ls = Object.keys(localStorage), cl = Object.keys(_cloud);
+      return { d1: ls.filter(f('d1')), c1: cl.filter(f('d1')), s1: Object.keys(_sets).filter(k => /^1:d1:/.test(k)), d3: ls.filter(f('d3')).length, c3: cl.filter(f('d3')).length, s3: Object.keys(_sets).filter(k => /^1:d3:/.test(k)).length, w11: [localStorage.getItem('wnote:w11:d1'), _cloud['wnote:w11:d1'], !!_sets['11:d1:goblet-squat:0'], loadSet(11, 'd1', 'goblet-squat', 0).done].join(), resume: !!resumeFor('d1') }; });
+    await page.evaluate(() => { _cloud.widgetSession = '{"live":1}'; });
+    ok(/when you finish it/.test(await page.evaluate(() => { routineRedraw(); return document.getElementById('hipsCard').textContent; })), 'left partway: Daily Hips waits for its end');
+    const before = await left(); ok(before.d1.length >= 8 && before.c1.length >= 7 && before.resume, 'a workout with everything saved ' + JSON.stringify([before.d1, before.c1, before.resume]));
+    await page.evaluate(() => { showSection('progress', document.querySelectorAll('.nav-btn')[2]); showProgTab('rawlog', document.querySelector('#progress [onclick*="rawlog"]')); });
+    await page.click('#logControlsNormal .log-select-btn'); await page.click('#logcard-1-d1'); await page.click('#logDeleteBtn'); await page.waitForTimeout(50);
+    const r = await left();
+    ok(!r.d1.length && !r.c1.length && !r.s1.length, 'nothing of it is left ' + JSON.stringify([r.d1, r.c1, r.s1]));
+    ok(!r.resume, 'starting it again does not offer to resume');
+    ok(await page.evaluate(() => !workoutToday() && !/when you finish it/.test(document.getElementById('hipsCard').textContent)), 'Daily Hips no longer waits for it');
+    ok(await page.evaluate(() => JSON.parse(_cloud.widgetSession).live) === 0, 'the workout widget no longer shows it as open');
+    ok(r.d3 === before.d3 && r.c3 === before.c3 && r.s3 === 1 && r.w11 === before.w11 && r.w11 === 'keep,keep,true,true', 'the other workouts are untouched ' + JSON.stringify(r));
+    await page.evaluate(() => new Promise(f => pullFromSupabase(f))); ok(!(await left()).d1.length, 'a pull brings nothing back');
+    // the resume place of another workout stays
+    ok(await page.evaluate(() => { startSession('d1'); renderSessionNav(2); closeSession(); logSelectedKeys = { '1|d3': true }; deleteSelectedLogs(); return !!resumeFor('d1'); }), 'deleting another workout keeps this one\'s place');
+    ok(errs.length === 0, 'no page errors ' + errs.join('|')); await ctx.close();
+  },
+  async t98(b) {
+    console.log('t98 theme: opening FORGE takes the cloud\'s theme and never overwrites it; one picked without signal is sent later');
+    const { page, ctx, errs } = await fresh(b); await setsStub(page);
+    const accent = () => page.evaluate(() => document.documentElement.style.getPropertyValue('--accent'));
+    const open = () => page.evaluate(() => { initApp(); return new Promise(f => pullFromSupabase(f)); });
+    ok(await page.evaluate(() => localStorage.getItem('appTheme')) === null, 'no theme picked: none is saved');
+    // new sign-in on a device with no theme
+    await page.evaluate(() => { _cloud.appTheme = 'arctic'; localStorage.removeItem('supa_migrated'); onAuthSuccess(); }); await page.waitForTimeout(100);
+    ok(await page.evaluate(() => _cloud.appTheme) === 'arctic' && await accent() === '#7dd3fc', 'signing in: the cloud\'s theme is kept and shown ' + await accent());
+    // changed on another device
+    await page.evaluate(() => { _cloud.appTheme = 'violet'; }); await open();
+    ok(await page.evaluate(() => _cloud.appTheme) === 'violet' && await accent() === '#c084fc', 'the other device\'s theme is kept and shown ' + await accent());
+    // picked here: saved and sent
+    await page.evaluate(() => applyTheme('matrix')); await page.waitForTimeout(30);
+    ok(await page.evaluate(() => _cloud.appTheme === 'matrix' && !localStorage.getItem('themeToSend')), 'picked here: in the cloud');
+    // own colors from another device, over a preset
+    await page.evaluate(() => { _cloud.appTheme = 'custom'; _cloud.appThemeCustom = '{"accent":"#ffee00","isCustom":true}'; }); await open();
+    ok(await page.evaluate(() => { var s = document.documentElement.style; return s.getPropertyValue('--accent') === '#ffee00' && s.getPropertyValue('--text') === THEMES['default'].text && s.getPropertyValue('--bg') === THEMES['default'].bg; }), 'own colors on the default, nothing of the last theme left');
+    // picked without signal, then FORGE is reopened with signal
+    await page.evaluate(() => { _down = true; applyTheme('blood-orange'); }); await page.waitForTimeout(30); await open();
+    ok(await accent() === '#ff4500' && await page.evaluate(() => _cloud.appTheme) === 'custom', 'no signal: stays here');
+    await page.evaluate(() => { _down = false; }); await open(); await page.waitForTimeout(30);
+    ok(await accent() === '#ff4500' && await page.evaluate(() => _cloud.appTheme === 'blood-orange' && localStorage.getItem('themeToSend') === null), 'signal back: sent, not replaced');
+    await page.evaluate(() => { _down = true; applyCustomColor('accent', '#00aaff'); _down = false; }); await open(); await page.waitForTimeout(30);
+    ok(await page.evaluate(() => _cloud.appTheme === 'custom' && JSON.parse(_cloud.appThemeCustom).accent === '#00aaff'), 'own color picked: sent');
+    // a preset leaves the cloud's own colors alone: another device may have newer ones
+    await page.evaluate(() => { _cloud.appThemeCustom = '{"accent":"#123456"}'; applyTheme('matrix'); }); await page.waitForTimeout(30);
+    ok(await page.evaluate(() => _cloud.appTheme === 'matrix' && _cloud.appThemeCustom === '{"accent":"#123456"}'), 'a preset sends only itself');
+    // uploads that answer late, oldest last: the last shade of a drag is what stays
+    let r = await page.evaluate(async () => { var real = supaClient.from, delay = 60, max = 0, on = 0, pause = ms => new Promise(f => setTimeout(f, ms));
+      supaClient.from = t => { var q = real(t), up = q.upsert; q.upsert = d => { var ms = delay; delay = 5; on++; max = Math.max(max, on); return { then: (a, b) => pause(ms).then(() => up(d)).then(x => { on--; return x; }).then(a, b) }; }; return q; };
+      ['#0000ff', '#800080', '#ff0000'].forEach(c => applyCustomColor('accent', c)); await pause(150); supaClient.from = real; return [JSON.parse(_cloud.appThemeCustom).accent, max, localStorage.getItem('themeToSend')]; });
+    ok(r[0] === '#ff0000' && r[1] === 1 && r[2] === null, 'dragging a color: one upload at a time, the last shade stays ' + r);
+    // picked while a pull is under way, and uploaded before the pull's older answer is used
+    r = await page.evaluate(async () => { var real = fetchAllRows, pause = ms => new Promise(f => setTimeout(f, ms)); fetchAllRows = (t, o, cb) => real(t, o, rows => setTimeout(() => cb(rows), 40)); _cloud.appTheme = 'arctic';
+      var p = new Promise(f => pullFromSupabase(f)); await pause(10); applyTheme('violet'); await p; fetchAllRows = real; return [localStorage.getItem('appTheme'), _cloud.appTheme, document.documentElement.style.getPropertyValue('--accent')]; });
+    ok(r.join() === 'violet,violet,#c084fc', 'picked during a pull: stays ' + r);
+    // no signal, then the signal returns, then another device changes it
+    await page.evaluate(() => { _down = true; applyTheme('matrix'); }); await page.waitForTimeout(30); await page.evaluate(() => { _down = false; window.dispatchEvent(new Event('online')); }); await page.waitForTimeout(30);
+    ok(await page.evaluate(() => _cloud.appTheme === 'matrix' && !localStorage.getItem('themeToSend')), 'signal back: sent without reopening');
+    await page.evaluate(() => { localStorage.setItem('themeToSend', 'appTheme'); forceSyncNow(); }); await page.waitForTimeout(100); await page.evaluate(() => { _cloud.appTheme = 'violet'; }); await open();
+    ok(await accent() === '#c084fc', 'after Sync Now the other device\'s newer theme is taken ' + await accent());
+    // Sync Now while an older shade is still on its way: the newest one stays
+    r = await page.evaluate(async () => { var real = supaClient.from, slow = true, pause = ms => new Promise(f => setTimeout(f, ms));
+      supaClient.from = t => { var q = real(t), up = q.upsert; q.upsert = d => { if (!slow) return up(d); slow = false; return { then: (a, b) => pause(80).then(() => up(d)).then(a, b) }; }; return q; };
+      applyCustomColor('accent', '#0000ff'); applyCustomColor('accent', '#ff0000'); forceSyncNow(); await pause(200); supaClient.from = real; return [JSON.parse(_cloud.appThemeCustom).accent, localStorage.getItem('themeToSend')]; });
+    ok(r[0] === '#ff0000' && r[1] === null, 'Sync Now during a slow upload: the newest stays ' + r);
+    // restored from a backup without signal
+    await page.evaluate(() => { _down = true; applyBackup({ keys: { appTheme: 'matrix' } }, ['appTheme']); }); await page.waitForTimeout(900); await page.evaluate(() => { _down = false; }); await open(); await page.waitForTimeout(30);
+    ok(await accent() === '#00ff41' && await page.evaluate(() => _cloud.appTheme) === 'matrix', 'restored from a backup without signal: stays, and is sent');
+    ok(errs.length === 0, 'no page errors ' + errs.join('|')); await ctx.close();
+  },
+  async t99(b) {
+    console.log('t99 the backup file covers every setting Sync Now sends; Progress shows its numbers without Chart.js');
+    const { page, ctx, errs } = await fresh(b);
+    const r = await page.evaluate(() => { var src = migrateLocalToSupabase.toString(), keys = eval(src.match(/prefKeys=(\[[^\]]*\])/)[1]), pre = src.match(/indexOf\('(\w+:)'\)==0/g).map(x => x.match(/'(.*)'/)[1]); return { n: keys.length + pre.length, miss: keys.concat(pre.map(p => p + 'x')).filter(k => !isBackupKey(k)), hips: isBackupKey('hipsPhase') }; });
+    ok(r.hips && !r.miss.length && r.n > 20, 'nothing is left out ' + JSON.stringify(r));
+    await page.route(/Chart\.js/, x => x.abort());
+    await page.evaluate(() => { saveSet(1, 'd1', 'goblet-squat', 0, '40', true, '12', ''); localStorage.setItem('bw:2026-12-20', '200'); showSection('progress', document.querySelectorAll('.nav-btn')[2]); });
+    await page.waitForTimeout(200);
+    const t = await page.evaluate(() => { var o = { vol: document.getElementById('vol-total').textContent, prs: document.getElementById('prsContainer').textContent, chart: typeof Chart }; showProgTab('body', document.querySelector('#progress [onclick*="\'body\'"]')); o.bw = document.getElementById('bwCurrent').textContent; return o; });
+    ok(t.chart === 'undefined' && /480/.test(t.vol) && !/No sets logged/.test(t.prs) && t.bw === '200 lbs', 'volume, PRs and body weight show ' + JSON.stringify(t));
+    // the chart file arrives late: drawn then, and a weight being typed is left alone
+    await page.waitForTimeout(200); let go; const gate = new Promise(f => { go = f; });
+    await page.unroute(/Chart\.js/); await page.route(/Chart\.js/, async x => { await gate; x.fulfill({ contentType: 'text/javascript', body: 'window._charts=[];window.Chart=function(c,o){_charts.push(o.type);this.destroy=function(){};};' }); });
+    await page.evaluate(() => showProgTab('body', null)); await page.fill('#bwInput', '198.5'); go(); await page.waitForFunction(() => window._charts && _charts.length);
+    ok(await page.evaluate(() => document.getElementById('bwInput').value === '198.5' && _charts.join() === 'line'), 'the late chart is drawn, the typed weight stays');
+    ok(errs.length === 0, 'no page errors ' + errs.join('|')); await ctx.close();
+  },
   async t100(b) {
     console.log('t100 the split squat says dumbbells, and keeps its sets and video from before the rename');
     const { page, ctx, errs } = await fresh(b, [['lastSetup', 'gym'], ['forge_exercise_videos', JSON.stringify({ 'Split Squat': { url: 'https://youtu.be/aaaaaaaaaaa' } })]]);
@@ -3946,6 +4087,52 @@ const tests = {
     ok(r.id === 'split-squat' && r.label === 'DB Split Squat' && /dumbbell in each hand/.test(r.cue), 'the Day C Gym version names dumbbells ' + r.label + ': ' + r.cue);
     ok(/A dumbbell in each hand/.test(r.sheet), 'and so do the form cues on its info sheet');
     ok(r.last === 1 && r.video === 'https://youtu.be/aaaaaaaaaaa', 'sets and a video saved under the old name still show ' + r.last + ' ' + r.video);
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
+  async t101(b) {
+    console.log('t101 carries in feet; sets logged in meters before the switch read as feet and are not rewritten');
+    const { ctx, page, errs } = await fresh(b, [['lastSetup', 'gym']]);
+    // Week 1's carry is stored as it was in meters; week 2's was logged in feet.
+    await page.evaluate(() => {
+      const put = (w, s, reps, ts) => localStorage.setItem('wlog:w' + w + ':d5:suitcase-carry:s' + s, JSON.stringify({ weight: '30', done: true, reps, rpe: '8', ts }));
+      put(1, 0, '30', FEET_SINCE - 1); put(1, 1, '30', FEET_SINCE - 1);
+      localStorage.setItem('wlog:w1:d5:one-arm-row:s0', JSON.stringify({ weight: '40', done: true, reps: '12', rpe: '7', ts: FEET_SINCE - 1 }));
+      _exCache = {};
+    });
+    let r = await page.evaluate(() => ({ all: catalogAll(true).filter(c => c.targets && /\d m\b/.test(c.targets.join(' '))).length, ids: Array.from(DISTANCE_EXERCISES).sort().join(),
+      old: loadSet(1, 'd5', 'suitcase-carry', 0).reps, row: loadSet(1, 'd5', 'one-arm-row', 0).reps, raw: JSON.parse(localStorage.getItem('wlog:w1:d5:suitcase-carry:s0')).reps,
+      vol: setVolume(loadSet(1, 'd5', 'suitcase-carry', 0), 'suitcase-carry'), hist: exerciseHistory('suitcase-carry').weeks[0], sugg: getSuggestedWeight('d5', 'suitcase-carry', 2, 2).label,
+      log: buildLogGroups('', '')[1].d5['suitcase-carry'][0].reps }));
+    ok(r.all === 0, 'no dose in meters is left');
+    ok(r.ids === 'cable-suitcase-carry,db-front-rack-carry,farmer-carry,kb-front-rack-carry,kb-suitcase-carry,overhead-carry,suitcase-carry', 'every carry is measured in feet ' + r.ids);
+    ok(r.old === '100' && r.log === '100' && r.row === '12', '30 m reads as 100 ft, in the log too; a lift keeps its reps ' + JSON.stringify(r));
+    ok(r.raw === '30', 'the stored set is left as it was');
+    ok(r.vol === 900, 'its volume is what it was in meters ' + r.vol);
+    ok(r.hist.reps === 100 && r.hist.e1rm === 0, 'history in feet, no 1RM from a walk ' + JSON.stringify(r.hist));
+    ok(/every set hit 100 ft/.test(r.sugg), 'the suggestion speaks in feet: ' + r.sugg);
+    // The card in week 2: Feet over the box, last time's distance filled in, and what is typed stays as typed.
+    await page.evaluate(() => { document.getElementById('activeWeekSelect').value = '2'; onWeekChange(); startSession('d5'); renderSessionNav(session.exercises.findIndex(e => e.id === 'suitcase-carry') + 1); });
+    const card = () => page.evaluate(() => { const c = document.querySelector('.session-ex-card'); return { text: c.innerText, box: document.getElementById('sreps-suitcase-carry-0').value }; });
+    r = await card();
+    ok(/2 × 100 ft\/side/.test(r.text) && /feet/i.test(r.text) && !/reps/i.test(r.text) && r.box === '100', 'the card asks for feet ' + JSON.stringify(r));
+    await page.fill('#sreps-suitcase-carry-0', '45'); await page.click('#sdone-suitcase-carry-0');
+    r = await page.evaluate(() => { const d = loadSet(2, 'd5', 'suitcase-carry', 0); renderSessionExercise(session.currentExIdx - 1); return [d.reps, document.getElementById('sreps-suitcase-carry-0').value]; });
+    ok(r[0] === '45' && r[1] === '45', 'a set logged now is feet and is never converted ' + r);
+    // Editing an old set saves it in feet once; it isn't converted again.
+    r = await page.evaluate(() => { const d = loadSet(1, 'd5', 'suitcase-carry', 1); saveSet(1, 'd5', 'suitcase-carry', 1, d.weight, true, d.reps, '9'); return loadSet(1, 'd5', 'suitcase-carry', 1).reps; });
+    ok(r === '100', 'an old set edited later stays 100 ft ' + r);
+    // A carry of your own is in feet in any slot; next to a lift in a superset the heading names both.
+    r = await page.evaluate(() => {
+      lsSet('yCustom', JSON.stringify([{ ex: 'y-sandbag-carry', name: 'Sandbag carry', machine: '', group: 'Core', move: 'carry', cue: 'Walk tall' }])); yCatalogRefresh();
+      document.getElementById('activeWeekSelect').value = '3'; onWeekChange(); setSlotSwap(3, 'd5', 'one-arm-row', 'y-sandbag-carry'); startSession('d5');
+      renderSessionNav(session.exercises.findIndex(e => e.id === 'y-sandbag-carry') + 1);
+      const c = document.querySelector('.session-ex-card.ss-card'), h = c && c.querySelectorAll('.session-col-label')[2]; return { dist: DISTANCE_EXERCISES.has('y-sandbag-carry'), text: c && c.innerText, head: h && h.textContent, wraps: h && h.offsetHeight > 24 };
+    });
+    ok(r.dist && /2 × 100 ft/.test(r.text) && r.head === 'Reps / ft' && !r.wraps, 'your own carry is in feet, in a superset too ' + JSON.stringify(r));
+    // Another exercise's card still says Reps.
+    await page.evaluate(() => renderSessionNav(session.exercises.findIndex(e => e.id === 'back-extension-45' || e.id === 'side-hip-abduction') + 1));
+    ok(await page.evaluate(() => /reps/i.test(document.querySelector('.session-ex-card').innerText)), 'other exercises still say Reps');
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   },

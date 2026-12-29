@@ -60,13 +60,13 @@ html{scroll-padding-bottom:var(--nav-h,64px);}
 .cycle2-sub{font-size:var(--fs-caption);color:var(--text2);margin-top:2px;}
 .cycle2-body{font-size:var(--fs-caption);color:var(--text);line-height:1.6;}
 .cycle2-actions{display:flex;justify-content:flex-end;}
-.cycle2-dismiss,.session-end-btn,.rdc-btn,.summary-done-btn,.bw-save-btn,.sync-btn,.theme-action-btn{transition:background 0.15s,border-color 0.15s,color 0.15s,transform 0.1s;touch-action:manipulation;}
+.cycle2-dismiss,.session-end-btn,.rdc-btn,.summary-done-btn,.bw-save-btn{transition:background 0.15s,border-color 0.15s,color 0.15s,transform 0.1s;touch-action:manipulation;}
 .cycle2-dismiss{cursor:pointer;}
 .week-selector-bar{margin-bottom:var(--sp-3);}
 .week-selector-row{display:flex;align-items:center;gap:var(--sp-3);}
-.select-wrap,.week-select-wrap,.date-input-wrap,.input-with-icon{position:relative;display:flex;align-items:center;}
-.select-wrap::after,.week-select-wrap::after,.date-input-wrap::after,.input-with-icon.selectish::after{content:'▾';position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:var(--fs-caption);color:var(--text2);pointer-events:none;line-height:1;}
-.week-select,.select-field,select{appearance:none;-webkit-appearance:none;-moz-appearance:none;padding-right:38px;background-image:none;}
+.week-select-wrap,.date-input-wrap{position:relative;display:flex;align-items:center;}
+.week-select-wrap::after,.date-input-wrap::after{content:'▾';position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:var(--fs-caption);color:var(--text2);pointer-events:none;line-height:1;}
+.week-select,select{appearance:none;-webkit-appearance:none;-moz-appearance:none;padding-right:38px;background-image:none;}
 .bw-date-picker{padding-right:12px;}
 .date-input-wrap::after{display:none;}
 select::-ms-expand{display:none;}
@@ -92,17 +92,8 @@ select::-ms-expand{display:none;}
 .week-tab.active.done{background:var(--accent);border-color:var(--accent);color:var(--on-accent);}
 .day-panel{display:none;}
 .day-panel.active{display:block;}
-.current-focus-card{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--sp-4);background:linear-gradient(180deg,rgba(59,130,246,0.12),rgba(59,130,246,0.06));border:1px solid var(--accent-border);border-radius:var(--r-lg);padding:var(--sp-4);margin-bottom:var(--sp-4);}
-.current-focus-label{font-family:'DM Mono',monospace;font-size:var(--fs-label);letter-spacing:0.1em;text-transform:uppercase;color:var(--accent-text);margin-bottom:6px;}
-.current-focus-title{font-family:'Inter Tight',sans-serif;font-size:var(--fs-title);font-weight:700;letter-spacing:-0.02em;color:var(--text);line-height:1.1;}
-.current-focus-sub{font-size:var(--fs-caption);color:var(--text2);margin-top:6px;}
-.current-focus-meta{display:flex;align-items:center;gap:var(--sp-2);flex-wrap:wrap;margin-top:var(--sp-3);}
-.current-chip{font-size:var(--fs-caption);padding:5px 10px;border-radius:999px;border:1px solid var(--accent-border);background:rgba(59,130,246,0.08);color:var(--accent-text);}
-.today-indicator{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-caption);color:var(--done-text);}
-.today-indicator::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--done-text);box-shadow:0 0 0 4px rgba(52,211,153,0.10);}
 .week-tab.today{box-shadow:inset 0 0 0 1px var(--done-border);}
 .day-h{font-family:'Inter Tight',sans-serif;font-size:var(--fs-title);font-weight:600;letter-spacing:-0.02em;color:var(--text);margin:0 0 var(--sp-3);}.day-h-list{margin-top:var(--sp-6);}
-@media(max-width:600px){.current-focus-card{flex-direction:column;align-items:flex-start;}.current-focus-title{font-size:var(--fs-headline);}}
 /* S4 WORKOUT BLOCKS */
 .recovery-start-btn,.train-anyway-btn{width:100%;margin-bottom:var(--sp-2);}.train-anyway-btn{margin-bottom:var(--sp-4);font-size:var(--fs-body);}
 .start-session-btn{width:100%;padding:15px var(--sp-4);border-radius:var(--r-md);background:var(--accent);border:none;color:var(--on-accent);font-family:'Inter Tight',sans-serif;font-size:var(--fs-body);font-weight:600;letter-spacing:0.04em;cursor:pointer;margin-bottom:var(--sp-5);transition:background 0.15s,transform 0.1s;display:flex;align-items:center;justify-content:center;gap:var(--sp-2);}
@@ -201,9 +192,6 @@ select::-ms-expand{display:none;}
 .setup-opt-name{font-size:var(--fs-body);font-weight:600;}
 .setup-opt-desc{font-size:var(--fs-label);color:var(--text2);line-height:1.3;}
 .log-setup-tag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;font-size:var(--fs-label);font-weight:600;vertical-align:middle;background:var(--accent-dim);color:var(--accent-text);border:1px solid var(--accent-border);}
-.plan-toggle{display:flex;gap:var(--sp-3);align-items:flex-start;background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);padding:var(--sp-4);cursor:pointer;font-size:var(--fs-body);color:var(--text);line-height:1.5;}
-.plan-toggle input{width:20px;height:20px;margin-top:2px;accent-color:var(--accent);flex-shrink:0;}
-.plan-toggle-sub{font-size:var(--fs-caption);color:var(--text2);}
 .plan-history-row{display:flex;justify-content:space-between;gap:var(--sp-3);padding:var(--sp-3) 0;border-bottom:1px solid var(--border);font-size:var(--fs-caption);color:var(--text);}
 .plan-history-row span:last-child{font-size:var(--fs-caption);color:var(--text2);white-space:nowrap;}
 .note-box{background:var(--accent-dim);border:1px solid var(--accent-border);border-radius:var(--r-md);padding:var(--sp-3) var(--sp-4);font-size:var(--fs-caption);color:var(--text);margin-top:var(--sp-4);line-height:1.6;}
@@ -372,7 +360,7 @@ select::-ms-expand{display:none;}
 .check-item{display:flex;align-items:flex-start;gap:var(--sp-4);padding:var(--sp-3) var(--sp-5);border-bottom:1px solid rgba(255,255,255,0.03);cursor:pointer;transition:background 0.15s;user-select:none;}
 .check-item:last-child{border-bottom:none;}
 .check-item:hover{background:rgba(255,255,255,0.02);}
-.check-box{width:18px;height:18px;border:1.5px solid var(--border2);border-radius:var(--r-sm);flex-shrink:0;margin-top:3px;display:flex;align-items:center;justify-content:center;font-size:var(--fs-label);transition:all 0.15s;}
+.check-box{width:18px;height:18px;border:1.5px solid var(--border2);border-radius:var(--r-sm);flex-shrink:0;margin-top:3px;display:flex;align-items:center;justify-content:center;font-size:var(--fs-label);color:transparent;transition:all 0.15s;}
 .check-item.checked .check-box{background:var(--accent);border-color:var(--accent);color:var(--on-accent);}
 .check-item.checked .check-text{color:var(--text2);text-decoration:line-through;}
 .check-text{font-size:var(--fs-body);flex:1;color:var(--text);}
@@ -821,7 +809,7 @@ ul.info-section-body,.info-section-body ul{list-style:none;padding:0;margin:0;}
 #loginBtn{background:var(--accent);color:var(--on-accent);}
 #loginBtn:hover{background:#2563eb;}
 .login-btn:disabled{opacity:0.5;cursor:not-allowed;}
-@media(max-width:600px){.main{padding:var(--sp-4) var(--sp-3) calc(var(--nav-h,64px) + var(--sp-6));}.section-title{font-size:var(--fs-title);margin-bottom:var(--sp-4);}.ex-name{font-size:var(--fs-body);}.ex-cue{font-size:var(--fs-caption);}.set-bubble{min-width:100px;}.set-tracker{padding:var(--sp-3);}.more-card{padding:14px;}.log-item{padding:var(--sp-3) 0;}}
+@media(max-width:600px){.main{padding:var(--sp-4) var(--sp-3) calc(var(--nav-h,64px) + var(--sp-6));}.section-title{font-size:var(--fs-title);margin-bottom:var(--sp-4);}.ex-name{font-size:var(--fs-body);}.ex-cue{font-size:var(--fs-caption);}.set-bubble{min-width:100px;}.set-tracker{padding:var(--sp-3);}.more-card{padding:14px;}}
 /* Phone: each table row becomes a card. The name and cue take the full width, the numbers sit under them. */
 @media(max-width:600px){
   .exercise-table,.exercise-table tbody{display:block;}
@@ -1171,10 +1159,10 @@ ul.info-section-body,.info-section-body ul{list-style:none;padding:0;margin:0;}
 <div id="checklist" class="section">
   <button class="section-back-btn btn btn-quiet" onclick="showSubSection(null)">More</button>
   <div class="section-title">Pre-Session Checklist</div><p class="section-intro">Tap each item before you start. Reset between workouts.</p>
-  <div class="checklist"><div class="checklist-header"><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg> Equipment &amp; Setup</div><div class="checklist-body"><div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Dumbbells selected and staged for first exercise</div><div class="check-sub">Have the next weight up nearby too</div></div></div><div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Bench / box in position and stable</div></div></div><div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Resistance bands accessible</div></div></div><div data-plan-only="forge-ul" class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Treadmill on and set to starting grade</div></div></div><div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Water bottle filled (500ml minimum)</div></div></div><div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Heating pad plugged in and applied to lower back</div><div class="check-sub">8–10 min before training starts</div></div></div><div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Foam roller, massage ball &amp; massage gun within reach</div><div class="check-sub">Pre-workout rolling done before warm-up</div></div></div><div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Ice pack in freezer (ready if needed post-workout)</div></div></div></div></div>
-  <div class="checklist"><div class="checklist-header"><svg class="ic" aria-hidden="true"><use href="#i-brain"/></svg> Mental &amp; Physical State</div><div class="checklist-body"><div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Slept at least 6+ hours last night</div><div class="check-sub">If under 6 hrs: reduce weight 10%, drop 1 set</div></div></div><div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Eaten a meal 1–2 hours prior (protein + carbs)</div></div></div><div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Lower back feels neutral — no tightness or soreness</div><div class="check-sub">Tightness = extra 5 min warm-up + reduce hinge range</div></div></div><div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">No lingering pain from last session</div></div></div></div></div>
-  <div class="checklist"><div class="checklist-header"><svg class="ic" aria-hidden="true"><use href="#i-activity"/></svg> Warm-Up Reminders</div><div class="checklist-body"><div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Completed the full warm-up</div><div class="check-sub">Never skip. Ever.</div></div></div><div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Glutes feel activated (glute bridges done)</div></div></div><div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Broke a light sweat before first main set</div></div></div></div></div>
-  <div class="checklist"><div class="checklist-header"><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg> Key Form Cues (Review Before You Start)</div><div class="checklist-body"><div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Hip Thrust: Drive heels, squeeze glutes, neutral neck</div></div></div><div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">RDL: Hinge at hip (not waist), soft knees, back flat, stop mid-shin</div></div></div><div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Rows: Brace core before each rep, NO rounding of lower back</div></div></div><div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Pull-Ups: Dead hang start, elbows drive DOWN, no kipping</div></div></div><div data-plan-only="forge-ul" class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Treadmill: No holding rails, arms swinging, slight forward lean</div></div></div></div></div>
+  <div class="checklist"><div class="checklist-header"><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg> Equipment &amp; Setup</div><div class="checklist-body"><div class="check-item" role="checkbox" aria-checked="false" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Dumbbells selected and staged for first exercise</div><div class="check-sub">Have the next weight up nearby too</div></div></div><div class="check-item" role="checkbox" aria-checked="false" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Bench / box in position and stable</div></div></div><div class="check-item" role="checkbox" aria-checked="false" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Resistance bands accessible</div></div></div><div data-plan-only="forge-ul" class="check-item" role="checkbox" aria-checked="false" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Treadmill on and set to starting grade</div></div></div><div class="check-item" role="checkbox" aria-checked="false" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Water bottle filled (16 oz minimum)</div></div></div><div class="check-item" role="checkbox" aria-checked="false" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Heating pad plugged in and applied to lower back</div><div class="check-sub">8–10 min before training starts</div></div></div><div class="check-item" role="checkbox" aria-checked="false" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Foam roller, massage ball &amp; massage gun within reach</div><div class="check-sub">Pre-workout rolling done before warm-up</div></div></div><div class="check-item" role="checkbox" aria-checked="false" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Ice pack in freezer (ready if needed post-workout)</div></div></div></div></div>
+  <div class="checklist"><div class="checklist-header"><svg class="ic" aria-hidden="true"><use href="#i-brain"/></svg> Mental &amp; Physical State</div><div class="checklist-body"><div class="check-item" role="checkbox" aria-checked="false" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Slept at least 6+ hours last night</div><div class="check-sub">If under 6 hrs: reduce weight 10%, drop 1 set</div></div></div><div class="check-item" role="checkbox" aria-checked="false" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Eaten a meal 1–2 hours prior (protein + carbs)</div></div></div><div class="check-item" role="checkbox" aria-checked="false" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Lower back feels neutral — no tightness or soreness</div><div class="check-sub">Tightness = extra 5 min warm-up + reduce hinge range</div></div></div><div class="check-item" role="checkbox" aria-checked="false" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">No lingering pain from last session</div></div></div></div></div>
+  <div class="checklist"><div class="checklist-header"><svg class="ic" aria-hidden="true"><use href="#i-activity"/></svg> Warm-Up Reminders</div><div class="checklist-body"><div class="check-item" role="checkbox" aria-checked="false" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Completed the full warm-up</div><div class="check-sub">Never skip. Ever.</div></div></div><div class="check-item" role="checkbox" aria-checked="false" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Glutes feel activated (glute bridges done)</div></div></div><div class="check-item" role="checkbox" aria-checked="false" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Broke a light sweat before first main set</div></div></div></div></div>
+  <div class="checklist"><div class="checklist-header"><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg> Key Form Cues (Review Before You Start)</div><div class="checklist-body"><div class="check-item" role="checkbox" aria-checked="false" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Hip Thrust: Drive heels, squeeze glutes, neutral neck</div></div></div><div class="check-item" role="checkbox" aria-checked="false" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">RDL: Hinge at hip (not waist), soft knees, back flat, stop mid-shin</div></div></div><div class="check-item" role="checkbox" aria-checked="false" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Rows: Brace core before each rep, NO rounding of lower back</div></div></div><div class="check-item" role="checkbox" aria-checked="false" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Pull-Ups: Dead hang start, elbows drive DOWN, no kipping</div></div></div><div data-plan-only="forge-ul" class="check-item" role="checkbox" aria-checked="false" onclick="toggleCheck(this)"><div class="check-box">✓</div><div><div class="check-text">Treadmill: No holding rails, arms swinging, slight forward lean</div></div></div></div></div>
   <button class="reset-btn btn btn-quiet" onclick="resetChecklist()">↺ Reset Checklist</button>
 </div>
 
@@ -1188,7 +1176,7 @@ ul.info-section-body,.info-section-body ul{list-style:none;padding:0;margin:0;}
     <div class="safety-card"><h3>Shoulder Safety</h3><ul><li>Always do band pull-aparts before pressing</li><li>On shoulder press: do NOT fully lock out overhead</li><li>Lateral raises: slight forward lean, thumbs pointing slightly down</li><li data-plan-only="forge-ul">Face pulls every upper day — non-negotiable for shoulder health</li><li data-plan-only="full-body">Shoulder press seated, with your back supported</li><li>If shoulder clicks or catches: reduce range of motion first</li></ul></div>
     <div class="safety-card"><h3>Auto-Regulation Rules</h3><ul><li>RPE 9–10 every session = overreaching. Add rest day.</li><li>RPE under 6 for 2+ sessions = increase load or add a set</li><li>Unusual soreness in a joint (not muscle) = rest that area</li><li data-plan-only="forge-ul">Missed a day? Never double up lower days back to back</li><li data-plan-only="full-body">Missed a day? Keep a day between full-body workouts</li><li data-plan-only="forge-ul">Travel or busy week? Keep 2 sessions minimum (Upper A + Lower A)</li><li data-plan-only="full-body">Busy week? Pick Medium or Short, and aim for at least 2 workouts</li></ul></div>
     <div class="safety-card"><h3>Equipment Substitutions</h3><ul><li>No bench for hip thrust → Use floor glute bridge</li><li>No bench for chest press → DB floor press</li><li data-plan-only="forge-ul">Nordic curls → Slow eccentric hamstring curls with band</li><li>Bulgarian split squat → Reverse lunge (more accessible)</li><li>Incline press without bench → Decline push-up variation</li></ul></div>
-    <div class="safety-card"><h3>Nutrition Reminders</h3><ul><li>Target: ~165g protein/day (1g per lb bodyweight)</li><li>Pre-workout: protein + carbs 1–2 hrs before</li><li>Post-workout: 30–40g protein within 1–2 hours</li><li>Hydration: 3+ liters/day, extra on training days</li><li>Calorie deficit for fat loss: 200–300 cal under maintenance</li></ul></div>
+    <div class="safety-card"><h3>Nutrition Reminders</h3><ul><li>Target: ~165g protein/day (1g per lb bodyweight)</li><li>Pre-workout: protein + carbs 1–2 hrs before</li><li>Post-workout: 30–40g protein within 1–2 hours</li><li>Hydration: 100+ oz of water a day, extra on training days</li><li>Calorie deficit for fat loss: 200–300 cal under maintenance</li></ul></div>
   </div>
 </div>
 
@@ -1440,7 +1428,7 @@ ul.info-section-body,.info-section-body ul{list-style:none;padding:0;margin:0;}
   <div class="nutr-block"><button type="button" class="nutr-block-header" onclick="toggleNutriBlock(this)" aria-expanded="false"><span class="nutr-block-icon"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg></span><div style="flex:1;"><div class="nutr-block-title">Daily Timing</div><div class="nutr-block-sub">What to take when</div></div><span class="nutr-toggle">▾</span></button><div class="nutr-block-body" style="display:none;"><div class="nutr-timing-label">Training Days</div><div class="nutr-timing-table"><div class="nutr-timing-row"><div class="nutr-timing-time">Breakfast</div><div class="nutr-timing-items">Multivitamin · Fish oil (1) · Collagen peptides (if not pre-workout)</div></div><div class="nutr-timing-row"><div class="nutr-timing-time">Pre-workout</div><div class="nutr-timing-items">1 scoop Endura-Formance · Collagen peptides (30–60 min before training)</div></div><div class="nutr-timing-row"><div class="nutr-timing-time">Post-workout</div><div class="nutr-timing-items">Kirkland protein shake (30–40g protein within 1–2 hrs)</div></div><div class="nutr-timing-row"><div class="nutr-timing-time">Dinner</div><div class="nutr-timing-items">Fish oil (1)</div></div><div class="nutr-timing-row"><div class="nutr-timing-time">Before bed</div><div class="nutr-timing-items">Magnesium glycinate (200–400mg)</div></div></div><div class="nutr-timing-label" style="margin-top:var(--sp-4);">Rest Days</div><div class="nutr-timing-table"><div class="nutr-timing-row"><div class="nutr-timing-time">Breakfast</div><div class="nutr-timing-items">Multivitamin · Fish oil (1) · Creatine (5g)</div></div><div class="nutr-timing-row"><div class="nutr-timing-time">Dinner</div><div class="nutr-timing-items">Fish oil (1) · Collagen peptides</div></div><div class="nutr-timing-row"><div class="nutr-timing-time">Before bed</div><div class="nutr-timing-items">Magnesium glycinate (200–400mg)</div></div></div><div class="nutr-tip" style="margin-top:var(--sp-4);"><svg class="ic" aria-hidden="true"><use href="#i-bulb"/></svg> Don't stack creatine on training days — your pre-workout already contains it. Take Orgain creatine on rest days only.</div></div></div>
   <div class="nutr-block"><button type="button" class="nutr-block-header" onclick="toggleNutriBlock(this)" aria-expanded="false"><span class="nutr-block-icon"><svg class="ic" aria-hidden="true"><use href="#i-pill"/></svg></span><div style="flex:1;"><div class="nutr-block-title">Supplements</div><div class="nutr-block-sub">What you take &amp; why</div></div><span class="nutr-toggle">▾</span></button><div class="nutr-block-body" style="display:none;"><div class="nutr-supp-card"><div class="nutr-supp-header"><span class="nutr-supp-name">Creatine Monohydrate</span><span class="nutr-supp-dose">5g / day</span></div><p class="nutr-text">One of the most researched supplements in existence. Skip on training days since your pre-workout already contains 5g — take Orgain on rest days only.</p><div class="nutr-supp-meta">Orgain (Costco) · Rest days only</div></div><div class="nutr-supp-card"><div class="nutr-supp-header"><span class="nutr-supp-name">Pre-Workout (1st Phorm Endura-Formance)</span><span class="nutr-supp-dose">1 scoop</span></div><p class="nutr-text">Caffeine-free pre-workout with 5g creatine monohydrate, beta-alanine, betaine anhydrous, L-tyrosine, PeakO2, and S7. No stimulants — energy from performance ingredients only.</p><div class="nutr-supp-meta">1st Phorm · Training days only · 20–30 min pre-workout</div></div><div class="nutr-supp-card"><div class="nutr-supp-header"><span class="nutr-supp-name">Fish Oil</span><span class="nutr-supp-dose">2 softgels / day</span></div><p class="nutr-text">Provides 500mg EPA+DHA. Supports inflammation management and joint health. Take one with breakfast, one with dinner, always with food.</p><div class="nutr-supp-meta">Kirkland (Costco) · 1 with breakfast, 1 with dinner</div></div><div class="nutr-supp-card"><div class="nutr-supp-header"><span class="nutr-supp-name">Multivitamin</span><span class="nutr-supp-dose">2 gummies / day</span></div><p class="nutr-text">Men's formula covers key micronutrients including 800 IU Vitamin D, B6, B12, folate, biotin, and more.</p><div class="nutr-supp-meta">Kirkland Men's Gummies (Costco) · With breakfast or lunch</div></div><div class="nutr-supp-card"><div class="nutr-supp-header"><span class="nutr-supp-name">Magnesium Glycinate</span><span class="nutr-supp-dose">200–400mg / day</span></div><p class="nutr-text">The most impactful addition to your stack. Supports sleep quality, muscle recovery, and reduces soreness. Start at 200mg, increase after a week.</p><div class="nutr-supp-meta">Pure Encapsulations Magnesium Glycinate · 30–60 min before bed</div></div><div class="nutr-supp-card"><div class="nutr-supp-header"><span class="nutr-supp-name">Collagen Peptides</span><span class="nutr-supp-dose">10–15g / day</span></div><p class="nutr-text">Supports connective tissue — tendons, ligaments, spinal fascia. Momentous includes FORTIGEL and vitamin C is already in the formula.</p><div class="nutr-supp-meta">Momentous Collagen Peptides (FORTIGEL + Vitamin C) · Pre-workout or before bed</div></div></div></div>
   <div class="nutr-block"><button type="button" class="nutr-block-header" onclick="toggleNutriBlock(this)" aria-expanded="false"><span class="nutr-block-icon"><svg class="ic" aria-hidden="true"><use href="#i-meat"/></svg></span><div style="flex:1;"><div class="nutr-block-title">Protein</div><div class="nutr-block-sub">Daily target &amp; food strategy</div></div><span class="nutr-toggle">▾</span></button><div class="nutr-block-body" style="display:none;"><div class="nutr-stat-row"><div class="nutr-stat"><div class="nutr-stat-val">165g</div><div class="nutr-stat-lbl">Daily Target</div></div><div class="nutr-stat"><div class="nutr-stat-val">~1g</div><div class="nutr-stat-lbl">Per lb bodyweight</div></div><div class="nutr-stat"><div class="nutr-stat-val">30–40g</div><div class="nutr-stat-lbl">Per meal (ideal)</div></div></div><div class="nutr-divider"></div><div class="nutr-label">Why this target</div><p class="nutr-text">At 165 lbs with a goal of building muscle, 1g per pound of bodyweight is the well-supported standard. Spread intake across 4–5 meals — more effective than loading it into 1–2.</p><div class="nutr-label">Best protein sources</div><div class="nutr-food-grid"><div class="nutr-food-item"><span class="nutr-food-name">Kirkland Protein Shake</span><span class="nutr-food-val">26g / scoop</span></div><div class="nutr-food-item"><span class="nutr-food-name">Oikos Triple Zero Yogurt</span><span class="nutr-food-val">15g / cup</span></div><div class="nutr-food-item"><span class="nutr-food-name">Pure Protein Bar</span><span class="nutr-food-val">20g / bar</span></div><div class="nutr-food-item"><span class="nutr-food-name">Ground Beef (4oz)</span><span class="nutr-food-val">~22g</span></div><div class="nutr-food-item"><span class="nutr-food-name">Eggs (2 large)</span><span class="nutr-food-val">12g</span></div><div class="nutr-food-item"><span class="nutr-food-name">Whole Milk (8oz)</span><span class="nutr-food-val">8g</span></div></div><div class="nutr-tip"><svg class="ic" aria-hidden="true"><use href="#i-bulb"/></svg> Post-workout timing matters — get 30–40g within 1–2 hours of training.</div></div></div>
-  <div class="nutr-block"><button type="button" class="nutr-block-header" onclick="toggleNutriBlock(this)" aria-expanded="false"><span class="nutr-block-icon"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg></span><div style="flex:1;"><div class="nutr-block-title">Recovery Nutrition</div><div class="nutr-block-sub">Supporting muscle repair between sessions</div></div><span class="nutr-toggle">▾</span></button><div class="nutr-block-body" style="display:none;"><div class="nutr-label">Post-workout priority</div><p class="nutr-text">Get 30–40g protein within 1–2 hours of finishing your session. Add simple carbohydrates alongside — fruit, rice, or a banana — to replenish glycogen.</p><div class="nutr-label">Hydration</div><p class="nutr-text">Minimum 3 liters of water on training days. Dehydration worsens DOMS and slows recovery.</p><div class="nutr-label">Soreness days</div><p class="nutr-text">Maintain your protein target — your muscle tissue is actively repairing. Light movement helps flush the area. Massage gun before stretching.</p><div class="nutr-label">Vegetables</div><p class="nutr-text">Your current diet is light on vegetables. Aim for at least 2 servings per day. Easiest additions: spinach in your protein shake, frozen broccoli as a side.</p><div class="nutr-tip"><svg class="ic" aria-hidden="true"><use href="#i-bulb"/></svg> Sleep is the most underrated recovery tool. Magnesium glycinate before bed directly supports sleep quality — which is when 90% of muscle repair happens.</div></div></div>
+  <div class="nutr-block"><button type="button" class="nutr-block-header" onclick="toggleNutriBlock(this)" aria-expanded="false"><span class="nutr-block-icon"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg></span><div style="flex:1;"><div class="nutr-block-title">Recovery Nutrition</div><div class="nutr-block-sub">Supporting muscle repair between sessions</div></div><span class="nutr-toggle">▾</span></button><div class="nutr-block-body" style="display:none;"><div class="nutr-label">Post-workout priority</div><p class="nutr-text">Get 30–40g protein within 1–2 hours of finishing your session. Add simple carbohydrates alongside — fruit, rice, or a banana — to replenish glycogen.</p><div class="nutr-label">Hydration</div><p class="nutr-text">Minimum 100 oz of water (about 3 quarts) on training days. Dehydration worsens DOMS and slows recovery.</p><div class="nutr-label">Soreness days</div><p class="nutr-text">Maintain your protein target — your muscle tissue is actively repairing. Light movement helps flush the area. Massage gun before stretching.</p><div class="nutr-label">Vegetables</div><p class="nutr-text">Your current diet is light on vegetables. Aim for at least 2 servings per day. Easiest additions: spinach in your protein shake, frozen broccoli as a side.</p><div class="nutr-tip"><svg class="ic" aria-hidden="true"><use href="#i-bulb"/></svg> Sleep is the most underrated recovery tool. Magnesium glycinate before bed directly supports sleep quality — which is when 90% of muscle repair happens.</div></div></div>
 </div>
 
 <!-- ===== SYNC DATA ===== -->
@@ -1586,7 +1574,7 @@ PLANS["forge-ul"]={id:"forge-ul",name:"FORGE Upper / Lower",weeks:8,days:[
  {"id":"d4","tab":"Day 4 · Upper B","start":"Day 4 · Upper B","blocks":[{"icon":"pre-rec","ico":"flame","title":"Pre-Workout Recovery Prep","meta":"10 min before training · Shoulder &amp; upper body focus","items":[{"rec":{"ico":"temperature","name":"Heating Pad — Lower Back","detail":"8–10 min on the lower back even on upper body days. Keep it warm and protected.","tags":[["heat","Heat"]]}},{"rec":{"ico":"bolt","name":"Massage Gun — Shoulders &amp; Traps","detail":"30 sec each: rear delt, upper trap, side delt. Loosens the shoulder capsule before overhead pressing.","tags":[["gun","Massage Gun"]]}},{"rec":{"ico":"cylinder","name":"Foam Roller — Thoracic Spine","detail":"60–90 sec on the mid-back. Essential before any overhead pressing.","tags":[["roll","Foam Roller"]]}}]},{"icon":"warm","ico":"activity","title":"Warm-Up — 8 min","meta":"Shoulder · Rotator cuff · Core","items":[{"table":{"head":["Exercise","Duration"],"rows":[[{"name":"Band External Rotation","cue":"Elbow at 90°, anchor band at elbow height, rotate out"},"15/side"],[{"name":"Scapular Push-Up","cue":"In plank position, protract/retract scapulas only"},"12 reps"],[{"name":"Inchworm","cue":"Walk hands out to plank and back, slow and controlled"},"6 reps"],[{"name":"Dead Bug","cue":"Opposite arm/leg, back flat"},"8/side"]]}}]},{"icon":"main","ico":"barbell","title":"Main Workout — Upper B (Shoulders + Triceps + Upper Back)","meta":"3 sets · 10–12 reps · Vertical push emphasis","items":[{"table":{"head":["Exercise","Sets × Reps","Rest","Tempo"],"rows":[{"ex":"shoulder-press","name":"Dumbbell Shoulder Press (seated)","cue":"Neutral or pronated grip, do NOT lock out overhead, keep core braced","sets":"3 × 10–12","rest":"75s","tempo":"3-1-1"},{"ex":"chinups","name":"Chin-Ups (underhand)","cue":"Supinated grip, lead with chest, full hang at bottom","sets":"3 × 6–8","rest":"90s","tempo":"2-1-2"},{"ex":"lat-raise","name":"Lateral Raises","cue":"Slight forward lean, thumbs slightly down, control the descent","sets":"3 × 12–15","rest":"60s","tempo":"2-1-3"},{"ex":"skull-crusher","name":"Dumbbell Skull Crusher","cue":"Upper arms vertical, lower behind head not to forehead, keep elbows in","sets":"3 × 10–12","rest":"60s","tempo":"3-1-1"},{"ex":"face-pull","name":"Face Pulls (band)","cue":"Anchor band at face height, pull to ears, elbows flare out and back","sets":"3 × 15","rest":"60s","tempo":"2-1-2"},{"ex":"oh-tricep","name":"Overhead Tricep Extension (DB)","cue":"One DB, both hands, lower behind head, full stretch","sets":"3 × 12","rest":"60s","tempo":"3-1-1"}]}}]},{"icon":"cardio","ico":"walk","title":"Cardio Finisher — 10 min Incline Walk","meta":"Treadmill · 8% grade","items":[{"text":"8% grade · 3.0 mph · 10 minutes continuous. No hands on rails. Engage core, swing arms naturally."}]},{"icon":"cool","ico":"stretching","title":"Cool-Down — 7 min","meta":"Shoulder · Chest · Tricep","items":[{"table":{"head":["Stretch","Duration"],"rows":[[{"name":"Cross-Body Shoulder Stretch","cue":null},"45 sec/side"],[{"name":"Overhead Tricep Stretch","cue":null},"45 sec/side"],[{"name":"Thread the Needle","cue":"On all fours, rotate one arm under — thoracic rotation"},"45 sec/side"],[{"name":"Child's Pose","cue":null},"60 sec"]]}}]},{"icon":"post-rec","ico":"rotate-clockwise","title":"Post-Workout Recovery","meta":"After cool-down · Shoulders &amp; upper back","items":[{"rec":{"ico":"bolt","name":"Massage Gun — Triceps &amp; Rear Delts","detail":"30–45 sec each: back of upper arm (triceps) and rear shoulder. Low-medium speed.","tags":[["gun","Massage Gun"]]}},{"rec":{"ico":"circle-dot","name":"Massage Ball — Rear Delt &amp; Rotator Cuff","detail":"Place ball against wall, back of shoulder. Small circles 30–45 sec each side.","tags":[["ball","Massage Ball"]]}},{"rec":{"ico":"cylinder","name":"Foam Roller — Upper Back &amp; Lats","detail":"Thoracic spine 60 sec, then each lat side-lying 45 sec.","tags":[["roll","Foam Roller"]]}},{"rec":{"ico":"snowflake","name":"Ice — Shoulder (if needed)","detail":"Only if a shoulder feels sharp, clicking with pain, or inflamed. 10 min wrapped ice.","tags":[["ice","Ice"],["optional","If Needed"]]}}]}]},
  {"id":"d5","tab":"Day 5 · Lower B","start":"Day 5 · Lower B","blocks":[{"icon":"pre-rec","ico":"flame","title":"Pre-Workout Recovery Prep","meta":"10 min before training · Posterior chain &amp; hips","items":[{"rec":{"ico":"temperature","name":"Heating Pad — Lower Back &amp; Glutes","detail":"Your heaviest posterior chain day. Apply 8–10 min to lower back. This day benefits most from pre-heat.","tags":[["heat","Heat"]]}},{"rec":{"ico":"circle-dot","name":"Massage Ball — Glutes (Both Sides)","detail":"60 sec on each glute before starting. Single-leg hip thrusts and BSS need this.","tags":[["ball","Massage Ball"]]}},{"rec":{"ico":"cylinder","name":"Foam Roller — Hamstrings &amp; Calves","detail":"45 sec each hamstring, 30 sec each calf. Nordic curls are demanding on cold hamstrings.","tags":[["roll","Foam Roller"]]}},{"rec":{"ico":"bolt","name":"Massage Gun — Hip Flexors &amp; TFL","detail":"30 sec each side along the front of the hip and outer hip (TFL).","tags":[["gun","Massage Gun"],["optional","Optional"]]}}]},{"icon":"warm","ico":"activity","title":"Warm-Up — 8 min","meta":"Glute &amp; hip activation","items":[{"table":{"head":["Exercise","Duration"],"rows":[[{"name":"Glute Bridge (BW, slow)","cue":null},"2 × 12"],[{"name":"Monster Walks (band)","cue":"Band around ankles, stay low, shuffle side to side"},"2 × 10/direction"],[{"name":"Hip 90/90 Transitions","cue":null},"8/side"],[{"name":"BW Squat to Box (pause)","cue":"Sit to box, pause 2 sec, stand without momentum"},"10 reps"]]}}]},{"icon":"main","ico":"barbell","title":"Main Workout — Lower B (Hamstrings + Hips + Core)","meta":"3 sets · 10–12 reps · Posterior chain focus","items":[{"table":{"head":["Exercise","Sets × Reps","Rest","Tempo"],"rows":[{"ex":"sl-hip-thrust","name":"Single-Leg Hip Thrust (bench)","cue":"One leg extended, drive through heel, level hips at top","sets":"3 × 10/side","rest":"75s","tempo":"2-2-1"},{"ex":"bss","name":"Bulgarian Split Squat (DB)","cue":"Rear foot on bench, torso slightly forward, feel stretch in hip flexor at bottom","sets":"3 × 8–10/side","rest":"90s","tempo":"3-1-1"},{"ex":"nordic","name":"Nordic Curl (assisted with band)","cue":"Hook feet under bench/sofa, band for assistance, lower slowly, use hands to push back up","sets":"3 × 5–6","rest":"90s","tempo":"4-0-1"},{"ex":"clamshell","name":"Banded Clamshell","cue":"Side lying, band above knees, rotate top knee up without tilting pelvis","sets":"3 × 15/side","rest":"45s","tempo":"2-1-2"},{"ex":"dead-bug","name":"Dead Bug (weighted)","cue":"Hold one light DB overhead in extended arm, slow opposite leg lower","sets":"3 × 8/side","rest":"60s","tempo":"3-1-1"},{"ex":"plank","name":"Plank (forearm)","cue":"Neutral spine — no sagging hips, no raised butt, breathe!","sets":"3 × 30–45 sec","rest":"45s","tempo":"—"}]}},{"note":"<strong>Core note:</strong> Dead bugs and planks are the safest core work for your lower back. Avoid sit-ups and Russian twists entirely."}]},{"icon":"cardio","ico":"walk","title":"Cardio Finisher — 12 min Incline Walk","meta":"Higher grade · End strong","items":[{"text":"10% grade · 3.0 mph · 12 minutes. Arms pumping, no holding rails."}]},{"icon":"cool","ico":"stretching","title":"Cool-Down — 7 min","meta":"Hamstrings · Glutes · Hip flexors","items":[{"table":{"head":["Stretch","Duration"],"rows":[[{"name":"Supine Hamstring Stretch (band)","cue":null},"60 sec/side"],[{"name":"Figure-4 Glute Stretch","cue":"Lying on back, ankle on opposite knee, pull"},"60 sec/side"],[{"name":"Kneeling Hip Flexor Stretch","cue":null},"45 sec/side"],[{"name":"Supine Knees to Chest","cue":null},"60 sec"]]}}]},{"icon":"post-rec","ico":"rotate-clockwise","title":"Post-Workout Recovery","meta":"After cool-down · Posterior chain priority","items":[{"rec":{"ico":"circle-dot","name":"Massage Ball — Glutes &amp; Piriformis","detail":"60 sec each side on the glute, then shift toward the piriformis.","tags":[["ball","Massage Ball"]]}},{"rec":{"ico":"cylinder","name":"Foam Roller — Hamstrings &amp; IT Band","detail":"60 sec each hamstring. Then 45 sec IT band each side.","tags":[["roll","Foam Roller"]]}},{"rec":{"ico":"bolt","name":"Massage Gun — Glutes &amp; Hamstrings","detail":"30–45 sec each glute and each hamstring. Medium speed.","tags":[["gun","Massage Gun"]]}},{"rec":{"ico":"snowflake","name":"Ice — Lower Back or Hips (if needed)","detail":"Most likely day to aggravate the lower back. If inflamed, sharp, or hot — 10–15 min ice immediately.","tags":[["ice","Ice"],["optional","If Needed"]]}}]}]},
  {"id":"d6","tab":"Day 6 · Optional","start":null,"blocks":[{"icon":"cardio","ico":"walk","title":"Saturday — Optional 5th Day","meta":"Only do if you feel recovered","items":[{"note":"<strong>Option A — Cardio Only:</strong> 20–30 min incline walk. 8–10% grade, 3.0 mph."},{"note":"<strong style=\"color:var(--warning)\">Option B — Arms &amp; Core:</strong> Light pump session, 30 min. Bicep curls, hammer curls, tricep pushdowns (band), face pulls, dead bugs, planks. No lower back loading. RPE 6/10 max.","tone":"warning"},{"note":"<strong style=\"color:var(--done-text)\">Option C — Full Rest:</strong> Skip it. Recovery is training.","tone":"done"}]}]},
- {"id":"d7","tab":"Day 7 · Rest","start":null,"blocks":[{"icon":"cool","ico":"zzz","title":"Sunday — Full Rest","meta":"Non-negotiable recovery","items":[{"note":"<strong>Rest day priorities:</strong> 7–9 hrs sleep, 3+ liters water, high-protein meals (~165g/day), light walking if desired. No structured exercise."}]}]}
+ {"id":"d7","tab":"Day 7 · Rest","start":null,"blocks":[{"icon":"cool","ico":"zzz","title":"Sunday — Full Rest","meta":"Non-negotiable recovery","items":[{"note":"<strong>Rest day priorities:</strong> 7–9 hrs sleep, 100+ oz water, high-protein meals (~165g/day), light walking if desired. No structured exercise."}]}]}
 ]};
 // ===== PLAN RENDERER =====
 var NOTE_TONES={done:'margin-top:12px;border-color:var(--done-border);background:rgba(52,211,153,0.05);',warning:'margin-top:12px;border-color:var(--warning);background:var(--warning-dim);'};
@@ -1712,12 +1700,25 @@ var EXERCISES = {
   ],
 };
 
-var PHASE_MAP = {1:'Foundation',2:'Foundation',3:'Foundation',4:'Hypertrophy',5:'Hypertrophy',6:'Hypertrophy',7:'Intensification',8:'Intensification'};
-var PHASE_CLS = {Foundation:'p1',Hypertrophy:'p2',Intensification:'p3'};
 var DAY_LABELS = {'d1':'Day 1 · Upper A','d2':'Day 2 · Lower A','d3':'Day 3 · Rest','d4':'Day 4 · Upper B','d5':'Day 5 · Lower B','d6':'Day 6 · Optional','d7':'Day 7 · Rest'};
 var BW_EXERCISES = new Set(['pullups','chinups','nordic']);
 // Holds logged in seconds (the set's reps field holds the seconds).
 var TIMED_EXERCISES = new Set(['plank','side-plank','bear-hold','suitcase-hold']);
+
+// Carries: the set's reps field holds the feet walked (per side where the dose says so). applyCatalog fills this.
+var DISTANCE_EXERCISES = new Set();
+var FT_PER_M=3.28084;
+// The dose of a carry of your own, whichever slot it is in.
+var CARRY_DOSE=['2 × 100 ft','3 × 100 ft','3 × 130 ft'];
+// FORGE asked for meters until this moment (Dec 28, 2026, 19:30 UTC, just after the last carry in meters). A carry saved before it is stored in meters and read
+// as feet, to the nearest 5; the stored set itself is never rewritten.
+var FEET_SINCE=1798486200000;
+function setInFeet(ex,d){
+  if(!DISTANCE_EXERCISES.has(ex)||d.ts>=FEET_SINCE)return d;
+  var m=parseFloat(d.reps);if(m>0)d.reps=String(Math.round(m*FT_PER_M/5)*5);return d;
+}
+// What the reps field counts, for text after a number.
+function repsUnit(ex){return DISTANCE_EXERCISES.has(ex)?'ft':'reps';}
 
 function sKey(w,day,ex,s){return 'wlog:w'+w+':'+day+':'+ex+':s'+s;}
 function saveSet(w,day,ex,s,weight,done,reps,rpe){
@@ -1727,7 +1728,7 @@ function saveSet(w,day,ex,s,weight,done,reps,rpe){
   pushSetToSupabase(w,day,ex,s,data);
   if(session.live&&w===session.week&&day===session.day)publishWorkout();
 }
-function loadSet(w,day,ex,s){try{var r=localStorage.getItem(sKey(w,day,ex,s));return r?JSON.parse(r):{weight:'',done:false,reps:'',rpe:''};}catch(e){return{weight:'',done:false,reps:'',rpe:''};}}
+function loadSet(w,day,ex,s){try{var r=localStorage.getItem(sKey(w,day,ex,s));return r?setInFeet(ex,JSON.parse(r)):{weight:'',done:false,reps:'',rpe:''};}catch(e){return{weight:'',done:false,reps:'',rpe:''};}}
 function allLogKeys(){var keys=[];try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('wlog:')==0)keys.push(k);}}catch(e){}return keys;}
 // Exercise ids with any stored set. History scans skip the rest (the Y catalog lists hundreds that are never logged).
 function loggedExIds(){var ids={};allLogKeys().forEach(function(k){var p=k.split(':');if(p.length===5)ids[p[3]]=1;});return ids;}
@@ -2315,8 +2316,11 @@ function saveRestDayComplete(week,day,value){
   if(supaClient&&currentUser){supaClient.from('workout_sets').upsert({user_id:currentUser.id,week:week,day:day,exercise_id:'_rest',set_index:0,weight:'',reps:'',done:complete,rpe:'',ts:Date.now()},{onConflict:'user_id,week,day,exercise_id,set_index'}).then(function(){});}
 }
 function loadRestDayComplete(week,day){try{return localStorage.getItem('rdc:w'+week+':'+day)==='1';}catch(e){return false;}}
-function clearRestDayComplete(week,day){try{localStorage.removeItem('rdc:w'+week+':'+day);}catch(e){}}
 
+// Pre-Session Checklist. The ticks are for the workout about to start, so they aren't saved.
+function setCheck(el,on){el.classList.toggle('checked',on);el.setAttribute('aria-checked',on?'true':'false');}
+function toggleCheck(el){setCheck(el,!el.classList.contains('checked'));}
+function resetChecklist(){document.querySelectorAll('#checklist .check-item').forEach(function(el){setCheck(el,false);});}
 function toggleNutriBlock(el){var trigger=el&&el.classList&&el.classList.contains('nutr-block-header')?el:(el&&el.closest?el.closest('.nutr-block-header'):null);if(!trigger)return;var body=trigger.nextElementSibling;if(!body||!body.classList||!body.classList.contains('nutr-block-body'))return;var isOpen=getComputedStyle(body).display!=='none';body.style.display=isOpen?'none':'flex';trigger.setAttribute('aria-expanded',isOpen?'false':'true');var icon=trigger.querySelector('.nutr-block-toggle');if(icon){icon.classList.toggle('open',!isOpen);}}
 function toggleBlock(el){var trigger=el&&el.classList&&el.classList.contains('block-header')?el:(el&&el.closest?el.closest('.block-header'):null);if(!trigger)return;var body=trigger.nextElementSibling;if(!body||!body.classList||!body.classList.contains('block-body'))return;var isOpen=getComputedStyle(body).display!=='none';body.style.display=isOpen?'none':'block';trigger.setAttribute('aria-expanded',isOpen?'false':'true');var icon=trigger.querySelector('.block-toggle');if(icon){icon.classList.toggle('open',!isOpen);}}
 // The nav bar's height, for what sticks under it (back button, The Y's search box). Hidden behind the login screen it is 0.
@@ -2496,7 +2500,6 @@ function showDay(id,btn){
   var el=document.getElementById(id);if(el)el.classList.add('active');
   placeDaily();
   if(btn){btn.classList.add('active');btn.setAttribute('aria-pressed','true');}
-  updateCurrentFocus(id);
   updateDayPillStates();
 }
 function isDayComplete(week,day){
@@ -2535,7 +2538,6 @@ function updateDayPillStates(){
 }
 var activeWeek=null;
 function getActiveWeek(){return activeWeek||1;}
-function getPhaseLabel(week){return 'Phase '+phaseForWeek(week).num;}
 function renderWeekSelect(){
   var select=document.getElementById('activeWeekSelect');if(!select)return;
   var t=loadPlanTimeline(),html='';
@@ -2546,19 +2548,6 @@ function renderWeekSelect(){
   });
   select.innerHTML=html;
   if(activeWeek)select.value=String(activeWeek);
-}
-function getDayLabel(dayId){var btn=document.querySelector('.week-tab[data-day="'+dayId+'"]');return btn?btn.getAttribute('data-day-label'):dayId;}
-function updateCurrentFocus(dayId){
-  var title=document.getElementById('currentFocusTitle');
-  var sub=document.getElementById('currentFocusSub');
-  var chip=document.getElementById('currentPhaseChip');
-  if(!title||!sub||!chip)return;
-  var week=getActiveWeek();
-  var phase=getPhaseLabel(week);
-  var dayLabel=getDayLabel(dayId||'d1');
-  title.textContent='Week '+localWeek(week)+' · '+dayLabel;
-  sub.textContent=(dayLabel.indexOf('Rest')!==-1||dayLabel.indexOf('Optional')!==-1)?'Recovery or optional day based on your plan.':'This is your active workout target for today.';
-  chip.textContent=phase;
 }
 function updateWeekIndicator(){
   var badge=document.getElementById('weekInfoBadge');
@@ -2603,15 +2592,7 @@ function onWeekChange(){
   }
   renderDay();
 }
-function renderWeekTabs(){
-  updateDayPillStates();
-}
-function renderDay(){
-  var activeBtn=document.querySelector('.week-tab.active');
-  var activeId=activeBtn?(activeBtn.getAttribute('data-day') || ((activeBtn.getAttribute('onclick')||'').match(/'([^']+)'/)||[])[1]):'d1';
-  updateCurrentFocus(activeId);
-  updateDayPillStates();
-}
+function renderDay(){updateDayPillStates();}
 function toggleRestDayComplete(dayId){
   var week=getActiveWeek();
   saveRestDayComplete(week,dayId,!loadRestDayComplete(week,dayId));
@@ -2647,7 +2628,6 @@ function initUI(){
   try{autoSelectNextDay();}catch(e){}
   buildTrackers();
   try{renderStreakBanner();}catch(e){}
-  try{renderCycle2Banner();}catch(e){}
   try{updateRecoveryBanner();}catch(e){}
   try{updateRecoveryMoreCard();}catch(e){}
   try{paintRecoveryStart();}catch(e){}
@@ -2761,12 +2741,13 @@ function forEachSetOf(exId,cb,weeks){
     Object.keys(exs).forEach(function(day){exs[day].forEach(function(ex){if(ex.id!==exId)return;
       for(var s=0;s<ex.sets+2;s++)cb(w,day,loadSet(w,day,ex.id,s));});});});
 }
-// Volume of one logged set: weight × reps (just the weight if reps weren't entered).
-function setVolume(d){var w=parseFloat(d.weight)||0,r=parseFloat(d.reps)||0;return r>0?w*r:w;}
+// Volume of one logged set: weight × reps (just the weight if reps weren't entered). A carry counts one rep per meter, as
+// it did before distances were in feet: per foot, one carry would outweigh a whole workout.
+function setVolume(d,exId){var w=parseFloat(d.weight)||0,r=parseFloat(d.reps)||0;if(DISTANCE_EXERCISES.has(exId))r=Math.round(r/FT_PER_M);return r>0?w*r:w;}
 // days (optional): only these days of the week.
 function getWeekVolume(week,days){
   var exs=exercisesForWeek(week,true),logged=loggedExIds();
-  var total=0;Object.keys(exs).forEach(function(day){if(days&&days.indexOf(day)<0)return;exs[day].forEach(function(ex){if(!logged[ex.id]||BW_EXERCISES.has(ex.id))return;for(var s=0;s<ex.sets+2;s++){var d=loadSet(week,day,ex.id,s);if(d.done&&d.weight)total+=setVolume(d);}});});return Math.round(total);
+  var total=0;Object.keys(exs).forEach(function(day){if(days&&days.indexOf(day)<0)return;exs[day].forEach(function(ex){if(!logged[ex.id]||BW_EXERCISES.has(ex.id))return;for(var s=0;s<ex.sets+2;s++){var d=loadSet(week,day,ex.id,s);if(d.done&&d.weight)total+=setVolume(d,ex.id);}});});return Math.round(total);
 }
 // Estimated one-rep max (Epley): weight × (1 + reps / 30). 0 when weight or reps are missing.
 function epley1RM(w,r){w=parseFloat(w)||0;r=parseFloat(r)||0;return (w>0&&r>0)?w*(1+r/30):0;}
@@ -2783,7 +2764,7 @@ function getAllPRs(){
   Object.keys(prs).forEach(function(id){var pr=prs[id];if(pr.isBW)return;
     var br=bestRepsByWeight(id),top=br[pr.val],best=null;
     if(top){pr.topReps=top.reps;pr.topWeek=top.week;pr.repsNew=top.week===currentWeek;}
-    Object.keys(br).forEach(function(k){var e=epley1RM(k,br[k].reps);if(!best||e>best.val)best={val:e,week:br[k].week};});
+    if(!DISTANCE_EXERCISES.has(id))Object.keys(br).forEach(function(k){var e=epley1RM(k,br[k].reps);if(!best||e>best.val)best={val:e,week:br[k].week};});
     if(best){pr.e1rm=Math.round(best.val);pr.e1rmNew=best.week===currentWeek;}
     pr.anyNew=!!(pr.isNew||pr.repsNew||pr.e1rmNew);});
   return prs;
@@ -2795,12 +2776,12 @@ function exerciseHistory(exId){
   forEachSetOf(exId,function(w,day,d){
     if(!d.done)return;var wt=parseFloat(d.weight)||0,r=parseFloat(d.reps)||0;if(!(wt>0||r>0))return;
     var wk=weeks[w]||(weeks[w]={week:w,top:0,e1rm:0,reps:0});
-    if(wt>wk.top)wk.top=wt;var e=epley1RM(wt,r);if(e>wk.e1rm)wk.e1rm=e;if(r>wk.reps)wk.reps=r;
+    if(wt>wk.top)wk.top=wt;var e=DISTANCE_EXERCISES.has(exId)?0:epley1RM(wt,r);if(e>wk.e1rm)wk.e1rm=e;if(r>wk.reps)wk.reps=r;
     var key=w+'|'+day;(sessions[key]||(sessions[key]={week:w,day:day,sets:[]})).sets.push({w:wt,r:r});
   });
   var list=Object.keys(weeks).map(function(k){return weeks[k];}).sort(function(a,b){return a.week-b.week;});
   var recent=Object.keys(sessions).map(function(k){return sessions[k];}).sort(function(a,b){return (b.week-a.week)||(a.day<b.day?1:-1);}).slice(0,5);
-  return {weeks:list,sessions:recent,hasWeight:list.some(function(x){return x.top>0;}),timed:TIMED_EXERCISES.has(exId)};
+  return {weeks:list,sessions:recent,hasWeight:list.some(function(x){return x.top>0;}),timed:TIMED_EXERCISES.has(exId),dist:DISTANCE_EXERCISES.has(exId)};
 }
 // The name an exercise had in that week's workout (the Gym or KB version's name where that was used).
 function labelInWeek(w,day,id){var f=null;(exercisesForWeek(w)[day]||[]).forEach(function(e){if(e.id===id)f=e.label;});if(!f){var e=exerciseById(w,id,day);f=e&&e.label;}return f;}
@@ -2809,7 +2790,7 @@ function exLabelFor(exId){
   var cur=null,last=null;if(session.live)session.exercises.forEach(function(e){if(e.id===exId)cur=e.label;});if(cur)return cur;
   forEachSetOf(exId,function(w,day,d){if(d.done)last=[w,day];});if(last){var l=labelInWeek(last[0],last[1],exId);if(l)return l;}
   var f=null;historyExercises().forEach(function(e){if(e.id===exId&&!f)f=e.label;});return f||esc(exId);}
-function histSetText(st,timed){if(st.w>0)return st.r>0?st.w+' × '+st.r:st.w+' lb';return timed?st.r+'s':st.r+' reps';}
+function histSetText(st,timed,dist){if(dist&&st.r>0)return ((st.w>0?st.w+' lb × ':'')+st.r+' ft').replace(/ /g,'\u00a0');if(st.w>0)return st.r>0?st.w+' × '+st.r:st.w+' lb';return timed?st.r+'s':st.r+' reps';}
 var _chartWaiting=null,_exHistChart=null;
 // Chart.js loads on first use from the same CDN as the Progress tab.
 function withChartJs(ok,fail){
@@ -2829,7 +2810,7 @@ function openExHistory(exId){
   else{
     body.innerHTML='<div class="hist-chart" id="exHistChartWrap"><canvas id="exHistCanvas" role="img" aria-label="Weekly progress chart"></canvas></div>'
       +'<div class="hist-sessions-title">Last '+h.sessions.length+' session'+(h.sessions.length===1?'':'s')+'</div>'
-      +h.sessions.map(function(se){return '<div class="hist-session"><div class="hist-session-when">Wk '+se.week+' · '+dayLabelForWeek(se.week,se.day)+'</div><div class="hist-session-sets">'+se.sets.map(function(st){return histSetText(st,h.timed);}).join(' · ')+'</div></div>';}).join('');
+      +h.sessions.map(function(se){return '<div class="hist-session"><div class="hist-session-when">Wk '+se.week+' · '+dayLabelForWeek(se.week,se.day)+'</div><div class="hist-session-sets">'+se.sets.map(function(st){return histSetText(st,h.timed,h.dist);}).join(' · ')+'</div></div>';}).join('');
   }
   sheet.classList.add('open');var c=sheet.querySelector('.info-modal-close');if(c)c.focus();
   // Draw once the sheet is open; Chart.js may already be loaded and call straight back.
@@ -2841,8 +2822,8 @@ function drawExHistChart(h){
   var labels=h.weeks.map(function(x){return 'Wk '+x.week;}),sets;
   if(h.hasWeight)sets=[
     {label:'Top set (lb)',data:h.weeks.map(function(x){return x.top||null;}),borderColor:'#3b82f6',backgroundColor:'#3b82f6',borderWidth:2,pointRadius:4,tension:0.3,spanGaps:true},
-    {label:'Est. 1RM (lb)',data:h.weeks.map(function(x){return x.e1rm?Math.round(x.e1rm):null;}),borderColor:'#34d399',backgroundColor:'#34d399',borderWidth:2,pointRadius:4,tension:0.3,spanGaps:true,borderDash:[5,4]}];
-  else sets=[{label:h.timed?'Best hold (s)':'Best reps',data:h.weeks.map(function(x){return x.reps||null;}),borderColor:'#3b82f6',backgroundColor:'#3b82f6',borderWidth:2,pointRadius:4,tension:0.3,spanGaps:true}];
+    {label:'Est. 1RM (lb)',data:h.weeks.map(function(x){return x.e1rm?Math.round(x.e1rm):null;}),borderColor:'#34d399',backgroundColor:'#34d399',borderWidth:2,pointRadius:4,tension:0.3,spanGaps:true,borderDash:[5,4]}].slice(0,h.dist?1:2);
+  else sets=[{label:h.timed?'Best hold (s)':h.dist?'Longest carry (ft)':'Best reps',data:h.weeks.map(function(x){return x.reps||null;}),borderColor:'#3b82f6',backgroundColor:'#3b82f6',borderWidth:2,pointRadius:4,tension:0.3,spanGaps:true}];
   var calm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches,tick={color:'#a1a1aa',font:{size:12}};
   _exHistChart=new Chart(canvas,{type:'line',data:{labels:labels,datasets:sets},options:{responsive:true,maintainAspectRatio:false,animation:calm?false:undefined,
     plugins:{legend:{display:sets.length>1,position:'bottom',labels:{color:'#a1a1aa',font:{size:12},boxWidth:14}}},
@@ -2860,28 +2841,45 @@ function exitLogSelectMode(){logSelectMode=false;logSelectedKeys={};var n=docume
 function selectAllLogs(){var df=document.getElementById('logDayFilter');var dfv=df?df.value:'';var grouped=buildLogGroups('',dfv);Object.keys(grouped).forEach(function(week){Object.keys(grouped[week]).forEach(function(day){logSelectedKeys[week+'|'+day]=true;});});updateDeleteBtn();renderLogHistory();}
 function toggleLogSelect(week,day){var k=week+'|'+day;if(logSelectedKeys[k])delete logSelectedKeys[k];else logSelectedKeys[k]=true;updateDeleteBtn();var card=document.getElementById('logcard-'+week+'-'+day);if(card){card.classList.toggle('log-selected',!!logSelectedKeys[k]);var chk=card.querySelector('.log-select-check');if(chk)chk.textContent=logSelectedKeys[k]?'✓':'';}}
 function updateDeleteBtn(){var btn=document.getElementById('logDeleteBtn');if(!btn)return;var count=Object.keys(logSelectedKeys).length;btn.textContent='Delete ('+count+')';btn.disabled=count===0;}
-function deleteSelectedLogs(){Object.keys(logSelectedKeys).forEach(function(k){var parts=k.split('|');var week=parseInt(parts[0],10);var day=parts[1];allLogKeys().forEach(function(lk){if(lk.indexOf('wlog:w'+week+':'+day+':')===0){try{localStorage.removeItem(lk);}catch(e){}}});if(supaClient&&currentUser){supaClient.from('workout_sets').delete().eq('user_id',currentUser.id).eq('week',week).eq('day',day).then(function(){});}});logSelectedKeys={};updateDeleteBtn();renderLogHistory();renderProgress();buildTrackers();}
-function clearAllLogs(){clearSessState();allLogKeys().forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});if(supaClient&&currentUser){supaClient.from('workout_sets').delete().eq('user_id',currentUser.id).then(function(){});}renderLogHistory();buildTrackers();renderProgress();}
+// Everything saved for that workout goes, not only its sets, so starting it again starts clean. Daily Hips and Posture
+// keep their credit.
+function deleteSelectedLogs(){
+  Object.keys(logSelectedKeys).forEach(function(k){
+    var parts=k.split('|'),week=parseInt(parts[0],10),day=parts[1],id='w'+week+':'+day+':',st=null;
+    var prefs=[dKey(week,day),nKey(week,day),setupKey(week,day),lengthKey(week,day),skipKey(week,day),recKey(week,day)],gone=prefs.slice();
+    try{for(var i=0;i<localStorage.length;i++){var lk=localStorage.key(i);if(lk.indexOf('wlog:'+id)===0)gone.push(lk);else if(lk.indexOf('wswap:'+id)===0){gone.push(lk);prefs.push(lk);}}}catch(e){}
+    gone.forEach(function(lk){try{localStorage.removeItem(lk);}catch(e){}});
+    try{st=JSON.parse(lsGet('sessionResume')||'null');}catch(e){}var left=!!st&&st.week===week&&st.day===day,today=workoutToday();
+    if(left){clearSessState();if(today&&!today.fin)try{localStorage.removeItem('workoutToday');}catch(e){}}
+    if(supaClient&&currentUser){
+      supaClient.from('workout_sets').delete().eq('user_id',currentUser.id).eq('week',week).eq('day',day).then(function(){});
+      supaClient.from('user_preferences').delete().eq('user_id',currentUser.id).in('key',prefs).then(function(){});
+      // Left partway: the workout widget still shows it as open.
+      if(left)pushPrefToSupabase('widgetSession',JSON.stringify({v:1,id:st.wid||0,live:0,ts:Date.now(),cards:[]}));
+    }
+  });
+  logSelectedKeys={};_exCache={};updateDeleteBtn();renderLogHistory();renderProgress();applyPlanForWeek(getActiveWeek());redrawDays();routineRedraw();
+}
 function buildLogGroups(wfv,dfv){
   var grouped={};var allowedWeeks=null;
   var pe=planEntryForWeek(getActiveWeek()),pEnd=planEndWeek(pe),aw;
   if(logRange==='first4'){allowedWeeks={};for(aw=pe.start;aw<pe.start+4;aw++)allowedWeeks[aw]=1;}
   else if(logRange==='last4'){allowedWeeks={};var lastW=Math.min(pEnd,Math.max(pe.start,lastLoggedWeek()));for(aw=Math.max(pe.start,lastW-3);aw<=lastW;aw++)allowedWeeks[aw]=1;}
-  allLogKeys().forEach(function(k){var p=k.replace('wlog:','').split(':');if(p.length<4)return;var week=p[0].replace('w',''),day=p[1],exId=p[2],si=parseInt(p[3].replace('s',''));if(allowedWeeks&&!allowedWeeks[+week])return;if(dfv&&dayLabelForWeek(+week,day)!==dfv)return;var val;try{val=JSON.parse(localStorage.getItem(k)||'{}');}catch(e){return;}if(!val.done&&!val.weight)return;if(!grouped[week])grouped[week]={};if(!grouped[week][day])grouped[week][day]={};if(!grouped[week][day][exId])grouped[week][day][exId]=[];grouped[week][day][exId][si]={weight:val.weight,done:val.done,reps:val.reps||'',rpe:val.rpe||'',ts:val.ts};});return grouped;
+  allLogKeys().forEach(function(k){var p=k.replace('wlog:','').split(':');if(p.length<4)return;var week=p[0].replace('w',''),day=p[1],exId=p[2],si=parseInt(p[3].replace('s',''));if(allowedWeeks&&!allowedWeeks[+week])return;if(dfv&&dayLabelForWeek(+week,day)!==dfv)return;var val;try{val=setInFeet(exId,JSON.parse(localStorage.getItem(k)||'{}'));}catch(e){return;}if(!val.done&&!val.weight)return;if(!grouped[week])grouped[week]={};if(!grouped[week][day])grouped[week][day]={};if(!grouped[week][day][exId])grouped[week][day][exId]=[];grouped[week][day][exId][si]={weight:val.weight,done:val.done,reps:val.reps||'',rpe:val.rpe||'',ts:val.ts};});return grouped;
 }
 function renderLogHistory(){
   var container=document.getElementById('logHistoryContainer');if(!container)return;
   var df=document.getElementById('logDayFilter');var dfv=df?df.value:'';var grouped=buildLogGroups('',dfv);var weeks=Object.keys(grouped).sort(function(a,b){return +b-+a;});
   if(!weeks.length){container.innerHTML='<div class="log-empty"><div class="log-empty-icon"><svg class="ic" aria-hidden="true"><use href="#i-clipboard-list"/></svg></div><div>No workout data logged yet.<br>Head to <strong>Workouts</strong>, enter your weights, and mark sets complete!</div></div>';return;}
   var html='';
-  weeks.forEach(function(week){Object.keys(grouped[week]).sort().forEach(function(day){var exMap=grouped[week][day];var allSets=[];Object.values(exMap).forEach(function(sets){sets.forEach(function(s){if(s)allSets.push(s);});});var done=allSets.filter(function(s){return s.done;}).length;var total=allSets.length;var ts=allSets.map(function(s){return s.ts;}).filter(Boolean);var dateStr=ts.length?new Date(Math.max.apply(null,ts)).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'—';var phase=phaseForWeek(+week).label;var savedDur=loadDuration(+week,day);var durDisplay=savedDur?savedDur+' min':'—';var selKey=week+'|'+day;var isSelected=logSelectedKeys[selKey]?true:false;var cardClass='log-session-card'+(logSelectMode?' log-selectable':'')+(isSelected?' log-selected':'');var checkHtml=logSelectMode?'<div class="log-select-check">'+(isSelected?'✓':'')+'</div>':'';var cardOnclick=logSelectMode?' onclick="toggleLogSelect(\''+week+'\',\''+day+'\')"':'';html+='<div class="'+cardClass+'" id="logcard-'+week+'-'+day+'"'+cardOnclick+'>';html+='<div class="log-session-header"'+(logSelectMode?'':' onclick="toggleLogCard(\''+week+'\',\''+day+'\')"')+'>';html+='<div class="log-session-header-top">'+checkHtml+'<div class="log-session-header-left">'+weekName(+week)+' &nbsp;·&nbsp; '+dateStr+'</div><span class="phase-badge '+phaseForWeek(+week).cls+'" style="display:inline-block;">'+phase+'</span></div><div class="log-session-title">'+dayLabelForWeek(+week,day)+(setupLabelFor(+week,day)?' <span class="log-setup-tag">'+setupLabelFor(+week,day)+'</span>':'')+'</div></div>';html+='<div class="log-session-stats"><div class="log-stat"><div class="log-stat-val">'+done+'</div><div class="log-stat-lbl">Sets Done</div></div><div class="log-stat"><div class="log-stat-val">'+total+'</div><div class="log-stat-lbl">Logged</div></div><div class="log-stat"><div class="log-stat-val">'+(total>0?Math.round(done/total*100):0)+'%</div><div class="log-stat-lbl">Completion</div></div><div class="log-stat" style="cursor:pointer;" onclick="editLogDuration(\''+week+'\',\''+day+'\',this)"><div class="log-stat-val" id="logdur-'+week+'-'+day+'">'+durDisplay+'</div><div class="log-stat-lbl">Duration <span style="font-size:var(--fs-label);color:var(--text2);">✎</span></div></div></div>';html+=logNoteHTML(week,day);html+='<div class="log-expand-btn" id="logexpandbtn-'+week+'-'+day+'" onclick="toggleLogCard(\''+week+'\',\''+day+'\')"><span>Show details</span><span>▾</span></div>';html+='<div class="log-exercise-list" id="logdetail-'+week+'-'+day+'">';var order=(exercisesForWeek(+week,true)[day]||[]).map(function(e){return e.id;});Object.keys(exMap).sort(function(a,b){var ia=order.indexOf(a),ib=order.indexOf(b);return (ia<0?999:ia)-(ib<0?999:ib);}).forEach(function(exId){var def=exerciseById(+week,exId,day);var lbl=def?def.label:exId;html+='<div class="log-exercise-row"><div class="log-ex-name">'+lbl+'</div><div class="log-sets-line">';exMap[exId].forEach(function(s,si){if(!s)return;var chipId='chip-'+week+'-'+day+'-'+exId+'-'+si;var wDisplay=s.weight?s.weight+' lbs':'BW';var rDisplay=' · '+(s.reps?s.reps+(TIMED_EXERCISES.has(exId)?'s':' reps'):'— reps');var rpeDisplay=s.rpe?(' · RPE '+s.rpe):'';var chipLabel='S'+(si+1)+': '+wDisplay+rDisplay+rpeDisplay;var completedClass=s.done?'completed':'';html+='<span class="log-set-chip '+completedClass+'" id="'+chipId+'" onclick="openChipEdit(\''+week+'\',\''+day+'\',\''+exId+'\','+si+')">'+chipLabel+'</span>';});html+='</div></div>';});html+='</div></div>';});});
+  weeks.forEach(function(week){Object.keys(grouped[week]).sort().forEach(function(day){var exMap=grouped[week][day];var allSets=[];Object.values(exMap).forEach(function(sets){sets.forEach(function(s){if(s)allSets.push(s);});});var done=allSets.filter(function(s){return s.done;}).length;var total=allSets.length;var ts=allSets.map(function(s){return s.ts;}).filter(Boolean);var dateStr=ts.length?new Date(Math.max.apply(null,ts)).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'—';var phase=phaseForWeek(+week).label;var savedDur=loadDuration(+week,day);var durDisplay=savedDur?savedDur+' min':'—';var selKey=week+'|'+day;var isSelected=logSelectedKeys[selKey]?true:false;var cardClass='log-session-card'+(logSelectMode?' log-selectable':'')+(isSelected?' log-selected':'');var checkHtml=logSelectMode?'<div class="log-select-check">'+(isSelected?'✓':'')+'</div>':'';var cardOnclick=logSelectMode?' onclick="toggleLogSelect(\''+week+'\',\''+day+'\')"':'';html+='<div class="'+cardClass+'" id="logcard-'+week+'-'+day+'"'+cardOnclick+'>';html+='<div class="log-session-header"'+(logSelectMode?'':' onclick="toggleLogCard(\''+week+'\',\''+day+'\')"')+'>';html+='<div class="log-session-header-top">'+checkHtml+'<div class="log-session-header-left">'+weekName(+week)+' &nbsp;·&nbsp; '+dateStr+'</div><span class="phase-badge '+phaseForWeek(+week).cls+'" style="display:inline-block;">'+phase+'</span></div><div class="log-session-title">'+dayLabelForWeek(+week,day)+(setupLabelFor(+week,day)?' <span class="log-setup-tag">'+setupLabelFor(+week,day)+'</span>':'')+'</div></div>';html+='<div class="log-session-stats"><div class="log-stat"><div class="log-stat-val">'+done+'</div><div class="log-stat-lbl">Sets Done</div></div><div class="log-stat"><div class="log-stat-val">'+total+'</div><div class="log-stat-lbl">Logged</div></div><div class="log-stat"><div class="log-stat-val">'+(total>0?Math.round(done/total*100):0)+'%</div><div class="log-stat-lbl">Completion</div></div><div class="log-stat" style="cursor:pointer;" onclick="editLogDuration(\''+week+'\',\''+day+'\',this)"><div class="log-stat-val" id="logdur-'+week+'-'+day+'">'+durDisplay+'</div><div class="log-stat-lbl">Duration <span style="font-size:var(--fs-label);color:var(--text2);">✎</span></div></div></div>';html+=logNoteHTML(week,day);html+='<div class="log-expand-btn" id="logexpandbtn-'+week+'-'+day+'" onclick="toggleLogCard(\''+week+'\',\''+day+'\')"><span>Show details</span><span>▾</span></div>';html+='<div class="log-exercise-list" id="logdetail-'+week+'-'+day+'">';var order=(exercisesForWeek(+week,true)[day]||[]).map(function(e){return e.id;});Object.keys(exMap).sort(function(a,b){var ia=order.indexOf(a),ib=order.indexOf(b);return (ia<0?999:ia)-(ib<0?999:ib);}).forEach(function(exId){var def=exerciseById(+week,exId,day);var lbl=def?def.label:exId;html+='<div class="log-exercise-row"><div class="log-ex-name">'+lbl+'</div><div class="log-sets-line">';exMap[exId].forEach(function(s,si){if(!s)return;var chipId='chip-'+week+'-'+day+'-'+exId+'-'+si;var wDisplay=s.weight?s.weight+' lbs':'BW';var rDisplay=' · '+(s.reps?s.reps+(TIMED_EXERCISES.has(exId)?'s':' '+repsUnit(exId)):'— '+repsUnit(exId));var rpeDisplay=s.rpe?(' · RPE '+s.rpe):'';var chipLabel='S'+(si+1)+': '+wDisplay+rDisplay+rpeDisplay;var completedClass=s.done?'completed':'';html+='<span class="log-set-chip '+completedClass+'" id="'+chipId+'" onclick="openChipEdit(\''+week+'\',\''+day+'\',\''+exId+'\','+si+')">'+chipLabel+'</span>';});html+='</div></div>';});html+='</div></div>';});});
   container.innerHTML=html;updateDeleteBtn();
 }
 function showProgTab(id,btn){
   document.querySelectorAll('.prog-tab').forEach(function(t){t.classList.remove('active');});document.querySelectorAll('.prog-subtab').forEach(function(b){b.classList.remove('active');});
   var el=document.getElementById('prog-'+id);if(el)el.classList.add('active');if(btn)btn.classList.add('active');
   if(id==='rawlog')renderLogHistory();
-  if(id==='body'){if(typeof Chart==='undefined'){var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js';s.onload=function(){renderBWTab();};document.head.appendChild(s);}else{renderBWTab();}}
+  if(id==='body')renderBWTab();
 }
 function setRange(weeks,btn){volRange=weeks;document.querySelectorAll('.prog-range-toggle .range-btn').forEach(function(b){b.classList.remove('active');});btn.classList.add('active');renderVolume();}
 function setMuscleRange(mode,btn){muscleRange=mode;btn.closest('.prog-range-toggle').querySelectorAll('.range-btn').forEach(function(b){b.classList.remove('active');});btn.classList.add('active');renderMuscles();}
@@ -2911,8 +2909,8 @@ function showAllPRs(on){prShowAll=on;renderPRs();goPage(0);}
 function prWeek(p){return p.topReps?p.topWeek:p.week;}
 function prRowHTML(p){
   var only1RM=p.e1rmNew&&!p.isNew&&!p.repsNew;
-  return '<button type="button" class="pr-row" onclick="openExHistory(\''+p.id+'\')"><span class="pr-ex-name">'+p.label+'<small>'+weekName(prWeek(p))+(p.topReps?' · '+p.topReps+' reps':'')+(only1RM?' · new est. 1RM '+p.e1rm+' lb':'')+'</small></span>'+
-    (p.anyNew?'<span class="pr-new-badge">New</span>':'')+'<span class="pr-val">'+p.val+'<span>'+(p.isBW?(TIMED_EXERCISES.has(p.id)?'sec':'reps'):'lb')+'</span></span></button>';
+  return '<button type="button" class="pr-row" onclick="openExHistory(\''+p.id+'\')"><span class="pr-ex-name">'+p.label+'<small>'+weekName(prWeek(p))+(p.topReps?' · '+p.topReps+' '+repsUnit(p.id):'')+(only1RM?' · new est. 1RM '+p.e1rm+' lb':'')+'</small></span>'+
+    (p.anyNew?'<span class="pr-new-badge">New</span>':'')+'<span class="pr-val">'+p.val+'<span>'+(p.isBW?(TIMED_EXERCISES.has(p.id)?'sec':repsUnit(p.id)):'lb')+'</span></span></button>';
 }
 function renderPRs(){
   var prs=getAllPRs();var container=document.getElementById('prsContainer');if(!container)return;
@@ -2947,13 +2945,14 @@ function renderBWTab(){
   renderBWChart(entries);
 }
 function renderBWChart(entries){
-  if(typeof Chart==='undefined')return;
+  if(typeof Chart==='undefined'){withChartJs(function(){renderBWChart(entries);});return;}
   var labels=entries.map(function(e){var parts=e.date.split('-');var months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];return months[parseInt(parts[1],10)-1]+' '+parseInt(parts[2],10);});
   var vals=entries.map(function(e){return e.val;});var canvas=document.getElementById('bwChart');if(!canvas)return;if(canvas._chart){canvas._chart.destroy();}
   var minVal=Math.min.apply(null,vals)-2;var maxVal=Math.max.apply(null,vals)+2;
   canvas._chart=new Chart(canvas,{type:'line',data:{labels:labels,datasets:[{data:vals,borderColor:'#34d399',backgroundColor:'rgba(52,211,153,0.08)',borderWidth:2,pointBackgroundColor:'#34d399',pointRadius:4,tension:0.3,fill:true}]},options:{responsive:true,maintainAspectRatio:true,animation:(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)?false:undefined,plugins:{legend:{display:false},tooltip:{callbacks:{label:function(ctx){return ctx.parsed.y+' lbs';}}}},scales:{x:{ticks:{color:cssVar('--text2'),font:{size:12}},grid:{color:'rgba(255,255,255,0.04)'}},y:{min:minVal,max:maxVal,ticks:{color:cssVar('--text2'),font:{size:12},callback:function(v){return v+' lbs';}},grid:{color:'rgba(255,255,255,0.06)'}}}}});
 }
-function loadAndRenderProgress(){if(typeof Chart==='undefined'){var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js';s.onload=function(){renderProgress();};document.head.appendChild(s);}else{renderProgress();}}
+// The numbers show at once; the charts follow when Chart.js is there.
+function loadAndRenderProgress(){renderProgress();if(typeof Chart==='undefined')withChartJs(renderVolume);}
 
 var DAY_TITLES={d1:'Day 1 · Upper A',d2:'Day 2 · Lower A',d4:'Day 4 · Upper B',d5:'Day 5 · Lower B'};
 var EX_PRESCRIPTIONS={'bench-press':'3 × 10–12 · Tempo 3-1-1','pullups':'3 × 6–8 · Tempo 2-1-2','incline-press':'3 × 10–12 · Tempo 3-1-1','bent-row':'3 × 10–12 · Tempo 2-1-2','db-curl':'3 × 10/side · Tempo 2-1-2','chest-row':'3 × 12 · Tempo 2-1-2','hip-thrust':'3 × 10–12 · Tempo 2-2-1','goblet-squat':'3 × 12 · Tempo 3-1-1','rdl':'3 × 12 · Tempo 3-1-1','rev-lunge':'3 × 10/side · Tempo 2-1-2','calf-raise':'3 × 15 · Tempo 2-1-2','shoulder-press':'3 × 10–12 · Tempo 3-1-1','chinups':'3 × 6–8 · Tempo 2-1-2','lat-raise':'3 × 12–15 · Tempo 2-1-3','skull-crusher':'3 × 10–12 · Tempo 3-1-1','face-pull':'3 × 15 · Tempo 2-1-2','oh-tricep':'3 × 12 · Tempo 3-1-1','sl-hip-thrust':'3 × 10/side · Tempo 2-2-1','bss':'3 × 8–10/side · Tempo 3-1-1','nordic':'3 × 5–6 · Tempo 4-0-1','clamshell':'3 × 15/side · Tempo 2-1-2','dead-bug':'3 × 8/side · Tempo 3-1-1','plank':'3 × 30–45 sec'};
@@ -2962,7 +2961,6 @@ var CARDIO_DATA={d1:[{name:'Ramp-up',detail:'5% grade · 3.0 mph',duration:'2 mi
 var session={day:null,week:null,exercises:[],currentExIdx:0,startTime:null,elapsedInterval:null,restInterval:null,restRemaining:0,restTotal:0,restEnd:0,restNext:null,wakeLock:null,wakeWanted:false,cardioInterval:null,warmupStates:{},cardioStates:{}};
 // Days with no cardio finisher (e.g. Full Body, whose walks are on recovery days) skip that step.
 function hasCardio(){return (CARDIO_DATA[session.day]||[]).length>0;}
-function sessionNavCount(){return session.exercises.length+2;}
 function isWarmupIdx(i){return i===0;}
 function isCardioIdx(i){return i===session.exercises.length+1;}
 function exIdx(navIdx){return navIdx-1;}
@@ -3067,8 +3065,9 @@ function discardWorkout(){
   try{localStorage.setItem('discardTodo',JSON.stringify(discardList().concat([todo])));localStorage.removeItem('sessionUndo');}catch(e){}
   clearSessState();_exCache={};flushDiscard();
   applyPlanForWeek(getActiveWeek());closeSession();
-  try{planForWeek(getActiveWeek()).days.forEach(function(d){if(d.start)refreshDayPanel(d.id);});updatePhaseTargets();renderDay();updateDayPillStates();}catch(e){}
+  redrawDays();
 }
+function redrawDays(){try{planForWeek(getActiveWeek()).days.forEach(function(d){if(d.start)refreshDayPanel(d.id);});updatePhaseTargets();renderDay();}catch(e){}}
 // The cloud half of a discard, kept in 'discardTodo' until it has worked, so it also survives no signal. Sets from before
 // are put back first, then what was written between Start and Discard is deleted. Values are read when it runs: anything
 // logged since then stays.
@@ -3167,9 +3166,13 @@ function renderWarmup(){
     activities.forEach(function(act,i){if(act.hip)paintPhaseTimer('wu-'+i);});
   }catch(e){console.error('renderWarmup error:',e);}
 }
-function toggleWarmupItem(idx){session.warmupStates[idx]=!session.warmupStates[idx];markWarmupStretch(idx);buildSessionNav();renderWarmup();if(isWarmupComplete())setTimeout(function(){renderSessionNav(1);},400);}
+function onWarmup(){return session.live&&isWarmupIdx(session.currentExIdx);}
+// Redraws only while the warm-up is on screen: a stretch timer can end after you've moved on to a lift.
+function warmupChanged(idx){markWarmupStretch(idx);buildSessionNav();if(!onWarmup())return;renderWarmup();
+  if(isWarmupComplete())setTimeout(function(){if(onWarmup()&&isWarmupComplete())renderSessionNav(1);},400);}
+function toggleWarmupItem(idx){session.warmupStates[idx]=!session.warmupStates[idx];warmupChanged(idx);}
 function startWarmupPhases(idx){var act=(WARMUP_DATA[session.day]||[])[idx];if(!act||!act.phases)return;
-  startPhaseTimer('wu-'+idx,act.phases,function(){session.warmupStates[idx]=true;markWarmupStretch(idx);buildSessionNav();renderWarmup();if(isWarmupComplete())setTimeout(function(){renderSessionNav(1);},400);});}
+  startPhaseTimer('wu-'+idx,act.phases,function(){session.warmupStates[idx]=true;warmupChanged(idx);});}
 function startWarmupTimer(idx,totalSecs){
   var display=document.getElementById('wu-timer-'+idx);var btn=document.getElementById('wubtn-'+idx);if(!display)return;
   if(btn&&btn.dataset.running==='1'){clearInterval(btn._interval);btn.dataset.running='0';btn.textContent='Start';return;}
@@ -3236,10 +3239,10 @@ var Y_CATALOG=(function(){
   // Targets, one per phase. The first eight match the core presets the plan's swaps use (T.* in the Full Body plan).
   var TG={plank:['2 × 30 sec','3 × 30–40 sec','3 × 45 sec'],side:['2 × 20 sec/side','3 × 25 sec/side','3 × 30 sec/side'],
     bug:['2 × 8/side','3 × 8/side','3 × 10/side'],bird:['2 × 6/side','3 × 8/side','3 × 8/side'],pallof:['2 × 10/side','3 × 10/side','3 × 12/side'],
-    bear:['2 × 20 sec','3 × 25 sec','3 × 30 sec'],shold:['2 × 30 sec/side','3 × 30 sec/side','3 × 40 sec/side'],farmer:['2 × 30 m','3 × 30 m','3 × 40 m'],
-    reps:['2 × 12','3 × 12','3 × 15'],rot:['2 × 10','3 × 10','3 × 12'],raise:['2 × 8','3 × 10','3 × 12'],carry:['2 × 30 m/side','3 × 30 m/side','3 × 40 m/side'],
+    bear:['2 × 20 sec','3 × 25 sec','3 × 30 sec'],shold:['2 × 30 sec/side','3 × 30 sec/side','3 × 40 sec/side'],farmer:['2 × 100 ft','3 × 100 ft','3 × 130 ft'],
+    reps:['2 × 12','3 × 12','3 × 15'],rot:['2 × 10','3 × 10','3 × 12'],raise:['2 × 8','3 × 10','3 × 12'],carry:['2 × 100 ft/side','3 × 100 ft/side','3 × 130 ft/side'],
     short:['2 × 6','3 × 8','3 × 10'],power:['2 × 8','3 × 8','3 × 10'],powerSide:['2 × 6/side','3 × 8/side','3 × 8/side'],slow:['2 × 5/side','3 × 5/side','3 × 6/side'],
-    tgu:['2 × 2/side','3 × 2/side','3 × 3/side'],ohCarry:['2 × 20 m','3 × 20 m','3 × 30 m'],climb:['2 × 10/side','3 × 12/side','3 × 15/side'],
+    tgu:['2 × 2/side','3 × 2/side','3 × 3/side'],ohCarry:['2 × 65 ft','3 × 65 ft','3 × 100 ft'],climb:['2 × 10/side','3 × 12/side','3 × 15/side'],
     cop:['2 × 15 sec/side','3 × 20 sec/side','3 × 25 sec/side'],hang:['2 × 20 sec','3 × 30 sec','3 × 30 sec'],extHold:['2 × 10 sec','3 × 15 sec','3 × 20 sec'],
     // Both sides at once, for entries matching a slot dosed per side (hip abduction / adduction, hip flexion, bird dog).
     abd:['2 × 12','3 × 12','3 × 15'],knee:['2 × 8','3 × 8','3 × 10'],ext:['2 × 10','3 × 10','3 × 12'],
@@ -3764,7 +3767,7 @@ var _yAll={raw:null};
 function catalogAll(withDeleted){var raw=lsGet('yCustom')||'';
   if(_yAll.raw!==raw){var live=[],all=[],own={};Y_CATALOG.forEach(function(c){own[c.ex]=1;});
     yCustomList().forEach(function(c){if(own[c.ex]||Y_GROUPS.indexOf(c.group)<0||Y_MOVES.indexOf(c.move)<0)return;own[c.ex]=1;
-      var e={ex:c.ex,name:esc(c.name),area:Y_ADDED,machine:esc(c.machine||''),group:c.group,move:c.move,primary:'',secondary:'',cue:esc(c.cue||''),custom:true};
+      var e={ex:c.ex,name:esc(c.name),area:Y_ADDED,machine:esc(c.machine||''),group:c.group,move:c.move,primary:'',secondary:'',cue:esc(c.cue||''),custom:true};if(c.move==='carry')e.targets=CARRY_DOSE;
       if(c.bw)e.bw=true;all.push(e);if(!c.del)live.push(e);});
     _yAll={raw:raw,live:Y_CATALOG.filter(function(c){return !c.gone;}).concat(live),all:Y_CATALOG.concat(all)};}
   return withDeleted?_yAll.all:_yAll.live;}
@@ -3772,11 +3775,12 @@ function catalogEntry(ex,withDeleted){var all=catalogAll(withDeleted);for(var i=
 // Fills MUSCLE_MAP, EX_INFO, BW_EXERCISES and TIMED_EXERCISES (holds timed in seconds) from the catalog. Existing entries (reused ids) keep their own cues and group.
 // Your own exercises (deleted ones too, so their history keeps its group) always take what you last saved.
 function applyCatalog(){catalogAll(true).forEach(function(c){
-  if(c.custom){MUSCLE_MAP[c.ex]=c.group;EX_INFO[c.ex]={cues:[c.cue],notes:'',back:null};if(c.bw)BW_EXERCISES.add(c.ex);else BW_EXERCISES['delete'](c.ex);return;}
+  if(c.custom){MUSCLE_MAP[c.ex]=c.group;EX_INFO[c.ex]={cues:[c.cue],notes:'',back:null};if(c.bw)BW_EXERCISES.add(c.ex);else BW_EXERCISES['delete'](c.ex);DISTANCE_EXERCISES[c.move==='carry'?'add':'delete'](c.ex);return;}
   if(!MUSCLE_MAP[c.ex])MUSCLE_MAP[c.ex]=c.group;
   if(!EX_INFO[c.ex])EX_INFO[c.ex]={cues:[c.cue],notes:'',back:c.back||null};
   if(c.bw)BW_EXERCISES.add(c.ex);
-  if(c.targets&&/sec/.test(c.targets[0]))TIMED_EXERCISES.add(c.ex);});}
+  if(c.targets&&/sec/.test(c.targets[0]))TIMED_EXERCISES.add(c.ex);
+  if(c.targets&&/\d ft/.test(c.targets[0]))DISTANCE_EXERCISES.add(c.ex);});}
 function _exVidEscAttr(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'&#39;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 // A label as a JS string inside an onclick attribute: JS-quoted first, then attribute-escaped (the browser decodes
 // the attribute before the JS runs, so an entity alone would turn back into a bare quote).
@@ -3865,7 +3869,6 @@ function editLogNote(week,day){var box=document.getElementById('lognote-'+week+'
   box.onclick=null;var t=document.getElementById('lognoteInp-'+week+'-'+day);if(t)t.focus();}
 function finishLogNote(week,day){var t=document.getElementById('lognoteInp-'+week+'-'+day);if(t)saveNote(+week,day,t.value);
   var box=document.getElementById('lognote-'+week+'-'+day);if(box){var tmp=document.createElement('div');tmp.innerHTML=logNoteHTML(week,day);box.parentNode.replaceChild(tmp.firstChild,box);}}
-function roundTo5(val){return Math.round(val/5)*5;}
 // Rep range from a prescription like "3 × 8–12" -> {lo:8,hi:12}. Timed holds ("30 sec") have none.
 function parseRepRange(text){
   text=String(text||'');if(/sec/.test(text))return null;
@@ -3906,26 +3909,27 @@ function getSuggestedWeight(day,exId,numSets,week,curEx){
   var X=wt;
   var oldR=parseRepRange(targetText(EX_PRESCRIPTIONS[exId],last.ex,last.week));
   var newR=parseRepRange(targetText(EX_PRESCRIPTIONS[exId],curEx||last.ex,week));
-  var reps=[],rpes=[];
+  var reps=[],rpes=[],dist=DISTANCE_EXERCISES.has(exId),unit=' '+repsUnit(exId),what=dist?'distance':'reps';
   last.sets.forEach(function(d){var r=parseFloat(d.reps),p=parseFloat(d.rpe);if(r>0)reps.push(r);if(p>0)rpes.push(p);});
-  if(!oldR||!newR||!reps.length)return {weight:X,label:'Repeat '+X+' lbs — log your reps so FORGE can tell when to add weight'};
+  if(!oldR||!newR||!reps.length)return {weight:X,label:'Repeat '+X+' lbs — log your '+(dist?'feet':'reps')+' so FORGE can tell when to add weight'};
   var minReps=Math.min.apply(null,reps),avgRpe=rpes.length?rpes.reduce(function(a,b){return a+b;},0)/rpes.length:0;
   var below=minReps<oldR.lo,tooHard=avgRpe>=9.5,allDone=last.sets.length>=setsFor(last.ex,last.week);
   var rpeOk=!rpes.length||avgRpe<=8.5,topHit=minReps>=oldR.hi&&allDone,rangeDrop=newR.hi<oldR.hi;
-  if(below&&tooHard)return {weight:Math.max(5,X-5),label:'Drop to '+Math.max(5,X-5)+' lbs — reps fell short of '+oldR.lo+' and it felt like a max effort'};
-  if(below)return {weight:X,label:'Repeat '+X+' lbs — a set fell short of '+oldR.lo+' reps (drop 5 lb if it felt too heavy)'};
+  if(below&&tooHard)return {weight:Math.max(5,X-5),label:'Drop to '+Math.max(5,X-5)+' lbs — '+what+' fell short of '+oldR.lo+(dist?unit:'')+' and it felt like a max effort'};
+  if(below)return {weight:X,label:'Repeat '+X+' lbs — a set fell short of '+oldR.lo+unit+' (drop 5 lb if it felt too heavy)'};
   if(tooHard)return {weight:X,label:'Repeat '+X+' lbs — last time was RPE '+(Math.round(avgRpe*10)/10)+' (drop 5 lb if form slipped)'};
   // The first time a lift gets this many sets, the extra set is the step up: keep the weight.
   if(curEx&&curEx.day&&numSets>last.sets.length&&numSets>mostSetsDone(exId,week))return {weight:X,label:'Stay at '+X+' lbs — you\'re adding a '+ordinal(numSets)+' set this week'};
   var wantsMore=rangeDrop||(topHit&&rpeOk);
   if(wantsMore&&X>=DB_CEILING&&setupFor(week,day)!=='gym'){
+    if(dist){var top=newR.hi+20;return {weight:X,addReps:true,label:'At '+X+' lb: '+(minReps<top?'walk farther instead — aim for '+Math.min(top,Math.max(minReps,newR.hi)+10)+' ft on every set (up to '+top+')':'next step is the same distance with slower, shorter steps')};}
     if(minReps<newR.hi+5){var aim=Math.min(newR.hi+5,Math.max(minReps,newR.hi)+1);return {weight:X,addReps:true,label:'At '+X+' lb: add reps instead — aim for '+aim+' reps on every set (up to '+(newR.hi+5)+')'};}
     return {weight:X,addReps:true,label:'At '+X+' lb: next step is a 4-second lowering on every rep'};
   }
-  if(rangeDrop)return {weight:X+5,label:'Try '+(X+5)+'–'+(X+10)+' lbs — reps drop to '+newR.lo+'–'+newR.hi+' this phase'};
-  if(topHit&&rpeOk)return {weight:X+5,label:'Try '+(X+5)+' lbs (+5) — every set hit '+oldR.hi+' reps'};
-  if(topHit)return {weight:X,label:'Repeat '+X+' lbs — you hit '+oldR.hi+' reps but it was hard (RPE '+(Math.round(avgRpe*10)/10)+'); get it to 8.5 or lower first'};
-  return {weight:X,label:'Repeat '+X+' lbs — aim for '+oldR.hi+' reps on every set'};
+  if(rangeDrop)return {weight:X+5,label:'Try '+(X+5)+'–'+(X+10)+' lbs — '+(dist?'distance drops to '+newR.hi+' ft':'reps drop to '+newR.lo+'–'+newR.hi)+' this phase'};
+  if(topHit&&rpeOk)return {weight:X+5,label:'Try '+(X+5)+' lbs (+5) — every set hit '+oldR.hi+unit};
+  if(topHit)return {weight:X,label:'Repeat '+X+' lbs — you hit '+oldR.hi+unit+' but it was hard (RPE '+(Math.round(avgRpe*10)/10)+'); get it to 8.5 or lower first'};
+  return {weight:X,label:'Repeat '+X+' lbs — aim for '+oldR.hi+unit+' on every set'};
 }
 // Last week's reps to start a blank set from. When the phase's rep range has moved since, they are brought into the new one
 // (12 reps with 5–8 now asked: 8), except at the heaviest dumbbell, where the advice is to add reps instead of weight.
@@ -3961,7 +3965,7 @@ function sessionRowsHTML(ex,tag){
       continue;}
     var pf=setPrefill(cur,prev,suggestion,lastW,lastR,usedW,phaseReps(prev.reps,ex,week,day,suggestion));if(pf.weight)lastW=pf.weight;if(pf.reps)lastR=pf.reps;if(cur.weight)usedW=cur.weight;
     out.push('<div class="session-set-row'+(cur.done?' done-row':'')+'" id="srow-'+id+'">'+num+'<div class="session-prev-val'+(prev.weight?' has-val':'')+'">'+(prev.weight?prev.weight+'lb':'—')+'</div>'+
-      '<input type="number" class="session-weight-input'+(pf.rPre?' prefilled':'')+'" id="sreps-'+id+'" inputmode="numeric" placeholder="reps" min="0" step="1" value="'+pf.reps+'" oninput="this.classList.remove(\'prefilled\');saveSessionReps(\''+day+'\',\''+ex.id+'\','+s+',this.value)"/>'+
+      '<input type="number" class="session-weight-input'+(pf.rPre?' prefilled':'')+'" id="sreps-'+id+'" inputmode="numeric" placeholder="'+repsUnit(ex.id)+'" min="0" step="1" value="'+pf.reps+'" oninput="this.classList.remove(\'prefilled\');saveSessionReps(\''+day+'\',\''+ex.id+'\','+s+',this.value)"/>'+
       '<input type="number" class="session-weight-input'+(pf.wPre?' prefilled':'')+'" id="sinp-'+id+'" inputmode="decimal" placeholder="lbs" min="0" step="2.5" value="'+pf.weight+'" oninput="this.classList.remove(\'prefilled\');saveSessionSet(\''+day+'\',\''+ex.id+'\','+s+',this.value,document.getElementById(\'sdone-'+id+'\').classList.contains(\'done\'));carryWeight(\''+ex.id+'\','+s+')"/>'+tick+'</div>');
   }
   return {rows:out,hold:!!holdPh,suggestion:suggestion?suggestion.label:''};
@@ -3973,7 +3977,7 @@ function carryWeight(exId,setIdx){
     if(loadSet(session.week,session.day,exId,s).weight)return;
     inp.value=from.value;inp.classList.add('prefilled');}
 }
-function sessionColsHTML(hold,tag){return '<div class="session-set-cols"><div class="session-col-label">'+(tag?'':'Set')+'</div><div class="session-col-label">Last Wk</div><div class="session-col-label">'+(hold?'Hold':'Reps')+'</div><div class="session-col-label">'+(hold?'Timer':'Weight')+'</div><div class="session-col-label"></div></div>';}
+function sessionColsHTML(hold,tag,dist){return '<div class="session-set-cols"><div class="session-col-label">'+(tag?'':'Set')+'</div><div class="session-col-label">Last Wk</div><div class="session-col-label">'+(hold?'Hold':dist||'Reps')+'</div><div class="session-col-label">'+(hold?'Timer':'Weight')+'</div><div class="session-col-label"></div></div>';}
 function sessionNameRowHTML(ex,tag){
   return '<div class="session-ex-name-row">'+(tag?'<span class="ss-tag" aria-hidden="true">'+tag+'</span>':'')+'<div class="session-ex-name">'+ex.label+'</div><button class="session-ex-info-btn" onclick="showExInfo(\''+ex.id+'\',\''+jsq(ex.label)+'\')" aria-label="How to do it">ℹ</button><button class="session-ex-info-btn session-ex-hist-btn" onclick="openExHistory(\''+ex.id+'\')" aria-label="Exercise history" title="Exercise history"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></button>'+(ex.slot&&(findSlot(session.week,session.day,ex.slot)||{}).alts?swapBtnHTML(session.day,ex.slot,'session',ex.label):'')+'</div>';}
 // "Skip last set" (last round on a superset), and Undo once something is skipped.
@@ -4019,13 +4023,13 @@ function renderSessionExercise(idx){
     var navRow='<div class="session-ex-nav-row"><button class="session-ex-arrow" onclick="renderSessionNav('+first+')" aria-label="Previous">←</button><div class="session-ex-count">Exercise'+(pair?'s '+(first+1)+'–'+(lastIdx+1):' '+(first+1))+' of '+total+'</div><button class="session-ex-arrow" onclick="renderSessionNav('+(lastIdx+2)+')" aria-label="Next">→</button></div>';
     var html;
     if(pair){
-      var rest=Math.max(list[0].rest||60,list[1].rest||60),rounds=Math.max(info[0].rows.length,info[1].rows.length),rows=sessionColsHTML(info[0].hold&&info[1].hold,true);
+      var rest=Math.max(list[0].rest||60,list[1].rest||60),rounds=Math.max(info[0].rows.length,info[1].rows.length),ft=list.filter(function(e){return DISTANCE_EXERCISES.has(e.id);}).length,rows=sessionColsHTML(info[0].hold&&info[1].hold,true,ft===2?'Feet':ft?'Reps / ft':'');
       for(var s=0;s<rounds;s++)rows+='<div class="ss-box"><div class="ss-head"><div class="ss-round">Round '+(s+1)+'</div><div class="ss-state"></div></div>'+(info[0].rows[s]||'')+(info[1].rows[s]||'')+'</div>';
       html='<div class="session-ex-card ss-card"><div class="session-ex-header">'+navRow+'<div class="session-ss-tag">'+ico('bolt')+' Superset · rest '+SS_SWAP_SECS+'s after A, '+rest+'s after B</div>'+
         list.map(function(e,k){return '<div class="ss-ex">'+sessionNameRowHTML(e,k?'B':'A')+'<div class="session-ex-prescription">'+target(e)+'</div>'+(info[k].suggestion?'<div class="session-suggestion">'+info[k].suggestion+'</div>':'')+'</div>';}).join('')+'</div>'+rows+skipRowHTML(list)+'</div>';
     }else{
       var ex=list[0];
-      html='<div class="session-ex-card"><div class="session-ex-header">'+navRow+'<div class="session-context-kicker">Current exercise</div>'+sessionNameRowHTML(ex)+'<div class="session-ex-prescription">'+target(ex)+' · Rest '+(ex.rest||60)+'s</div></div>'+(info[0].suggestion?'<div class="session-suggestion">'+info[0].suggestion+'</div>':'')+sessionColsHTML(info[0].hold)+info[0].rows.join('')+skipRowHTML(list)+'</div>';
+      html='<div class="session-ex-card"><div class="session-ex-header">'+navRow+'<div class="session-context-kicker">Current exercise</div>'+sessionNameRowHTML(ex)+'<div class="session-ex-prescription">'+target(ex)+' · Rest '+(ex.rest||60)+'s</div></div>'+(info[0].suggestion?'<div class="session-suggestion">'+info[0].suggestion+'</div>':'')+sessionColsHTML(info[0].hold,'',DISTANCE_EXERCISES.has(ex.id)?'Feet':'')+info[0].rows.join('')+skipRowHTML(list)+'</div>';
     }
     var body=document.getElementById('sessionBody');if(body)body.innerHTML=html+nextHTML;
     paintNextRow();
@@ -4132,7 +4136,7 @@ function _renderRestZone(){var zone=document.getElementById('sessionRestZone');i
 function _updateRestZone(){var c=document.getElementById('sessionRestCount'),r=session.restRemaining;if(!c||r<=0){_renderRestZone();return;}c.textContent=_restText(r);document.getElementById('sessionRestFill').style.width=(r/session.restTotal*100)+'%';}
 function clearRestZone(){var z=document.getElementById('sessionRestZone');if(z)z.innerHTML='';}
 function skipRest(){clearInterval(session.restInterval);session.restTs=Date.now();publishWorkout();session.restEnd=0;session.restNext=null;session.restRemaining=0;session.restActive=false;clearRestZone();}
-function updateSessionVolume(){var total=0;(session.exercises||[]).forEach(function(ex){if(BW_EXERCISES.has(ex.id))return;for(var s=0;s<ex.sets+2;s++){var d=loadSet(session.week,session.day,ex.id,s);if(d.done&&d.weight)total+=setVolume(d);}});var el=document.getElementById('sessionVol');if(el)el.textContent=Math.round(total).toLocaleString()+' lbs';}
+function updateSessionVolume(){var total=0;(session.exercises||[]).forEach(function(ex){if(BW_EXERCISES.has(ex.id))return;for(var s=0;s<ex.sets+2;s++){var d=loadSet(session.week,session.day,ex.id,s);if(d.done&&d.weight)total+=setVolume(d,ex.id);}});var el=document.getElementById('sessionVol');if(el)el.textContent=Math.round(total).toLocaleString()+' lbs';}
 var COOLDOWN_DATA={d1:[{name:'Doorway Chest Stretch',duration:'45 sec/side',cue:'Arms at 90°, lean through doorway'},{name:'Lat Stretch (bar hang)',duration:'30 sec × 2',cue:'Passive dead hang on pull-up bar'},{name:'Child\'s Pose',duration:'60 sec',cue:'Reach long, let thoracic relax'},{name:'Supine Spinal Twist',duration:'45 sec/side',cue:'Keep shoulders flat, gentle rotation'}],d2:[{name:'Pigeon Pose (or Figure-4)',duration:'60 sec/side',cue:'Hips square, breathe into the stretch'},{name:'Lying Hamstring Stretch',duration:'45 sec/side',cue:'Loop band or towel around foot, leg straight'},{name:'Hip Flexor Stretch (kneeling)',duration:'45 sec/side',cue:'Rear knee on floor, drive hips forward gently'},{name:'Child\'s Pose',duration:'60 sec',cue:'Wide knees, arms extended, breathe deeply'},{name:'Supine Spinal Twist',duration:'45 sec/side',cue:'Keep lower back relaxed, don\'t force rotation'}],d4:[{name:'Cross-Body Shoulder Stretch',duration:'45 sec/side',cue:'Pull arm across chest, keep shoulder down'},{name:'Overhead Tricep Stretch',duration:'30 sec/side',cue:'Elbow bent behind head, gentle pressure'},{name:'Doorway Chest Stretch',duration:'45 sec/side',cue:'Arms at 90°, lean through gently'},{name:'Neck Side Stretch',duration:'30 sec/side',cue:'Ear to shoulder, no rotation, slow and gentle'}],d5:[{name:'Pigeon Pose (or Figure-4)',duration:'60 sec/side',cue:'Breathe into the hip, don\'t force it'},{name:'Standing Quad Stretch',duration:'30 sec/side',cue:'Hold wall for balance, keep knees together'},{name:'Seated Hamstring Stretch',duration:'45 sec/side',cue:'Sit on floor, reach toward foot, back straight'},{name:'Glute Bridge Hold (stretch)',duration:'30 sec',cue:'Hold at top, focus on breathing and release'},{name:'Child\'s Pose',duration:'60 sec',cue:'Final full-body decompression'}]};
 // ═══════════════════════════════════════════════════════
 //  PLAN TIMELINE: which plan covers which weeks
@@ -4161,7 +4165,7 @@ Object.assign(EX_INFO,{
   'incline-curl':{cues:['Bench at 45°, arms hang straight down','Keep the upper arms still','Curl up without swinging the shoulders forward','Lower all the way to a full stretch'],notes:'The incline puts the biceps in a long stretch. Expect to use less weight than a standing curl.',back:null},
   'band-rev-fly':{cues:['Hold the band at chest height, arms straight','Pull the band apart out to the sides','Squeeze the rear shoulders and upper back','Return slowly'],notes:'Log reps rather than weight. Use a heavier band or a closer grip to progress.',back:null},
   'rev-pec-deck':{cues:['Face the pad, handles at shoulder height','Slight elbow bend, fixed','Sweep the arms back and out','Pause, then return under control'],notes:'Targets the rear delts. Keep the weight light enough that the traps don\'t take over.',back:null},
-  'suitcase-carry':{cues:['Heavy weight in one hand at your side','Stand tall, shoulders level','Walk slowly, don\'t lean toward or away from the weight','Switch hands and repeat'],notes:'Log the weight you carry. Progress by going heavier, then longer.',back:'A great back-friendly core drill. Stop if you can\'t stay upright.'}
+  'suitcase-carry':{cues:['Heavy weight in one hand at your side','Stand tall, shoulders level','Walk slowly, don\'t lean toward or away from the weight','Switch hands and repeat'],notes:'Log the feet you walk with each hand and the weight you carry. 100 ft is about 40 steps. Progress by going heavier, then longer.',back:'A great back-friendly core drill. Stop if you can\'t stay upright.'}
 });
 Object.assign(MUSCLE_MAP,{'hack-squat':'Quads','machine-row':'Back','pallof-press':'Core','kb-deadlift':'Hamstrings','lat-pulldown':'Back','walking-lunge':'Quads','split-squat':'Quads','db-fly':'Chest','machine-fly':'Chest','one-arm-row':'Back','incline-curl':'Arms','band-rev-fly':'Shoulders','rev-pec-deck':'Shoulders','suitcase-carry':'Core'});
 ['pallof-press','band-rev-fly','side-plank','bird-dog'].forEach(function(id){BW_EXERCISES.add(id);});
@@ -4206,7 +4210,7 @@ Object.assign(EX_INFO,{
   'side-hip-abduction':{cues:['Lie on your side, hips stacked, bottom knee bent','Top leg straight, slightly behind you, toes pointing forward','Lift 2 s, lower 2 s','Don\'t let the top hip roll back'],notes:'Glute medius, the outer hip that keeps the pelvis level. Small and slow beats big and fast. Log reps per side. <strong>Easier:</strong> lift a bit lower.',back:'Effort and a burning feeling in the working muscle are fine. Stop the set if you feel sharp pain, pain that runs down a leg, or your low back arching or pinching. If your back is worse the next morning, go back a step.'},
   'copenhagen-short':{cues:['Side plank on the elbow, top knee resting on the bench','Bottom leg hangs free or rests lightly','Lift the hips into a straight line and hold','Ribs down, don\'t let the hips sag'],notes:'Short lever: knee on the bench, not the foot. Trains the inner thigh (adductors) and outer hip together. <strong>Easier:</strong> shorter holds, or bottom foot lightly on the floor.',back:'Effort and a burning feeling in the working muscle are fine. Stop the set if you feel sharp pain, pain that runs down a leg, or your low back arching or pinching. If your back is worse the next morning, go back a step.'},
   'banded-lateral-walk':{cues:['Band just above the knees','Soft knees, a small squat, chest up','Step sideways with tension on the band the whole way','Don\'t let the knees cave in or the hips rock'],notes:'The lifting version of the warm-up walk, logged as steps each way. <strong>Easier:</strong> a lighter band or a taller stance.',back:'Effort and a burning feeling in the working muscle are fine. Stop the set if you feel sharp pain, pain that runs down a leg, or your low back arching or pinching. If your back is worse the next morning, go back a step.'},
-  'farmer-carry':{cues:['A heavy weight in each hand','Stand tall, shoulders down and back','Walk slowly with short steps','Breathe and keep the ribs down'],notes:'Log the weight per hand. Go heavier, then longer.',back:'Stand tall. Set them down if your posture slips.'}
+  'farmer-carry':{cues:['A heavy weight in each hand','Stand tall, shoulders down and back','Walk slowly with short steps','Breathe and keep the ribs down'],notes:'Log the feet you walk and the weight per hand. 100 ft is about 40 steps. Go heavier, then longer.',back:'Stand tall. Set them down if your posture slips.'}
 });
 Object.assign(MUSCLE_MAP,{'db-box-squat':'Quads','leg-press':'Quads','push-up':'Chest','slider-curl':'Hamstrings','floor-press':'Chest','ham-walkout':'Hamstrings','leg-curl':'Hamstrings','machine-press':'Chest','band-row':'Back','cable-row':'Back','glute-bridge':'Glutes','hip-flexor-liftoff':'Hips','hip-90-90-liftoff':'Hips','machine-hip-thrust':'Glutes','band-lat-raise':'Shoulders','seated-lat-raise':'Shoulders','cable-lat-raise':'Shoulders','bear-hold':'Core','band-pull-through':'Glutes','cable-pull-through':'Glutes','arnold-press':'Shoulders','landmine-press':'Shoulders','machine-shoulder-press':'Shoulders','band-pulldown':'Back','assisted-pullup':'Back','step-up':'Quads','band-pushdown':'Arms','cable-pushdown':'Arms','suitcase-hold':'Core','hammer-curl':'Arms','cable-curl':'Arms','cs-rev-fly':'Shoulders','farmer-carry':'Core'});
 // Hips: hip flexor and hip stability work (hip strength items 1-2). Clamshell moved here from Glutes;
@@ -4367,7 +4371,7 @@ var OTHER_DOSE=['2 × 12–15','3 × 10–12','3 × 10–12'];
         row('slider-curl','Slider Leg Curl','On your back, heels on sliders or towels, bridge up and slide the heels out and back','acc','3-1-1',null,
           {ex:'leg-curl',name:'Prone Leg Curl',cue:'Hips down on the pad, curl the heels to the glutes, control the way back'}),
         tg(row('side-hip-abduction','Side-Lying Hip Abduction',CUE.abd,'acc','2-0-2'),HA)],
-        row('suitcase-carry','Suitcase Carry (DB)','Walk tall with one weight, ribs down, don\'t lean',['2 × 30 m/side','3 × 30 m/side','3 × 40 m/side'],'—',
+        row('suitcase-carry','Suitcase Carry (DB)','Walk tall with one weight, ribs down, don\'t lean',['2 × 100 ft/side','3 × 100 ft/side','3 × 130 ft/side'],'—',
           {name:'Suitcase Carry (KB)'},{name:'Suitcase Carry'}),
         gymFrom(4,{ex:'back-extension-45',name:'45° Back Extension',cue:'Hips on the pad, lower slowly, rise until your body is straight, not past. Squeeze the glutes at the top.',targets:['2 × 10','2 × 10','3 × 10']},
           row('bird-dog','Bird Dog','On all fours, reach opposite arm and leg long, hold 5 sec. Back stays flat, no arching',['2 × 6/side','3 × 8/side','3 × 8/side'],'—'))),
@@ -4385,7 +4389,7 @@ var OTHER_DOSE=['2 × 12–15','3 × 10–12','3 × 10–12'];
   function alt(ex,name,cue,setups,targets){var a={ex:ex,name:name,cue:cue,setups:setups};if(targets)a.targets=targets;return a;}
   var T={plank:['2 × 30 sec','3 × 30–40 sec','3 × 45 sec'],side:['2 × 20 sec/side','3 × 25 sec/side','3 × 30 sec/side'],
     bug:['2 × 8/side','3 × 8/side','3 × 10/side'],bird:['2 × 6/side','3 × 8/side','3 × 8/side'],pallof:['2 × 10/side','3 × 10/side','3 × 12/side'],
-    bear:['2 × 20 sec','3 × 25 sec','3 × 30 sec'],shold:['2 × 30 sec/side','3 × 30 sec/side','3 × 40 sec/side'],farmer:['2 × 30 m','3 × 30 m','3 × 40 m']};
+    bear:['2 × 20 sec','3 × 25 sec','3 × 30 sec'],shold:['2 × 30 sec/side','3 × 30 sec/side','3 × 40 sec/side'],farmer:['2 × 100 ft','3 × 100 ft','3 × 130 ft']};
   var A={
     plank:alt('plank','Plank (Forearm)','Elbows under shoulders, ribs down, squeeze glutes',ALL,T.plank),
     side:alt('side-plank','Side Plank','Elbow under shoulder, hips high. Knees down to make it easier',ALL,T.side),
@@ -4979,8 +4983,6 @@ function weeksWithLogs(from,to){
   return Object.keys(weeks).length;
 }
 function hasKettlebells(){try{return localStorage.getItem('hasKettlebells')==='1';}catch(e){return false;}}
-function setHasKettlebells(on){var v=on?'1':'0';try{localStorage.setItem('hasKettlebells',v);}catch(e){}pushPrefToSupabase('hasKettlebells',v);
-  if(applyPlanForWeek(getActiveWeek())){buildTrackers();updatePhaseTargets();renderDay();}}
 // Pick the setup for one workout. Sets already logged stay saved under their exercise;
 // switching back shows them again.
 function setWorkoutSetup(day,id){
@@ -5203,7 +5205,7 @@ function sessionPRs(){
     for(var s=0;s<ex.sets+2;s++){var d=loadSet(session.week,session.day,ex.id,s);if(!d.done)continue;wt=parseFloat(d.weight)||0;var r=parseFloat(d.reps)||0;if(wt>0&&(now[wt]===undefined||r>now[wt]))now[wt]=r;}
     var ws=Object.keys(now).map(parseFloat).sort(function(a,b){return b-a;}),hit=null;
     for(i=0;i<ws.length&&!hit;i++)if(ws[i]>priorMax)hit={id:ex.id,label:ex.label,text:ws[i]+' lbs'};
-    for(i=0;i<ws.length&&!hit;i++){wt=ws[i];if(prior[wt]&&now[wt]>prior[wt].reps)hit={id:ex.id,label:ex.label,text:wt+' × '+now[wt]+' (was '+wt+' × '+prior[wt].reps+')'};}
+    for(i=0;i<ws.length&&!hit;i++){wt=ws[i];if(prior[wt]&&now[wt]>prior[wt].reps)hit={id:ex.id,label:ex.label,text:DISTANCE_EXERCISES.has(ex.id)?wt+' lb × '+now[wt]+' ft (was '+prior[wt].reps+' ft)':wt+' × '+now[wt]+' (was '+wt+' × '+prior[wt].reps+')'};}
     if(hit)out.push(hit);
   });
   return out;
@@ -5213,7 +5215,7 @@ function endSession(){
   stopPhaseTimer();clearInterval(session.elapsedInterval);clearInterval(session.restInterval);clearInterval(session.cardioInterval);session.restEnd=0;clearRestZone();releaseWakeLock();
   var secs=Math.floor((Date.now()-session.startTime)/1000);var mins=Math.round(secs/60)||1;saveDuration(session.week,session.day,mins);
   var totalVol=0,setsDone=0,exDone=0,left=setsLeft(),newPRs=[];
-  session.exercises.forEach(function(ex){var n0=setsDone;for(var s=0;s<ex.sets+2;s++){var d=loadSet(session.week,session.day,ex.id,s);if(!d.done)continue;setsDone++;if(!BW_EXERCISES.has(ex.id)&&d.weight)totalVol+=setVolume(d);}if(setsDone>n0)exDone++;});
+  session.exercises.forEach(function(ex){var n0=setsDone;for(var s=0;s<ex.sets+2;s++){var d=loadSet(session.week,session.day,ex.id,s);if(!d.done)continue;setsDone++;if(!BW_EXERCISES.has(ex.id)&&d.weight)totalVol+=setVolume(d,ex.id);}if(setsDone>n0)exDone++;});
   newPRs=sessionPRs();
   var prsHTML=newPRs.length?'<div class="summary-prs"><div class="summary-prs-title">'+ico('trophy')+' New personal records</div>'+newPRs.map(function(pr){return '<div class="summary-pr-row"><div class="summary-pr-name">'+pr.label+'</div><div class="summary-pr-val">'+pr.text+'</div></div>';}).join('')+'</div>':'';
   var cooldowns=cooldownList(session.day);var coolHTML='';
@@ -5378,13 +5380,27 @@ function closeSession(){
   try{autoSelectNextDay();}catch(e){}renderDay();try{renderStreakBanner();}catch(e){}try{renderHipsCard();}catch(e){}try{renderPostureCard();}catch(e){}
 }
 function toggleLogCard(week,day){var detail=document.getElementById('logdetail-'+week+'-'+day);var btn=document.getElementById('logexpandbtn-'+week+'-'+day);if(!detail)return;var expanded=detail.classList.contains('expanded');detail.classList.toggle('expanded',!expanded);if(btn)btn.innerHTML=(expanded?'<span>Show details</span><span>▾</span>':'<span>Hide details</span><span>▴</span>');}
-function openChipEdit(week,day,exId,setIdx){var chipId='chip-'+week+'-'+day+'-'+exId+'-'+setIdx;var chip=document.getElementById(chipId);if(!chip)return;var d=loadSet(+week,day,exId,setIdx);var wVal=d.weight||'';var rVal=d.reps||'';chip.outerHTML='<span class="log-chip-edit" id="'+chipId+'"><input class="log-chip-inp" id="chipw-'+chipId+'" type="number" inputmode="decimal" value="'+wVal+'" placeholder="lbs" min="0" step="2.5"/><span class="log-chip-sep">·</span><input class="log-chip-inp" id="chipr-'+chipId+'" type="number" inputmode="numeric" value="'+rVal+'" placeholder="reps" min="0" step="1"/><button class="log-chip-save" onclick="saveChipEdit(\''+week+'\',\''+day+'\',\''+exId+'\','+setIdx+')">✓</button></span>';var wi=document.getElementById('chipw-'+chipId);if(wi){wi.focus();wi.select();}}
-function saveChipEdit(week,day,exId,setIdx){var chipId='chip-'+week+'-'+day+'-'+exId+'-'+setIdx;var wi=document.getElementById('chipw-'+chipId);var ri=document.getElementById('chipr-'+chipId);var newW=wi?wi.value:'';var newR=ri?ri.value:'';var cur=loadSet(+week,day,exId,setIdx);saveSet(+week,day,exId,setIdx,newW,cur.done,newR,cur.rpe||'');var editEl=document.getElementById(chipId);if(!editEl)return;var wDisplay=newW?newW+' lbs':'BW';var rDisplay=' · '+(newR?newR+(TIMED_EXERCISES.has(exId)?'s':' reps'):'— reps');var rpeDisplay=cur.rpe?(' · RPE '+cur.rpe):'';var completedClass=cur.done?'completed':'';editEl.outerHTML='<span class="log-set-chip '+completedClass+'" id="'+chipId+'" onclick="openChipEdit(\''+week+'\',\''+day+'\',\''+exId+'\','+setIdx+')">S'+(setIdx+1)+': '+wDisplay+rDisplay+rpeDisplay+'</span>';renderProgress();}
+function openChipEdit(week,day,exId,setIdx){var chipId='chip-'+week+'-'+day+'-'+exId+'-'+setIdx;var chip=document.getElementById(chipId);if(!chip)return;var d=loadSet(+week,day,exId,setIdx);var wVal=d.weight||'';var rVal=d.reps||'';chip.outerHTML='<span class="log-chip-edit" id="'+chipId+'"><input class="log-chip-inp" id="chipw-'+chipId+'" type="number" inputmode="decimal" value="'+wVal+'" placeholder="lbs" min="0" step="2.5"/><span class="log-chip-sep">·</span><input class="log-chip-inp" id="chipr-'+chipId+'" type="number" inputmode="numeric" value="'+rVal+'" placeholder="'+repsUnit(exId)+'" min="0" step="1"/><button class="log-chip-save" onclick="saveChipEdit(\''+week+'\',\''+day+'\',\''+exId+'\','+setIdx+')">✓</button></span>';var wi=document.getElementById('chipw-'+chipId);if(wi){wi.focus();wi.select();}}
+function saveChipEdit(week,day,exId,setIdx){var chipId='chip-'+week+'-'+day+'-'+exId+'-'+setIdx;var wi=document.getElementById('chipw-'+chipId);var ri=document.getElementById('chipr-'+chipId);var newW=wi?wi.value:'';var newR=ri?ri.value:'';var cur=loadSet(+week,day,exId,setIdx);saveSet(+week,day,exId,setIdx,newW,cur.done,newR,cur.rpe||'');var editEl=document.getElementById(chipId);if(!editEl)return;var wDisplay=newW?newW+' lbs':'BW';var rDisplay=' · '+(newR?newR+(TIMED_EXERCISES.has(exId)?'s':' '+repsUnit(exId)):'— '+repsUnit(exId));var rpeDisplay=cur.rpe?(' · RPE '+cur.rpe):'';var completedClass=cur.done?'completed':'';editEl.outerHTML='<span class="log-set-chip '+completedClass+'" id="'+chipId+'" onclick="openChipEdit(\''+week+'\',\''+day+'\',\''+exId+'\','+setIdx+')">S'+(setIdx+1)+': '+wDisplay+rDisplay+rpeDisplay+'</span>';renderProgress();}
 function editLogDuration(week,day,statEl){var valEl=document.getElementById('logdur-'+week+'-'+day);if(!valEl)return;var current=loadDuration(+week,day)||0;valEl.innerHTML='<input type="number" value="'+current+'" min="1" max="300" style="width:44px;font-family:\'DM Mono\',monospace;font-size:var(--fs-title);background:transparent;border:none;border-bottom:1px solid var(--accent);color:var(--accent);text-align:center;outline:none;" onblur="saveLogDuration(\''+week+'\',\''+day+'\')" onkeydown="if(event.key===\'Enter\')saveLogDuration(\''+week+'\',\''+day+'\')" id="logdurInp-'+week+'-'+day+'"/>';var inp=document.getElementById('logdurInp-'+week+'-'+day);if(inp){inp.focus();inp.select();}if(statEl)statEl.onclick=null;}
 function saveLogDuration(week,day){var inp=document.getElementById('logdurInp-'+week+'-'+day);if(!inp)return;var val=parseInt(inp.value,10)||1;saveDuration(+week,day,val);var valEl=document.getElementById('logdur-'+week+'-'+day);if(valEl)valEl.textContent=val+' min';}
 
 var THEMES={'default':{name:'Default',desc:'Dark with electric blue',accent:'#3b82f6',accent2:'#fb923c',accent3:'#34d399',bg:'#0a0a0b',bg2:'#111113',bg3:'#18181b',border:'rgba(255,255,255,0.06)',card:'#141416',text:'#f1f1f3',muted:'#a1a1aa'},'blood-orange':{name:'Blood Orange',desc:'Warm and aggressive',accent:'#ff4500',accent2:'#ffb347',accent3:'#ff6b6b',bg:'#1a0800',bg2:'#220c02',bg3:'#2e1206',border:'rgba(255,255,255,0.08)',card:'#261005',text:'#f5ede8',muted:'#b98f78'},'arctic':{name:'Arctic',desc:'Cold and clean',accent:'#7dd3fc',accent2:'#22d3ee',accent3:'#e0f2fe',bg:'#040d14',bg2:'#071320',bg3:'#0d1e2e',border:'rgba(255,255,255,0.08)',card:'#091828',text:'#e8f4fd',muted:'#86a9c0'},'violet':{name:'Violet',desc:'Dark and premium',accent:'#c084fc',accent2:'#f472b6',accent3:'#818cf8',bg:'#0d0414',bg2:'#140820',bg3:'#1c102e',border:'rgba(255,255,255,0.06)',card:'#180c26',text:'#f0eeff',muted:'#a093c4'},'matrix':{name:'Matrix',desc:'All green, all day',accent:'#00ff41',accent2:'#39ff14',accent3:'#00cc33',bg:'#000000',bg2:'#030d03',bg3:'#061206',border:'rgba(255,255,255,0.06)',card:'#040f04',text:'#e0ffe0',muted:'#5cb05c'},'monochrome':{name:'Monochrome',desc:'Minimal and clean',accent:'#ffffff',accent2:'#cccccc',accent3:'#999999',bg:'#0f0f0f',bg2:'#161616',bg3:'#1f1f1f',border:'rgba(255,255,255,0.08)',card:'#1a1a1a',text:'#f0f0f0',muted:'#a0a0a0'}};
-function applyTheme(themeId){
+// The paint functions only draw a theme. applyTheme and applyCustomColor are a choice made here, so they save and upload it.
+// 'themeToSend' (this device only): the theme keys changed here that the cloud doesn't have yet. One upload at a time, so
+// dragging a color can't leave an older shade in the cloud. _themeGen counts the changes made since FORGE was opened.
+var _themeGen=0,_themeBusy=0;
+function applyTheme(themeId){if(!THEMES[themeId])return;paintTheme(themeId);try{localStorage.setItem('appTheme',themeId);}catch(e){}themeChanged(['appTheme']);}
+function themeToSend(){return (lsGet('themeToSend')||'').split(',').filter(Boolean);}
+function themeChanged(keys){_themeGen++;var l=themeToSend();keys.forEach(function(k){if(l.indexOf(k)<0)l.push(k);});try{localStorage.setItem('themeToSend',l.join(','));}catch(e){}sendTheme();}
+function themeSent(gen){if(gen===_themeGen)try{localStorage.removeItem('themeToSend');}catch(e){}}
+function sendTheme(){
+  var l=themeToSend();if(!l.length||_themeBusy||!supaClient||!currentUser)return;
+  var gen=_themeGen,run=_themeBusy=Math.random(),end=function(ok){if(_themeBusy!==run)return;_themeBusy=0;clearTimeout(guard);if(!ok)return;themeSent(gen);sendTheme();};
+  var guard=setTimeout(function(){end(false);},10000); // a request can hang on a weak signal
+  supaClient.from('user_preferences').upsert(l.map(function(k){return {user_id:currentUser.id,key:k,value:lsGet(k)||''};}),{onConflict:'user_id,key'}).then(function(r){end(!(r&&r.error));},function(){end(false);});
+}
+function paintTheme(themeId){
   var t=THEMES[themeId];if(!t)return;var root=document.documentElement;
   root.style.setProperty('--accent',t.accent);root.style.setProperty('--on-accent',onAccent(t.accent));root.style.setProperty('--accent2',t.accent2||t.accent);root.style.setProperty('--accent3',t.accent3||t.accent);
   root.style.setProperty('--bg',t.bg);root.style.setProperty('--bg2',t.bg2||t.bg);root.style.setProperty('--bg3',t.bg3||t.bg);
@@ -5394,7 +5410,6 @@ function applyTheme(themeId){
   root.style.setProperty('--accent-dim','rgba('+hexToRgb(t.accent).join(',')+',0.10)');
   root.style.setProperty('--accent-border','rgba('+hexToRgb(t.accent).join(',')+',0.28)');
   root.style.setProperty('--accent-text',lightenHex(t.accent,60));
-  try{localStorage.setItem('appTheme',themeId);}catch(e){}pushPrefToSupabase('appTheme',themeId);
   var ap=document.getElementById('customAccent');if(ap)ap.value=t.accent;var bp=document.getElementById('customBg');if(bp)bp.value=t.bg;var sp=document.getElementById('customSurface');if(sp)sp.value=t.bg3;
   document.querySelectorAll('.theme-preset-card').forEach(function(c){c.classList.toggle('active',c.dataset.theme===themeId);});
 }
@@ -5405,16 +5420,19 @@ function onAccent(hex){var l=hexToRgb(hex).map(function(v){v/=255;return v<=0.03
 function lightenHex(hex,amt){try{var c=hexToRgb(hex);return rgbToHex(c[0]+amt,c[1]+amt,c[2]+amt);}catch(e){return hex;}}
 function shiftHue(hex,deg){try{var c=hexToRgb(hex);var r=c[0]/255,g=c[1]/255,b=c[2]/255;var max=Math.max(r,g,b),min=Math.min(r,g,b),h,s,l=(max+min)/2;if(max===min){h=s=0;}else{var d=max-min;s=l>0.5?d/(2-max-min):d/(max+min);if(max===r)h=((g-b)/d+(g<b?6:0))/6;else if(max===g)h=((b-r)/d+2)/6;else h=((r-g)/d+4)/6;}h=(h*360+deg+360)%360/360;function hue2rgb(p,q,t){if(t<0)t+=1;if(t>1)t-=1;if(t<1/6)return p+(q-p)*6*t;if(t<1/2)return q;if(t<2/3)return p+(q-p)*(2/3-t)*6;return p;}var q2=l<0.5?l*(1+s):l+s-l*s,p2=2*l-q2;return rgbToHex(hue2rgb(p2,q2,h+1/3)*255,hue2rgb(p2,q2,h)*255,hue2rgb(p2,q2,h-1/3)*255);}catch(e){return hex;}}
 function applyCustomColor(type,value){
-  var root=document.documentElement;
   try{
-    if(type==='accent'){root.style.setProperty('--accent',value);root.style.setProperty('--on-accent',onAccent(value));root.style.setProperty('--accent2',shiftHue(value,30));root.style.setProperty('--accent3',shiftHue(value,-40));root.style.setProperty('--accent-dim','rgba('+hexToRgb(value).join(',')+',0.10)');root.style.setProperty('--accent-border','rgba('+hexToRgb(value).join(',')+',0.28)');root.style.setProperty('--accent-text',lightenHex(value,60));}
-    else if(type==='bg'){root.style.setProperty('--bg',value);root.style.setProperty('--bg2',lightenHex(value,8));}
-    else if(type==='surface'){root.style.setProperty('--bg3',value);root.style.setProperty('--card',lightenHex(value,4));}
-    document.querySelectorAll('.theme-preset-card').forEach(function(c){c.classList.remove('active');});
+    paintCustomColor(type,value);
     var cur={};try{cur=JSON.parse(localStorage.getItem('appThemeCustom')||'{}');}catch(e){}
     if(type==='accent')cur.accent=value;if(type==='bg')cur.bg=value;if(type==='surface')cur.surface=value;cur.isCustom=true;
-    localStorage.setItem('appThemeCustom',JSON.stringify(cur));localStorage.setItem('appTheme','custom');pushPrefToSupabase('appTheme','custom');pushPrefToSupabase('appThemeCustom',JSON.stringify(cur));
+    localStorage.setItem('appThemeCustom',JSON.stringify(cur));localStorage.setItem('appTheme','custom');themeChanged(['appTheme','appThemeCustom']);
   }catch(e){}
+}
+function paintCustomColor(type,value){
+  var root=document.documentElement;
+  if(type==='accent'){root.style.setProperty('--accent',value);root.style.setProperty('--on-accent',onAccent(value));root.style.setProperty('--accent2',shiftHue(value,30));root.style.setProperty('--accent3',shiftHue(value,-40));root.style.setProperty('--accent-dim','rgba('+hexToRgb(value).join(',')+',0.10)');root.style.setProperty('--accent-border','rgba('+hexToRgb(value).join(',')+',0.28)');root.style.setProperty('--accent-text',lightenHex(value,60));}
+  else if(type==='bg'){root.style.setProperty('--bg',value);root.style.setProperty('--bg2',lightenHex(value,8));}
+  else if(type==='surface'){root.style.setProperty('--bg3',value);root.style.setProperty('--card',lightenHex(value,4));}
+  document.querySelectorAll('.theme-preset-card').forEach(function(c){c.classList.remove('active');});
 }
 function buildThemePresets(){
   var container=document.getElementById('themePresets');if(!container)return;var saved='';try{saved=localStorage.getItem('appTheme')||'default';}catch(e){}
@@ -5440,7 +5458,8 @@ function forceSyncPush(read,btn,pullBtn){
   function checkDone(err){if(err)hadError=true;done++;if(done>=total){localStorage.setItem('supa_migrated','1');if(btn)btn.disabled=false;if(pullBtn)pullBtn.disabled=false;if(hadError){setSyncStatus('alert-triangle','Sync issue','Some data may not have synced. Try again.');}else{setSyncStatus('circle-check','Sync complete','All '+sets.length+' sets, '+(bwEntries.length)+' body weight entries, '+videos.length+' videos pushed to cloud.');}}}
   if(sets.length){supaClient.from('workout_sets').upsert(sets,{onConflict:'user_id,week,day,exercise_id,set_index'}).then(function(r){checkDone(r.error);});}else checkDone();
   if(bwEntries.length){supaClient.from('body_weight').upsert(bwEntries,{onConflict:'user_id,date'}).then(function(r){checkDone(r.error);});}else if(total>1)checkDone();
-  if(prefs.length){supaClient.from('user_preferences').upsert(prefs,{onConflict:'user_id,key'}).then(function(r){checkDone(r.error);});}else if(total>2)checkDone();
+  var themeGen=_themeGen;
+  if(prefs.length){supaClient.from('user_preferences').upsert(prefs,{onConflict:'user_id,key'}).then(function(r){if(!r.error&&!_themeBusy)themeSent(themeGen);checkDone(r.error);});}else if(total>2)checkDone();
   if(videos.length){supaClient.from('exercise_videos').upsert(videos,{onConflict:'user_id,exercise_name'}).then(function(r){checkDone(r.error);});}else if(total>3)checkDone();
 }
 function forcePullNow(){
@@ -5451,7 +5470,7 @@ function forcePullNow(){
 // ===== BACKUP / RESTORE =====
 // Only FORGE's own keys are exported or restored (never Supabase login tokens).
 var BACKUP_PREFIXES=['wlog:','wdur:','wnote:','wsetup:','wlen:','wskip:','rdc:','bw:','hips:','posture:','swap:','wswap:','rec:'];
-var BACKUP_EXACT_KEYS=['appTheme','appThemeCustom','recoveryMode','planTimeline','hasKettlebells','lastSetup','lastLength','hipChecks','hasHipHook','hipHookSecs','postureChecks','postureFreq','postureFreqManual','yHidden','yCustom',VIDEOS_KEY];
+var BACKUP_EXACT_KEYS=['appTheme','appThemeCustom','recoveryMode','planTimeline','hasKettlebells','lastSetup','lastLength','hipChecks','hasHipHook','hipHookSecs','hipsPhase','postureChecks','postureFreq','postureFreqManual','yHidden','yCustom',VIDEOS_KEY];
 function isBackupKey(k){
   if(typeof k!=='string')return false;
   if(BACKUP_EXACT_KEYS.indexOf(k)!==-1)return true;
@@ -5498,14 +5517,21 @@ function applyBackup(data,entries){
       localStorage.setItem(k,incoming);restored++;
     }catch(e){}
   });
-  try{loadSavedTheme();}catch(e){}
+  try{loadSavedTheme();var th=['appTheme','appThemeCustom'].filter(function(k){return entries.indexOf(k)>=0;});if(th.length)themeChanged(th);}catch(e){}
   try{initUI();}catch(e){}
   var msg=restored+(restored===1?' item':' items')+' restored'+(keptNewer?', '+keptNewer+(keptNewer===1?' newer set':' newer sets')+' on this device kept':'')+'.';
   if(supaClient&&currentUser){setSyncStatus('circle-check','Backup restored',msg+' Pushing to the cloud…');setTimeout(forceSyncNow,800);}
   else{setSyncStatus('circle-check','Backup restored',msg);}
 }
+// Draws the saved theme, starting from the default so nothing of the one before shows through. Never saves or uploads it.
 function loadSavedTheme(){
-  try{var themeId=localStorage.getItem('appTheme')||'default';if(themeId==='custom'){var custom={};try{custom=JSON.parse(localStorage.getItem('appThemeCustom')||'{}');}catch(e){}if(custom.accent)applyCustomColor('accent',custom.accent);if(custom.bg)applyCustomColor('bg',custom.bg);if(custom.surface)applyCustomColor('surface',custom.surface);var ap=document.getElementById('customAccent');if(ap&&custom.accent)ap.value=custom.accent;var bp=document.getElementById('customBg');if(bp&&custom.bg)bp.value=custom.bg;var sp=document.getElementById('customSurface');if(sp&&custom.surface)sp.value=custom.surface;}else{applyTheme(themeId);}}catch(e){}
+  try{
+    var id=lsGet('appTheme')||'default',c={};if(id!=='custom'){paintTheme(id);return;}
+    try{c=JSON.parse(lsGet('appThemeCustom')||'{}')||{};}catch(e){}
+    paintTheme('default');
+    [['accent',c.accent,'customAccent'],['bg',c.bg,'customBg'],['surface',c.surface,'customSurface']].forEach(function(x){
+      if(!x[1])return;paintCustomColor(x[0],x[1]);var el=document.getElementById(x[2]);if(el)el.value=x[1];});
+  }catch(e){}
 }
 var _origShowSubSection=showSubSection;
 showSubSection=function(id){_origShowSubSection(id);if(id==='plans')renderPlansScreen();if(id==='themes')buildThemePresets();if(id==='thy'){document.getElementById('ySearch').value='';renderYScreen(_yGroup);}if(id==='syncdata'){updateSyncUserEmail();var ws=Object.keys(waitingSets()).length;if(ws)setSyncStatus('cloud',ws+(ws===1?' set':' sets')+' waiting to upload','Saved on this phone. FORGE sends '+(ws===1?'it':'them')+' when the signal is back.');else setSyncStatus('cloud','Ready to sync','Tap below to push all your data to the cloud.');}};
@@ -5637,7 +5663,7 @@ window.addEventListener('load',function(){checkVersion(true);setTimeout(function
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')checkVersion();});
 var SUPA_URL='https://zvcpzvxngfijqzluwyxc.supabase.co';
 var SUPA_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp2Y3B6dnhuZ2ZpanF6bHV3eXhjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ4ODA2MzQsImV4cCI6MjA5MDQ1NjYzNH0.zFXTkKPTcmJgal1KoPtSr_7Q6dk7Bd6OZT--KyBoa4I';
-var supaClient=null;var currentUser=null;var syncPending=false;
+var supaClient=null;var currentUser=null;
 // Offline support: saves the app and its CDN files so it opens with poor signal (needs https or localhost).
 try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}catch(e){}
 function initSupabase(){try{supaClient=supabase.createClient(SUPA_URL,SUPA_KEY);}catch(e){console.error('Supabase init failed:',e);}}
@@ -5683,11 +5709,13 @@ function pullFromSupabase(cb){
   if(!supaClient||!currentUser){cb&&cb();return;}
   if(lsGet('discardTodo')&&!_discTried){_discTried=true;flushDiscard(function(){pullFromSupabase(cb);_discTried=false;});return;}
   if(!_sendTried&&Object.keys(waitingSets()).length){_sendTried=true;sendWaitingSets(function(){pullFromSupabase(cb);_sendTried=false;});return;}
-  showSyncIndicator('↓ syncing...');var done=0;function checkDone(){done++;if(done>=4){hideSyncIndicator();try{if(yCatalogRefresh())applyPlanForWeek(getActiveWeek());}catch(e){console.warn('Sync: could not apply your Y exercises',e);}cb&&cb();sendCredits();}}
+  showSyncIndicator('↓ syncing...');var done=0,themeGen=_themeGen,myTheme=themeToSend().length>0;sendTheme();function checkDone(){done++;if(done>=4){hideSyncIndicator();loadSavedTheme();try{if(yCatalogRefresh())applyPlanForWeek(getActiveWeek());}catch(e){console.warn('Sync: could not apply your Y exercises',e);}cb&&cb();sendCredits();}}
   fetchAllRows('workout_sets',['week','day','exercise_id','set_index'],function(data){var res={data:data};if(res.data){res.data.forEach(function(r){if(r.exercise_id==='_rest'){if(r.done)try{localStorage.setItem('rdc:w'+r.week+':'+r.day,'1');}catch(e){}return;}var k=sKey(r.week,r.day,r.exercise_id,r.set_index);var existing=null;try{existing=JSON.parse(localStorage.getItem(k));}catch(e){}if(!existing||(r.ts&&(!existing.ts||r.ts>existing.ts))){try{localStorage.setItem(k,JSON.stringify({weight:r.weight,done:r.done,reps:r.reps,rpe:r.rpe,ts:r.ts}));}catch(e){}}});}checkDone();});
   fetchAllRows('body_weight',['date'],function(data){var res={data:data};if(res.data){res.data.forEach(function(r){saveBW(r.date,r.value);});}checkDone();});
   fetchAllRows('user_preferences',['key'],function(data){var res={data:data};if(res.data){res.data.forEach(function(r){try{
     if(r.key==='widgetSession'||r.key==='widgetRest')return; // the widget's, only for an open workout
+    // A theme picked here stays if the cloud didn't have it yet when this pull began.
+    if((r.key==='appTheme'||r.key==='appThemeCustom')&&(myTheme||themeGen!==_themeGen))return;
     // An exercise added on this device while offline must survive the pull (and goes back up).
     if(r.key==='yCustom'){var m=yMergeCustom(localStorage.getItem('yCustom'),r.value);if(m.localOnly)lsSet('yCustom',m.raw);else localStorage.setItem('yCustom',m.raw);return;}
     localStorage.setItem(r.key,r.value);}catch(e){}});}checkDone();});
@@ -5738,7 +5766,7 @@ function paintWaitingSets(){
   var n=_sendFailed&&currentUser?Object.keys(waitingSets()).length:0,el=document.getElementById('unsentNote');
   if(el){el.hidden=!n;el.textContent=n?n+(n===1?' set':' sets')+' waiting for signal. Saved on this phone.':'';}
 }
-window.addEventListener('online',function(){sendWaitingSets();sendCredits();});
+window.addEventListener('online',function(){sendWaitingSets();sendCredits();sendTheme();});
 function pushBWToSupabase(dateStr,val){if(!supaClient||!currentUser)return;supaClient.from('body_weight').upsert({user_id:currentUser.id,date:dateStr,value:val},{onConflict:'user_id,date'}).then(function(){});}
 function pushPrefToSupabase(key,value){if(!supaClient||!currentUser)return;supaClient.from('user_preferences').upsert({user_id:currentUser.id,key:key,value:value},{onConflict:'user_id,key'}).then(function(){});}
 // ----- Routine days (hips:<ds>, posture:<ds>) kept in step with the cloud -----
@@ -5801,9 +5829,9 @@ function pushVideoToSupabase(name,url,updatedAt){if(!supaClient||!currentUser)re
 function deleteVideoFromSupabase(name){if(!supaClient||!currentUser)return;supaClient.from('exercise_videos').delete().eq('user_id',currentUser.id).eq('exercise_name',name).then(function(){});}
 function initApp(){buildSchedule();document.querySelectorAll('.block-body').forEach(function(b){if(b.style.display!=='block')b.style.display='none';});loadSavedTheme();initUI();}
 initSupabase();
-supaClient.auth.getSession().then(function(res){if(res.data&&res.data.session&&res.data.session.user){currentUser=res.data.session.user;hideLoginScreen();initApp();pullFromSupabase(function(){try{autoSelectNextDay();}catch(e){}buildTrackers();try{renderStreakBanner();}catch(e){}try{renderCycle2Banner();}catch(e){}try{renderHipsCard();}catch(e){}try{renderPostureCard();}catch(e){}renderDay();});}else{showLoginScreen();}});
+supaClient.auth.getSession().then(function(res){if(res.data&&res.data.session&&res.data.session.user){currentUser=res.data.session.user;hideLoginScreen();initApp();pullFromSupabase(function(){try{autoSelectNextDay();}catch(e){}buildTrackers();try{renderStreakBanner();}catch(e){}try{renderHipsCard();}catch(e){}try{renderPostureCard();}catch(e){}renderDay();});}else{showLoginScreen();}});
 </script>
 </body>
 </html>
 
-<style id="dropdown-fix">.week-select-wrap:hover::after,.select-wrap:hover::after,.date-input-wrap:hover::after{color:var(--text);} .week-select:focus+.noop,.select-field:focus+.noop,.bw-date-picker:focus+.noop{} </style>
+<style id="dropdown-fix">.week-select-wrap:hover::after,.date-input-wrap:hover::after{color:var(--text);} </style>
