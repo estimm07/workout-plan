@@ -4073,6 +4073,52 @@ const tests = {
     ok(await page.evaluate(() => document.getElementById('bwInput').value === '198.5' && _charts.join() === 'line'), 'the late chart is drawn, the typed weight stays');
     ok(errs.length === 0, 'no page errors ' + errs.join('|')); await ctx.close();
   },
+  async t101(b) {
+    console.log('t101 carries in feet; sets logged in meters before the switch read as feet and are not rewritten');
+    const { ctx, page, errs } = await fresh(b, [['lastSetup', 'gym']]);
+    // Week 1's carry is stored as it was in meters; week 2's was logged in feet.
+    await page.evaluate(() => {
+      const put = (w, s, reps, ts) => localStorage.setItem('wlog:w' + w + ':d5:suitcase-carry:s' + s, JSON.stringify({ weight: '30', done: true, reps, rpe: '8', ts }));
+      put(1, 0, '30', FEET_SINCE - 1); put(1, 1, '30', FEET_SINCE - 1);
+      localStorage.setItem('wlog:w1:d5:one-arm-row:s0', JSON.stringify({ weight: '40', done: true, reps: '12', rpe: '7', ts: FEET_SINCE - 1 }));
+      _exCache = {};
+    });
+    let r = await page.evaluate(() => ({ all: catalogAll(true).filter(c => c.targets && /\d m\b/.test(c.targets.join(' '))).length, ids: Array.from(DISTANCE_EXERCISES).sort().join(),
+      old: loadSet(1, 'd5', 'suitcase-carry', 0).reps, row: loadSet(1, 'd5', 'one-arm-row', 0).reps, raw: JSON.parse(localStorage.getItem('wlog:w1:d5:suitcase-carry:s0')).reps,
+      vol: setVolume(loadSet(1, 'd5', 'suitcase-carry', 0), 'suitcase-carry'), hist: exerciseHistory('suitcase-carry').weeks[0], sugg: getSuggestedWeight('d5', 'suitcase-carry', 2, 2).label,
+      log: buildLogGroups('', '')[1].d5['suitcase-carry'][0].reps }));
+    ok(r.all === 0, 'no dose in meters is left');
+    ok(r.ids === 'cable-suitcase-carry,db-front-rack-carry,farmer-carry,kb-front-rack-carry,kb-suitcase-carry,overhead-carry,suitcase-carry', 'every carry is measured in feet ' + r.ids);
+    ok(r.old === '100' && r.log === '100' && r.row === '12', '30 m reads as 100 ft, in the log too; a lift keeps its reps ' + JSON.stringify(r));
+    ok(r.raw === '30', 'the stored set is left as it was');
+    ok(r.vol === 900, 'its volume is what it was in meters ' + r.vol);
+    ok(r.hist.reps === 100 && r.hist.e1rm === 0, 'history in feet, no 1RM from a walk ' + JSON.stringify(r.hist));
+    ok(/every set hit 100 ft/.test(r.sugg), 'the suggestion speaks in feet: ' + r.sugg);
+    // The card in week 2: Feet over the box, last time's distance filled in, and what is typed stays as typed.
+    await page.evaluate(() => { document.getElementById('activeWeekSelect').value = '2'; onWeekChange(); startSession('d5'); renderSessionNav(session.exercises.findIndex(e => e.id === 'suitcase-carry') + 1); });
+    const card = () => page.evaluate(() => { const c = document.querySelector('.session-ex-card'); return { text: c.innerText, box: document.getElementById('sreps-suitcase-carry-0').value }; });
+    r = await card();
+    ok(/2 × 100 ft\/side/.test(r.text) && /feet/i.test(r.text) && !/reps/i.test(r.text) && r.box === '100', 'the card asks for feet ' + JSON.stringify(r));
+    await page.fill('#sreps-suitcase-carry-0', '45'); await page.click('#sdone-suitcase-carry-0');
+    r = await page.evaluate(() => { const d = loadSet(2, 'd5', 'suitcase-carry', 0); renderSessionExercise(session.currentExIdx - 1); return [d.reps, document.getElementById('sreps-suitcase-carry-0').value]; });
+    ok(r[0] === '45' && r[1] === '45', 'a set logged now is feet and is never converted ' + r);
+    // Editing an old set saves it in feet once; it isn't converted again.
+    r = await page.evaluate(() => { const d = loadSet(1, 'd5', 'suitcase-carry', 1); saveSet(1, 'd5', 'suitcase-carry', 1, d.weight, true, d.reps, '9'); return loadSet(1, 'd5', 'suitcase-carry', 1).reps; });
+    ok(r === '100', 'an old set edited later stays 100 ft ' + r);
+    // A carry of your own is in feet in any slot; next to a lift in a superset the heading names both.
+    r = await page.evaluate(() => {
+      lsSet('yCustom', JSON.stringify([{ ex: 'y-sandbag-carry', name: 'Sandbag carry', machine: '', group: 'Core', move: 'carry', cue: 'Walk tall' }])); yCatalogRefresh();
+      document.getElementById('activeWeekSelect').value = '3'; onWeekChange(); setSlotSwap(3, 'd5', 'one-arm-row', 'y-sandbag-carry'); startSession('d5');
+      renderSessionNav(session.exercises.findIndex(e => e.id === 'y-sandbag-carry') + 1);
+      const c = document.querySelector('.session-ex-card.ss-card'), h = c && c.querySelectorAll('.session-col-label')[2]; return { dist: DISTANCE_EXERCISES.has('y-sandbag-carry'), text: c && c.innerText, head: h && h.textContent, wraps: h && h.offsetHeight > 24 };
+    });
+    ok(r.dist && /2 × 100 ft/.test(r.text) && r.head === 'Reps / ft' && !r.wraps, 'your own carry is in feet, in a superset too ' + JSON.stringify(r));
+    // Another exercise's card still says Reps.
+    await page.evaluate(() => renderSessionNav(session.exercises.findIndex(e => e.id === 'back-extension-45' || e.id === 'side-hip-abduction') + 1));
+    ok(await page.evaluate(() => /reps/i.test(document.querySelector('.session-ex-card').innerText)), 'other exercises still say Reps');
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
 };
 (async () => {
   const b = await chromium.launch();
