@@ -71,7 +71,7 @@ export function fromSamples(list: Win[], hr: Sample[], now: number): { list: Win
     if (!end) return;
     if (w.d) { if (end > w.e!) w.e = end; } // more of it has arrived
     else if (!w.e) { if (out[i + 1] || over(end)) w.e = end; }
-    else if (w.e - end > 10 * MIN && over(end) && last > end + 2 * MIN) w.e = end; // the end was sent by a later run
+    else if (w.e - end > 30 * MIN && last > end + 2 * MIN) w.e = end; // sent by a later run; less can be a loose Watch
   });
   for (const r of runs) {
     // What is left of the stretch outside the known workouts.

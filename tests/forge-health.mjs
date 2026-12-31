@@ -23,6 +23,7 @@ ok(J(fill([{ s: T }], day.filter(x => x.t < T + 20 * MIN), T + 20 * MIN)) === J(
 ok(J(fill([shut, { s: T + H + MIN }], busy(T, T + H), T + H + 2 * MIN)) === J([shut, { s: T + H + MIN }]), 'the samples of one workout never close the next');
 ok(J(fill([{ s: T, e: T + 3 * H }], day, T + 3 * H)) === J([shut]), 'an end sent hours late moves back to where the workout stopped');
 ok(J(fill([shut], busy(T, T + 45 * MIN), T + H + MIN)) === J([shut]), 'an end is not moved while samples are still arriving');
+ok(J(fill([shut], busy(T, T + 48 * MIN).concat(rest(T + 70 * MIN, T + 3 * H)), T + 3 * H)) === J([shut]), 'nor because the Watch lost the heart rate for the last minutes');
 let f = fromSamples([], busy(T, T + 20 * MIN), T + H + MIN);
 ok(f.wait && !f.list.length, 'start missing and half the samples here: waits');
 ok(J(fill([{ s: T, e: T + 45 * MIN }], busy(T, T + 95 * MIN).concat(rest(T + 100 * MIN, T + 3 * H)), T + 3 * H).map(w => (w.e - w.s) / MIN)) === '[45,50]', 'a second workout right after a known one is found');
