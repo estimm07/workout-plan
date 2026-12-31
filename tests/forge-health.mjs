@@ -1,16 +1,26 @@
 // Usage: node tests/forge-health.mjs   (the Apple Health function, against a stand-in for the database; no network)
-import { closeWindow, readSamples, summarize, handler } from '../supabase/functions/forge-health/index.ts';
+import { windows, noteStart, noteEnd, fromSamples, runsOf, better, readSamples, summarize, handler } from '../supabase/functions/forge-health/index.ts';
 let fails = 0;
 const ok = (c, m) => { if (c) console.log('  ok  ' + m); else { fails++; console.log('  FAIL ' + m); } };
 const J = JSON.stringify, MIN = 60000, H = 60 * MIN, T = Date.parse('2026-12-31T18:00:00Z');
 
 console.log('forge-health: which workout');
-ok(J(closeWindow({ s: T }, [], T + H)) === J({ s: T, e: T + H }), 'an open workout gets its end');
 const shut = { s: T, e: T + H };
-ok(closeWindow(shut, [T + 5 * MIN, T + 40 * MIN, T + H + 5 * MIN], T + 5 * H) === shut, 'run again later: the end stays, also with a set ticked after the Watch stopped');
-ok(J(closeWindow(shut, [T + 20 * H, T + 20.5 * H], T + 20.6 * H)) === J({ s: T + 20 * H, e: T + 20.6 * H }), 'a newer workout whose start never arrived uses its first set');
-ok(J(closeWindow({ s: T - 30 * H }, [T, T + 30 * MIN], T + 3 * H)) === J({ s: T, e: T + 40 * MIN }), 'an old start is not used; run hours later, it ends soon after the last set');
-ok(closeWindow(null, [], T) === null, 'nothing known: no workout');
+const every = (from, to, step, v = 100) => { const o = []; for (let t = from; t <= to; t += step) o.push({ t, v }); return o; };
+const rest = (from, to) => every(from, to, 5 * MIN, 60), busy = (from, to) => every(from, to, 5000, 120);
+ok(J(noteEnd(noteStart([], T), T + H)) === J([shut]), 'a start and an end');
+ok(J(noteEnd([shut], T + 3 * H)) === J([shut]), 'run again later: the end stays');
+ok(J(noteEnd([{ s: T }], T + 7 * H)) === J([{ s: T }]), 'an end hours after a start is not its end');
+ok(J(noteEnd(noteStart([shut], T + H + MIN), T + 2 * H)) === J([shut, { s: T + H + MIN, e: T + 2 * H }]), 'two workouts a minute apart stay two');
+ok(windows([shut, { s: T + 40 * H }, null, {}], T + 41 * H).length === 1 && windows({ s: T }, T).length === 0, 'old and broken entries are dropped');
+let day = rest(T - 5 * H, T).concat(busy(T, T + H), rest(T + H + 5 * MIN, T + 4 * H));
+ok(J(runsOf(day)) === J([shut]), 'resting heart rates are not a workout ' + J(runsOf(day)));
+ok(J(fromSamples([], day, T + 4 * H)) === J([{ ...shut, d: 1 }]), 'start and end both missing: found in the samples');
+ok(J(fromSamples([shut], day, T + 4 * H)) === J([shut]) && fromSamples([{ ...shut, d: 1 }], day.filter(x => x.t > T + 20 * MIN), T + 24.3 * H).length === 1, 'a known workout is not found twice, also when its beginning is older than the samples');
+ok(J(fromSamples([{ s: T }], day, T + 4 * H)) === J([shut]), 'only the end missing: it ends where the samples do');
+ok(J(fromSamples([{ s: T }], day.filter(x => x.t < T + 20 * MIN), T + 20 * MIN)) === J([{ s: T }]), 'a workout still running is left open');
+ok(J(fromSamples([shut, { s: T + H + MIN }], busy(T, T + H), T + H + 2 * MIN)) === J([shut, { s: T + H + MIN }]), 'the samples of one workout never close the next');
+ok(runsOf(busy(T, T + 20 * MIN).concat(busy(T + 26 * MIN, T + H))).length === 1, 'a loose Watch does not split a workout');
 
 console.log('forge-health: samples');
 const r = readSamples('2026-12-31T12:00:00-06:00\n2026-12-31T18:01:00Z\n', '80\n120.5 count/min');
@@ -22,19 +32,21 @@ ok(/text/.test(readSamples(undefined, '1')), 'missing lists are refused');
 ok(J(readSamples('', '')) === '[]', 'empty lists are fine');
 
 const hr = [{ t: T - MIN, v: 200 }, { t: T, v: 100 }, { t: T + 30 * MIN, v: 131 }, { t: T + 58 * MIN, v: 120 }, { t: T + 59 * MIN, v: 0 }, { t: T + 61 * MIN, v: 199 }];
-const cal = [{ t: T - H, v: 900 }, { t: T + MIN, v: 100.4 }, { t: T + 50 * MIN, v: 50.3 }];
+const cal = [{ t: T - H, v: 900 }, { t: T + MIN, v: 100.4 }, { t: T + 58 * MIN, v: 50.3 }];
 ok(J(summarize(shut, hr, cal, T + H)) === J({ s: T, e: T + H, n: 3, avg: 117, max: 131, cal: 151 }), 'only what lies inside the workout counts');
 ok(/whole workout/.test(summarize(shut, hr.slice(0, 3), cal, T + H + MIN)), 'half a workout is not reported');
 ok(summarize(shut, hr.slice(0, 3), cal, T + 3 * H).avg === 116, 'an hour later, what there is counts');
-ok(/No heart rate/.test(summarize(shut, [], cal, T + H)) && summarize(shut, hr, [], T + H).cal === null, 'no heart rate: nothing; no calories: heart rate only');
+ok(/whole workout/.test(summarize(shut, hr, cal.slice(0, 2), T + H)), 'nor are half the calories');
+ok(/No heart rate/.test(summarize(shut, [], cal, T + 3 * H)) && summarize(shut, hr, [], T + 3 * H).cal === null, 'no heart rate: nothing; no calories an hour later: heart rate only');
+const A = { s: T, e: T + H, avg: 110, max: 150, cal: 300, n: 9 };
+ok(better(A, { ...A, avg: 90, n: 3, cal: 400 }).avg === 110 && better(A, { ...A, avg: 90, n: 3, cal: 400 }).cal === 400 && better({ ...A, cal: null }, A).cal === 300 && better(A, { ...A, cal: null }).cal === 300, 'heart rate and calories each keep the fuller copy');
 
 console.log('forge-health: requests');
-const prefs = {}; let sets = [], down = false, calls = 0;
+const prefs = {}; let down = false, calls = 0;
 globalThis.fetch = async (u, o = {}) => {
   calls++; const q = new URL(u);
   if (down) return new Response('', { status: 500 });
   if (o.method === 'POST') { const b = JSON.parse(o.body); prefs[b.key] = b.value; return new Response(null, { status: 201 }); }
-  if (q.pathname.endsWith('workout_sets')) return Response.json(sets.map(ts => ({ ts })));
   const k = q.searchParams.get('key').slice(3); return Response.json(prefs[k] ? [{ value: prefs[k] }] : []);
 };
 const vars = { SUPABASE_URL: 'http://db', SUPABASE_SERVICE_ROLE_KEY: 's', FORGE_USER_ID: 'u', FORGE_HEALTH_KEY: 'right' };
@@ -50,14 +62,22 @@ const iso = l => l.map(x => new Date(x.t).toISOString()).join('\n'), val = l => 
 const samples = (h = hr) => ({ event: 'samples', hrDates: iso(h), hr: val(h), calDates: iso(cal), cal: val(cal) });
 await send({ event: 'start' }, T); await send({ event: 'end' }, T + H);
 let a = await send(samples(), T + H + 2 * MIN);
-ok(a[0] === 200 && a[1] === 'Sent to FORGE: average 117, max 131, 151 calories.', 'start, end, samples: ' + a);
+ok(a[0] === 200 && a[1] === 'Sent to FORGE: average 117, max 131, 151 calories. Workout of 60 min, ended 2 minutes ago.', 'start, end, samples: ' + a);
 ok(J(Object.keys(prefs).sort()) === J(['healthWindow', 'hk:' + T]) && JSON.parse(prefs['hk:' + T]).e === T + H, 'one row, ending when the Watch did ' + J(prefs));
 a = await send(samples(hr.slice(2)), T + 8 * H);
 ok(JSON.parse(prefs['hk:' + T]).n === 3 && /117/.test(a[1]) && Object.keys(prefs).length === 2, 'sending less later changes nothing and adds no second row');
 ok((await send({ ...samples(), hr: '1' }, T + 8 * H))[0] === 400, 'broken lists are refused with a reason');
 down = true; ok((await send({ event: 'start' }, T))[0] === 502, 'the database is down: says so'); down = false;
 for (const k in prefs) delete prefs[k];
-a = await send(samples(), T + H); ok(/saved nothing/.test(a[1]) && !Object.keys(prefs).length, 'no start and no sets: nothing saved');
-sets = [T + MIN, T + 30 * MIN]; await send(samples(), T + H);
-ok(JSON.parse(prefs['hk:' + (T + MIN)]).avg === 126, 'no start: from the first set ticked');
+a = await send(samples(), T + H); ok(/saved nothing/.test(a[1]) && prefs.healthWindow === '[]' && Object.keys(prefs).length === 1, 'no workout: nothing saved ' + a);
+// Two workouts a minute apart: the first one's samples arrive while the second runs.
+for (const k in prefs) delete prefs[k];
+await send({ event: 'start' }, T); await send({ event: 'end' }, T + H); await send({ event: 'start' }, T + H + MIN);
+await send(samples(), T + H + 1.2 * MIN); await send({ event: 'end' }, T + 2 * H);
+const two = JSON.parse(prefs.healthWindow);
+ok(prefs['hk:' + T] && two.length === 2 && two[1].e === T + 2 * H, 'both workouts keep their own times ' + prefs.healthWindow);
+// No signal all day: one run in the evening finds it.
+for (const k in prefs) delete prefs[k];
+await send({ ...samples(day), calDates: '', cal: '' }, T + 4 * H);
+ok(JSON.parse(prefs['hk:' + T]).avg === 120 && JSON.parse(prefs['hk:' + T]).cal === null, 'one late run makes up for a day without signal');
 console.log(fails ? 'FAILED ' + fails : 'ALL PASS'); process.exit(fails ? 1 : 0);

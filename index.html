@@ -5390,7 +5390,7 @@ function closeSession(){
 }
 // ----- Heart rate and calories from the Watch -----
 // Sent by an iPhone shortcut to the forge-health function, which writes one pref per Watch workout, 'hk:<start in ms>'
-// ({s,e,avg,max,cal,n}), and 'healthWindow' (start and end of the newest one). FORGE only reads them.
+// ({s,e,avg,max,cal,n}), and 'healthWindow' (start and end of the last ones, oldest first). FORGE only reads them.
 function watchList(){
   var out=[];try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(!/^hk:\d+$/.test(k))continue;var r=null;try{r=JSON.parse(localStorage.getItem(k));}catch(e){}if(r&&r.s>0&&r.e>=r.s&&r.avg>0&&r.max>0)out.push(r);}}catch(e){}
   return out;
@@ -5416,19 +5416,21 @@ function logWatchHTML(week,day){
 // The card on the summary. It waits for numbers only where the shortcut has been heard from before.
 function paintWatch(){
   var el=document.getElementById('summaryWatch');if(!el)return;
-  var r=watchFor(session.week,session.day),w=null,html='';try{w=JSON.parse(lsGet('healthWindow')||'null');}catch(e){}
+  var r=watchFor(session.week,session.day),w=null,html='';try{w=JSON.parse(lsGet('healthWindow')||'[]');w=w[w.length-1];}catch(e){}
   if(r)html='<div class="summary-watch-row">'+watchStats(r).map(function(x){return '<div><div class="summary-watch-val">'+x[0]+'</div><div class="summary-stat-lbl">'+x[1]+'</div></div>';}).join('')+'</div>';
   else if(w&&w.s)html='<div class="summary-watch-wait">'+(w.e&&w.e>=(session.wid||session.startTime)?'Your Watch workout has ended. Its numbers are on the way.':'Numbers show up here once you end the workout on your Watch.')+'</div>';
   html=html?'<div class="summary-watch-title">'+ico('heart')+' From your Watch</div>'+html:'';if(el.innerHTML!==html)el.innerHTML=html;
 }
 function repaintWatch(){paintWatch();document.querySelectorAll('.log-watch').forEach(function(el){var p=el.id.split('-');el.innerHTML=logWatchHTML(p[1],p[2]);});}
-// The last two days' rows: a later run of the shortcut can still improve one.
-function refreshWatch(cb){
-  var left=2,done=function(){if(--left)return;repaintWatch();if(cb)cb();};
-  var take=function(res){((res&&!res.error&&res.data)||[]).forEach(function(r){if(r&&typeof r.value==='string'&&/^(healthWindow|hk:\d+)$/.test(r.key))try{localStorage.setItem(r.key,r.value);}catch(e){}});done();};
-  if(!supaClient||!currentUser){if(cb)cb();return;}
-  var prefs=function(){return supaClient.from('user_preferences').select('key,value').eq('user_id',currentUser.id);};
-  try{prefs().in('key',['healthWindow']).then(take,done);prefs().gte('key','hk:'+(Date.now()-172800000)).lte('key','hk:9999999999999').then(take,done);}catch(e){if(cb)cb();}
+// Reads the rows of the last 30 days (all: every row). cb gets the keys the cloud has, or null if they couldn't be read.
+function refreshWatch(cb,all){
+  var left=2,keys=[],ended=false,end=function(ok){if(ended)return;ended=true;clearTimeout(guard);repaintWatch();if(cb)cb(ok?keys:null);};
+  var guard=setTimeout(end,10000); // a request can hang on a weak signal
+  var take=function(res){if(!res||res.error||!res.data){end();return;}
+    res.data.forEach(function(r){if(r&&typeof r.value==='string'&&/^(healthWindow|hk:\d+)$/.test(r.key)){keys.push(r.key);try{localStorage.setItem(r.key,r.value);}catch(e){}}});if(!--left)end(true);};
+  if(!supaClient||!currentUser){end();return;}
+  var prefs=function(){return supaClient.from('user_preferences').select('key,value').eq('user_id',currentUser.id);},fail=function(){end();};
+  try{prefs().in('key',['healthWindow']).then(take,fail);prefs().gte('key','hk:'+(all?'1000000000000':Date.now()-2592000000)).lte('key','hk:9999999999999').then(take,fail);}catch(e){end();}
 }
 // While the summary is open and its numbers aren't here: look now, then after 10 s, 20 s, 40 s and so on, for about 20 minutes.
 // Coming back to FORGE looks again.
@@ -5504,8 +5506,10 @@ function forceSyncNow(){
   setSyncStatus('hourglass','Syncing...','Pushing all your data to the cloud. This may take a moment.');localStorage.removeItem('supa_migrated');
   // Routine days first: the widget may have ticked moves since the app last read them. A day just read from the
   // cloud is already current there, so it is not pushed back.
-  // The Watch numbers too: the shortcut may have sent better ones since.
-  refreshRoutineDays(function(read){routineRedraw();refreshWatch(function(){forceSyncPush(read,btn,pullBtn);});});
+  // Watch numbers are only pushed where the cloud has none (after restoring a backup): its copy is never the older one.
+  refreshRoutineDays(function(read){routineRedraw();refreshWatch(function(have){
+    var skip=have;if(!skip){skip=[];try{for(var i=0;i<localStorage.length;i++)if(localStorage.key(i).indexOf('hk:')===0)skip.push(localStorage.key(i));}catch(e){}}
+    forceSyncPush(read.concat(skip),btn,pullBtn);},true);});
 }
 function forceSyncPush(read,btn,pullBtn){
   var sets=[];allLogKeys().forEach(function(k){try{var val=JSON.parse(localStorage.getItem(k)||'{}');var p=k.replace('wlog:','').split(':');if(p.length<4)return;sets.push({user_id:currentUser.id,week:parseInt(p[0].replace('w',''),10),day:p[1],exercise_id:p[2],set_index:parseInt(p[3].replace('s',''),10),weight:val.weight||'',reps:val.reps||'',done:val.done||false,rpe:val.rpe||'',ts:val.ts||Date.now()});}catch(e){}});
@@ -5738,7 +5742,7 @@ function migrateLocalToSupabase(cb){
   if(!currentUser)return cb&&cb();var migrated=localStorage.getItem('supa_migrated');if(migrated){return cb&&cb();}showSyncIndicator('↑ migrating data...');
   var sets=[];allLogKeys().forEach(function(k){try{var val=JSON.parse(localStorage.getItem(k)||'{}');var p=k.replace('wlog:','').split(':');if(p.length<4)return;sets.push({user_id:currentUser.id,week:parseInt(p[0].replace('w',''),10),day:p[1],exercise_id:p[2],set_index:parseInt(p[3].replace('s',''),10),weight:val.weight||'',reps:val.reps||'',done:val.done||false,rpe:val.rpe||'',ts:val.ts||Date.now()});}catch(e){}});
   var bwEntries=[];allBWKeys().forEach(function(k){var val=loadBW(k.replace('bw:',''));if(val)bwEntries.push({user_id:currentUser.id,date:k.replace('bw:',''),value:val});});
-  var prefKeys=['appTheme','appThemeCustom','planTimeline','hasKettlebells','lastSetup','lastLength','hipChecks','hasHipHook','hipHookSecs','hipsPhase','postureChecks','postureFreq','postureFreqManual','yHidden','yCustom'];try{for(var ki=0;ki<localStorage.length;ki++){var kk=localStorage.key(ki);if(kk&&(kk.indexOf('wdur:')==0||kk.indexOf('wnote:')==0||kk.indexOf('wsetup:')==0||kk.indexOf('wlen:')==0||kk.indexOf('wskip:')==0||kk.indexOf('hips:')==0||kk.indexOf('posture:')==0||kk.indexOf('swap:')==0||kk.indexOf('wswap:')==0||kk.indexOf('rec:')==0||kk.indexOf('hk:')==0))prefKeys.push(kk);}}catch(e){}
+  var prefKeys=['appTheme','appThemeCustom','planTimeline','hasKettlebells','lastSetup','lastLength','hipChecks','hasHipHook','hipHookSecs','hipsPhase','postureChecks','postureFreq','postureFreqManual','yHidden','yCustom'];try{for(var ki=0;ki<localStorage.length;ki++){var kk=localStorage.key(ki);if(kk&&(kk.indexOf('wdur:')==0||kk.indexOf('wnote:')==0||kk.indexOf('wsetup:')==0||kk.indexOf('wlen:')==0||kk.indexOf('wskip:')==0||kk.indexOf('hips:')==0||kk.indexOf('posture:')==0||kk.indexOf('swap:')==0||kk.indexOf('wswap:')==0||kk.indexOf('rec:')==0))prefKeys.push(kk);}}catch(e){}
   var prefs=[];prefKeys.forEach(function(k){var v=localStorage.getItem(k);if(v)prefs.push({user_id:currentUser.id,key:k,value:v});});
   var videoMap=loadVideos();var videos=[];Object.keys(videoMap).forEach(function(name){var rec=videoMap[name];if(rec&&rec.url)videos.push({user_id:currentUser.id,exercise_name:name,video_url:rec.url,updated_at:rec.updated_at||new Date().toISOString()});});
   var done=0;var total=(sets.length?1:0)+(bwEntries.length?1:0)+(prefs.length?1:0)+(videos.length?1:0)||1;

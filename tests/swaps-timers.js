@@ -4162,15 +4162,27 @@ const tests = {
     const look = () => page.evaluate(() => new Promise(res => refreshWatch(res)));
     await page.evaluate(() => { Object.keys(localStorage).filter(k => /^wlog:/.test(k)).forEach(k => localStorage.removeItem(k)); startSession('d1'); const e = session.exercises[0]; saveSet(session.week, 'd1', e.id, 0, '40', true, '10', '8'); endSession(); });
     await look(); ok(await card() === '', 'no card before the shortcut is set up');
-    await page.evaluate(() => { _cloud.healthWindow = JSON.stringify({ s: Date.now() - 60000 }); }); await look();
+    await page.evaluate(() => { _cloud.healthWindow = JSON.stringify([{ s: 5, e: 6 }, { s: Date.now() - 60000 }]); }); await look();
     ok(/once you end the workout on your Watch/.test(await card()), 'waits while the Watch workout runs ' + await card());
-    await page.evaluate(() => { _cloud.healthWindow = JSON.stringify({ s: Date.now() - 60000, e: Date.now() }); }); await look();
+    await page.evaluate(() => { _cloud.healthWindow = JSON.stringify([{ s: Date.now() - 60000, e: Date.now() }]); }); await look();
     ok(/on the way/.test(await card()), 'the Watch workout has ended ' + await card());
     await page.evaluate(() => { _down = true; }); await look(); ok(/on the way/.test(await card()), 'no signal: unchanged');
     r = await page.evaluate(() => { _down = false; const s = Date.now() - 60000, v = JSON.stringify({ s, e: Date.now(), avg: 118.4, max: 152, cal: null, n: 5 }); _cloud['hk:' + s] = v; let puts = 0; const from = supaClient.from; supaClient.from = t => { const q = from(t), u = q.upsert; q.upsert = d => { puts++; return u(d); }; return q; };
       return new Promise(res => refreshWatch(() => { supaClient.from = from; res(puts); })); });
     ok(r === 0, 'reading the numbers never writes them back');
     ok(await card() === 'From your Watch118Avg bpm152Max bpm', 'the numbers, without calories when there are none ' + await card());
+    // Sync Now: the cloud's row wins, a row only this phone has (a restored backup) goes up, and a request that hangs doesn't block it.
+    r = await page.evaluate(async () => {
+      const k = Object.keys(_cloud).find(x => /^hk:/.test(x)), fuller = _cloud[k], wait = ms => new Promise(f => setTimeout(f, ms));
+      localStorage.setItem(k, '{"s":1,"e":2,"avg":1,"max":1,"n":1}'); localStorage.setItem('hk:1700000000000', '{"s":1,"e":2,"avg":1,"max":1,"n":1}');
+      forceSyncNow(); await wait(300);
+      return { kept: _cloud[k] === fuller && localStorage.getItem(k) === fuller, added: !!_cloud['hk:1700000000000'] };
+    });
+    ok(r.kept && r.added, 'Sync Now keeps the cloud\'s numbers and adds missing ones ' + JSON.stringify(r));
+    r = await page.evaluate(() => { const real = window.setTimeout, from = supaClient.from; window.setTimeout = (f, ms) => real(f, ms === 10000 ? 50 : ms);
+      supaClient.from = () => { const q = { then: () => {} }; ['select', 'eq', 'in', 'gte', 'lte'].forEach(m => { q[m] = () => q; }); return q; };
+      return new Promise(res => refreshWatch(have => { window.setTimeout = real; supaClient.from = from; res(have); })); });
+    ok(r === null, 'a request that never answers is given up');
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   },

@@ -1,14 +1,16 @@
 // Heart rate and calories of a Watch workout, sent by the iPhone shortcut "Workout Health Summary".
 //
 // The shortcut can't limit Apple Health to one workout, so it sends the last day's samples and this function keeps the
-// ones between the workout's start and end. Only the results are stored (user_preferences, "hk:<start in ms>"), never the
-// samples. "healthWindow" holds the start and end of the newest Watch workout.
+// ones inside each workout. Only the results are stored (user_preferences, "hk:<start in ms>"), never the samples.
+// "healthWindow" lists the workouts of the last day and a half, oldest first.
 //
 // POST {"event":"start"}   a workout started on the Watch
 // POST {"event":"end"}     it ended. Sent on its own first, so the end is known even if Apple Health can't be read
 // POST {"event":"samples","hrDates","hr","calDates","cal"}   text, one sample per line; dates in ISO 8601 with time
+// Without signal a start or end can go missing. The samples then show it: during a workout the Watch writes a heart rate
+// every few seconds, otherwise only every few minutes.
 // Every answer carries "message", which the shortcut shows as its notification. Running the shortcut again later is safe:
-// it keeps the workout's own start and end and overwrites the same row.
+// the times stay, and a row only changes when more has arrived.
 //
 // Deploy with Verify JWT off. Secrets: FORGE_USER_ID (shared with the widget functions) and FORGE_HEALTH_KEY, which the
 // shortcut sends as the header x-forge-key. Tests: node tests/forge-health.mjs
@@ -17,7 +19,7 @@ const MIN = 60000, HOUR = 3600000;
 const MAX_WORKOUT = 6 * HOUR; // a start older than this belongs to a workout whose end never arrived
 const MAX_BODY = 1000000;
 
-export type Win = { s: number; e?: number };
+export type Win = { s: number; e?: number; d?: number }; // d: read from the samples, not reported by the shortcut
 export type Result = { s: number; e: number; avg: number; max: number; cal: number | null; n: number };
 type Sample = { t: number; v: number };
 
@@ -25,23 +27,48 @@ export function parse(v: string | null | undefined): any {
   try { return v ? JSON.parse(v) : null; } catch { return null; }
 }
 
-// The newest run of sets ticked in FORGE, with no gap over 45 minutes: the fallback when the start never arrived.
-function lastTicks(ticks: number[], now: number): Win | null {
-  const t = ticks.filter((x) => x > 0 && x <= now + MIN).sort((a, b) => b - a);
-  if (!t.length || now - t[0] > 24 * HOUR) return null;
-  let i = 0;
-  while (i + 1 < t.length && t[i] - t[i + 1] <= 45 * MIN) i++;
-  return { s: t[i], e: t[0] };
+export function windows(stored: any, now: number): Win[] {
+  return (Array.isArray(stored) ? stored : []).filter((w) => w && typeof w.s === "number" && now - (w.e || w.s) < 36 * HOUR);
+}
+const isOpen = (w: Win | undefined, now: number) => !!w && !w.e && now - w.s < MAX_WORKOUT;
+
+export function noteStart(list: Win[], now: number): Win[] {
+  return list.concat([{ s: now }]);
+}
+// With no open workout nothing changes: it is a later run of the shortcut, or the start went missing (see fromSamples).
+export function noteEnd(list: Win[], now: number): Win[] {
+  const last = list[list.length - 1];
+  return isOpen(last, now) ? list.slice(0, -1).concat([{ ...last, e: now }]) : list;
 }
 
-// Start and end after an "end" or "samples" call. Null: no workout is known.
-export function closeWindow(win: Win | null, ticks: number[], now: number): Win | null {
-  if (win && !win.e && now - win.s < MAX_WORKOUT) return { s: win.s, e: now };
-  const run = lastTicks(ticks, now);
-  // Run again for a workout that already has its end: nothing moves, unless FORGE has a newer workout.
-  if (win?.e && now - win.e < 24 * HOUR && !(run && run.s > win.e)) return win;
-  if (!run) return null;
-  return { s: run.s, e: now - run.e! > 30 * MIN ? run.e! + 10 * MIN : now };
+// Stretches with a heart rate at least every 2 minutes for 3 minutes or more. Pauses of up to 10 minutes (a loose Watch)
+// don't split one.
+export function runsOf(hr: Sample[]): { s: number; e: number }[] {
+  const t = hr.map((x) => x.t).sort((a, b) => a - b), runs: { s: number; e: number }[] = [];
+  for (const x of t) {
+    const r = runs[runs.length - 1];
+    if (r && x - r.e <= 2 * MIN) r.e = x; else runs.push({ s: x, e: x });
+  }
+  const out: { s: number; e: number }[] = [];
+  for (const r of runs.filter((r) => r.e - r.s >= 3 * MIN)) {
+    const p = out[out.length - 1];
+    if (p && r.s - p.e <= 10 * MIN) p.e = r.e; else out.push({ ...r });
+  }
+  return out;
+}
+
+// Fills in what the shortcut couldn't report: the end of a workout left open, and workouts never heard of.
+export function fromSamples(list: Win[], hr: Sample[], now: number): Win[] {
+  const runs = runsOf(hr), out = list.map((w) => ({ ...w }));
+  out.forEach((w, i) => {
+    const limit = out[i + 1]?.s ?? Infinity, mine = runs.filter((r) => r.e >= w.s && r.s < Math.min(limit, w.s + MAX_WORKOUT));
+    const end = mine.length ? Math.min(mine[0].e, limit) : 0;
+    if (w.d && end > w.e!) w.e = end; // more of it has arrived
+    // Quiet for half an hour, or followed by another workout: over. Otherwise it may still be running.
+    if (!w.e && end && (now - end > 30 * MIN || limit < Infinity)) w.e = end;
+  });
+  for (const r of runs) if (r.e - r.s >= 5 * MIN && !out.some((w) => r.s <= (w.e ?? w.s + MAX_WORKOUT) && r.e >= w.s)) out.push({ s: r.s, e: r.e, d: 1 });
+  return out.sort((a, b) => a.s - b.s);
 }
 
 export function readSamples(dates: unknown, values: unknown): Sample[] | string {
@@ -65,17 +92,24 @@ export function summarize(win: Win, hr: Sample[], cal: Sample[], now: number): R
   const beats = hr.filter((x) => inside(x) && x.v >= 25 && x.v <= 250), burned = cal.filter(inside);
   const again = " Run the shortcut again in a few minutes.";
   if (!beats.length) return "No heart rate from this workout on the phone yet." + again;
-  // The Watch hands its samples over with a delay. Half a workout would give wrong numbers, so wait for the rest; after
-  // an hour nothing more is coming.
-  const last = Math.max(...beats.map((x) => x.t));
-  if (e - last > 5 * MIN && now - e < HOUR) return "Your Watch hasn't sent the whole workout to the phone yet." + again;
+  // The Watch hands its samples over with a delay. Half a workout would give wrong numbers, so wait for the rest of both
+  // kinds; after an hour nothing more is coming.
+  const last = (l: Sample[]) => l.reduce((a, x) => Math.max(a, x.t), s);
+  if (now - e < HOUR && e - Math.min(last(beats), last(burned)) > 5 * MIN) return "Your Watch hasn't sent the whole workout to the phone yet." + again;
   return {
     s, e, n: beats.length,
     avg: Math.round(beats.reduce((a, x) => a + x.v, 0) / beats.length),
-    max: Math.round(Math.max(...beats.map((x) => x.v))),
+    max: Math.round(beats.reduce((a, x) => Math.max(a, x.v), 0)),
     cal: burned.length ? Math.round(burned.reduce((a, x) => a + x.v, 0)) : null,
   };
 }
+// A later run may see less (samples older than its last day) or more. More heart rates win, and so do more calories.
+export function better(had: Result | null, res: Result): Result {
+  if (!had) return res;
+  const cal = had.cal === null ? res.cal : Math.max(had.cal, res.cal ?? 0);
+  return { ...(had.n > res.n ? had : res), cal };
+}
+const ago = (ms: number) => ms < 2 * MIN ? "just now" : ms < 90 * MIN ? Math.round(ms / MIN) + " minutes ago" : Math.round(ms / HOUR) + " hours ago";
 
 async function sameKey(a: string, b: string): Promise<boolean> {
   const h = async (x: string) => new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(x)));
@@ -109,24 +143,26 @@ export async function handler(req: Request, env: { get(k: string): string | unde
     if (!r.ok) throw new Error("write failed");
   };
   try {
-    if (event === "start") { await save("healthWindow", { s: now }); return say("FORGE noted the start."); }
-    const old = await pref("healthWindow") as Win | null;
-    const rows = await read("workout_sets", { select: "ts", done: "eq.true", ts: "gte." + (now - 24 * HOUR), limit: "1000" });
-    const win = closeWindow(old, rows.map((r: any) => Number(r.ts)), now);
-    if (!win) return say("FORGE doesn't know when this workout started, so it saved nothing.");
-    if (win !== old) await save("healthWindow", win);
-    if (event === "end") return say("FORGE noted the end.");
+    const old = await pref("healthWindow"), list = windows(old, now);
+    if (event === "start") { await save("healthWindow", noteStart(list, now)); return say("FORGE noted the start."); }
+    if (event === "end") { await save("healthWindow", noteEnd(list, now)); return say("FORGE noted the end."); }
 
     const hr = readSamples(body.hrDates, body.hr), cal = readSamples(body.calDates, body.cal);
     if (typeof hr === "string") return say(hr, 400);
     if (typeof cal === "string") return say(cal, 400);
-    const res = summarize(win, hr, cal, now);
-    if (typeof res === "string") return say(res);
-    // A later run that sees less than an earlier one (samples older than its last day) doesn't replace it.
-    const had = await pref("hk:" + res.s) as Result | null;
-    const best = had && had.n > res.n ? had : res;
-    if (best === res) await save("hk:" + res.s, res);
-    return say("Sent to FORGE: average " + best.avg + ", max " + best.max + (best.cal === null ? "" : ", " + best.cal + " calories") + ".");
+    const all = fromSamples(list, hr, now), ended = all.filter((w) => w.e && w.e > w.s);
+    if (JSON.stringify(all) !== JSON.stringify(old)) await save("healthWindow", all);
+    if (!ended.length) return say(all.length ? "FORGE hasn't heard that the workout ended. Run the shortcut again after it." : "No workout found in the last day, so FORGE saved nothing.");
+    // Every workout of the last day, so one run makes up for an earlier one that failed. The newest is reported.
+    let message = "";
+    for (const w of ended) {
+      const res = summarize(w, hr, cal, now), had = await pref("hk:" + w.s) as Result | null;
+      if (typeof res === "string" && !had) { message = res; continue; }
+      const best = typeof res === "string" ? had! : better(had, res);
+      if (JSON.stringify(best) !== JSON.stringify(had)) await save("hk:" + w.s, best);
+      message = "Sent to FORGE: average " + best.avg + ", max " + best.max + (best.cal === null ? "" : ", " + best.cal + " calories") + ". Workout of " + Math.max(1, Math.round((w.e! - w.s) / MIN)) + " min, ended " + ago(now - w.e!) + ".";
+    }
+    return say(message);
   } catch (e) {
     return say("FORGE couldn't save it (" + (e as Error).message + ").", 502);
   }
