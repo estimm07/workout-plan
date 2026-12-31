@@ -1,6 +1,6 @@
 # FORGE: heart rate and calories from the Watch
 
-**Status: planned** (2026-12-31). Mockup sent to Evan; nothing is built until he approves it.
+**Status: app and server code built, not switched on** (2026-12-31). Evan approved the mockup the same day. The function still has to be deployed and the shortcut changed; until then FORGE shows nothing new.
 
 ## Goal
 
@@ -20,6 +20,7 @@ Evan tracks every workout on the Watch, but the numbers stay in Apple Health. FO
 - Shortcuts has no action that reads a past workout. It can read heart rate and active energy samples, each with a start date and a value.
 - The *Start Date* filter works with "is in the last 1 day". It offers no hours, and "is after" a calculated date came back empty. So the shortcut can't cut the numbers down to the workout.
 - It runs with the phone locked for a short time. **Not tested:** locked for more than about 10 minutes, when Apple closes access to Health.
+- Two test workouts a minute apart gave exactly the same three numbers, so the second one's samples had probably not reached the phone when the shortcut ran. That is why it waits before reading, and why the server refuses half a workout.
 
 ## Design (Claude's calls, not yet tested on the phone)
 
@@ -31,28 +32,48 @@ Evan tracks every workout on the Watch, but the numbers stay in Apple Health. FO
 
 Sending "end" separately means a run that finds Health closed can be repeated by hand later that day and still gets the right workout. With no start time, it uses the time of the first set ticked in FORGE.
 
-**Server.** A Supabase function, `forge-health`, POST only. It needs a secret that is kept in Supabase and in the shortcut, never in this repo. It answers ok or an error and returns no health data. It checks every field and limits the size.
+**Server.** A Supabase function, `forge-health`, POST only. It needs a secret that is kept in Supabase and in the shortcut, never in this repo. It answers with a sentence for the shortcut's notification: the three numbers, or what went wrong. It checks every field and limits the size. If the newest heart rate is more than 5 minutes older than the workout's end, it saves nothing and asks to run the shortcut again; after an hour it takes what there is.
 
 **Storage.** One `user_preferences` row per Watch workout, `hk:<start time>`: start, end, average, max, calories. Sending again overwrites the same row. The key is synced and in backups.
 
-**Matching.** The app shows a row on the workout whose ticked sets fall within its start and end. That works whichever of FORGE and the Watch is finished first, and with a walk on the same day. Deleting or discarding a workout leaves the row unused.
+**Matching.** The app shows a row on the workout if at least half of its ticked sets fall within the row's start and end, with 10 minutes of slack. Half, because editing a set in the log gives it a new time. That works whichever of FORGE and the Watch is finished first, and with a walk on the same day. Deleting or discarding a workout leaves the row unused.
 
 **Screens.** A *From your Watch* card under the four summary numbers, and a second row of numbers on the history card.
 
-- Waiting: "Numbers show up here once you end the workout on your Watch." FORGE looks again for a few minutes and on coming back.
+- Waiting: "Numbers show up here once you end the workout on your Watch." Once the Watch workout has ended: "Your Watch workout has ended. Its numbers are on the way." FORGE looks again for about 20 minutes and on coming back.
+- The shortcut has never been heard from: no card.
 - Nothing arrived: the history card has no Watch row.
+
+## Setting it up on the iPhone
+
+The address is `https://zvcpzvxngfijqzluwyxc.supabase.co/functions/v1/forge-health`. Every *Get Contents of URL* below uses it with Method POST, Request Body JSON, and one header: `x-forge-key` with the secret. Edit by hand: Apple's AI editor puts the broken date filter back.
+
+**New automation:** Workout, Traditional Strength Training, *Is Started*, Run Immediately. One action: *Get Contents of URL* with `event` = `start`.
+
+**"Workout Health Summary",** in this order:
+
+1. *Get Contents of URL* with `event` = `end`.
+2. *Wait* 60 seconds.
+3. *Find Health Samples*: Heart Rate, Start Date is in the last 1 day, Source is the Watch, no limit.
+4. *Text*: the samples from step 3, set to **Start Date**, date format **ISO 8601** with the time.
+5. *Text*: the same samples, set to **Value**.
+6. Steps 3 to 5 again for Active Energy.
+7. *Get Contents of URL* with `event` = `samples`, `hrDates` and `hr` (the two heart rate texts), `calDates` and `cal` (the two energy texts).
+8. *Get Dictionary Value* `message` from step 7, then *Show Notification* with it.
+
+If the notification says to run it again, tap the shortcut a few minutes later. It still gets the right workout.
 
 ## Tasks
 
-- [ ] Evan approves the mockup
+- [x] Evan approves the mockup
 - [ ] Check on the phone that the shortcut can send sample dates and values as lists
-- [ ] `forge-health` and its tests
-- [ ] App: read, match, summary card, history row, backups, `t` tests
-- [ ] Verify, design critique, review
+- [x] `forge-health` and its tests
+- [x] App: read, match, summary card, history row, backups, `t` tests
+- [x] Verify, design critique, review
 - [ ] Deploy the function and set its secret
-- [ ] Shortcut changes on the iPhone, with steps for Evan
+- [ ] Shortcut changes on the iPhone, with the steps above
 - [ ] One real workout, including the phone locked for over 10 minutes
-- [ ] `PROJECT_NOTES.md`
+- [x] `PROJECT_NOTES.md`
 
 ## Later
 

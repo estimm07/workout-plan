@@ -4136,6 +4136,44 @@ const tests = {
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   },
+  async t102(b) {
+    console.log('t102 heart rate and calories from the Watch: matched by time, on the summary and in the log, read only');
+    const { page, ctx, errs } = await fresh(b);
+    await setsStub(page);
+    let r = await page.evaluate(() => {
+      const H = 3600000, now = Date.now(), put = (w, i, ts) => localStorage.setItem('wlog:w' + w + ':d1:goblet-squat:s' + i, JSON.stringify({ weight: '40', done: true, reps: '10', rpe: '8', ts }));
+      [0, 1, 2].forEach(i => { put(1, i, now - 50 * H + i * 60000); put(2, i, now - 2 * H + i * 60000); });
+      const hk = (s, e, avg) => localStorage.setItem('hk:' + s, JSON.stringify({ s, e, avg, max: 150, cal: 300, n: 9 }));
+      hk(now - 51 * H, now - 49 * H, 111); hk(now - 2 * H - 60000, now - H, 122); hk(now - 5 * H, now - 4 * H, 99); // 99: a walk
+      const out = { one: watchFor(1, 'd1').avg, two: watchFor(2, 'd1').avg, none: watchFor(3, 'd1') };
+      put(1, 0, now - 1.5 * H); out.edited = watchFor(1, 'd1').avg; // one old set edited during the newer workout
+      out.backup = isBackupKey('hk:1') && !isBackupKey('healthWindow');
+      renderLogHistory(); out.log = document.getElementById('logwatch-2-d1').textContent;
+      Object.keys(localStorage).filter(k => /^hk:/.test(k)).forEach(k => localStorage.removeItem(k));
+      renderLogHistory(); out.empty = getComputedStyle(document.getElementById('logwatch-2-d1')).display;
+      return out;
+    });
+    ok(r.one === 111 && r.two === 122 && r.none === null, 'each workout gets the Watch workout its sets were ticked in, a walk is left out ' + JSON.stringify(r));
+    ok(r.edited === 111, 'a set edited later does not move the match');
+    ok(r.backup, 'the numbers are in backups');
+    ok(/122 *Avg bpm150Max bpm300Calories/.test(r.log) && r.empty === 'none', 'a row in the log, and no row without numbers ' + r.log);
+    // The summary: nothing before the shortcut has ever been heard from, then waiting, then the numbers.
+    const card = () => page.evaluate(() => document.getElementById('summaryWatch').textContent.trim());
+    const look = () => page.evaluate(() => new Promise(res => refreshWatch(res)));
+    await page.evaluate(() => { Object.keys(localStorage).filter(k => /^wlog:/.test(k)).forEach(k => localStorage.removeItem(k)); startSession('d1'); const e = session.exercises[0]; saveSet(session.week, 'd1', e.id, 0, '40', true, '10', '8'); endSession(); });
+    await look(); ok(await card() === '', 'no card before the shortcut is set up');
+    await page.evaluate(() => { _cloud.healthWindow = JSON.stringify({ s: Date.now() - 60000 }); }); await look();
+    ok(/once you end the workout on your Watch/.test(await card()), 'waits while the Watch workout runs ' + await card());
+    await page.evaluate(() => { _cloud.healthWindow = JSON.stringify({ s: Date.now() - 60000, e: Date.now() }); }); await look();
+    ok(/on the way/.test(await card()), 'the Watch workout has ended ' + await card());
+    await page.evaluate(() => { _down = true; }); await look(); ok(/on the way/.test(await card()), 'no signal: unchanged');
+    r = await page.evaluate(() => { _down = false; const s = Date.now() - 60000, v = JSON.stringify({ s, e: Date.now(), avg: 118.4, max: 152, cal: null, n: 5 }); _cloud['hk:' + s] = v; let puts = 0; const from = supaClient.from; supaClient.from = t => { const q = from(t), u = q.upsert; q.upsert = d => { puts++; return u(d); }; return q; };
+      return new Promise(res => refreshWatch(() => { supaClient.from = from; res(puts); })); });
+    ok(r === 0, 'reading the numbers never writes them back');
+    ok(await card() === 'From your Watch118Avg bpm152Max bpm', 'the numbers, without calories when there are none ' + await card());
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
 };
 (async () => {
   const b = await chromium.launch();
