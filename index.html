@@ -5400,11 +5400,11 @@ function watchTicks(week,day){
   try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf(pre))continue;var d=null;try{d=JSON.parse(localStorage.getItem(k));}catch(e){}if(d&&d.done&&d.ts)out.push(d.ts);}}catch(e){}
   return out;
 }
-// The Watch workout during which at least half of this workout's sets were ticked (10 minutes of slack at both ends).
+// The Watch workout during which at least half of this workout's sets were ticked.
 // Half, because editing a set in the log gives it a new time, which may fall in another workout.
 function watchFor(week,day){
   var list=watchList(),ticks=list.length?watchTicks(week,day):[],best=null,most=0;
-  list.forEach(function(r){var n=ticks.filter(function(t){return t>=r.s-600000&&t<=r.e+600000;}).length;if(n>most&&n*2>=ticks.length){most=n;best=r;}});
+  list.forEach(function(r){var n=ticks.filter(function(t){return t>=r.s&&t<=r.e;}).length;if(n>most&&n*2>=ticks.length){most=n;best=r;}});
   return best;
 }
 function watchStats(r){

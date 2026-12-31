@@ -57,18 +57,33 @@ export function runsOf(hr: Sample[]): { s: number; e: number }[] {
   return out;
 }
 
-// Fills in what the shortcut couldn't report: the end of a workout left open, and workouts never heard of.
-export function fromSamples(list: Win[], hr: Sample[], now: number): Win[] {
-  const runs = runsOf(hr), out = list.map((w) => ({ ...w }));
+// Fills in what the shortcut couldn't report: the end of a workout left open or closed hours late, and workouts never
+// heard of. "wait": such a workout is there, but it may still be running or arriving.
+export function fromSamples(list: Win[], hr: Sample[], now: number): { list: Win[]; wait: boolean } {
+  const runs = runsOf(hr), out = list.map((w) => ({ ...w })), first = hr.reduce((a, x) => Math.min(a, x.t), now), last = hr.reduce((a, x) => Math.max(a, x.t), 0);
+  // Over: resting heart rates came after it, or nothing has for an hour.
+  const over = (t: number) => last > t + 2 * MIN || now - t > HOUR;
+  let wait = false;
   out.forEach((w, i) => {
-    const limit = out[i + 1]?.s ?? Infinity, mine = runs.filter((r) => r.e >= w.s && r.s < Math.min(limit, w.s + MAX_WORKOUT));
-    const end = mine.length ? Math.min(mine[0].e, limit) : 0;
-    if (w.d && end > w.e!) w.e = end; // more of it has arrived
-    // Quiet for half an hour, or followed by another workout: over. Otherwise it may still be running.
-    if (!w.e && end && (now - end > 30 * MIN || limit < Infinity)) w.e = end;
+    const limit = Math.min(out[i + 1]?.s ?? Infinity, w.s + MAX_WORKOUT);
+    let end = 0;
+    for (const r of runs) if (r.e >= w.s && r.s < limit && (!end || r.s - end <= 30 * MIN)) end = Math.min(r.e, limit);
+    if (!end) return;
+    if (w.d) { if (end > w.e!) w.e = end; } // more of it has arrived
+    else if (!w.e) { if (out[i + 1] || over(end)) w.e = end; }
+    else if (w.e - end > 10 * MIN && over(end) && last > end + 2 * MIN) w.e = end; // the end was sent by a later run
   });
-  for (const r of runs) if (r.e - r.s >= 5 * MIN && !out.some((w) => r.s <= (w.e ?? w.s + MAX_WORKOUT) && r.e >= w.s)) out.push({ s: r.s, e: r.e, d: 1 });
-  return out.sort((a, b) => a.s - b.s);
+  for (const r of runs) {
+    // What is left of the stretch outside the known workouts.
+    let left = [r];
+    for (const w of out) left = left.flatMap((p) => [{ s: p.s, e: Math.min(p.e, w.s) }, { s: Math.max(p.s, w.e ?? w.s + MAX_WORKOUT), e: p.e }].filter((q) => q.e > q.s));
+    for (const p of left) {
+      if (p.e - p.s < (p.s === r.s && p.e === r.e ? 5 : 10) * MIN) continue;
+      if (p.s - first < 2 * MIN && now - p.s > 23 * HOUR) continue; // its beginning is older than the samples
+      if (over(p.e)) out.push({ s: p.s, e: p.e, d: 1 }); else wait = true;
+    }
+  }
+  return { list: out.sort((a, b) => a.s - b.s), wait };
 }
 
 export function readSamples(dates: unknown, values: unknown): Sample[] | string {
@@ -92,6 +107,7 @@ export function summarize(win: Win, hr: Sample[], cal: Sample[], now: number): R
   const beats = hr.filter((x) => inside(x) && x.v >= 25 && x.v <= 250), burned = cal.filter(inside);
   const again = " Run the shortcut again in a few minutes.";
   if (!beats.length) return "No heart rate from this workout on the phone yet." + again;
+  if (hr.reduce((a, x) => Math.min(a, x.t), now) > s + 5 * MIN) return "Part of this workout is more than a day old, so its numbers can't be worked out anymore.";
   // The Watch hands its samples over with a delay. Half a workout would give wrong numbers, so wait for the rest of both
   // kinds; after an hour nothing more is coming.
   const last = (l: Sample[]) => l.reduce((a, x) => Math.max(a, x.t), s);
@@ -143,16 +159,19 @@ export async function handler(req: Request, env: { get(k: string): string | unde
     if (!r.ok) throw new Error("write failed");
   };
   try {
+    // Lists are read before the stored times, so that little time passes between reading those and saving them: another
+    // event can arrive in between.
+    const hr = event === "samples" ? readSamples(body.hrDates, body.hr) : [], cal = event === "samples" ? readSamples(body.calDates, body.cal) : [];
+    if (typeof hr === "string") return say(hr, 400);
+    if (typeof cal === "string") return say(cal, 400);
     const old = await pref("healthWindow"), list = windows(old, now);
     if (event === "start") { await save("healthWindow", noteStart(list, now)); return say("FORGE noted the start."); }
     if (event === "end") { await save("healthWindow", noteEnd(list, now)); return say("FORGE noted the end."); }
 
-    const hr = readSamples(body.hrDates, body.hr), cal = readSamples(body.calDates, body.cal);
-    if (typeof hr === "string") return say(hr, 400);
-    if (typeof cal === "string") return say(cal, 400);
-    const all = fromSamples(list, hr, now), ended = all.filter((w) => w.e && w.e > w.s);
+    const { list: all, wait } = fromSamples(list, hr, now), ended = all.filter((w) => w.e && w.e > w.s);
     if (JSON.stringify(all) !== JSON.stringify(old)) await save("healthWindow", all);
-    if (!ended.length) return say(all.length ? "FORGE hasn't heard that the workout ended. Run the shortcut again after it." : "No workout found in the last day, so FORGE saved nothing.");
+    const later = "FORGE didn't hear when this workout started, so it waits until the workout is surely over. Run the shortcut again in about 10 minutes.";
+    if (!ended.length) return say(wait ? later : all.length ? "FORGE hasn't heard that the workout ended. Run the shortcut again after it." : "No workout found in the last day, so FORGE saved nothing.");
     // Every workout of the last day, so one run makes up for an earlier one that failed. The newest is reported.
     let message = "";
     for (const w of ended) {
@@ -162,7 +181,7 @@ export async function handler(req: Request, env: { get(k: string): string | unde
       if (JSON.stringify(best) !== JSON.stringify(had)) await save("hk:" + w.s, best);
       message = "Sent to FORGE: average " + best.avg + ", max " + best.max + (best.cal === null ? "" : ", " + best.cal + " calories") + ". Workout of " + Math.max(1, Math.round((w.e! - w.s) / MIN)) + " min, ended " + ago(now - w.e!) + ".";
     }
-    return say(message);
+    return say(wait ? later : message);
   } catch (e) {
     return say("FORGE couldn't save it (" + (e as Error).message + ").", 502);
   }

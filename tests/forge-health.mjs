@@ -2,6 +2,7 @@
 import { windows, noteStart, noteEnd, fromSamples, runsOf, better, readSamples, summarize, handler } from '../supabase/functions/forge-health/index.ts';
 let fails = 0;
 const ok = (c, m) => { if (c) console.log('  ok  ' + m); else { fails++; console.log('  FAIL ' + m); } };
+const fill = (...a) => fromSamples(...a).list;
 const J = JSON.stringify, MIN = 60000, H = 60 * MIN, T = Date.parse('2026-12-31T18:00:00Z');
 
 console.log('forge-health: which workout');
@@ -15,11 +16,17 @@ ok(J(noteEnd(noteStart([shut], T + H + MIN), T + 2 * H)) === J([shut, { s: T + H
 ok(windows([shut, { s: T + 40 * H }, null, {}], T + 41 * H).length === 1 && windows({ s: T }, T).length === 0, 'old and broken entries are dropped');
 let day = rest(T - 5 * H, T).concat(busy(T, T + H), rest(T + H + 5 * MIN, T + 4 * H));
 ok(J(runsOf(day)) === J([shut]), 'resting heart rates are not a workout ' + J(runsOf(day)));
-ok(J(fromSamples([], day, T + 4 * H)) === J([{ ...shut, d: 1 }]), 'start and end both missing: found in the samples');
-ok(J(fromSamples([shut], day, T + 4 * H)) === J([shut]) && fromSamples([{ ...shut, d: 1 }], day.filter(x => x.t > T + 20 * MIN), T + 24.3 * H).length === 1, 'a known workout is not found twice, also when its beginning is older than the samples');
-ok(J(fromSamples([{ s: T }], day, T + 4 * H)) === J([shut]), 'only the end missing: it ends where the samples do');
-ok(J(fromSamples([{ s: T }], day.filter(x => x.t < T + 20 * MIN), T + 20 * MIN)) === J([{ s: T }]), 'a workout still running is left open');
-ok(J(fromSamples([shut, { s: T + H + MIN }], busy(T, T + H), T + H + 2 * MIN)) === J([shut, { s: T + H + MIN }]), 'the samples of one workout never close the next');
+ok(J(fill([], day, T + 4 * H)) === J([{ ...shut, d: 1 }]), 'start and end both missing: found in the samples');
+ok(J(fill([shut], day, T + 4 * H)) === J([shut]) && fill([{ ...shut, d: 1 }], day.filter(x => x.t > T + 20 * MIN), T + 24.3 * H).length === 1, 'a known workout is not found twice, also when its beginning is older than the samples');
+ok(J(fill([{ s: T }], day, T + 4 * H)) === J([shut]), 'only the end missing: it ends where the samples do');
+ok(J(fill([{ s: T }], day.filter(x => x.t < T + 20 * MIN), T + 20 * MIN)) === J([{ s: T }]), 'a workout still running is left open');
+ok(J(fill([shut, { s: T + H + MIN }], busy(T, T + H), T + H + 2 * MIN)) === J([shut, { s: T + H + MIN }]), 'the samples of one workout never close the next');
+ok(J(fill([{ s: T, e: T + 3 * H }], day, T + 3 * H)) === J([shut]), 'an end sent hours late moves back to where the workout stopped');
+ok(J(fill([shut], busy(T, T + 45 * MIN), T + H + MIN)) === J([shut]), 'an end is not moved while samples are still arriving');
+let f = fromSamples([], busy(T, T + 20 * MIN), T + H + MIN);
+ok(f.wait && !f.list.length, 'start missing and half the samples here: waits');
+ok(J(fill([{ s: T, e: T + 45 * MIN }], busy(T, T + 95 * MIN).concat(rest(T + 100 * MIN, T + 3 * H)), T + 3 * H).map(w => (w.e - w.s) / MIN)) === '[45,50]', 'a second workout right after a known one is found');
+ok(fill([], day.filter(x => x.t > T + 40 * MIN), T + 24.6 * H).length === 0, 'a workout cut off by the last day is not taken for a short one');
 ok(runsOf(busy(T, T + 20 * MIN).concat(busy(T + 26 * MIN, T + H))).length === 1, 'a loose Watch does not split a workout');
 
 console.log('forge-health: samples');
@@ -37,6 +44,7 @@ ok(J(summarize(shut, hr, cal, T + H)) === J({ s: T, e: T + H, n: 3, avg: 117, ma
 ok(/whole workout/.test(summarize(shut, hr.slice(0, 3), cal, T + H + MIN)), 'half a workout is not reported');
 ok(summarize(shut, hr.slice(0, 3), cal, T + 3 * H).avg === 116, 'an hour later, what there is counts');
 ok(/whole workout/.test(summarize(shut, hr, cal.slice(0, 2), T + H)), 'nor are half the calories');
+ok(/more than a day/.test(summarize(shut, hr.slice(2), cal, T + 24.4 * H)), 'nor is the end of a workout whose beginning is too old');
 ok(/No heart rate/.test(summarize(shut, [], cal, T + 3 * H)) && summarize(shut, hr, [], T + 3 * H).cal === null, 'no heart rate: nothing; no calories an hour later: heart rate only');
 const A = { s: T, e: T + H, avg: 110, max: 150, cal: 300, n: 9 };
 ok(better(A, { ...A, avg: 90, n: 3, cal: 400 }).avg === 110 && better(A, { ...A, avg: 90, n: 3, cal: 400 }).cal === 400 && better({ ...A, cal: null }, A).cal === 300 && better(A, { ...A, cal: null }).cal === 300, 'heart rate and calories each keep the fuller copy');

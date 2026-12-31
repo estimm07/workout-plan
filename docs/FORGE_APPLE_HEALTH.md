@@ -32,13 +32,13 @@ Evan tracks every workout on the Watch, but the numbers stay in Apple Health. FO
 
 Sending "end" separately means a run that finds Health closed can be repeated by hand within a day and still gets the right workout. Each run handles every workout of the last day, so it also makes up for an earlier run that failed.
 
-A start or end that never arrived (no signal at the gym) is read from the samples: during a workout the Watch writes a heart rate every few seconds, otherwise every few minutes. This is a fallback, not yet checked against real samples.
+A start or end that never arrived (no signal at the gym) is read from the samples: during a workout the Watch writes a heart rate every few seconds, otherwise every few minutes. If the start is missing, that only works once the workout is surely over, so the notification asks for another run about 10 minutes later. This is a fallback, not yet checked against real samples.
 
 **Server.** A Supabase function, `forge-health`, POST only. It needs a secret that is kept in Supabase and in the shortcut, never in this repo. It answers with a sentence for the shortcut's notification: the three numbers, or what went wrong. It checks every field and limits the size. If the newest heart rate or calories are more than 5 minutes older than the workout's end, it saves nothing and asks to run the shortcut again; after an hour it takes what there is.
 
 **Storage.** One `user_preferences` row per Watch workout, `hk:<start time>`: start, end, average, max, calories. Sending again overwrites the same row. The key is in backups; Sync Now sends a row only if the cloud has none.
 
-**Matching.** The app shows a row on the workout if at least half of its ticked sets fall within the row's start and end, with 10 minutes of slack. Half, because editing a set in the log gives it a new time. That works whichever of FORGE and the Watch is finished first, and with a walk on the same day. Deleting or discarding a workout leaves the row unused.
+**Matching.** The app shows a row on the workout if at least half of its ticked sets fall within the row's start and end. Half, because editing a set in the log gives it a new time. That works whichever of FORGE and the Watch is finished first, and with a walk on the same day. Deleting or discarding a workout leaves the row unused.
 
 **Screens.** A *From your Watch* card under the four summary numbers, and a second row of numbers on the history card.
 
