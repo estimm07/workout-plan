@@ -26,7 +26,7 @@ All approved and built. Tests t70 (1), t71 (2, 3), t72 (4, 5), t73 (6, 7, 8).
 ## Decisions
 
 - **Positions:** a tab or page always opens at the top. Only a back button returns you to where you were.
-- **Resume:** the Start button asks *Resume* or *Start over* when that day's workout, in the same week, was left partway in the last 12 hours: past the warm-up, or with a warm-up item ticked. Resume brings back the exercise, the warm-up and cardio ticks and the clock. Tapping outside starts nothing. Logged sets are kept either way, and a workout with every set done isn't offered.
+- **Resume:** the Start button asks *Resume* or *Start over* when that day's workout, in the same week, was left partway in the last 12 hours: past the warm-up, or with a warm-up item ticked. Resume brings back the exercise, the warm-up and cardio ticks and the clock. Tapping outside starts nothing. Logged sets are kept either way, and a workout with every set done isn't offered. Since PR #91 the button itself says *Resume* then, and FORGE opens on a workout that never got its Finish (`FORGE_PAUSED_WORKOUT.md`).
 - **The clock on Resume:** up to 30 minutes away counts as workout time (the app reloaded). Longer, or paused, or finished early, doesn't.
 - **Swiping a sheet down** does the same as tapping outside it. It works from the sheet's top bar, or from its content when that is scrolled to the top. *Add your own* closes only from its top bar, so a slip can't lose what was typed.
 - **Schedule:** on a phone each week is a block with its seven days side by side. Wider screens keep the table.

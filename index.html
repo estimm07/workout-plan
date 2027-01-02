@@ -1643,7 +1643,7 @@ function lengthPickerHTML(day){
 function dayName(d){return d.tab.split(' · ')[1]||d.tab;}
 function dayShort(d){var n=dayName(d);return {Recovery:'Walk',Optional:'Extra'}[n]||n.replace('Full Body ','').replace('Upper ','Up ').replace('Lower ','Low ');}
 function planDayHTML(day){
-  var h='<h2 class="day-h">'+dayName(day)+'</h2>'+setupPickerHTML(day)+lengthPickerHTML(day)+(day.start&&recoveryBlocks()?'<button class="recovery-start-btn btn btn-primary" onclick="showSubSection(\'recoverymode\')">Open recovery protocol</button><button class="train-anyway-btn btn btn-quiet" onclick="beginWorkout(\''+day.id+'\')">Stage 1 is rest only. Train anyway</button>':day.start?'<button class="start-session-btn btn btn-primary" onclick="beginWorkout(\''+day.id+'\')">'+ico('player-play')+' &nbsp;Start '+day.start+'</button>':'<button class="rdc-btn btn btn-secondary" id="rdcBtn-'+day.id+'" onclick="toggleRestDayComplete(\''+day.id+'\')">Mark Day Complete</button>');
+  var h='<h2 class="day-h">'+dayName(day)+'</h2>'+setupPickerHTML(day)+lengthPickerHTML(day)+(day.start&&recoveryBlocks()?'<button class="recovery-start-btn btn btn-primary" onclick="showSubSection(\'recoverymode\')">Open recovery protocol</button><button class="train-anyway-btn btn btn-quiet" onclick="beginWorkout(\''+day.id+'\')">Stage 1 is rest only. Train anyway</button>':day.start?'<button class="start-session-btn btn btn-primary" onclick="beginWorkout(\''+day.id+'\')">'+ico('player-play')+'<span>&nbsp;<span data-start-day="'+day.id+'">'+startWord(day.id)+'</span> '+day.start+'</span></button>':'<button class="rdc-btn btn btn-secondary" id="rdcBtn-'+day.id+'" onclick="toggleRestDayComplete(\''+day.id+'\')">Mark Day Complete</button>');
   return h+'<div class="day-daily"></div><h2 class="day-h day-h-list">'+(day.start?'What’s in '+dayName(day):'What to do')+'</h2>'+day.blocks.map(function(b){return planBlockHTML(day,b);}).join('');
 }
 // The Today strip and the daily cards are one set of elements, moved into whichever day is open.
@@ -2528,10 +2528,10 @@ function isDayComplete(week,day){
   return (doneCt/total)>=0.5;
 }
 function updateDayPillStates(){
-  var week=getActiveWeek();try{paintRestRecovery();}catch(e){}
+  var week=getActiveWeek(),open=openWorkout();paintStartWords();try{paintRestRecovery();}catch(e){}
   document.querySelectorAll('.week-tab').forEach(function(btn){
     var day=btn.getAttribute('data-day') || ((btn.getAttribute('onclick')||'').match(/'([^']+)'/)||[])[1];
-    var isRest=planForWeek(week).restDays.indexOf(day)!==-1,done=isRest?loadRestDayComplete(week,day):isDayComplete(week,day);
+    var isRest=planForWeek(week).restDays.indexOf(day)!==-1,done=isRest?loadRestDayComplete(week,day):isDayComplete(week,day)&&!(open&&open.week===week&&open.day===day);
     btn.classList.toggle('done',done);
     btn.classList.toggle('today',btn.classList.contains('active'));
     var mark=btn.querySelector('.tab-submark');
@@ -2576,7 +2576,7 @@ function setActiveWeek(week){
   activeWeek=week;
   if(applyPlanForWeek(activeWeek))buildTrackers();
   updateWeekIndicator();
-  try{autoSelectNextDay();}catch(e){}
+  try{autoSelectNextDay(true);}catch(e){}
   renderDay();
 }
 // WEEK DROPDOWN BEHAVIOR
@@ -2607,7 +2607,8 @@ function toggleRestDayComplete(dayId){
   saveRestDayComplete(week,dayId,!loadRestDayComplete(week,dayId));
   updateDayPillStates();
 }
-function autoSelectNextDay(){
+// picked: a week was chosen by hand, so an unfinished workout doesn't pull you away from it.
+function autoSelectNextDay(picked){
   var foundWeek=null,foundDay=null,lastWeek=lastPlannedWeek(),tlNow=loadPlanTimeline();
   for(var w=tlNow[tlNow.length-1].start;w<=lastWeek;w++){
     var dayOrder=planForWeek(w).days.map(function(d){return d.id;});
@@ -2616,6 +2617,8 @@ function autoSelectNextDay(){
     }
     if(foundWeek)break;
   }
+  // A workout left partway comes first, however much of it is done.
+  var open=picked?null:openWorkout();if(open){foundWeek=open.week;foundDay=open.day;}
   // Whole plan done: stay on its last week (the Plan complete banner offers the next plan).
   if(!foundWeek){foundWeek=lastWeek;foundDay=planForWeek(foundWeek).days[0].id;}
   if(applyPlanForWeek(foundWeek))buildTrackers();
@@ -2881,7 +2884,7 @@ function renderLogHistory(){
   var df=document.getElementById('logDayFilter');var dfv=df?df.value:'';var grouped=buildLogGroups('',dfv);var weeks=Object.keys(grouped).sort(function(a,b){return +b-+a;});
   if(!weeks.length){container.innerHTML='<div class="log-empty"><div class="log-empty-icon"><svg class="ic" aria-hidden="true"><use href="#i-clipboard-list"/></svg></div><div>No workout data logged yet.<br>Head to <strong>Workouts</strong>, enter your weights, and mark sets complete!</div></div>';return;}
   var html='';
-  weeks.forEach(function(week){Object.keys(grouped[week]).sort().forEach(function(day){var exMap=grouped[week][day];var allSets=[];Object.values(exMap).forEach(function(sets){sets.forEach(function(s){if(s)allSets.push(s);});});var done=allSets.filter(function(s){return s.done;}).length;var total=allSets.length;var ts=allSets.map(function(s){return s.ts;}).filter(Boolean);var dateStr=ts.length?new Date(Math.max.apply(null,ts)).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'—';var phase=phaseForWeek(+week).label;var savedDur=loadDuration(+week,day);var durDisplay=savedDur?savedDur+' min':'—';var selKey=week+'|'+day;var isSelected=logSelectedKeys[selKey]?true:false;var cardClass='log-session-card'+(logSelectMode?' log-selectable':'')+(isSelected?' log-selected':'');var checkHtml=logSelectMode?'<div class="log-select-check">'+(isSelected?'✓':'')+'</div>':'';var cardOnclick=logSelectMode?' onclick="toggleLogSelect(\''+week+'\',\''+day+'\')"':'';html+='<div class="'+cardClass+'" id="logcard-'+week+'-'+day+'"'+cardOnclick+'>';html+='<div class="log-session-header"'+(logSelectMode?'':' onclick="toggleLogCard(\''+week+'\',\''+day+'\')"')+'>';html+='<div class="log-session-header-top">'+checkHtml+'<div class="log-session-header-left">'+weekName(+week)+' &nbsp;·&nbsp; '+dateStr+'</div><span class="phase-badge '+phaseForWeek(+week).cls+'" style="display:inline-block;">'+phase+'</span></div><div class="log-session-title">'+dayLabelForWeek(+week,day)+(setupLabelFor(+week,day)?' <span class="log-setup-tag">'+setupLabelFor(+week,day)+'</span>':'')+'</div></div>';html+='<div class="log-session-stats"><div class="log-stat"><div class="log-stat-val">'+done+'</div><div class="log-stat-lbl">Sets Done</div></div><div class="log-stat"><div class="log-stat-val">'+total+'</div><div class="log-stat-lbl">Logged</div></div><div class="log-stat"><div class="log-stat-val">'+(total>0?Math.round(done/total*100):0)+'%</div><div class="log-stat-lbl">Completion</div></div><div class="log-stat" style="cursor:pointer;" onclick="editLogDuration(\''+week+'\',\''+day+'\',this)"><div class="log-stat-val" id="logdur-'+week+'-'+day+'">'+durDisplay+'</div><div class="log-stat-lbl">Duration <span style="font-size:var(--fs-label);color:var(--text2);">✎</span></div></div></div>';html+='<div class="log-session-stats log-watch" id="logwatch-'+week+'-'+day+'">'+logWatchHTML(week,day)+'</div>';html+=logNoteHTML(week,day);html+='<div class="log-expand-btn" id="logexpandbtn-'+week+'-'+day+'" onclick="toggleLogCard(\''+week+'\',\''+day+'\')"><span>Show details</span><span>▾</span></div>';html+='<div class="log-exercise-list" id="logdetail-'+week+'-'+day+'">';var order=(exercisesForWeek(+week,true)[day]||[]).map(function(e){return e.id;});Object.keys(exMap).sort(function(a,b){var ia=order.indexOf(a),ib=order.indexOf(b);return (ia<0?999:ia)-(ib<0?999:ib);}).forEach(function(exId){var def=exerciseById(+week,exId,day);var lbl=def?def.label:exId;html+='<div class="log-exercise-row"><div class="log-ex-name">'+lbl+'</div><div class="log-sets-line">';exMap[exId].forEach(function(s,si){if(!s)return;var chipId='chip-'+week+'-'+day+'-'+exId+'-'+si;var wDisplay=s.weight?s.weight+' lbs':'BW';var rDisplay=' · '+(s.reps?s.reps+(TIMED_EXERCISES.has(exId)?'s':' '+repsUnit(exId)):'— '+repsUnit(exId));var rpeDisplay=s.rpe?(' · RPE '+s.rpe):'';var chipLabel='S'+(si+1)+': '+wDisplay+rDisplay+rpeDisplay;var completedClass=s.done?'completed':'';html+='<span class="log-set-chip '+completedClass+'" id="'+chipId+'" onclick="openChipEdit(\''+week+'\',\''+day+'\',\''+exId+'\','+si+')">'+chipLabel+'</span>';});html+='</div></div>';});html+='</div></div>';});});
+  weeks.forEach(function(week){Object.keys(grouped[week]).sort().forEach(function(day){var exMap=grouped[week][day];var allSets=[];Object.values(exMap).forEach(function(sets){sets.forEach(function(s){if(s)allSets.push(s);});});var done=allSets.filter(function(s){return s.done;}).length;var ts=allSets.map(function(s){return s.ts;}).filter(Boolean);var planned=logPlanned(+week,day,done,ts.length?Math.min.apply(null,ts):0),total=planned===null?allSets.length:planned;var dateStr=ts.length?new Date(Math.max.apply(null,ts)).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'—';var phase=phaseForWeek(+week).label;var savedDur=logDuration(+week,day);var durDisplay=savedDur?savedDur+' min':'—';var selKey=week+'|'+day;var isSelected=logSelectedKeys[selKey]?true:false;var cardClass='log-session-card'+(logSelectMode?' log-selectable':'')+(isSelected?' log-selected':'');var checkHtml=logSelectMode?'<div class="log-select-check">'+(isSelected?'✓':'')+'</div>':'';var cardOnclick=logSelectMode?' onclick="toggleLogSelect(\''+week+'\',\''+day+'\')"':'';html+='<div class="'+cardClass+'" id="logcard-'+week+'-'+day+'"'+cardOnclick+'>';html+='<div class="log-session-header"'+(logSelectMode?'':' onclick="toggleLogCard(\''+week+'\',\''+day+'\')"')+'>';html+='<div class="log-session-header-top">'+checkHtml+'<div class="log-session-header-left">'+weekName(+week)+' &nbsp;·&nbsp; '+dateStr+'</div><span class="phase-badge '+phaseForWeek(+week).cls+'" style="display:inline-block;">'+phase+'</span></div><div class="log-session-title">'+dayLabelForWeek(+week,day)+(setupLabelFor(+week,day)?' <span class="log-setup-tag">'+setupLabelFor(+week,day)+'</span>':'')+'</div></div>';html+='<div class="log-session-stats"><div class="log-stat"><div class="log-stat-val">'+done+'</div><div class="log-stat-lbl">Sets Done</div></div><div class="log-stat"><div class="log-stat-val">'+total+'</div><div class="log-stat-lbl">'+(planned===null?'Logged':'Planned')+'</div></div><div class="log-stat"><div class="log-stat-val">'+(total>0?Math.round(done/total*100):0)+'%</div><div class="log-stat-lbl">Completion</div></div><div class="log-stat" style="cursor:pointer;" onclick="editLogDuration(\''+week+'\',\''+day+'\',this)"><div class="log-stat-val" id="logdur-'+week+'-'+day+'">'+durDisplay+'</div><div class="log-stat-lbl">Duration <span style="font-size:var(--fs-label);color:var(--text2);">✎</span></div></div></div>';html+='<div class="log-session-stats log-watch" id="logwatch-'+week+'-'+day+'">'+logWatchHTML(week,day)+'</div>';html+=logNoteHTML(week,day);html+='<div class="log-expand-btn" id="logexpandbtn-'+week+'-'+day+'" onclick="toggleLogCard(\''+week+'\',\''+day+'\')"><span>Show details</span><span>▾</span></div>';html+='<div class="log-exercise-list" id="logdetail-'+week+'-'+day+'">';var order=(exercisesForWeek(+week,true)[day]||[]).map(function(e){return e.id;});Object.keys(exMap).sort(function(a,b){var ia=order.indexOf(a),ib=order.indexOf(b);return (ia<0?999:ia)-(ib<0?999:ib);}).forEach(function(exId){var def=exerciseById(+week,exId,day);var lbl=def?def.label:exId;html+='<div class="log-exercise-row"><div class="log-ex-name">'+lbl+'</div><div class="log-sets-line">';exMap[exId].forEach(function(s,si){if(!s)return;var chipId='chip-'+week+'-'+day+'-'+exId+'-'+si;var wDisplay=s.weight?s.weight+' lbs':'BW';var rDisplay=' · '+(s.reps?s.reps+(TIMED_EXERCISES.has(exId)?'s':' '+repsUnit(exId)):'— '+repsUnit(exId));var rpeDisplay=s.rpe?(' · RPE '+s.rpe):'';var chipLabel='S'+(si+1)+': '+wDisplay+rDisplay+rpeDisplay;var completedClass=s.done?'completed':'';html+='<span class="log-set-chip '+completedClass+'" id="'+chipId+'" onclick="openChipEdit(\''+week+'\',\''+day+'\',\''+exId+'\','+si+')">'+chipLabel+'</span>';});html+='</div></div>';});html+='</div></div>';});});
   container.innerHTML=html;updateDeleteBtn();
 }
 function showProgTab(id,btn){
@@ -2977,6 +2980,7 @@ function togglePauseSession(){
   var btn=document.getElementById('sessionPauseBtn');if(!btn)return;
   if(session.paused){session.paused=false;session.startTime=Date.now()-((session.pausedAt-session.startTime));btn.innerHTML=ico('player-pause');btn.classList.remove('paused');session.elapsedInterval=setInterval(function(){var secs=Math.floor((Date.now()-session.startTime)/1000);var m=Math.floor(secs/60),s=secs%60;var el=document.getElementById('sessionElapsed');if(el)el.textContent=m+':'+(s<10?'0':'')+s;updateSessionVolume();},1000);}
   else{session.paused=true;session.pausedAt=Date.now();clearInterval(session.elapsedInterval);btn.innerHTML=ico('player-play');btn.classList.add('paused');}
+  saveSessState();
 }
 // ----- Workout widget (docs/FORGE_WORKOUT_WIDGET.md) -----
 // The open workout, published as the pref 'widgetSession' for the forge-workout function, which joins it with the logged
@@ -3114,21 +3118,39 @@ function setSince(w,day,since){if(!since)return false;var p='wlog:w'+w+':'+day+'
   try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf(p))continue;var d=JSON.parse(localStorage.getItem(k));if(d&&d.done&&d.ts>=since)return true;}}catch(e){}return false;}
 // The saved place for this day in the active week, if it got past the start and is under 12 hours old; else null.
 // Up to 30 minutes away counts as workout time (the app reloaded); longer, or paused or finished, doesn't.
-function resumeFor(day){var st=null;try{st=JSON.parse(lsGet('sessionResume')||'null');}catch(e){}
-  if(!st||typeof st!=='object'||st.day!==day||st.week!==getActiveWeek())return null;
+function resumeFor(day){var st=savedPlace();return st&&st.day===day&&st.week===getActiveWeek()?st:null;}
+function savedPlace(){var st=null;try{st=JSON.parse(lsGet('sessionResume')||'null');}catch(e){}
+  if(!st||typeof st!=='object')return null;
   var gap=Date.now()-st.ts;if(!(gap>=0&&gap<12*3600000))return null;
-  var wu=st.wu||{};if(!(st.idx>0)&&!Object.keys(wu).some(function(k){return wu[k];})&&(st.fin||!setSince(st.week,day,st.wid)))return null;
-  return {idx:st.idx||0,wu:wu,cd:st.cd||{},wid:st.wid,fin:st.fin,atTs:st.atTs,restTs:st.restTs,secs:(st.secs||0)+(!st.stop&&gap<1800000?Math.floor(gap/1000):0)};}
+  var wu=st.wu||{};if(!(st.idx>0)&&!Object.keys(wu).some(function(k){return wu[k];})&&(st.fin||!setSince(st.week,st.day,st.wid)))return null;
+  return {week:st.week,day:st.day,idx:st.idx||0,wu:wu,cd:st.cd||{},wid:st.wid,fin:st.fin,atTs:st.atTs,restTs:st.restTs,secs:(st.secs||0)+(!st.stop&&gap<1800000?Math.floor(gap/1000):0)};}
+// The workout left partway without Finish (paused, or the phone closed FORGE), if its week is in the current plan; else null.
+// FORGE opens on its day, and the day isn't ticked as done yet.
+function openWorkout(){var st=savedPlace(),tl=loadPlanTimeline();if(!st||st.fin||!(st.week>=tl[tl.length-1].start&&st.week<=lastPlannedWeek()))return null;
+  return planForWeek(st.week).days.some(function(d){return d.id===st.day&&d.start;})?st:null;}
+function startWord(day){return resumeFor(day)?'Resume':'Start';}
+function paintStartWords(){document.querySelectorAll('[data-start-day]').forEach(function(s){s.textContent=startWord(s.getAttribute('data-start-day'));});}
+// A workout that never got its Finish has no saved time: its clock is in the saved place, on this device. The log shows that
+// (any age, once a set was logged), and the next workout's start saves it before taking over the place.
+function unfinishedMins(w,day){var st=null;try{st=JSON.parse(lsGet('sessionResume')||'null');}catch(e){}
+  if(!st||st.fin||st.week!==w||st.day!==day||!setSince(w,day,st.wid))return null;
+  // Sets ticked in the widget after the phone closed FORGE: the workout went on until the last one.
+  var more=st.stop?0:Math.max.apply(null,watchTicks(w,day).concat(st.ts))-st.ts;return Math.round(((st.secs||0)+more/1000)/60)||1;}
+function logDuration(w,day){return loadDuration(w,day)||unfinishedMins(w,day);}
+function keepUnfinishedTime(w,day){var st=null;try{st=JSON.parse(lsGet('sessionResume')||'null');}catch(e){}
+  // The same day again: started over, unless it was too old to resume.
+  if(!st||(st.week===w&&st.day===day&&savedPlace())||loadDuration(st.week,st.day)!==null)return;
+  var m=unfinishedMins(st.week,st.day);if(m)saveDuration(st.week,st.day,m);}
 // The Start button: asks first if this workout was left partway.
 function beginWorkout(day){var st=resumeFor(day);if(!st){startSession(day);return;}
   var ex=(exercisesForWeek(getActiveWeek())[day]||[])[st.idx-1],mins=Math.round(st.secs/60);
   askConfirm('Resume your workout?','You were on '+(st.idx<1?'the warm-up':ex?decodeLabel(ex.label):'the cardio')+(mins?', '+mins+' min in':'')+'. The sets you logged are kept either way.','Start over',function(){startSession(day);},'Resume',function(){startSession(day,st);});}
 function decodeLabel(l){var d=document.createElement('div');d.innerHTML=l;return d.textContent;}
-document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')saveSessState();});
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')saveSessState();else if(!session.live)paintStartWords();});
 window.addEventListener('pagehide',function(){saveSessState();});
 function startSession(day,resume){
   try{
-    stopPhaseTimer();setSessionTopbar(false);
+    stopPhaseTimer();setSessionTopbar(false);keepUnfinishedTime(getActiveWeek(),day);
     session.day=day;session.week=getActiveWeek();session.exercises=EXERCISES[day]||[];session.currentExIdx=0;document.getElementById('sessionBody').scrollTop=0;session.startTime=Date.now();session.ds=hipDateStr();session.ticked={hips:[],posture:[]};session.paused=false;session.pausedAt=null;clearInterval(session.restInterval);session.restEnd=0;session.restNext=null;session.restRemaining=0;session.restActive=false;session.warmupStates={};session.cardioStates={};clearInterval(session.cardioInterval);session.cardioInterval=null;session.live=true;
     // Reloaded partway: the same workout goes on (for the widget and for Discard). Anything else is a new one.
     var goesOn=resume&&!resume.fin&&resume.wid&&undoFor(session.week,day);session.wid=goesOn?resume.wid:Date.now();session.restTs=goesOn?resume.restTs||0:session.wid;session.atTs=goesOn?resume.atTs||0:session.wid;if(goesOn)session.ds=goesOn.ds||session.ds;else keepUndo(session.week,day);
@@ -5145,11 +5167,17 @@ function renderStreakBanner(){
   try{renderPlanEndBanner();}catch(e){}
 }
 // Finishing: if planned sets are still unticked, ask first. Keep going is the safe default.
-function setsLeft(){
+function setsLeft(){return setsLeftIn(session.week,session.day,session.exercises);}
+function setsLeftIn(w,day,exs){
   var n=0;
-  (session.exercises||[]).forEach(function(ex){var total=setsFor(ex,session.week);for(var s=0;s<total;s++){if(!loadSet(session.week,session.day,ex.id,s).done)n++;}});
+  (exs||[]).forEach(function(ex){var total=setsFor(ex,w);for(var s=0;s<total;s++){if(!loadSet(w,day,ex.id,s).done)n++;}});
   return n;
 }
+// Sets planned for a logged workout: the ones done (extra sets and swapped-out lifts too) plus the planned ones not ticked.
+// null for workouts from before lengths were saved with them: lifts have joined the plan since, so its count isn't theirs.
+// Told by the first set's time, because editing an old set gives its workout a length. from: that time.
+var LENGTHS_SINCE=new Date(2026,11,23).getTime();
+function logPlanned(w,day,done,from){return lsGet(lengthKey(w,day))&&from>=LENGTHS_SINCE?done+setsLeftIn(w,day,exercisesForWeek(w)[day]):null;}
 function requestFinish(){
   // On the summary the workout is already finished: the button just leaves. Don't run endSession again (it re-times the workout).
   if(document.querySelector('#sessionBody .session-summary')){closeSession();return;}
@@ -5222,7 +5250,7 @@ function sessionPRs(){
 function endSession(){
   if(setsLeft())saveSessState(true);else clearSessState();session.live=false;publishWorkout();creditRoutines();
   stopPhaseTimer();clearInterval(session.elapsedInterval);clearInterval(session.restInterval);clearInterval(session.cardioInterval);session.restEnd=0;clearRestZone();releaseWakeLock();
-  var secs=Math.floor((Date.now()-session.startTime)/1000);var mins=Math.round(secs/60)||1;saveDuration(session.week,session.day,mins);
+  var mins=Math.round(sessSecs()/60)||1;saveDuration(session.week,session.day,mins);
   var totalVol=0,setsDone=0,exDone=0,left=setsLeft(),newPRs=[];
   session.exercises.forEach(function(ex){var n0=setsDone;for(var s=0;s<ex.sets+2;s++){var d=loadSet(session.week,session.day,ex.id,s);if(!d.done)continue;setsDone++;if(!BW_EXERCISES.has(ex.id)&&d.weight)totalVol+=setVolume(d,ex.id);}if(setsDone>n0)exDone++;});
   newPRs=sessionPRs();
@@ -5442,8 +5470,8 @@ function lookForWatch(wait){
 function toggleLogCard(week,day){var detail=document.getElementById('logdetail-'+week+'-'+day);var btn=document.getElementById('logexpandbtn-'+week+'-'+day);if(!detail)return;var expanded=detail.classList.contains('expanded');detail.classList.toggle('expanded',!expanded);if(btn)btn.innerHTML=(expanded?'<span>Show details</span><span>▾</span>':'<span>Hide details</span><span>▴</span>');}
 function openChipEdit(week,day,exId,setIdx){var chipId='chip-'+week+'-'+day+'-'+exId+'-'+setIdx;var chip=document.getElementById(chipId);if(!chip)return;var d=loadSet(+week,day,exId,setIdx);var wVal=d.weight||'';var rVal=d.reps||'';chip.outerHTML='<span class="log-chip-edit" id="'+chipId+'"><input class="log-chip-inp" id="chipw-'+chipId+'" type="number" inputmode="decimal" value="'+wVal+'" placeholder="lbs" min="0" step="2.5"/><span class="log-chip-sep">·</span><input class="log-chip-inp" id="chipr-'+chipId+'" type="number" inputmode="numeric" value="'+rVal+'" placeholder="'+repsUnit(exId)+'" min="0" step="1"/><button class="log-chip-save" onclick="saveChipEdit(\''+week+'\',\''+day+'\',\''+exId+'\','+setIdx+')">✓</button></span>';var wi=document.getElementById('chipw-'+chipId);if(wi){wi.focus();wi.select();}}
 function saveChipEdit(week,day,exId,setIdx){var chipId='chip-'+week+'-'+day+'-'+exId+'-'+setIdx;var wi=document.getElementById('chipw-'+chipId);var ri=document.getElementById('chipr-'+chipId);var newW=wi?wi.value:'';var newR=ri?ri.value:'';var cur=loadSet(+week,day,exId,setIdx);saveSet(+week,day,exId,setIdx,newW,cur.done,newR,cur.rpe||'');var editEl=document.getElementById(chipId);if(!editEl)return;var wDisplay=newW?newW+' lbs':'BW';var rDisplay=' · '+(newR?newR+(TIMED_EXERCISES.has(exId)?'s':' '+repsUnit(exId)):'— '+repsUnit(exId));var rpeDisplay=cur.rpe?(' · RPE '+cur.rpe):'';var completedClass=cur.done?'completed':'';editEl.outerHTML='<span class="log-set-chip '+completedClass+'" id="'+chipId+'" onclick="openChipEdit(\''+week+'\',\''+day+'\',\''+exId+'\','+setIdx+')">S'+(setIdx+1)+': '+wDisplay+rDisplay+rpeDisplay+'</span>';renderProgress();}
-function editLogDuration(week,day,statEl){var valEl=document.getElementById('logdur-'+week+'-'+day);if(!valEl)return;var current=loadDuration(+week,day)||0;valEl.innerHTML='<input type="number" value="'+current+'" min="1" max="300" style="width:44px;font-family:\'DM Mono\',monospace;font-size:var(--fs-title);background:transparent;border:none;border-bottom:1px solid var(--accent);color:var(--accent);text-align:center;outline:none;" onblur="saveLogDuration(\''+week+'\',\''+day+'\')" onkeydown="if(event.key===\'Enter\')saveLogDuration(\''+week+'\',\''+day+'\')" id="logdurInp-'+week+'-'+day+'"/>';var inp=document.getElementById('logdurInp-'+week+'-'+day);if(inp){inp.focus();inp.select();}if(statEl)statEl.onclick=null;}
-function saveLogDuration(week,day){var inp=document.getElementById('logdurInp-'+week+'-'+day);if(!inp)return;var val=parseInt(inp.value,10)||1;saveDuration(+week,day,val);var valEl=document.getElementById('logdur-'+week+'-'+day);if(valEl)valEl.textContent=val+' min';}
+function editLogDuration(week,day,statEl){var valEl=document.getElementById('logdur-'+week+'-'+day);if(!valEl)return;var current=logDuration(+week,day)||0;valEl.innerHTML='<input type="number" value="'+current+'" min="1" max="300" style="width:44px;font-family:\'DM Mono\',monospace;font-size:var(--fs-title);background:transparent;border:none;border-bottom:1px solid var(--accent);color:var(--accent);text-align:center;outline:none;" onblur="saveLogDuration(\''+week+'\',\''+day+'\')" onkeydown="if(event.key===\'Enter\')saveLogDuration(\''+week+'\',\''+day+'\')" id="logdurInp-'+week+'-'+day+'"/>';var inp=document.getElementById('logdurInp-'+week+'-'+day);if(inp){inp.focus();inp.select();}if(statEl)statEl.onclick=null;}
+function saveLogDuration(week,day){var inp=document.getElementById('logdurInp-'+week+'-'+day);if(!inp)return;var val=parseInt(inp.value,10)||1;if(val!==logDuration(+week,day))saveDuration(+week,day,val);var valEl=document.getElementById('logdur-'+week+'-'+day);if(valEl)valEl.textContent=val+' min';}
 
 var THEMES={'default':{name:'Default',desc:'Dark with electric blue',accent:'#3b82f6',accent2:'#fb923c',accent3:'#34d399',bg:'#0a0a0b',bg2:'#111113',bg3:'#18181b',border:'rgba(255,255,255,0.06)',card:'#141416',text:'#f1f1f3',muted:'#a1a1aa'},'blood-orange':{name:'Blood Orange',desc:'Warm and aggressive',accent:'#ff4500',accent2:'#ffb347',accent3:'#ff6b6b',bg:'#1a0800',bg2:'#220c02',bg3:'#2e1206',border:'rgba(255,255,255,0.08)',card:'#261005',text:'#f5ede8',muted:'#b98f78'},'arctic':{name:'Arctic',desc:'Cold and clean',accent:'#7dd3fc',accent2:'#22d3ee',accent3:'#e0f2fe',bg:'#040d14',bg2:'#071320',bg3:'#0d1e2e',border:'rgba(255,255,255,0.08)',card:'#091828',text:'#e8f4fd',muted:'#86a9c0'},'violet':{name:'Violet',desc:'Dark and premium',accent:'#c084fc',accent2:'#f472b6',accent3:'#818cf8',bg:'#0d0414',bg2:'#140820',bg3:'#1c102e',border:'rgba(255,255,255,0.06)',card:'#180c26',text:'#f0eeff',muted:'#a093c4'},'matrix':{name:'Matrix',desc:'All green, all day',accent:'#00ff41',accent2:'#39ff14',accent3:'#00cc33',bg:'#000000',bg2:'#030d03',bg3:'#061206',border:'rgba(255,255,255,0.06)',card:'#040f04',text:'#e0ffe0',muted:'#5cb05c'},'monochrome':{name:'Monochrome',desc:'Minimal and clean',accent:'#ffffff',accent2:'#cccccc',accent3:'#999999',bg:'#0f0f0f',bg2:'#161616',bg3:'#1f1f1f',border:'rgba(255,255,255,0.08)',card:'#1a1a1a',text:'#f0f0f0',muted:'#a0a0a0'}};
 // The paint functions only draw a theme. applyTheme and applyCustomColor are a choice made here, so they save and upload it.

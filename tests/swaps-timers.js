@@ -4186,6 +4186,71 @@ const tests = {
     ok(errs.length === 0, 'no page errors ' + errs.join('|'));
     await ctx.close();
   },
+  async t103(b) {
+    console.log('t103 a paused workout the phone closed: FORGE opens on it, says Resume, keeps the time, and the log counts planned sets');
+    const { page, ctx, errs } = await fresh(b, [['lastSetup', 'kb'], ['lastLength', 'short'], ['planTimeline', JSON.stringify([{ plan: 'full-body', start: 1 }])]]);
+    // A second page in the same context stands in for FORGE closed by the phone and opened again (see Known gaps on reload).
+    const reopen = async () => { const p = await ctx.newPage(); p.setDefaultTimeout(8000); p.on('pageerror', e => { if (!/reading 'auth'/.test(String(e))) errs.push(String(e)); });
+      await p.route(/jsdelivr/, r => r.fulfill({ contentType: 'text/javascript', body: 'window.supabase={createClient:function(){return {auth:{getSession:function(){return Promise.resolve({data:{session:null}});}}};}};' }));
+      await p.addInitScript(() => sessionStorage.setItem('init', '1')); await p.goto(URL); await p.waitForFunction(() => localStorage.getItem('planTimeline') && localStorage.getItem('sessionResume')); await p.waitForTimeout(200);
+      await p.evaluate(() => { hideLoginScreen(); initApp(); buildTrackers(); renderDay(); }); return p; };
+    const st = (p) => p.evaluate(() => ({ day: document.querySelector('.day-panel.active').id, btn: document.querySelector('#d3 .start-session-btn').textContent.trim(), other: document.querySelector('#d5 .start-session-btn').textContent.trim(),
+      tick: document.querySelector('.week-tab[data-day="d3"]').classList.contains('done'), dur: logDuration(getActiveWeek(), 'd3'), place: JSON.parse(localStorage.getItem('sessionResume') || 'null') }));
+    const card = (p) => p.evaluate(() => { renderLogHistory(); return [].map.call(document.querySelectorAll('[id$="-d3"].log-session-card .log-stat'), (x) => x.textContent.trim()).slice(0, 4).join('|'); });
+    // Week 5, Day 1 done, then half of a Short Day 3.
+    const plan = await page.evaluate(() => { for (var w = 1; w <= 5; w++) Object.keys(exercisesForWeek(w)).forEach((d) => { if (w === 5 && d !== 'd1') return; exercisesForWeek(w)[d].forEach((e) => { for (var s = 0; s < 4; s++) saveSet(w, d, e.id, s, '10', true, '10', '8'); }); });
+      autoSelectNextDay(); return { w: getActiveWeek(), n: exercisesForWeek(5).d3.map((e) => setsFor(e, 5)) }; });
+    ok(plan.w === 5 && plan.n.length === 8 && plan.n.every((n) => n === 2), 'a Short Day 3 is 8 exercises of 2 sets ' + JSON.stringify(plan));
+    let r = await st(page); ok(r.day === 'd3' && /^Start Day 3/.test(r.btn), 'before: the button says Start ' + JSON.stringify(r));
+    await page.click('#d3 .start-session-btn');
+    await page.evaluate(() => { session.startTime -= 30 * 60000; session.wid -= 30 * 60000; var u = JSON.parse(localStorage.getItem('sessionUndo')); u.from = session.wid; localStorage.setItem('sessionUndo', JSON.stringify(u)); });
+    await page.click('#sessionPauseBtn'); ok((await st(page)).dur === null, 'no set yet: no time is saved'); await page.click('#sessionPauseBtn');
+    await page.evaluate(() => { session.exercises.slice(0, 4).forEach((e) => { for (var s = 0; s < 2; s++) saveSet(5, 'd3', e.id, s, '35', true, '10', '8'); }); renderSessionNav(5); });
+    await page.click('#sessionPauseBtn'); r = await st(page);
+    ok(r.dur === 30 && r.place.stop === true, 'Pause saves the place and the time so far ' + JSON.stringify(r));
+    let p2 = await reopen(); r = await st(p2);
+    ok(r.day === 'd3' && !r.tick, 'opened again: still on Day 3, which is not ticked as done ' + JSON.stringify(r));
+    ok(/^Resume Day 3/.test(r.btn) && /^Start Day 5/.test(r.other), 'the big button says Resume, only on that day ' + r.btn + ' / ' + r.other);
+    let c = await card(p2); ok(c === '8Sets Done|16Planned|50%Completion|30 minDuration ✎', 'the log: 8 of 16 planned, 50%, with the time ' + c);
+    await p2.click('#d3 .start-session-btn'); await p2.click('#askCancel');
+    r = await p2.evaluate(() => ({ el: sessSecs(), idx: session.currentExIdx, paused: session.paused })); ok(r.el >= 1800 && r.el < 1815 && r.idx === 5 && !r.paused, 'Resume: same place and clock ' + JSON.stringify(r));
+    // Time spent paused is not workout time, also when Finish is tapped while paused.
+    await p2.click('#sessionPauseBtn'); await p2.evaluate(() => { session.startTime -= 20 * 60000; session.pausedAt -= 20 * 60000; });
+    await p2.click('.session-end-btn'); await p2.click('#finishSheet.open .destructive'); r = await st(p2); ok(r.dur === 30, 'Finish while paused leaves the pause out ' + r.dur);
+    await p2.click('.summary-done-btn'); r = await st(p2); ok(r.tick && r.day !== 'd3' && /^Resume/.test(r.btn), 'finished early: counts as done and moves on, and can still be resumed ' + JSON.stringify(r));
+    // Resumed after Finish: the saved time is only replaced by the next Finish.
+    await p2.click('.week-tab[data-day="d3"]'); await p2.click('#d3 .start-session-btn'); await p2.click('#askOk');
+    await p2.evaluate(() => { saveSet(5, 'd3', session.exercises[4].id, 0, '35', true, '10', '8'); }); await p2.click('#sessionPauseBtn'); ok((await st(p2)).dur === 30, 'Start over: a finished workout keeps its time until Finish');
+    // Too old to resume: back to normal.
+    await p2.evaluate(() => { session.live = false; var s = JSON.parse(localStorage.getItem('sessionResume')); s.ts -= 13 * 3600000; localStorage.setItem('sessionResume', JSON.stringify(s)); }); await p2.close();
+    p2 = await reopen(); r = await st(p2); ok(/^Start Day 3/.test(r.btn) && r.tick && r.day !== 'd3', '12 hours later: Start again, and on to the next day ' + JSON.stringify(r));
+    // Sets of a lift swapped away partway, and sets beyond the plan, count without hiding what is left.
+    c = await p2.evaluate(() => { saveSet(5, 'd3', 'gone-lift', 0, '20', true, '10', '8'); saveSet(5, 'd3', exercisesForWeek(5).d3[0].id, 2, '35', true, '10', '8'); return logPlanned(5, 'd3', 11, Date.now()); });
+    ok(c === 18, 'planned = done plus planned sets not ticked ' + c);
+    // As if logged on 2026-12-20, before lengths; then one set is corrected in the log.
+    c = await p2.evaluate(() => { localStorage.removeItem('wlen:w5:d3'); for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k.indexOf('wlog:w5:d3:')) continue; var d = JSON.parse(localStorage.getItem(k)); d.ts = 1797800000000; localStorage.setItem(k, JSON.stringify(d)); }
+      renderLogHistory(); var id = exercisesForWeek(5).d3[0].id; openChipEdit('5', 'd3', id, 0); saveChipEdit('5', 'd3', id, 0); return [loadSet(5, 'd3', id, 0).ts > 1797800000000, lsGet('wlen:w5:d3')]; }); r = await card(p2);
+    ok(c[0] && c[1] === 'full' && /^11Sets Done\|11Logged\|100%/.test(r), 'a workout from before lengths were saved keeps its old card: the plan has changed since, also after correcting a set ' + c + r);
+    await p2.close();
+    // The time of a workout without its Finish: from the saved place, stored once the next workout starts.
+    const t = await page.evaluate(() => {
+      var o = {}, w = 5, log = () => logDuration(w, 'd5');
+      var sit = (day, i, mins) => { activeWeek = w; startSession(day); if (i >= 0) { session.wid = Date.now() - 1000; saveSet(w, day, session.exercises[i].id, 0, '35', true, '10', '8'); renderSessionNav(i + 1); } session.startTime = Date.now() - mins * 60000; togglePauseSession(); closeSession(); };
+      sit('d5', -1, 9); o.noSet = log(); sit('d5', 0, 5); o.first = [log(), loadDuration(w, 'd5')]; sit('d5', 1, 40); o.over = log();
+      renderLogHistory(); editLogDuration('5', 'd5'); saveLogDuration('5', 'd5'); o.tapped = loadDuration(w, 'd5');
+      sit('d3', 5, 3); o.stored = loadDuration(w, 'd5');
+      saveDuration(w, 'd3', 33); sit('d3', 6, 55); o.typed = logDuration(w, 'd3'); sit('d5', 2, 7); o.kept = [loadDuration(w, 'd3'), log()];
+      // 20 min in when the phone closed it, last set 25 min later in the widget; then the same day again, 13 hours on.
+      localStorage.removeItem('wdur:w5:d5'); var s = JSON.parse(localStorage.getItem('sessionResume')), put = (x) => localStorage.setItem('sessionResume', JSON.stringify(Object.assign(s, x))), k = 'wlog:w5:d5:' + exercisesForWeek(5).d5[2].id + ':s0', d = JSON.parse(localStorage.getItem(k));
+      put({ secs: 1200, ts: d.ts - 25 * 60000, wid: d.ts - 45 * 60000, stop: false }); o.widget = log(); put({ stop: true }); o.paused = log();
+      put({ ts: Date.now() - 13 * 3600000 }); activeWeek = w; startSession('d5'); o.again = loadDuration(w, 'd5'); closeSession();
+      return o; });
+    ok(t.noSet === null && t.first[0] === 5 && t.first[1] === null && t.over === 40 && t.tapped === null, 'the log shows the time so far of the latest sitting, once a set is logged ' + JSON.stringify(t));
+    ok(t.stored === 40 && t.typed === 33 && t.kept[0] === 33 && t.kept[1] === 40, 'the next workout stores it; a time typed in or stored stays ' + JSON.stringify(t));
+    ok(t.widget === 45 && t.paused === 20 && t.again === 20, 'sets ticked in the widget afterwards count, unless paused; the same day started 13 hours later keeps the earlier time ' + JSON.stringify(t));
+    ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+    await ctx.close();
+  },
 };
 (async () => {
   const b = await chromium.launch();
