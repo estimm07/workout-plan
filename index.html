@@ -486,6 +486,15 @@ select::-ms-expand{display:none;}
 .summary-stat{background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);padding:var(--sp-4);text-align:center;}
 .summary-stat-val{font-family:'Inter Tight',sans-serif;font-size:var(--fs-hero);font-weight:500;color:var(--text);line-height:1;letter-spacing:-0.02em;}
 .summary-stat-lbl{font-family:'DM Mono',monospace;font-size:var(--fs-label);color:var(--text2);letter-spacing:0.1em;text-transform:uppercase;margin-top:var(--sp-1);}
+.summary-watch{width:100%;background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);padding:var(--sp-4);text-align:center;}
+.summary-watch:empty,.log-watch:empty{display:none;}
+.summary-watch-title{font-family:'DM Mono',monospace;font-size:var(--fs-label);letter-spacing:0.1em;text-transform:uppercase;color:var(--text2);margin-bottom:var(--sp-3);}
+.summary-watch .ic,.log-watch .ic{color:#f87171;}
+.summary-watch-wait{font-size:var(--fs-body);color:var(--text2);}
+.summary-watch-row{display:flex;}
+.summary-watch-row>div{flex:1;}
+.summary-watch-row>div+div{border-left:1px solid var(--border2);}
+.summary-watch-val{font-family:'Inter Tight',sans-serif;font-size:var(--fs-display);font-weight:500;color:var(--text);line-height:1;letter-spacing:-0.02em;}
 .summary-dur-stat{cursor:pointer;}
 .summary-dur-stat:hover .summary-stat-val{color:var(--accent-text);}
 .summary-streak{display:flex;align-items:center;gap:var(--sp-3);background:var(--accent-dim);border:1px solid var(--accent-border);border-radius:var(--r-md);padding:var(--sp-3) var(--sp-4);width:100%;}
@@ -949,7 +958,7 @@ ul.info-section-body,.info-section-body ul{list-style:none;padding:0;margin:0;}
 <body>
 <!-- Icons: Tabler Icons (https://tabler.io/icons), outline style, MIT license, copyright Paweł Kuna. -->
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
-<symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 10.941c2.333 -3.308 .167 -7.823 -1 -8.941c0 3.395 -2.235 5.299 -3.667 6.706c-1.43 1.408 -2.333 3.294 -2.333 5.588c0 3.704 3.134 6.706 7 6.706c3.866 0 7 -3.002 7 -6.706c0 -1.712 -1.232 -4.403 -2.333 -5.588c-2.084 3.353 -3.257 3.353 -4.667 2.235" /></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572"/></symbol><symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 10.941c2.333 -3.308 .167 -7.823 -1 -8.941c0 3.395 -2.235 5.299 -3.667 6.706c-1.43 1.408 -2.333 3.294 -2.333 5.588c0 3.704 3.134 6.706 7 6.706c3.866 0 7 -3.002 7 -6.706c0 -1.712 -1.232 -4.403 -2.333 -5.588c-2.084 3.353 -3.257 3.353 -4.667 2.235" /></symbol>
 <symbol id="i-activity" viewBox="0 0 24 24"><path d="M3 12h4l3 8l4 -16l3 8h4" /></symbol>
 <symbol id="i-barbell" viewBox="0 0 24 24"><path d="M2 12h1" /> <path d="M6 8h-2a1 1 0 0 0 -1 1v6a1 1 0 0 0 1 1h2" /> <path d="M6 7v10a1 1 0 0 0 1 1h1a1 1 0 0 0 1 -1v-10a1 1 0 0 0 -1 -1h-1a1 1 0 0 0 -1 1" /> <path d="M9 12h6" /> <path d="M15 7v10a1 1 0 0 0 1 1h1a1 1 0 0 0 1 -1v-10a1 1 0 0 0 -1 -1h-1a1 1 0 0 0 -1 1" /> <path d="M18 8h2a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-2" /> <path d="M22 12h-1" /></symbol>
 <symbol id="i-walk" viewBox="0 0 24 24"><path d="M11 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /> <path d="M7 21l3 -4" /> <path d="M16 21l-2 -4l-3 -3l1 -6" /> <path d="M6 12l2 -3l4 -1l3 3l3 1" /></symbol>
@@ -2872,13 +2881,13 @@ function renderLogHistory(){
   var df=document.getElementById('logDayFilter');var dfv=df?df.value:'';var grouped=buildLogGroups('',dfv);var weeks=Object.keys(grouped).sort(function(a,b){return +b-+a;});
   if(!weeks.length){container.innerHTML='<div class="log-empty"><div class="log-empty-icon"><svg class="ic" aria-hidden="true"><use href="#i-clipboard-list"/></svg></div><div>No workout data logged yet.<br>Head to <strong>Workouts</strong>, enter your weights, and mark sets complete!</div></div>';return;}
   var html='';
-  weeks.forEach(function(week){Object.keys(grouped[week]).sort().forEach(function(day){var exMap=grouped[week][day];var allSets=[];Object.values(exMap).forEach(function(sets){sets.forEach(function(s){if(s)allSets.push(s);});});var done=allSets.filter(function(s){return s.done;}).length;var total=allSets.length;var ts=allSets.map(function(s){return s.ts;}).filter(Boolean);var dateStr=ts.length?new Date(Math.max.apply(null,ts)).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'—';var phase=phaseForWeek(+week).label;var savedDur=loadDuration(+week,day);var durDisplay=savedDur?savedDur+' min':'—';var selKey=week+'|'+day;var isSelected=logSelectedKeys[selKey]?true:false;var cardClass='log-session-card'+(logSelectMode?' log-selectable':'')+(isSelected?' log-selected':'');var checkHtml=logSelectMode?'<div class="log-select-check">'+(isSelected?'✓':'')+'</div>':'';var cardOnclick=logSelectMode?' onclick="toggleLogSelect(\''+week+'\',\''+day+'\')"':'';html+='<div class="'+cardClass+'" id="logcard-'+week+'-'+day+'"'+cardOnclick+'>';html+='<div class="log-session-header"'+(logSelectMode?'':' onclick="toggleLogCard(\''+week+'\',\''+day+'\')"')+'>';html+='<div class="log-session-header-top">'+checkHtml+'<div class="log-session-header-left">'+weekName(+week)+' &nbsp;·&nbsp; '+dateStr+'</div><span class="phase-badge '+phaseForWeek(+week).cls+'" style="display:inline-block;">'+phase+'</span></div><div class="log-session-title">'+dayLabelForWeek(+week,day)+(setupLabelFor(+week,day)?' <span class="log-setup-tag">'+setupLabelFor(+week,day)+'</span>':'')+'</div></div>';html+='<div class="log-session-stats"><div class="log-stat"><div class="log-stat-val">'+done+'</div><div class="log-stat-lbl">Sets Done</div></div><div class="log-stat"><div class="log-stat-val">'+total+'</div><div class="log-stat-lbl">Logged</div></div><div class="log-stat"><div class="log-stat-val">'+(total>0?Math.round(done/total*100):0)+'%</div><div class="log-stat-lbl">Completion</div></div><div class="log-stat" style="cursor:pointer;" onclick="editLogDuration(\''+week+'\',\''+day+'\',this)"><div class="log-stat-val" id="logdur-'+week+'-'+day+'">'+durDisplay+'</div><div class="log-stat-lbl">Duration <span style="font-size:var(--fs-label);color:var(--text2);">✎</span></div></div></div>';html+=logNoteHTML(week,day);html+='<div class="log-expand-btn" id="logexpandbtn-'+week+'-'+day+'" onclick="toggleLogCard(\''+week+'\',\''+day+'\')"><span>Show details</span><span>▾</span></div>';html+='<div class="log-exercise-list" id="logdetail-'+week+'-'+day+'">';var order=(exercisesForWeek(+week,true)[day]||[]).map(function(e){return e.id;});Object.keys(exMap).sort(function(a,b){var ia=order.indexOf(a),ib=order.indexOf(b);return (ia<0?999:ia)-(ib<0?999:ib);}).forEach(function(exId){var def=exerciseById(+week,exId,day);var lbl=def?def.label:exId;html+='<div class="log-exercise-row"><div class="log-ex-name">'+lbl+'</div><div class="log-sets-line">';exMap[exId].forEach(function(s,si){if(!s)return;var chipId='chip-'+week+'-'+day+'-'+exId+'-'+si;var wDisplay=s.weight?s.weight+' lbs':'BW';var rDisplay=' · '+(s.reps?s.reps+(TIMED_EXERCISES.has(exId)?'s':' '+repsUnit(exId)):'— '+repsUnit(exId));var rpeDisplay=s.rpe?(' · RPE '+s.rpe):'';var chipLabel='S'+(si+1)+': '+wDisplay+rDisplay+rpeDisplay;var completedClass=s.done?'completed':'';html+='<span class="log-set-chip '+completedClass+'" id="'+chipId+'" onclick="openChipEdit(\''+week+'\',\''+day+'\',\''+exId+'\','+si+')">'+chipLabel+'</span>';});html+='</div></div>';});html+='</div></div>';});});
+  weeks.forEach(function(week){Object.keys(grouped[week]).sort().forEach(function(day){var exMap=grouped[week][day];var allSets=[];Object.values(exMap).forEach(function(sets){sets.forEach(function(s){if(s)allSets.push(s);});});var done=allSets.filter(function(s){return s.done;}).length;var total=allSets.length;var ts=allSets.map(function(s){return s.ts;}).filter(Boolean);var dateStr=ts.length?new Date(Math.max.apply(null,ts)).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'—';var phase=phaseForWeek(+week).label;var savedDur=loadDuration(+week,day);var durDisplay=savedDur?savedDur+' min':'—';var selKey=week+'|'+day;var isSelected=logSelectedKeys[selKey]?true:false;var cardClass='log-session-card'+(logSelectMode?' log-selectable':'')+(isSelected?' log-selected':'');var checkHtml=logSelectMode?'<div class="log-select-check">'+(isSelected?'✓':'')+'</div>':'';var cardOnclick=logSelectMode?' onclick="toggleLogSelect(\''+week+'\',\''+day+'\')"':'';html+='<div class="'+cardClass+'" id="logcard-'+week+'-'+day+'"'+cardOnclick+'>';html+='<div class="log-session-header"'+(logSelectMode?'':' onclick="toggleLogCard(\''+week+'\',\''+day+'\')"')+'>';html+='<div class="log-session-header-top">'+checkHtml+'<div class="log-session-header-left">'+weekName(+week)+' &nbsp;·&nbsp; '+dateStr+'</div><span class="phase-badge '+phaseForWeek(+week).cls+'" style="display:inline-block;">'+phase+'</span></div><div class="log-session-title">'+dayLabelForWeek(+week,day)+(setupLabelFor(+week,day)?' <span class="log-setup-tag">'+setupLabelFor(+week,day)+'</span>':'')+'</div></div>';html+='<div class="log-session-stats"><div class="log-stat"><div class="log-stat-val">'+done+'</div><div class="log-stat-lbl">Sets Done</div></div><div class="log-stat"><div class="log-stat-val">'+total+'</div><div class="log-stat-lbl">Logged</div></div><div class="log-stat"><div class="log-stat-val">'+(total>0?Math.round(done/total*100):0)+'%</div><div class="log-stat-lbl">Completion</div></div><div class="log-stat" style="cursor:pointer;" onclick="editLogDuration(\''+week+'\',\''+day+'\',this)"><div class="log-stat-val" id="logdur-'+week+'-'+day+'">'+durDisplay+'</div><div class="log-stat-lbl">Duration <span style="font-size:var(--fs-label);color:var(--text2);">✎</span></div></div></div>';html+='<div class="log-session-stats log-watch" id="logwatch-'+week+'-'+day+'">'+logWatchHTML(week,day)+'</div>';html+=logNoteHTML(week,day);html+='<div class="log-expand-btn" id="logexpandbtn-'+week+'-'+day+'" onclick="toggleLogCard(\''+week+'\',\''+day+'\')"><span>Show details</span><span>▾</span></div>';html+='<div class="log-exercise-list" id="logdetail-'+week+'-'+day+'">';var order=(exercisesForWeek(+week,true)[day]||[]).map(function(e){return e.id;});Object.keys(exMap).sort(function(a,b){var ia=order.indexOf(a),ib=order.indexOf(b);return (ia<0?999:ia)-(ib<0?999:ib);}).forEach(function(exId){var def=exerciseById(+week,exId,day);var lbl=def?def.label:exId;html+='<div class="log-exercise-row"><div class="log-ex-name">'+lbl+'</div><div class="log-sets-line">';exMap[exId].forEach(function(s,si){if(!s)return;var chipId='chip-'+week+'-'+day+'-'+exId+'-'+si;var wDisplay=s.weight?s.weight+' lbs':'BW';var rDisplay=' · '+(s.reps?s.reps+(TIMED_EXERCISES.has(exId)?'s':' '+repsUnit(exId)):'— '+repsUnit(exId));var rpeDisplay=s.rpe?(' · RPE '+s.rpe):'';var chipLabel='S'+(si+1)+': '+wDisplay+rDisplay+rpeDisplay;var completedClass=s.done?'completed':'';html+='<span class="log-set-chip '+completedClass+'" id="'+chipId+'" onclick="openChipEdit(\''+week+'\',\''+day+'\',\''+exId+'\','+si+')">'+chipLabel+'</span>';});html+='</div></div>';});html+='</div></div>';});});
   container.innerHTML=html;updateDeleteBtn();
 }
 function showProgTab(id,btn){
   document.querySelectorAll('.prog-tab').forEach(function(t){t.classList.remove('active');});document.querySelectorAll('.prog-subtab').forEach(function(b){b.classList.remove('active');});
   var el=document.getElementById('prog-'+id);if(el)el.classList.add('active');if(btn)btn.classList.add('active');
-  if(id==='rawlog')renderLogHistory();
+  if(id==='rawlog'){renderLogHistory();refreshWatch();}
   if(id==='body')renderBWTab();
 }
 function setRange(weeks,btn){volRange=weeks;document.querySelectorAll('.prog-range-toggle .range-btn').forEach(function(b){b.classList.remove('active');});btn.classList.add('active');renderVolume();}
@@ -4123,9 +4132,9 @@ function acquireWakeLock(){try{if(session.wakeLock||!navigator.wakeLock||!naviga
     try{l.addEventListener('release',function(){if(session.wakeLock===l)session.wakeLock=null;});}catch(e){}
   }).catch(function(){});}catch(e){}}
 function releaseWakeLock(){session.wakeWanted=false;try{var l=session.wakeLock;session.wakeLock=null;if(l)l.release();}catch(e){}}
-document.addEventListener('visibilitychange',function(){try{if(document.visibilityState!=='visible')return;refreshRoutineDays(routineRedraw);flushDiscard(sendWaitingSets);takeWidgetSets();if(session.restEnd)_tickRest();if(session.wakeWanted)acquireWakeLock();}catch(e){}});
+document.addEventListener('visibilitychange',function(){try{if(document.visibilityState!=='visible')return;refreshRoutineDays(routineRedraw);if(document.querySelector('#summaryWatch,.log-watch'))lookForWatch();flushDiscard(sendWaitingSets);takeWidgetSets();if(session.restEnd)_tickRest();if(session.wakeWanted)acquireWakeLock();}catch(e){}});
 // iOS can resume the home-screen app from memory with no reload: pick up widget ticks made meanwhile.
-window.addEventListener('pageshow',function(ev){if(ev&&ev.persisted){refreshRoutineDays(routineRedraw);takeWidgetSets();}});
+window.addEventListener('pageshow',function(ev){if(ev&&ev.persisted){refreshRoutineDays(routineRedraw);if(document.querySelector('#summaryWatch,.log-watch'))lookForWatch();takeWidgetSets();}});
 // The rest bar sits under the scrolling part of the workout screen, so it is in view on every card.
 function _restText(r){return r>0?(r>=60?Math.floor(r/60)+':'+(r%60<10?'0':'')+r%60:String(r)):'GO!';}
 function _renderRestZone(){var zone=document.getElementById('sessionRestZone');if(!zone)return;
@@ -5225,8 +5234,8 @@ function endSession(){
   var durHTML='<div class="summary-stat summary-dur-stat" onclick="editSummaryDuration('+session.week+',\''+session.day+'\')"><div class="summary-stat-val" id="summaryDurVal">'+mins+'</div><div class="summary-stat-lbl">Min <span style="font-size:var(--fs-label);color:var(--text2);">✎</span></div></div>';
   var nav=document.getElementById('sessionExNav');if(nav)nav.style.display='none';
   setSessionTopbar(true);
-  var body=document.getElementById('sessionBody');if(body)body.innerHTML='<div class="session-summary"><div class="summary-title">'+(left?'Workout saved<div class="summary-title-sub">'+setsDone+' of '+(setsDone+left)+' sets done</div>':'Workout <span>complete ✓</span>')+'</div><div class="summary-stats"><div class="summary-stat"><div class="summary-stat-val">'+Math.round(totalVol).toLocaleString()+'</div><div class="summary-stat-lbl">Total lbs</div></div><div class="summary-stat"><div class="summary-stat-val">'+setsDone+'</div><div class="summary-stat-lbl">Sets Done</div></div><div class="summary-stat"><div class="summary-stat-val">'+exDone+'</div><div class="summary-stat-lbl">Exercises</div></div>'+durHTML+'</div><button class="confirm-btn btn btn-quiet" id="summaryDiscard" onclick="askDiscard()">Discard workout</button>'+streakHTML+prsHTML+coolHTML+'<div class="summary-note"><label class="summary-note-lbl" for="summaryNote">Notes (optional)</label><textarea class="log-note-input" id="summaryNote" maxlength="2000" rows="3" placeholder="How did it go? Anything to remember next time?" oninput="saveNote('+session.week+',\''+session.day+'\',this.value,false)" onchange="saveNote('+session.week+',\''+session.day+'\',this.value)">'+_exVidEscAttr(loadNote(session.week,session.day))+'</textarea></div><button class="summary-done-btn btn btn-primary" onclick="closeSession()">Done</button></div>';
-  updateDayPillStates();renderStreakBanner();
+  var body=document.getElementById('sessionBody');if(body)body.innerHTML='<div class="session-summary"><div class="summary-title">'+(left?'Workout saved<div class="summary-title-sub">'+setsDone+' of '+(setsDone+left)+' sets done</div>':'Workout <span>complete ✓</span>')+'</div><div class="summary-stats"><div class="summary-stat"><div class="summary-stat-val">'+Math.round(totalVol).toLocaleString()+'</div><div class="summary-stat-lbl">Total lbs</div></div><div class="summary-stat"><div class="summary-stat-val">'+setsDone+'</div><div class="summary-stat-lbl">Sets Done</div></div><div class="summary-stat"><div class="summary-stat-val">'+exDone+'</div><div class="summary-stat-lbl">Exercises</div></div>'+durHTML+'</div><div class="summary-watch" id="summaryWatch"></div><button class="confirm-btn btn btn-quiet" id="summaryDiscard" onclick="askDiscard()">Discard workout</button>'+streakHTML+prsHTML+coolHTML+'<div class="summary-note"><label class="summary-note-lbl" for="summaryNote">Notes (optional)</label><textarea class="log-note-input" id="summaryNote" maxlength="2000" rows="3" placeholder="How did it go? Anything to remember next time?" oninput="saveNote('+session.week+',\''+session.day+'\',this.value,false)" onchange="saveNote('+session.week+',\''+session.day+'\',this.value)">'+_exVidEscAttr(loadNote(session.week,session.day))+'</textarea></div><button class="summary-done-btn btn btn-primary" onclick="closeSession()">Done</button></div>';
+  updateDayPillStates();renderStreakBanner();paintWatch();lookForWatch();
 }
 // Medium and Short keep these two; everything else folds under "If you have time" (row numbers stay those of cooldownList).
 var SHORT_COOLDOWN=['figure-4','doorway-pec-stretch'];
@@ -5379,6 +5388,57 @@ function closeSession(){
   // Move on to the next workout, the same as reopening the app does.
   try{autoSelectNextDay();}catch(e){}renderDay();try{renderStreakBanner();}catch(e){}try{renderHipsCard();}catch(e){}try{renderPostureCard();}catch(e){}
 }
+// ----- Heart rate and calories from the Watch -----
+// Sent by an iPhone shortcut to the forge-health function, which writes one pref per Watch workout, 'hk:<start in ms>'
+// ({s,e,avg,max,cal,n}), and 'healthWindow' (start and end of the last ones, oldest first). FORGE only reads them.
+function watchList(){
+  var out=[];try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(!/^hk:\d+$/.test(k))continue;var r=null;try{r=JSON.parse(localStorage.getItem(k));}catch(e){}if(r&&r.s>0&&r.e>=r.s&&r.avg>0&&r.max>0)out.push(r);}}catch(e){}
+  return out;
+}
+function watchTicks(week,day){
+  var out=[],pre='wlog:w'+week+':'+day+':';
+  try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf(pre))continue;var d=null;try{d=JSON.parse(localStorage.getItem(k));}catch(e){}if(d&&d.done&&d.ts)out.push(d.ts);}}catch(e){}
+  return out;
+}
+// The Watch workout during which at least half of this workout's sets were ticked.
+// Half, because editing a set in the log gives it a new time, which may fall in another workout.
+function watchFor(week,day){
+  var list=watchList(),ticks=list.length?watchTicks(week,day):[],best=null,most=0;
+  list.forEach(function(r){var n=ticks.filter(function(t){return t>=r.s&&t<=r.e;}).length;if(n>most&&n*2>=ticks.length){most=n;best=r;}});
+  return best;
+}
+function watchStats(r){
+  var a=[[Math.round(r.avg),'Avg bpm'],[Math.round(r.max),'Max bpm']];if(typeof r.cal==='number')a.push([Math.round(r.cal).toLocaleString(),'Calories']);return a;}
+function logWatchHTML(week,day){
+  var r=watchFor(week,day);if(!r)return '';
+  return watchStats(r).map(function(x,i){return '<div class="log-stat"><div class="log-stat-val">'+x[0]+'</div><div class="log-stat-lbl">'+(i?'':ico('heart')+' ')+x[1]+'</div></div>';}).join('');
+}
+// The card on the summary. It waits for numbers only where the shortcut has been heard from before.
+function paintWatch(){
+  var el=document.getElementById('summaryWatch');if(!el)return;
+  var r=watchFor(session.week,session.day),w=null,html='';try{w=JSON.parse(lsGet('healthWindow')||'[]');w=w[w.length-1];}catch(e){}
+  if(r)html='<div class="summary-watch-row">'+watchStats(r).map(function(x){return '<div><div class="summary-watch-val">'+x[0]+'</div><div class="summary-stat-lbl">'+x[1]+'</div></div>';}).join('')+'</div>';
+  else if(w&&w.s)html='<div class="summary-watch-wait">'+(w.e&&w.e>=(session.wid||session.startTime)?'Your Watch workout has ended. Its numbers are on the way.':'Numbers show up here once you end the workout on your Watch.')+'</div>';
+  html=html?'<div class="summary-watch-title">'+ico('heart')+' From your Watch</div>'+html:'';if(el.innerHTML!==html)el.innerHTML=html;
+}
+function repaintWatch(){paintWatch();document.querySelectorAll('.log-watch').forEach(function(el){var p=el.id.split('-');el.innerHTML=logWatchHTML(p[1],p[2]);});}
+// Reads the rows of the last 30 days (all: every row). cb gets the keys the cloud has, or null if they couldn't be read.
+function refreshWatch(cb,all){
+  var left=2,keys=[],ended=false,end=function(ok){if(ended)return;ended=true;clearTimeout(guard);repaintWatch();if(cb)cb(ok?keys:null);};
+  var guard=setTimeout(end,10000); // a request can hang on a weak signal
+  var take=function(res){if(!res||res.error||!res.data){end();return;}
+    res.data.forEach(function(r){if(r&&typeof r.value==='string'&&/^(healthWindow|hk:\d+)$/.test(r.key)){keys.push(r.key);try{localStorage.setItem(r.key,r.value);}catch(e){}}});if(!--left)end(true);};
+  if(!supaClient||!currentUser){end();return;}
+  var prefs=function(){return supaClient.from('user_preferences').select('key,value').eq('user_id',currentUser.id);},fail=function(){end();};
+  try{prefs().in('key',['healthWindow']).then(take,fail);prefs().gte('key','hk:'+(all?'1000000000000':Date.now()-2592000000)).lte('key','hk:9999999999999').then(take,fail);}catch(e){end();}
+}
+// While the summary is open and its numbers aren't here: look now, then after 10 s, 20 s, 40 s and so on, for about 20 minutes.
+// Coming back to FORGE looks again.
+var _watchTimer=null;
+function lookForWatch(wait){
+  clearTimeout(_watchTimer);
+  refreshWatch(function(){clearTimeout(_watchTimer);var w=wait||10000;if(!document.getElementById('summaryWatch')||watchFor(session.week,session.day)||w>640000)return;_watchTimer=setTimeout(function(){lookForWatch(w*2);},w);});
+}
 function toggleLogCard(week,day){var detail=document.getElementById('logdetail-'+week+'-'+day);var btn=document.getElementById('logexpandbtn-'+week+'-'+day);if(!detail)return;var expanded=detail.classList.contains('expanded');detail.classList.toggle('expanded',!expanded);if(btn)btn.innerHTML=(expanded?'<span>Show details</span><span>▾</span>':'<span>Hide details</span><span>▴</span>');}
 function openChipEdit(week,day,exId,setIdx){var chipId='chip-'+week+'-'+day+'-'+exId+'-'+setIdx;var chip=document.getElementById(chipId);if(!chip)return;var d=loadSet(+week,day,exId,setIdx);var wVal=d.weight||'';var rVal=d.reps||'';chip.outerHTML='<span class="log-chip-edit" id="'+chipId+'"><input class="log-chip-inp" id="chipw-'+chipId+'" type="number" inputmode="decimal" value="'+wVal+'" placeholder="lbs" min="0" step="2.5"/><span class="log-chip-sep">·</span><input class="log-chip-inp" id="chipr-'+chipId+'" type="number" inputmode="numeric" value="'+rVal+'" placeholder="'+repsUnit(exId)+'" min="0" step="1"/><button class="log-chip-save" onclick="saveChipEdit(\''+week+'\',\''+day+'\',\''+exId+'\','+setIdx+')">✓</button></span>';var wi=document.getElementById('chipw-'+chipId);if(wi){wi.focus();wi.select();}}
 function saveChipEdit(week,day,exId,setIdx){var chipId='chip-'+week+'-'+day+'-'+exId+'-'+setIdx;var wi=document.getElementById('chipw-'+chipId);var ri=document.getElementById('chipr-'+chipId);var newW=wi?wi.value:'';var newR=ri?ri.value:'';var cur=loadSet(+week,day,exId,setIdx);saveSet(+week,day,exId,setIdx,newW,cur.done,newR,cur.rpe||'');var editEl=document.getElementById(chipId);if(!editEl)return;var wDisplay=newW?newW+' lbs':'BW';var rDisplay=' · '+(newR?newR+(TIMED_EXERCISES.has(exId)?'s':' '+repsUnit(exId)):'— '+repsUnit(exId));var rpeDisplay=cur.rpe?(' · RPE '+cur.rpe):'';var completedClass=cur.done?'completed':'';editEl.outerHTML='<span class="log-set-chip '+completedClass+'" id="'+chipId+'" onclick="openChipEdit(\''+week+'\',\''+day+'\',\''+exId+'\','+setIdx+')">S'+(setIdx+1)+': '+wDisplay+rDisplay+rpeDisplay+'</span>';renderProgress();}
@@ -5446,12 +5506,15 @@ function forceSyncNow(){
   setSyncStatus('hourglass','Syncing...','Pushing all your data to the cloud. This may take a moment.');localStorage.removeItem('supa_migrated');
   // Routine days first: the widget may have ticked moves since the app last read them. A day just read from the
   // cloud is already current there, so it is not pushed back.
-  refreshRoutineDays(function(read){routineRedraw();forceSyncPush(read,btn,pullBtn);});
+  // Watch numbers are only pushed where the cloud has none (after restoring a backup): its copy is never the older one.
+  refreshRoutineDays(function(read){routineRedraw();refreshWatch(function(have){
+    var skip=have;if(!skip){skip=[];try{for(var i=0;i<localStorage.length;i++)if(localStorage.key(i).indexOf('hk:')===0)skip.push(localStorage.key(i));}catch(e){}}
+    forceSyncPush(read.concat(skip),btn,pullBtn);},true);});
 }
 function forceSyncPush(read,btn,pullBtn){
   var sets=[];allLogKeys().forEach(function(k){try{var val=JSON.parse(localStorage.getItem(k)||'{}');var p=k.replace('wlog:','').split(':');if(p.length<4)return;sets.push({user_id:currentUser.id,week:parseInt(p[0].replace('w',''),10),day:p[1],exercise_id:p[2],set_index:parseInt(p[3].replace('s',''),10),weight:val.weight||'',reps:val.reps||'',done:val.done||false,rpe:val.rpe||'',ts:val.ts||Date.now()});}catch(e){}});
   var bwEntries=[];allBWKeys().forEach(function(k){var val=loadBW(k.replace('bw:',''));if(val)bwEntries.push({user_id:currentUser.id,date:k.replace('bw:',''),value:val});});
-  var prefKeys=['appTheme','appThemeCustom','planTimeline','hasKettlebells','lastSetup','lastLength','hipChecks','hasHipHook','hipHookSecs','hipsPhase','postureChecks','postureFreq','postureFreqManual','yHidden','yCustom'];try{for(var ki=0;ki<localStorage.length;ki++){var kk=localStorage.key(ki);if(kk&&(kk.indexOf('wdur:')==0||kk.indexOf('wnote:')==0||kk.indexOf('wsetup:')==0||kk.indexOf('wlen:')==0||kk.indexOf('wskip:')==0||kk.indexOf('hips:')==0||kk.indexOf('posture:')==0||kk.indexOf('swap:')==0||kk.indexOf('wswap:')==0||kk.indexOf('rec:')==0))prefKeys.push(kk);}}catch(e){}
+  var prefKeys=['appTheme','appThemeCustom','planTimeline','hasKettlebells','lastSetup','lastLength','hipChecks','hasHipHook','hipHookSecs','hipsPhase','postureChecks','postureFreq','postureFreqManual','yHidden','yCustom'];try{for(var ki=0;ki<localStorage.length;ki++){var kk=localStorage.key(ki);if(kk&&(kk.indexOf('wdur:')==0||kk.indexOf('wnote:')==0||kk.indexOf('wsetup:')==0||kk.indexOf('wlen:')==0||kk.indexOf('wskip:')==0||kk.indexOf('hips:')==0||kk.indexOf('posture:')==0||kk.indexOf('swap:')==0||kk.indexOf('wswap:')==0||kk.indexOf('rec:')==0||kk.indexOf('hk:')==0))prefKeys.push(kk);}}catch(e){}
   var prefs=[];prefKeys.forEach(function(k){if(read.indexOf(k)>=0)return;var v=localStorage.getItem(k);if(v)prefs.push({user_id:currentUser.id,key:k,value:v});});
   var videoMap=loadVideos();var videos=[];Object.keys(videoMap).forEach(function(name){var rec=videoMap[name];if(rec&&rec.url)videos.push({user_id:currentUser.id,exercise_name:name,video_url:rec.url,updated_at:rec.updated_at||new Date().toISOString()});});
   var done=0;var total=(sets.length?1:0)+(bwEntries.length?1:0)+(prefs.length?1:0)+(videos.length?1:0)||1;var hadError=false;
@@ -5469,7 +5532,7 @@ function forcePullNow(){
 }
 // ===== BACKUP / RESTORE =====
 // Only FORGE's own keys are exported or restored (never Supabase login tokens).
-var BACKUP_PREFIXES=['wlog:','wdur:','wnote:','wsetup:','wlen:','wskip:','rdc:','bw:','hips:','posture:','swap:','wswap:','rec:'];
+var BACKUP_PREFIXES=['wlog:','wdur:','wnote:','wsetup:','wlen:','wskip:','rdc:','bw:','hips:','posture:','swap:','wswap:','rec:','hk:'];
 var BACKUP_EXACT_KEYS=['appTheme','appThemeCustom','recoveryMode','planTimeline','hasKettlebells','lastSetup','lastLength','hipChecks','hasHipHook','hipHookSecs','hipsPhase','postureChecks','postureFreq','postureFreqManual','yHidden','yCustom',VIDEOS_KEY];
 function isBackupKey(k){
   if(typeof k!=='string')return false;

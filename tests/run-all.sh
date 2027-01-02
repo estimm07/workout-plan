@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs every FORGE test: the regression suite, all of swaps-timers (the t numbers are read from the file, so a new
-# test is picked up by itself) and the two widget function tests. Used by .github/workflows/tests.yml on pull requests.
+# test is picked up by itself) and the three server function tests. Used by .github/workflows/tests.yml on pull requests.
 # Usage: bash tests/run-all.sh        JOBS=2 bash tests/run-all.sh   (browser tests at once; default 4)
 # A browser test that fails is run once more on its own, because a few are timing-sensitive under load
 # (docs/PROJECT_NOTES.md, Known gaps). Any single test is stopped after two minutes. One that passes only then is listed; one that fails twice fails the run.
@@ -9,7 +9,7 @@ cd "$(dirname "$0")/.."
 out=$(mktemp -d); trap 'rm -rf "$out"' EXIT
 failed=(); flaky=()
 
-for t in "regression.js" "forge-status.mjs" "forge-workout.mjs"; do
+for t in "regression.js" "forge-status.mjs" "forge-workout.mjs" "forge-health.mjs"; do
   if timeout 120 node "tests/$t" > "$out/$t.log" 2>&1; then echo "pass  $t"; else echo "FAIL  $t"; cat "$out/$t.log"; failed+=("$t"); fi
   # A page script that does not parse, or a suite that cannot start, fails every browser test for the same reason.
   if [ "$t" = "regression.js" ] && { grep -qE 'FAIL (r34 |regression threw)' "$out/$t.log" || ! grep -q '^  ok ' "$out/$t.log"; }; then
